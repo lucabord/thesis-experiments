@@ -1,0 +1,17 @@
+Round: 8
+Policy: voting
+
+[Rationale A1] | agent=1
+The last round showed no change in Val F1 or Total Round Time metrics, and the CPU configuration remains homogeneous with all clients having either 5 or 3 CPUs. The absence of non-IID clients suggests HDH is not necessary, as per performance implications. Given that training times are stable across rounds, there's no indication to reduce round time by excluding slower clients. Moreover, communication time metrics show a trend improvement (slope -0.0649) indicating MC may be redundant or beneficial but without strong evidence for activation and considering the risk of overhead, keep it off. The Client Selector is currently OFF, and given the stable performance and lack of clear bottleneck or diversity loss concerns, there's no need to activate it. However, note that in round 7, Val F1 was slightly higher than previous rounds, but this improvement may be attributed to IID data distribution which does not require HDH intervention. Also, observe that JSD remained zero throughout suggesting a homogeneous client dataset and minimal non-IID effects. Therefore, the default OFF state is maintained for all patterns as there's no evidence of performance gains from their activation.
+CS=OFF; MC=OFF; HDH=OFF
+
+[Rationale A2] | agent=2
+Based on the system configuration and evaluation metrics, there are clear differences in client CPUs: [5,5,5,3,3]. The Client Selector should be activated to mitigate the Straggler effect. I choose selection_value=3 because it ensures that clients with at least 4 CPUs (the high ones) remain active. This threshold is safe since there are three clients with CPU>3 and two with <=3, so no system crash expected. Message Compressor remains OFF due to insufficient evidence for its benefit in communication time reduction, especially given the model sizes are small or medium based on previous performance. Heterogeneous Data Handler is kept OFF as all data distributions are IID, and there's no clear bottleneck requiring mitigation.
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale A3] | agent=3
+CS=ON; MC=OFF; HDH=OFF
+
+[Coordinator Rationale] | role=Coordinator
+Based on the system configuration and evaluation metrics, I recommend turning ON the Client Selector with selection_value=3. This will exclude clients with lower CPU (3) while keeping at least two active clients (those with CPU=5). The Val F1 score is stable, indicating no immediate need for HDH. Training time and communication time are not significantly high, so MC should remain OFF. Activating CS can help reduce Total Round Time by mitigating the Straggler effect from low-CPU clients.
+

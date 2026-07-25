@@ -1,0 +1,21 @@
+Round: 1
+Policy: voting
+
+[Rationale A1] | agent=1
+In the current round, all clients have homogeneous data (IID) with no non-IID indicators. Val F1 is not provided for evaluation, so we cannot assess performance gains from HDH. The CPU values are [5,5,5,3,3], and since client_selector was OFF in previous rounds, it would be premature to activate it without evidence of straggler effect or clear improvement. Given the minimal change in training time (mean 20.318s) and communication time (mean 12.486s), there is no strong case for enabling MC as its benefits are marginal especially when model size doubles, which might not be the case here since all clients have same CPU but varying RAM? Note that dataset FashionMNIST with CNN models has small data sizes typically in federated learning contexts.
+
+Considering the system configuration: dataset is IID (all clients), and no non-IID issues. Therefore, keep client_selector OFF to avoid crashing by ensuring at least two clients are active; message_compressor should remain OFF because training time improvements from compression might not justify overhead for CNN models of FashionMNIST which have low parameter counts; heterogeneous_data_handler must be kept OFF as there is no evidence of non-IID data affecting performance. The decision does not change the previous state.
+
+CS=<OFF>; MC=<OFF>; HDH=<OFF>
+CS=OFF; MC=OFF; HDH=OFF
+
+[Rationale A2] | agent=2
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale A3] | agent=3
+The system configuration shows that all clients have either CPU=5 or CPU=3, with no clear evidence of delay from the previous round. Given that there are multiple low-spec clients (CPU=3), activating Client Selector is appropriate to reduce Total Round Time and Training Time by excluding slower clients. However, we do not activate HDH because dataset indicates IID data distribution and non-IID clients are absent, making it unnecessary at this point. MC remains OFF as its benefits are unclear from the performance report for these small models (model size CNN 16k). The selection_value=3 is set to drop only the CPU=3 clients since there are five of them, ensuring that at least three high-CPU clients remain active, but we use a threshold just below the second highest to minimize exclusion impact. HDH would be considered if non-IID data were detected; CS alone reduces computational and communication overhead. Since previous rounds have all been OFF for these patterns, it is safe to probe with ON state for CS in this round only.
+CS=ON; MC=OFF; HDH=OFF
+
+[Coordinator Rationale] | role=Coordinator
+Based on the system configuration, there are five clients with CPU values [5,5,5,3,3]. The Client Selector should be activated to mitigate the Straggler effect. A selection_value of 3 is chosen because it excludes the two low-CPU clients (CPU=3) while keeping at least three high-CPU clients active (three with CPU=5). This ensures that the system does not crash and improves Total Round Time by reducing participation from slower devices. The Message Compressor remains OFF as there is no evidence of communication being a bottleneck, especially since all models are small (CNN 16k) and compression might add overhead without clear benefit. Heterogeneous Data Handler is OFF because there are no non-IID clients present in the system configuration; only IID data exists.
+
