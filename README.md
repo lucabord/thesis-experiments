@@ -16,11 +16,11 @@ docs/                             ← documentazione di ogni esperimento (Markdo
 `EXP{NNN}_{strategia}_{rounds}rounds_{dataset}_{distribuzione}_{YYYY-MM-DD}`
 
 Esempi:
-- `EXP001_voting_10rounds_FashionMNIST_IID_2026-07-25`
-- `EXP002_role_10rounds_FashionMNIST_nonIID_2026-07-26`
+- `EXP001_voting_10rounds_FashionMNIST_IID_2026-07-31`
+- `EXP002_role_10rounds_FashionMNIST_nonIID_2026-08-1`
 
 ## Esperimenti
 
 | ID | Strategia | Round | Dataset | Distr. | Data | Val F1 finale | Note |
 |---|---|---|---|---|---|---|---|
-| EXP001 | Voting | 10 | FashionMNIST | IID | 2026-07-25 | 0.8627 | Prima run, baseline |
+| EXP001 | Voting | 10 | FashionMNIST | IID | 2026-07-31 | 0.8627 | Prima run, baseline |
