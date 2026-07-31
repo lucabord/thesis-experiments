@@ -5,8 +5,10 @@ Log e documentazione di tutti gli esperimenti della tesi magistrale su modelli s
 ## Struttura
 
 ```
-experiments/    ← dati grezzi (CSV, log)
-docs/           ← documentazione di ogni esperimento (Markdown)
+experiments/                      ← dati grezzi e run salvate
+experiments/EXP001_.../           ← una cartella per ogni esecuzione
+experiments/EXP001_.../round_rationales/
+docs/                             ← documentazione di ogni esperimento (Markdown)
 ```
 
 ## Naming convention
