@@ -1,0 +1,20 @@
+Round: 4
+Policy: role
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=4 to exclude slower clients (CPU=3) while keeping at least two active. This reduces both Total Round Time and Training Time without violating the client count constraint. The selection is derived from observed CPU values, ensuring safety and effectiveness.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale MC] | role=MC
+"client_selector": "ON",  
+"selection_value": 3,  
+"message_compressor": "ON",  
+"heterogeneous_data_handler": "ON",  
+"rationale": "The Message Compressor should be enabled to reduce communication time, which is critical for large model sizes. The selection_value remains 3 to maintain at least three active clients, ensuring efficient training while optimizing global model accuracy and communication efficiency. The Heterogeneous Data Handler is also kept active to mitigate non-IID data effects, balancing the trade-off between local computation and global model performance."  
+
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients which are causing the model's Val F1 to stagnate. Re-activating the Heterogeneous Data Handler will help mitigate the non-IIDness by applying data augmentation on these clients, which should improve the global model accuracy. The other architectural patterns remain OFF to avoid introducing unnecessary overhead.
+CS=OFF; MC=OFF; HDH=ON
+
