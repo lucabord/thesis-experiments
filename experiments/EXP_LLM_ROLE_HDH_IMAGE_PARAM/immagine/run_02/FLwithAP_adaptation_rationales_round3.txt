@@ -1,0 +1,19 @@
+Round: 3
+Policy: role
+
+[Rationale CS] | role=CS
+"client_selector":"ON","selection_value":4
+"message_compressor":"ON"
+"heterogeneous_data_handler":"ON"
+"rationale":"Set client_selector=ON and selection_value=4 to drop the two Low-Spec clients (CPU=3) while keeping the three 5-CPU clients active, thus preserving at least two active clients and reducing Total Round Time without crashing the system. This strategy aims to optimize both training and communication time while maintaining a sufficient number of active clients to avoid the straggler effect."
+
+CS=<ON>; MC=<ON>; HDH=<ON>
+CS=OFF; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Given the system's performance metrics and model size, the Message Compressor should remain OFF to avoid potential overhead without clear communication benefits. The Client Selector is activated with a selection_value of 4 to ensure at least two clients with higher CPUs remain active, maintaining system diversity and preventing the straggler effect. The Heterogeneous Data Handler is turned ON to address non-IID data distribution, aiming to improve global model accuracy and convergence.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+"client_selector":"ON","message_compressor":"ON","heterogeneous_data_handler":"ON","rationale":"The current system has non-IID clients, and the global Val F1 is 0.5328. Enabling the Heterogeneous Data Handler may improve model generalization, as it was already active in the previous round and has not shown a decrease in performance metrics. This decision aligns with the guardrail that requires evaluation of HDH when non-IID clients are present, ensuring that the model's performance is not negatively affected by data heterogeneity." CS=ON; MC=ON; HDH=ON.
+

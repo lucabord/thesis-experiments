@@ -1,0 +1,15 @@
+Round: 3
+Policy: role
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=3 to drop lower-CPU clients (3) while keeping three active clients (5-CPU). This reduces Total Round Time by excluding slower clients and preserves model diversity; ensures at least two active clients remain.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale MC] | role=MC
+With a moderate model size, enabling the Message Compressor can reduce communication time without significantly affecting training performance. The observed communication time metrics indicate a bottleneck, making compression a viable option to explore for this round.
+CS=ON; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+With non-IID clients (1, 2, 4) and majority data as NON-IID (3 clients), data heterogeneity is significant. Reactivating HDH will help mitigate this by applying data augmentation or class reweighting on the non-IID clients to improve their local model performance and global convergence. This should lead to better global model accuracy and help reduce the communication overhead from the high JSD. HDH adds local computation overhead but is necessary given the current non-IID distribution and flat Val F1. CS remains safe with selection_value=3, excluding only one client (CPU=3) while keeping three active; 5 is a safe threshold that ensures at least two clients remain.
+CS=ON; MC=OFF; HDH=ON
+
