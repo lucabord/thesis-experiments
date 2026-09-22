@@ -1,0 +1,14 @@
+Round: 4
+Policy: distillation
+
+[Rationale CS] | role=CS
+Keeping client_selector ON with selection_value=4 ensures that only the higher-spec clients (CPU=5) are included, reducing the likelihood of the straggler effect and potentially improving Total Round Time and Training Time. This maintains at least two active clients, satisfying the guardrails. The other patterns remain active as they contributed to past improvements and align with current system needs.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+The Message Compressor should remain OFF as the current model size and communication times do not necessitate the overhead. Enabling it now could introduce unnecessary computational burden without significant benefits. The system's performance metrics indicate moderate communication times but not enough to justify the overhead of compression. Additionally, the Heterogeneous Data Handler remains ON to mitigate data heterogeneity and improve global model accuracy, as evidenced by the system's performance improvements in recent rounds. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale HDH] | role=HDH
+The heterogeneous data handler is not required for this round as the model accuracy has improved without it and there are no clear signs of non-IID data affecting the model performance significantly. Additionally, activating HDH may introduce unnecessary computational overhead without clear benefits. Keeping the client selector on with a threshold of 3 ensures that the three clients with higher CPU specifications are included while the lower ones are excluded, which helps reduce total round time without affecting the model performance negatively. The message compressor remains active as it helped reduce communication time in the previous rounds.
+CS=ON; MC=ON; HDH=OFF
+

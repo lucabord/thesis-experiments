@@ -1,0 +1,15 @@
+Round: 3
+Policy: distillation
+
+[Rationale CS] | role=CS
+The Client Selector with a threshold of 4 will exclude clients with 3 CPUs, reducing the straggler effect. This should minimize both Total Round Time and Training Time while keeping at least two high-spec clients active. The recent round's performance improvements support this decision.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale MC] | role=MC
+Enabling the Message Compressor will reduce communication time given the high proportion of it in the total round time (38.49 s mean). This is particularly beneficial for the CNN 16k model where reducing large message exchanges is crucial. The selection_value=3 ensures at least two clients with CPU>3 remain active, maintaining system stability. The confidence is high due to the clear communication bottleneck observed in the last round.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Activate the Heterogeneous Data Handler to address non-IID client data imbalances. The inclusion of data augmentation for non-IID clients improves global model accuracy, despite the local computational overhead. The moderate improvement in Val F1 justifies the reactivation of HDH, particularly with a confidence score of 0.6 as the evidence is neither weak nor ambiguous.
+CS=ON; MC=OFF; HDH=ON
+

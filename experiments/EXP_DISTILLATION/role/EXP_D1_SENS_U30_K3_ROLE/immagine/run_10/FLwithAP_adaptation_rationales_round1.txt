@@ -1,0 +1,15 @@
+Round: 1
+Policy: distillation
+
+[Rationale CS] | role=CS
+Enable Client Selector with selection_value=4 to exclude slow clients with lower CPU capacities (3) while retaining at least two high-spec clients (5) for model diversity. This reduces training time and communication delays caused by the straggler effect. The selection_value is chosen based on observed CPU values to maintain system stability and improve global metrics.
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Activate the Message Compressor to reduce the high communication time, which is a clear bottleneck given the long Total Round Time of 106.09 seconds. This decision is supported by the guardrail condition that communication time is a bottleneck.
+CS=ON; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Activate HDH to address the non-IID client data distribution, which likely contributes to the low global Val F1 of 0.3079. This will improve the global model's predictive performance without unnecessarily excluding any clients, as leaving client_selector OFF ensures all clients remain eligible. The decision is supported by the presence of 3 non-IID clients, whose class imbalances are likely exacerbating the poor model performance. The confidence in this decision is 0.8, as the evidence strongly suggests that data heterogeneity is a significant factor in the current system configuration.
+CS=OFF; MC=OFF; HDH=ON
+

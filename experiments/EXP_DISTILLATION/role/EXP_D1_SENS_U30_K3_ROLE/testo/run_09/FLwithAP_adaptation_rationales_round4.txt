@@ -1,0 +1,15 @@
+Round: 4
+Policy: distillation
+
+[Rationale CS] | role=CS
+Client Selector is kept ON with a selection_value of 4 to exclude the lower-CPU clients, focusing on the higher-CPU clients which may improve Total Round Time and Training Time metrics, given the previous round's trends. The selection_value of 4 ensures at least two clients (with CPU=5) remain active, adhering to the guardrails. Additionally, the Message Compressor remains OFF to avoid unnecessary overhead for smaller models, and the Heterogeneous Data Handler remains OFF as it did not show significant improvements in the last round.
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Enable the Message Compressor to mitigate the high communication time observed in the last round. The communication time has increased by 0.39 seconds, indicating network constraints. Applying compression could reduce this bottleneck without significantly impacting the model performance overhead, as the MLP model size falls into the beneficial range for compression. This change is expected to improve both Total Round Time and Training Time while maintaining stability in Val F1.
+CS=OFF; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system currently exhibits stable performance with Val F1 of 0.7300, and the non-IID clients' contribution to the global model does not appear to necessitate activating the Heterogeneous Data Handler. The training time overhead introduced by HDH could be contributing to the observed increase in training time, which is a primary consideration for optimization.
+CS=OFF; MC=OFF; HDH=OFF
+

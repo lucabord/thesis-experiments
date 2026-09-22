@@ -1,0 +1,14 @@
+Round: 6
+Policy: distillation
+
+[Rationale CS] | role=CS
+Set client_selector=ON and selection_value=4 to drop only the Low-Spec clients (CPU=3) while keeping the three 5-CPU clients active. This reduces Total Round Time and Training Time by eliminating slower clients without killing the round; CS=ON; MC=ON; HDH=OFF.
+
+[Rationale MC] | role=MC
+Enable the Message Compressor to reduce communication time for the large CNN 16k model. This will help mitigate the high communication time observed in the last round, which has increased by 4.913 seconds. The model's size and the current system configuration make compression a viable option to optimize performance without significantly impacting training overhead.
+CS=ON; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Given the presence of non-IID clients (3 out of 5) and their impact on global model performance, activating the Heterogeneous Data Handler will help mitigate data heterogeneity. This should improve Val F1 by balancing class distributions across non-IID clients without incurring excessive local computation overhead given the manageable training times observed. The Client Selector remains active to focus on higher-spec clients, ensuring a balance between performance and inclusivity.
+CS=ON; MC=ON; HDH=ON
+

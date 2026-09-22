@@ -1,0 +1,20 @@
+Round: 8
+Policy: distillation
+
+[Rationale CS] | role=CS
+"client_selector":"ON","selection_value":4
+"message_compressor":"ON"
+"heterogeneous_data_handler":"ON"
+"confidence":0.7
+"rationale":"Keep the Client Selector active with a selection_value of 4 to include only the highest-spec clients (CPU=5). This maintains a balance between improving Total Round Time and Training Time without including lower-spec clients that could cause straggler effects. The slight improvement in Val F1 supports keeping the selector active, though further monitoring is needed to ensure performance stability." 
+
+CS=<ON>; MC=<ON>; HDH=<ON>
+CS=OFF; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Enable the Message Compressor to address the increasing communication time and reduce its impact on the Total Round Time. The model size (CNN 16k) suggests that compression would effectively lower communication costs without significantly increasing local computation overhead.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Given the presence of 3 non-IID clients and the need to improve generalization, enabling the Heterogeneous Data Handler will help mitigate data heterogeneity and further enhance global model accuracy. Non-IID clients are more likely to benefit from class reweighting or augmentation, which can improve the overall Val F1 and model convergence. Although the current Val F1 is already improved, addressing non-IID data explicitly can provide more robust performance and prevent potential stagnation in future rounds. CS=ON; MC=ON; HDH=ON.
+

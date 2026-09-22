@@ -1,0 +1,21 @@
+Round: 5
+Policy: distillation
+
+[Rationale A1] | agent=1
+Client_selector=ON with selection_value=4 ensures that only clients with CPU>4 are active, which are the three clients with 5 CPUs. This reduces the straggler effect, improving Total Round Time and Training Time. Message_compressor=OFF as the model size is not large enough to justify the overhead. Heterogeneous_data_handler=OFF as the global model accuracy is stable and there is no clear evidence of non-IID issues impacting performance significantly. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale A2] | agent=2
+Client Selector is ON with selection_value=4 to exclude lower-CPU clients, reducing training and round time. Heterogeneous Data Handler is kept ON to improve global model accuracy on non-IID clients, despite increased training time. Message Compressor remains OFF due to potential overhead outweighing benefits.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale A3] | agent=3
+The rationale is as follows:  
+- **Client Selector**: Keep active with `selection_value` set to 3 to exclude low-spec clients, which helps reduce both Total Round Time and Training Time without affecting Val F1 significantly.  
+- **Message Compressor**: Enable to reduce Communication Time, which has been a bottleneck given the current model sizes and network conditions.  
+- **Heterogeneous Data Handler**: Re-activate to address the persistent non-IID data issue, aiming to improve global model accuracy and convergence.  
+
+CS=ON; MC=ON; HDH=ON
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector with selection_value=3 to exclude lower-CPU clients, reducing stragglers and improving Total Round Time. Keep Message Compressor OFF to avoid increasing Communication Time. Enable Heterogeneous Data Handler to address non-IID data imbalances and improve global model accuracy, despite minimal impact in the previous round.
+
