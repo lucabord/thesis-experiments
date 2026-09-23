@@ -1,0 +1,14 @@
+Round: 6
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate the Client Selector with selection_value=3 to exclude the two clients with 3 CPUs, which are prone to causing the Straggler effect. This selection improves both Total Round Time and Training Time while ensuring at least two active clients remain eligible. The current configuration with three active clients (all with 5 CPUs) and the previous architectural patterns remain optimal for maintaining system performance.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Given the observed performance metrics, enabling the Message Compressor (MC) would add unnecessary overhead without significant communication time benefits, as the current system already handles communication efficiently. To reduce the computational overhead, it is better to disable the MC for this round. The Client Selector remains active to ensure that at least two high-spec clients are included in the training round, maintaining system stability. The Heterogeneous Data Handler (HDH) is enabled to address potential non-IID data issues without introducing additional communication costs. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale HDH] | role=HDH
+Given the presence of non-IID clients (3 clients), enabling the Heterogeneous Data Handler (HDH) can help mitigate data heterogeneity and improve global model accuracy. The non-IID clients may have imbalanced data distributions, and the HDH can be used to generate synthetic data to balance class distributions, which can potentially improve the global model's Val F1 score. Given the improved Val F1 and reduced training time, enabling HDH is justified to further enhance the model's performance. However, careful consideration is needed to ensure that re-enabling HDH does not introduce excessive computational overhead.
+CS=ON; MC=ON; HDH=ON
+

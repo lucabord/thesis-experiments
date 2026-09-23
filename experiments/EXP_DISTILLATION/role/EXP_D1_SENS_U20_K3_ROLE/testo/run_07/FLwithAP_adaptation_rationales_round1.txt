@@ -1,0 +1,15 @@
+Round: 1
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=4 to drop low-spec clients (3 CPUs) who are likely causing straggler effect, improving training time variance and Total Round Time. This preserves three active clients, ensuring diversity and avoiding system crash.
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Enable Message Compressor to probe potential benefits in reducing communication time variability and max time. While the model size is moderate, the observed high max communication time (37.34 s) suggests compression could help, though it may introduce overhead. The decision is to test its impact before making a permanent change.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+The system has three non-IID clients, which likely contribute to the low Val F1 of 0.3384. Activating the Heterogeneous Data Handler will address the non-IID data issue by applying data augmentation to improve local model accuracy without significantly impacting the training time overhead. The presence of non-IID clients and the low Val F1 strongly indicate the need for HDH, despite its resource-intensive nature.
+CS=OFF; MC=OFF; HDH=ON
+

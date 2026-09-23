@@ -1,0 +1,15 @@
+Round: 2
+Policy: distillation
+
+[Rationale CS] | role=CS
+Turning ON the Client Selector with selection_value=4 will exclude clients with CPU=3, reducing the Straggler effect and potentially improving both Total Round Time and Training Time metrics. This choice adheres to the guardrails, ensuring at least two clients remain active while targeting slower clients for exclusion. The selection_value is derived from the observed CPU values and validated against system constraints.
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+The Message Compressor is kept OFF to avoid introducing unnecessary computational overhead, as the model size (MLP) does not currently benefit from compression and the communication time increase in the last round suggests that it may not be a significant bottleneck. Additionally, the improved Total Round Time and stable Val F1 indicate that the system is functioning well without compression.
+CS=OFF; MC=OFF; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Activate HDH to mitigate non-IID effects as three non-IID clients exist, aiming to improve global model accuracy. The model has shown stable improvements without HDH, but activating it may further enhance performance by addressing imbalances in non-IID clients. Activating HDH is a strategic test to assess its impact on model convergence and global F1 score. HDH is only enabled if there are non-IID clients, and I have observed non-IID data in the system, making this a suitable round to test HDH activation. CS and MC remain OFF to maintain a stable configuration and avoid introducing unnecessary overhead.
+CS=OFF; MC=OFF; HDH=ON
+

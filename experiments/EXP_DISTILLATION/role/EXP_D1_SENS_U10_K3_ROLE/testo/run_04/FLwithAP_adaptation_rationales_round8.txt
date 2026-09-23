@@ -1,0 +1,15 @@
+Round: 8
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=4 to exclude lower-CPU clients, which should reduce the straggler effect and lower training time and total round time. This decision is based on the observed CPU distribution and the system's current configuration.
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Activate Message Compressor to reduce communication time, which is increasing due to larger model size; keep Client Selector with selection_value=3 to manage low-spec clients without impacting system stability; keep HDH ON to support non-IID clients.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+The Heterogeneous Data Handler (HDH) is necessary for non-IID clients, as their local data distribution is imbalanced. Enabling HDH for these clients will improve their local training accuracy, thereby enhancing the global model's F1 score. Given the current data distribution where 3 out of 5 clients have non-IID data, and their F1 score is lower than the global average, activating HDH is justified to address data heterogeneity.
+CS=ON; MC=OFF; HDH=ON
+

@@ -1,0 +1,23 @@
+Round: 8
+Policy: distillation
+
+[Rationale CS] | role=CS
+"client_selector":"ON","selection_value":4
+"message_compressor":"OFF"
+"heterogeneous_data_handler":"ON"
+"confidence":0.9
+"rationale": "Given the system configuration with 5 clients, three having 5 CPUs and two having 3 CPUs, setting the client_selector to ON with a selection_value of 4 is safe. This ensures that only the three higher-CPU clients are active, minimizing the straggler effect and improving Total Round Time and Training Time without compromising the requirement of at least two active clients. The confidence is high because the previous round with selection_value=3 showed improved performance metrics, supporting the decision to maintain and potentially enhance this configuration with a higher threshold."
+
+CS=<ON>
+MC=<OFF>
+HDH=<ON>
+CS=OFF; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+The Message Compressor is kept OFF because there is no clear evidence of communication time being a bottleneck, especially given the manageable average communication time of 22.74 seconds and the lack of information about the model size. Without a clear need for reducing communication time, enabling the Message Compressor would introduce unnecessary computational overhead. Additionally, the model's impact on communication time is uncertain without additional details on its size.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+The heterogenous data handler is kept ON to address the non-IID data distribution, as the majority of clients have non-IID data. This is supported by the slight improvement in global F1 score, despite limited evidence. The selection_value of 3 ensures at least two clients (with CPU >3) remain active, preventing system crashes.
+CS=ON; MC=OFF; HDH=ON
+

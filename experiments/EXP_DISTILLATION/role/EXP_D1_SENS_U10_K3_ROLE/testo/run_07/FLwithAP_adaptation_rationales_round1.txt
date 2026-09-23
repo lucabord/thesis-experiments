@@ -1,0 +1,15 @@
+Round: 1
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=3 to reduce training time by excluding lower-CPU clients (3), while keeping at least two high-CPU clients (5). This improves Total Round Time and Training Time metrics. Additionally, the selection_value=3 is safe as it excludes some clients without leaving the system with fewer than two active clients. The current low Val F1 of 0.3384 and round times indicate the need for optimization.
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+The communication time is a clear bottleneck, as evidenced by the high max communication time (36.74s). Enabling the Message Compressor could reduce this, thus potentially improving overall system performance without introducing significant overhead.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Activate Heterogeneous Data Handler to address the class imbalances on the NON-IID clients, which is likely contributing to the low Val F1 of 0.3384. This will improve global model accuracy by generating synthetic data for balancing class distributions, despite the increased local computation overhead. The high computational resources (RAM=2) of each client suggest they can handle data augmentation without significant performance loss. The activation of HDH is justified by the presence of 3 NON-IID clients, making it a critical adjustment to improve model performance. CS=<OFF>; MC=<OFF>; HDH=<ON>
+CS=OFF; MC=OFF; HDH=ON
+

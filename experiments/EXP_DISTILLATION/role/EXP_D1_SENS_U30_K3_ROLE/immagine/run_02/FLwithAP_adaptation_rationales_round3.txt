@@ -1,0 +1,16 @@
+Round: 3
+Policy: distillation
+
+[Rationale CS] | role=CS
+Setting the Client Selector to ON with a selection value of 4 will exclude clients with 3 CPUs, improving Total Round Time and Training Time while keeping at least two clients active. This adjustment aims to reduce the Straggler effect without significantly impacting model diversity, balancing the drop in Val F1 with performance gains.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale MC] | role=MC
+"client_selector":"ON","selection_value":3,"message_compressor":"ON","heterogeneous_data_handler":"OFF","confidence":0.8,"rationale":"Enable Message Compressor to reduce communication time given the increasing average communication time. The current model size likely benefits from compression without incurring excessive overhead, despite the increase in training time. MC is a necessary trade-off to address the growing communication bottleneck."
+
+CS=ON; MC=ON; HDH=OFF.
+
+[Rationale HDH] | role=HDH
+Reactivate HDH to address non-IID data among clients 1, 2, and 4, as their data distribution appears to be worsening over time. This should help mitigate the negative impact on global model F1 score and improve overall performance. The selection_value=3 ensures that at least two high-spec clients (with CPU=5) remain active, maintaining system stability.
+CS=ON; MC=OFF; HDH=ON
+

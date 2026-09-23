@@ -1,0 +1,15 @@
+Round: 8
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate the Client Selector with selection_value=3 to exclude the lower-spec clients (CPU=3) while keeping the high-spec clients active, which improves Total Round Time and Training Time performance without negatively impacting global model accuracy. This is based on the observed CPU distribution and the need to maintain at least two active clients.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Based on the recent performance, the training time variance across clients is significant. Enabling the Client Selector with selection_value=3 will exclude clients with lower CPU capabilities, potentially reducing the training time variance and improving the overall round performance. The decision to keep the Message Compressor OFF is based on the dataset size and the minimal observed overhead from previous rounds, where compression benefits were not significant. The Heterogeneous Data Handler was previously ON but showed no substantial impact on the Val F1 or training time variance, so it is being temporarily disabled to conserve computational resources.
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Given the presence of non-IID clients, activating the Heterogeneous Data Handler can help mitigate data heterogeneity and improve global model accuracy. Recent rounds show fluctuating Val F1, suggesting the need for targeted data augmentation. The decision considers the computational overhead and aligns with the system's configuration.
+CS=OFF; MC=ON; HDH=ON
+

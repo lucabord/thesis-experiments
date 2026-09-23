@@ -1,0 +1,25 @@
+Round: 5
+Policy: distillation
+
+[Rationale A1] | agent=1
+Enable Client Selector with selection_value=3 to exclude lower-CPU clients, reducing Total Round Time and Training Time. Keep Message Compressor ON as it improves Communication Time for larger models. Activate Heterogeneous Data Handler to mitigate NON-IID data effects, addressing the drop in Val F1.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale A2] | agent=2
+Turning off the Client Selector allows all clients to participate, potentially improving Val F1. Disabling the Message Compressor avoids the overhead of compression, while enabling the Heterogeneous Data Handler addresses non-IID data imbalances to enhance global model accuracy. CS=OFF; MC=OFF; HDH=ON.
+
+[Rationale A3] | agent=3
+To optimize performance, we adjust the architectural patterns based on the current system configuration and evaluation metrics. The selection of patterns is aimed at reducing communication time, training time, and Total Round Time while potentially improving Val F1 by addressing non-IID client data issues.
+
+"client_selector":"ON","message_compressor":"OFF","heterogeneous_data_handler":"ON","selection_value":4
+
+**Rationale:**
+- **Client Selector ON:** Set selection_value=4 to include clients with CPU>4 (three 5-CPU clients) and exclude the lower-CPU clients (two 3-CPU clients), ensuring at least three active clients, which is more than the required two. This reduces the straggler effect and improves training and round time without negatively impacting Val F1 significantly.
+- **Message Compressor OFF:** Given the improved communication time in the last round and without clear evidence of a bottleneck, deactivating the Message Compressor to avoid unnecessary computational overhead.
+- **Heterogeneous Data Handler ON:** Activate HDH to address the non-IID client data distribution, aiming to improve Val F1 by enhancing generalization on the non-IID subset, despite the added local computation overhead, which may be justified by the potential increase in model accuracy.
+
+CS=ON; MC=OFF; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+Client Selector remains ON with selection_value=3 to maintain high-CPU clients active, reducing training and communication time. Message Compressor is turned OFF as communication time has improved. Heterogeneous Data Handler is activated to address non-IID data issues and improve Val F1.
+

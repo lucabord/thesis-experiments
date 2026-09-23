@@ -1,0 +1,15 @@
+Round: 2
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate the Client Selector with selection_value=4 to exclude clients with CPU=3, reducing the straggler effect and improving Total Round Time and Training Time. This maintains at least two active clients and avoids system crashes.
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+The recent increase in communication time suggests a potential bottleneck, making it a good candidate for Message Compressor activation. The slight overhead is outweighed by the expected reduction in communication time for large models, as evidenced by the metrics showing an increase in both training and communication time.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Non-IID clients (3) represent a significant portion of the dataset (60%), and their Val F1 increase from 0.64 in previous rounds to 0.74 suggests non-IIDness is a concern. Activate HDH to mitigate non-IID effects, leveraging data augmentation or distillation to improve global model accuracy. The selection_value=4 ensures at least three high-CPU clients remain active, maintaining system stability. This change is expected to improve F1 without significantly increasing local training overhead.
+CS=ON; MC=OFF; HDH=ON
+
