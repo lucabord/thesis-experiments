@@ -1,0 +1,20 @@
+Round: 5
+Policy: distillation
+
+[Rationale CS] | role=CS
+Keeping client_selector=ON with selection_value=3 ensures we only include clients with 5-CPU, reducing straggler effects and improving both Total Round Time and Training Time. The selection_value=3 is the smallest safe value that excludes lower-CPU clients while keeping at least two active (three clients with 5-CPU remain), which helps optimize the system performance metrics without negatively impacting Val F1 by much.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+"client_selector": "ON",
+"message_compressor": "OFF",
+"heterogeneous_data_handler": "ON",
+"confidence": 0.6,
+"rationale": "The Message Compressor (MC) has been active in the previous round but appears to be adding more overhead in this round, as evidenced by the increased Training Time and Communication Time. With the dataset (AGNEWS) and model (MLP) size, the compression benefits do not outweigh the overhead. Disabling MC in this round may help reduce computational overhead without significantly impacting Val F1, allowing the system to focus on other optimizations CS=<ON>; MC=<OFF>; HDH=<ON>."
+
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+Re-enable Heterogeneous Data Handler to address potential class imbalances and improve model performance on non-IID clients, given the observed decrease in Val F1 despite other optimizations. This decision aligns with the system's current non-IID client distribution and aims to balance model generalization without introducing excessive computational overhead.
+CS=ON; MC=ON; HDH=ON
+

@@ -1,0 +1,15 @@
+Round: 5
+Policy: distillation
+
+[Rationale CS] | role=CS
+Selecting clients with CPU >4 will exclude the slower clients (3) while keeping the faster clients (5) active. This configuration is safe as it keeps at least two clients active and improves Total Round Time and Training Time without negatively impacting Val F1. The selection_value of 4 is derived from the observed CPU values and adheres to the guardrails.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Disabling the Message Compressor aims to reduce unnecessary computational overhead, especially since communication time has increased and the model size is not extremely large. This decision is made to maintain performance without the additional costs of compression, while other patterns like the Heterogeneous Data Handler are effectively addressing non-IID data and improving Val F1. CS=<OFF>; MC=<OFF>; HDH=<ON>.
+CS=OFF; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+Turning off Heterogeneous Data Handler temporarily to reduce local computation overhead. Although it may negatively impact Val F1 slightly, the focus is on reducing training and communication time, which are critical for efficient training. The system will reassess HDH's impact in future rounds if Val F1 stagnates or declines.
+CS=ON; MC=ON; HDH=OFF
+

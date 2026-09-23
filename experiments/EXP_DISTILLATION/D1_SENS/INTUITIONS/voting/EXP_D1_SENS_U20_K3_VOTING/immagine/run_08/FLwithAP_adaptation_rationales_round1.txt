@@ -1,0 +1,17 @@
+Round: 1
+Policy: distillation
+
+[Rationale A1] | agent=1
+To optimize the system's evaluation metrics, we need to address both the high training and communication times while ensuring at least two clients remain active. Activating the Client Selector with a threshold of 4 seems prudent to exclude lower-CPU clients, reducing the straggler effect. The Message Compressor may offer benefits for communication, but given the current data, it's not clear if it's necessary. The Heterogeneous Data Handler could help with non-IID data, but its resource overhead makes it a candidate for later consideration if needed.
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale A2] | agent=2
+Activate Client Selector with selection_value=3 to include the three high-spec clients (5 CPUs) and exclude the two low-spec clients (3 CPUs), reducing Training Time and Total Round Time. Enable Message Compressor to mitigate high Communication Time due to a larger model size, and activate Heterogeneous Data Handler to address the non-IID data distribution, potentially improving Val F1 while considering the local computation overhead.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale A3] | agent=3
+Activate Client Selector with selection_value=4 to include the highest-CPU clients (5-CPU) and exclude lower-CPU clients (3-CPU), reducing straggler effect and improving training time. Enable Message Compressor to compress communication to reduce its significant contribution to total round time. Heterogeneous Data Handler is enabled to mitigate non-IID data, improving global model accuracy. CS=ON; MC=ON; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector with selection_value=4 to include high-spec clients (CPU=5) and exclude lower-spec clients (CPU=3), reducing Total Round Time and Training Time. Enable Message Compressor to optimize Communication Time for larger models. Activate Heterogeneous Data Handler to mitigate non-IID data effects and improve global model accuracy. CS=ON; MC=ON; HDH=ON.
+

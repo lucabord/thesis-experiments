@@ -1,0 +1,15 @@
+Round: 2
+Policy: distillation
+
+[Rationale CS] | role=CS
+Enabling the Client Selector with a selection_value of 3 will exclude the two clients with 3 CPUs, reducing the total round time and training time by avoiding the straggler effect caused by lower-CPU clients. This configuration ensures at least two clients remain active and improves overall system performance without impacting the Val F1 significantly.
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Disabling the Message Compressor is appropriate as the last round's communication time was acceptable without it. Enabling it might introduce unnecessary overhead given the model size and network conditions, which could outweigh benefits. The current system configuration and recent performance metrics support maintaining the Message Compressor in its OFF state to avoid potential regressions in communication efficiency.
+CS=OFF; MC=OFF; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Activate the Heterogeneous Data Handler to address the non-IID data distribution among clients. The non-IID clients currently have a Val F1 of 0.67, while the IID clients have a Val F1 of 0.87. By enabling HDH, we aim to improve the global model accuracy by mitigating the effects of non-IID data, which could lead to better convergence and more balanced model updates across clients. The trade-off is a slight increase in local computation time, but the potential benefits for global accuracy justify this activation.
+CS=OFF; MC=OFF; HDH=ON
+
