@@ -1,0 +1,14 @@
+Round: 8
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=4 to exclude lower-CPU clients (3) while keeping at least two high-spec clients (5) active. This reduces the risk of the Straggler effect, lowering Total Round Time and Training Time without compromising system diversity or stability. Keeping high-spec clients active is expected to improve global model accuracy (Val F1) and ensure smoother communication.
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+In this scenario, the primary goal is to optimize the Total Round Time and Training Time without introducing additional overhead. Since the model is an MLP, which is not overly large, the Message Compressor's benefits are negligible. The system has already shown improvements in both Total Round Time and Communication Time in the previous round, suggesting that communication is not a significant bottleneck at this time. Moreover, activating the Message Compressor would add computational overhead, potentially increasing Training Time further. Therefore, it is prudent to keep the Message Compressor and Heterogeneous Data Handler off in this round to maintain performance without unnecessary costs. CS=OFF; MC=OFF; HDH=OFF.
+
+[Rationale HDH] | role=HDH
+Enable Heterogeneous Data Handler to mitigate non-IID client data imbalances and improve global model accuracy. This addresses the significant proportion of non-IID clients while maintaining overall system performance. The Client Selector remains active with a threshold of 3, ensuring at least three high-spec clients remain active for efficient training.
+CS=ON; MC=OFF; HDH=ON
+

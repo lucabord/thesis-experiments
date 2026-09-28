@@ -1,0 +1,14 @@
+Round: 3
+Policy: caching
+
+[Rationale CS] | role=CS
+The selection value of 4 ensures that only clients with CPU > 4 are active, which are the three clients with 5 CPUs. This configuration maintains at least two active clients and minimizes the impact of the Straggler effect, improving both Total Round Time and Training Time. The Message Compressor is turned OFF to avoid unnecessary overhead for a smaller model size. The Heterogeneous Data Handler is also turned OFF as the current performance metrics indicate that the exclusion of lower-CPU clients and existing configurations are sufficient to achieve stable performance.
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Disabling the Message Compressor will eliminate the additional computational overhead of compression and decompression, which has become apparent with the increased training and communication times observed in the last round. Despite the model size (CNN 16k) not being extremely large, the ongoing increase in communication time suggests that the benefits of compression are outweighed by the overhead. By deactivating the Message Compressor, we aim to reduce both training and communication times without the extra processing cost.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+The presence of non-IID clients (3 out of 5) indicates a need for HDH to mitigate data heterogeneity and improve global model accuracy. The non-IID clients' Val F1 has improved slightly but remains lower than IID clients, suggesting that further balancing could enhance global performance. The system's previous configuration showed improvement without HDH, but the significant proportion of non-IID clients warrants testing HDH to reassess its impact on global model accuracy without risking excessive overhead; CS=OFF; MC=OFF; HDH=ON.
+

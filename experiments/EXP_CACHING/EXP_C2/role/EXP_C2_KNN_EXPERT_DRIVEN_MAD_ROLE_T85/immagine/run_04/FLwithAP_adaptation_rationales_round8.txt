@@ -1,0 +1,23 @@
+Round: 8
+Policy: caching
+
+[Rationale CS] | role=CS
+Selection_value=3 ensures that only clients with CPU>3 are included, keeping at least two high-spec clients active (3 clients with 5 CPUs) while excluding the two lower-spec clients. This balance helps minimize the Total Round Time and Training Time without negatively impacting the global model F1 score.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale MC] | role=MC
+The message_compressor remains OFF to avoid unnecessary overhead and because communication time is not a clear bottleneck. The current model size and system performance metrics do not justify activating it. The client_selector is set to ON with a selection_value of 4, which safely excludes lower-spec clients while keeping at least two active. This maintains system stability and improves Total Round Time and Training Time; HDH is kept active as previous data distribution metrics indicate it may still provide benefits.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+To optimize the system evaluation metrics, we need to adjust the `client_selector` to include more clients while ensuring the system remains stable and efficient. By setting `selection_value` to 3, we include all high-spec clients (CPU=5) and exclude lower-spec clients (CPU=3). This maintains a diverse client pool and may enhance data balancing, particularly beneficial for non-IID clients.
+
+The `heterogeneous_data_handler` remains ON to address data heterogeneity among non-IID clients, aiming to improve model generalization.
+{
+  "client_selector": "ON",
+  "message_compressor": "OFF",
+  "heterogeneous_data_handler": "ON",
+  "selection_value": 3,
+  "rationale": "CS=ON with selection_value=3 to include all high-spec clients (CPU=5) and exclude lower-spec clients (CPU=3), preserving diversity while mitigating the straggler effect
+CS=OFF; MC=OFF; HDH=OFF
+

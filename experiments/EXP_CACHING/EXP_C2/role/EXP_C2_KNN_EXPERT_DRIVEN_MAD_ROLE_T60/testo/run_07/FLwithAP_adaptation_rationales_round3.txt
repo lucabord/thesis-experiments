@@ -1,0 +1,14 @@
+Round: 3
+Policy: caching
+
+[Rationale CS] | role=CS
+"client_selector":"ON","message_compressor":"ON","heterogeneous_data_handler":"ON","selection_value":4,"rationale":"Increase client_selector threshold to 4 to exclude lower-CPU clients (3) while keeping three active clients, improving Total Round Time, and Training Time as seen in the delta metrics CS=ON;MC=ON;HDH=ON."
+
+[Rationale MC] | role=MC
+The Message Compressor has been turned OFF to reduce client-level computational overhead, as the model size may not significantly benefit from compression. This decision preserves the previous configuration's effectiveness in reducing round and training times while keeping at least two active clients.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+The Heterogeneous Data Handler (HDH) is necessary to mitigate the non-IID effects among clients 1, 2, and 4, especially since their data distribution remains non-IID and Val F1 dropped slightly. Enabling HDH will help balance class distributions and improve global model accuracy, justifying the local computation overhead. CS is ON with selection_value=3 to ensure at least two clients (with 5 CPUs) remain active, preventing the system from crashing. MC remains ON to maintain compression benefits.
+CS=ON; MC=ON; HDH=ON
+

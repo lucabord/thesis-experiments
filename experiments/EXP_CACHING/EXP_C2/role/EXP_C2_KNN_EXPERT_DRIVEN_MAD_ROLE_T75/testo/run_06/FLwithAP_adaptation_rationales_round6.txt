@@ -1,0 +1,14 @@
+Round: 6
+Policy: caching
+
+[Rationale CS] | role=CS
+The Client Selector must be ON to ensure at least two clients (with CPU=5) remain active while excluding clients with lower CPUs (3). This prevents the system from crashing and reduces both Total Round Time and Training Time; it preserves at least two active clients without excluding too many clients. The selection_value=4 ensures only clients with CPU>4 are included, which are the three clients with CPU=5, while the two clients with CPU=3 are excluded. This maintains system stability and improves performance metrics without negatively impacting model diversity. The selection_value=4 is derived from the observed CPU values and is the smallest safe threshold that excludes at least one lower-CPU client while keeping at least two clients with higher CPUs. This approach ensures that the round time and training time remain optimal CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Enable Message Compressor to reduce high communication times, especially with peak values exceeding 55 seconds. This addresses communication time as a clear bottleneck without significant overhead given the model size.
+CS=ON; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Given the presence of non-IID clients (1, 2, and 4), enabling the Heterogeneous Data Handler (HDH) will help mitigate the non-IID data distribution. This can potentially improve the global model accuracy by addressing the class imbalances observed in the non-IID subset, thereby contributing to a higher overall Val F1 score. The decision aligns with the system's requirement to handle non-IID data effectively, and since the client_selector was previously ON with selection_value 4, maintaining the same selection criteria ensures consistency in client participation.
+CS=ON; MC=OFF; HDH=ON
+

@@ -1,0 +1,15 @@
+Round: 8
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=4 to exclude two lower-CPU clients (3) while keeping three 5-CPU clients active. This reduces potential straggler effects, improving Total Round Time and Training Time without excluding too many clients to maintain model diversity. The Message Compressor and Heterogeneous Data Handler remain active as they are beneficial for communication and non-IID data handling respectively. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+"message_compressor": "ON",
+"rationale": "The model is likely medium-sized, so compression can help reduce communication time. Although communication time increased slightly, the benefits of compression for larger models outweigh the minor overhead, and it's better to keep it active to monitor and maintain performance."
+CS=OFF; MC=OFF; HDH=OFF
+
+[Rationale HDH] | role=HDH
+The system has a mix of IID and non-IID clients. The Heterogeneous Data Handler (HDH) is necessary to mitigate data heterogeneity among non-IID clients and improve global model accuracy. Since non-IID clients are present, enabling HDH helps in balancing class distributions, which is crucial for maintaining good model performance. The selection_value is set to 3, which excludes clients with lower CPU resources (3) while keeping at least two high-spec clients active, ensuring the system remains efficient and avoids the Straggler effect.
+CS=ON; MC=ON; HDH=ON
+

@@ -1,0 +1,18 @@
+Round: 1
+Policy: caching
+
+[Rationale CS] | role=CS
+Set client_selector=ON with selection_value=3 to drop only the Low-Spec clients (CPU=3) while keeping the three 5-CPU clients active; this preserves at least two active clients and reduces Total Round Time without killing the round.
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Enable MC to reduce communication time for the larger model, as observed from the communication time metrics which are relatively high compared to previous rounds. The trade-off is acceptable given the large model size, and there are no conflicting patterns to consider in this rationale.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+"client_selector": "OFF",  
+"message_compressor": "OFF",  
+"heterogeneous_data_handler": "ON",  
+"rationale": "Activate HDH to mitigate non-IID data effects. non-IID clients (1,2,4) may suffer from poor data distribution, which can harm global model accuracy. HDH can employ techniques like augmentation or distillation to improve data heterogeneity, potentially increasing Val F1 from 0.3079. While this introduces local computation overhead, addressing the non-IID issue is crucial for model convergence and generalization. It is the first round with non-IID data, so testing HDH is appropriate; subsequent rounds can assess its impact if needed."  
+CS=OFF; MC=OFF; HDH=ON
+

@@ -1,0 +1,14 @@
+Round: 8
+Policy: caching
+
+[Rationale CS] | role=CS
+Set client_selector=ON and selection_value=3 to drop only the Low-Spec clients (CPU=3) while keeping the three 5-CPU clients active; this preserves at least two active clients and reduces Total Round Time without killing the round.
+CS=ON; MC=ON; HDH=OFF
+
+[Rationale MC] | role=MC
+Client Selector remains ON with selection_value=4 to include only high-spec clients, optimizing both Total Round Time and Training Time. Message Compressor is turned OFF to avoid unnecessary overhead as communication time is manageable with current model sizes. Heterogeneous Data Handler remains OFF to avoid additional computation costs, as non-IID clients' performance does not yet necessitate balancing.
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Enable HDH to mitigate non-IID client data distribution and improve global model accuracy. The system has 3 non-IID clients which likely cause class imbalance, impacting Val F1. HDH will help balance the data distribution across clients, potentially increasing the global model's performance. The selection_value=3 ensures that only clients with CPU=3 are excluded, maintaining at least two active clients. This decision aligns with the guardrails and focuses on improving Val F1 without increasing the computational overhead excessively. CS=ON; MC=ON; HDH=ON
+

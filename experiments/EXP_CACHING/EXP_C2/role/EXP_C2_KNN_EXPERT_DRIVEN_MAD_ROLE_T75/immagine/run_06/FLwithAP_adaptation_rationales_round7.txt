@@ -1,0 +1,14 @@
+Round: 7
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=4 to drop lower-CPU clients (3) while keeping the 5-CPU clients active, thereby reducing Total Round Time and Training Time without affecting model diversity as F1 remains stable. Turn off Message Compressor and Heterogeneous Data Handler to minimize unnecessary overhead, as they don't provide significant benefits in this configuration.
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Given the current system configuration and performance metrics, the Message Compressor is not a clear bottleneck. With a moderate model size, the overhead of enabling Message Compressor would likely outweigh the benefits. The Client Selector remains active with a safe selection_value of 3, ensuring at least two high-spec clients are active. The Heterogeneous Data Handler continues to mitigate non-IID data effects, supporting stable model performance. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale HDH] | role=HDH
+The current system has three non-IID clients, which can lead to a poor global model accuracy. Reactivating the Heterogeneous Data Handler (HDH) will help mitigate the non-IID effects by generating synthetic data, potentially improving the Val F1 score in the next round. This decision is made considering the significant portion of non-IID clients and the potential benefits to global model accuracy, outweighing the additional local computation overhead.
+CS=ON; MC=ON; HDH=ON
+

@@ -1,0 +1,15 @@
+Round: 4
+Policy: caching
+
+[Rationale CS] | role=CS
+The lower-CPU clients (CPU=3) are causing delays contributing to increased Training Time and Communication Time. Activating Client Selector with selection_value=4 excludes these lower-CPU clients while keeping at least two active 5-CPU clients, improving round efficiency and reducing the straggler effect without excluding too many clients.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale MC] | role=MC
+Enable Message Compressor to reduce communication time, which has shown an increase in recent rounds. The model size (CNN 16k) makes it beneficial to apply compression to optimize the trade-off between communication time and computational overhead.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Re-activating Heterogeneous Data Handler (HDH) is necessary to address the non-IID data distribution among clients 1, 2, and 4. Since their data contributes significantly to the global model's performance, improvements in their local model accuracy are expected. This can help stabilize and potentially increase the global Val F1 score, which has slightly decreased in the last round. HDH will be applied to these non-IID clients to balance their class distributions and improve overall model convergence.
+CS=ON; MC=OFF; HDH=ON
+

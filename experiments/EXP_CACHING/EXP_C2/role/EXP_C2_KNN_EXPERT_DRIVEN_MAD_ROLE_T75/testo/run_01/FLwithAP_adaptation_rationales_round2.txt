@@ -1,0 +1,20 @@
+Round: 2
+Policy: caching
+
+[Rationale CS] | role=CS
+Turning on Client Selector with selection_value=3 to exclude clients with 3 CPUs, mitigating the straggler effect. This should reduce Total Round Time and Training Time while keeping at least two clients active.
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Enable Client Selector with selection_value=4 to exclude low-spec clients (CPU=3) while keeping three high-spec clients (CPU=5) active. This reduces the straggler effect, lowering both Training Time and Total Round Time without excluding too many clients.
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale HDH] | role=HDH
+{
+  "client_selector": "OFF",
+  "message_compressor": "OFF",
+  "heterogeneous_data_handler": "ON",
+  "selection_value": null,
+  "rationale": "Activate Heterogeneous Data Handler to address class imbalance on the non-IID clients, which can improve global model accuracy. The non-IID clients (3 out of 5) contribute to dataset heterogeneity, and their augmented data could balance class distributions, potentially increasing Val F1. This move is motivated by the observed class imbalance and the presence of non-IID clients, despite the potential computational overhead."
+  CS=OFF; MC=OFF; HDH=ON
+

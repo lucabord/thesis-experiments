@@ -1,0 +1,14 @@
+Round: 6
+Policy: caching
+
+[Rationale CS] | role=CS
+The current client_selector selection_value of 3 effectively excludes the lower-CPU clients (3) while keeping the higher-CPU clients (5) active. This configuration reduces the likelihood of the straggler effect, which contributed to the increased training time observed in the previous round. By maintaining this selection value, we aim to stabilize training times and overall round performance, thereby optimizing our ability to maximize global model accuracy and minimize computational overhead.
+CS=ON; MC=ON; HDH=OFF
+
+[Rationale MC] | role=MC
+With non-IID clients present and considering the observed performance metrics, it is crucial to prioritize reducing the communication time and preventing potential data heterogeneity impacts. After careful analysis, enabling the Client Selector with a threshold of 3 ensures that only clients with sufficient CPU resources are active, thereby optimizing both Total Round Time and Training Time without introducing unnecessary overhead. The selection_value of 3 is chosen to exclude clients with lower CPU resources while maintaining at least two active clients.
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale HDH] | role=HDH
+"client_selector":"OFF","message_compressor":"ON","heterogeneous_data_handler":"ON","rationale":"Enable HDH to mitigate non-IID data heterogeneity, improving global model accuracy; no significant impact on round time metrics observed previously. HDH is particularly beneficial given the substantial non-IID client presence (3 out of 5 clients). CS remains OFF as previous configuration was stable, and there are no clear signs of beneficial client selection needed at this stage. MC remains active to manage communication time effectively for the model size and network conditions observed." CS=OFF; MC=ON; HDH=ON
+

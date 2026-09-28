@@ -1,0 +1,16 @@
+Round: 3
+Policy: caching
+
+[Rationale A1] | agent=1
+Adjusting the client_selector threshold to 2 allows more clients to participate while still excluding lower-CPU clients to mitigate the Straggler effect. Turning off message_compressor and heterogeneous_data_handler reduces communication overhead and local computation, potentially improving model performance without significant drawbacks.
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale A2] | agent=2
+Activate Client Selector with selection_value=4 to exclude lower-CPU clients (3) while keeping the higher-CPU clients (5) active. This reduces the Straggler effect, improving Total Round Time and Training Time. The slight decrease in Val F1 is likely due to the exclusion of lower-performing clients. Keep Message Compressor and Heterogeneous Data Handler OFF to avoid unnecessary overheads, as the system shows marginal improvements from these patterns in the last round. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale A3] | agent=3
+Adjusting the Client Selector to include only clients with CPU >4 (i.e., the three clients with 5 CPUs each) while keeping at least two active clients, as per guardrails. Turning off Message Compressor to reduce overhead and possible adverse effects on communication time. Turning off Heterogeneous Data Handler to assess if it's contributing to the drop in Val F1 or if the model needs to generalize better without augmentation. CS=ON;MC=OFF;HDH=OFF.
+
+[Coordinator Rationale] | role=Coordinator
+Set client_selector=ON with selection_value=3 to include clients with CPU>3 (5,5,5) while excluding those with CPU=3 (3,3). This maintains at least two active clients and may help improve Val F1 by including higher-CPU clients. Disable message_compressor to avoid overhead and potential increased communication time. Enable heterogeneous_data_handler to address non-IID data issues and improve global model accuracy. CS=ON; MC=OFF; HDH=ON.
+

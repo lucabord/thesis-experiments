@@ -1,0 +1,23 @@
+Round: 3
+Policy: caching
+
+[Rationale A1] | agent=1
+Activate Client Selector with selection_value=4 to exclude lower-CPU clients (3), reducing Total Round Time and Training Time while keeping at least two high-CPU clients active. Enable Message Compressor to mitigate potential communication time issues with the larger model. Keep Heterogeneous Data Handler ON to maintain improved Val F1 across non-IID clients, despite overhead considerations.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale A2] | agent=2
+"client_selector":"ON","selection_value":4,"message_compressor":"ON","heterogeneous_data_handler":"ON"
+
+The rationale is as follows: 
+
+We activate the Client Selector with a selection_value of 4 to include only clients with 5 CPUs, ensuring at least three clients remain active and reducing the risk of the straggler effect. This should lower both Total Round Time and Training Time. We enable the Message Compressor to address the increased Communication Time observed, as it can compress model updates more effectively. The Heterogeneous Data Handler is kept active to maintain the improved Val F1 from the last round, addressing non-IID data distribution effectively without significantly impacting local computation overhead.
+
+CS=ON; MC=ON; HDH=ON
+
+[Rationale A3] | agent=3
+We keep the Client Selector OFF to allow all clients to participate, which may help reduce Training Time. We enable the Message Compressor to address the increased Communication Time. We keep the Heterogeneous Data Handler OFF since the non-IID clients' F1 has improved sufficiently without it, and we aim to avoid unnecessary overhead.
+CS=OFF; MC=ON; HDH=OFF
+
+[Coordinator Rationale] | role=Coordinator
+Client Selector with selection_value=3 excludes lower-CPU clients, reducing straggler effect and improving Total Round Time and Training Time. Message Compressor is enabled to mitigate increasing Communication Time. Heterogeneous Data Handler is kept active as it improved Val F1 in the previous round and addresses non-IID data issues.
+

@@ -1,0 +1,15 @@
+Round: 3
+Policy: caching
+
+[Rationale CS] | role=CS
+The current selection_value of 3 includes all 5-CPU clients, but excluding the 3-CPU clients with a threshold of 4 will further reduce the likelihood of the Straggler effect, potentially lowering Training Time and improving Val F1. This adjustment is necessary to maintain at least two active clients while addressing the slight dip in global model accuracy observed in the last round.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale MC] | role=MC
+The rationale for turning on the Message Compressor is that the model is large, and the communication time is a clear bottleneck, as evidenced by the high mean and max communication times in the last round (37.657 and 76.83 seconds respectively). Enabling compression should reduce this time without outweighing the benefits, given the model's size. The selection value of 0 ensures the smallest safe threshold, allowing all clients to remain active, as required by the guardrails.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+"client_selector":"ON","selection_value":3,"message_compressor":"OFF","heterogeneous_data_handler":"ON","rationale":"Non-IID clients persist and Val F1 is slightly lower, necessitating HDH reactivation to mitigate data heterogeneity and boost global model accuracy."
+CS=OFF; MC=OFF; HDH=OFF
+

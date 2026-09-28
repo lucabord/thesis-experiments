@@ -1,0 +1,20 @@
+Round: 5
+Policy: caching
+
+[Rationale CS] | role=CS
+Deactivate client_selector=ON with selection_value=3 to exclude only the Low-Spec clients (CPU=3) while keeping the three 5-CPU clients active; this preserves at least two active clients and reduces Total Round Time without killing the round. This threshold is safe as it ensures at least two clients remain active with CPU > 3 and one client <= 3. By choosing the smallest safe threshold, we maintain system stability while improving round performance.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale MC] | role=MC
+"client_selector": "ON",
+"message_compressor": "ON",
+"heterogeneous_data_handler": "ON",
+"selection_value": 4,
+"rationale": "Enable Message Compressor to reduce high communication time observed in the last round (average 14.6 seconds communication time), which contributes significantly to the Total Round Time (63.92 s). This optimization targets the high variance in communication time across clients, with one client experiencing a prolonged 45 seconds. The trade-off is manageable as the model size is moderate, and the computational overhead is justified given the communication improvements. Additionally, the system has maintained strong F1 performance (0.7345), suggesting that compression will not negatively impact model accuracy. The Client Selector remains active to maintain efficiency by keeping high-CPU clients, and HDH is active to address non-IID data issues."
+
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Non-IID clients are a significant portion of the dataset and require handling to improve global model accuracy. Re-activating HDH addresses recent data changes, ensuring consistent model performance. The selection value ensures at least two clients remain active, maintaining system stability.
+CS=ON; MC=OFF; HDH=ON
+

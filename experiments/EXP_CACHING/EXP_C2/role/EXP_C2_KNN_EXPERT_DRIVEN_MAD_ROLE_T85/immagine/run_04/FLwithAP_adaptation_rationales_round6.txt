@@ -1,0 +1,15 @@
+Round: 6
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=3 to exclude lower-CPU clients (CPU=3) while keeping three high-CPU clients active. This should reduce straggler effect, Total Round Time, and Training Time without deactivating essential patterns.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Given the slight increase in Communication Time observed in the last round, disabling the Message Compressor could help reduce the overhead of compression, potentially improving Training Time and allowing the system to better manage the trade-off between Training and Communication metrics without the added computational cost of compression. This decision aligns with the guardrails, as there is no strong evidence of Communication Time being a clear bottleneck in this specific configuration.
+CS=OFF; MC=OFF; HDH=OFF
+
+[Rationale HDH] | role=HDH
+The Heterogeneous Data Handler is necessary to address the non-IID data distribution among clients. It improves global model accuracy by balancing class distributions, which is crucial given that three out of five clients have non-IID data. Turning it off could lead to a decline in Val F1, particularly among non-IID clients, despite the slight increase in local computation overhead. Keeping it active supports consistent improvements in model performance.
+CS=OFF; MC=ON; HDH=ON
+
