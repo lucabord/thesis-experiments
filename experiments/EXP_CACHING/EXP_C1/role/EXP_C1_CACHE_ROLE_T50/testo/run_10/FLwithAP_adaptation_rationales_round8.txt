@@ -1,0 +1,18 @@
+Round: 8
+Policy: caching
+
+[Rationale CS] | role=CS
+Keep the client_selector active with a selection_value=3 to exclude low-spec clients (CPU=3) while retaining three active clients. This reduces straggler effects and improves Total Round Time without negatively impacting global model accuracy, as Val F1 is already optimal. The selection_value is chosen as the smallest safe threshold that excludes two clients while maintaining system stability and performance CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+"message_compressor":"ON",
+"rationale":"The communication time has increased significantly in the last round (delta +4.357s), suggesting a bottleneck in data exchange. Enabling the Message Compressor can help reduce this time, especially if the model updates are large or network bandwidth is constrained. This change should be monitored to ensure it doesn't introduce unnecessary computational overhead." CS=ON; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+"client_selector":"ON",
+"message_compressor":"OFF",
+"heterogeneous_data_handler":"ON",
+"selection_value":4,
+"rationale":"The system has a mix of non-IID and IID clients, with non-IID clients (clients 1, 2, 4) potentially contributing to performance variability. HDH is enabled to address class imbalances and improve generalization, especially for non-IID clients, while keeping at least two high-CPU clients active to maintain performance."
+CS=OFF; MC=OFF; HDH=OFF
+

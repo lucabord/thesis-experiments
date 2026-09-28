@@ -1,0 +1,15 @@
+Round: 8
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=4 to exclude lower-CPU clients (3), which are likely causing the straggler effect and contributing to higher Training Time and Total Round Time. This threshold ensures at least two clients (IDs 0,1,2) remain active, preserving diversity and improving overall system performance metrics. The selection_value=4 is safe as it strictly excludes only the lowest-CPU clients without disrupting the system.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+The Message Compressor should remain OFF as there are no clear signs of communication time being a bottleneck. Keeping it OFF avoids unnecessary computational overhead while the focus should remain on optimizing the Heterogeneous Data Handler for non-IID clients and ensuring at least two clients remain active with the client_selector.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has non-IID clients (3 out of 5) with varying data distributions. The Heterogeneous Data Handler (HDH) is reactivated to address potential data heterogeneity among these clients, aiming to improve global model accuracy while managing computational overhead. HDH was previously active, and its impact on F1 score stabilization is favorable for non-IID data. This decision aligns with the guardrails, ensuring at least two clients remain active with CPU > 3, avoiding system crashes.
+CS=ON; MC=ON; HDH=ON
+

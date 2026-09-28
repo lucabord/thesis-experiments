@@ -1,0 +1,15 @@
+Round: 2
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate Client Selector to exclude lower-CPU clients (CPU=3) while keeping three active clients (CPU=5) to mitigate the Straggler effect, improving Training Time without impacting Total Round Time negatively. This decision aligns with the guardrail ensuring at least two clients remain active and preserves model diversity.
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+The system's current Communication Time is already optimized (3.86s average), and enabling the Message Compressor might introduce unnecessary overhead without providing significant benefits, especially for a small model size. There is no clear indication of a Communication Time bottleneck that would be addressed by Message Compression. Therefore, it is better to keep the Message Compressor OFF in this round to avoid potential overhead impact on Training Time and other metrics.
+CS=OFF; MC=OFF; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Since the client_selector was OFF in the previous round, enabling it with selection_value=4 will include the three clients with 5 CPUs and exclude the two with 3 CPUs, which is safe and necessary to reduce training and communication times. Additionally, enabling the heterogeneous_data_handler will help address the non-IID data among clients to further improve the global model accuracy.
+CS=ON; MC=OFF; HDH=ON
+

@@ -1,0 +1,15 @@
+Round: 4
+Policy: caching
+
+[Rationale CS] | role=CS
+To ensure at least two clients remain active while excluding clients with lower CPU resources, we activate the Client Selector with a selection_value=4. This strategy reduces potential straggler effects and improves both Total Round Time and Training Time.
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Given the increased communication time in the last round, there is a need to address it. However, the system hasn't used the Message Compressor recently, and without clear evidence of model size sufficient to justify the overhead, it is prudent to keep it OFF to avoid unnecessary computational costs while monitoring the impact of other patterns.
+CS=OFF; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+The Heterogeneous Data Handler (HDH) is necessary to address the non-IID data issues, as evidenced by the improved Val F1 score from 0.719 to 0.7471 in the last round. Enabling HDH helps balance the class distribution among non-IID clients, which directly enhances the global model's predictive performance. While there is an increase in training time, the significant improvement in Val F1 justifies the computational overhead. The Client Selector remains active with a selection_value of 4 to ensure efficient training by excluding slower clients, maintaining a balance between performance and computational efficiency.
+CS=ON; MC=OFF; HDH=ON
+

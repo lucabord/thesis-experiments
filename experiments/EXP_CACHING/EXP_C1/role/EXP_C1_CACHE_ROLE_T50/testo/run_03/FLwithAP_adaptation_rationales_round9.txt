@@ -1,0 +1,25 @@
+Round: 9
+Policy: caching
+
+[Rationale CS] | role=CS
+To optimize the system evaluation metrics, we should evaluate the Client Selector and decide whether to enable or disable it based on the current system configuration and evaluation metrics.
+
+### Decision
+The Client Selector (CS) is enabled with a selection value of 3. This decision is based on the following rationale:
+
+"Enable the Client Selector with a selection value of 3 to reduce the impact of slower clients with 3 CPUs. By selecting clients with higher CPU resources, we can minimize the Total Round Time and Training Time, while maintaining model diversity by excluding clients with lower CPU resources. This approach aligns with the performance improvements observed in Total Round Time, despite the marginal increase in Training Time per client."
+
+CS=<ON>; MC=<OFF>; HDH=<ON>
+CS=OFF; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+The Message Compressor is currently not needed as the communication time is within acceptable limits for the current model size. Enabling it would introduce unnecessary overhead without clear benefits.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+**Rationale:**
+The Heterogeneous Data Handler (HDH) is necessary to address the non-IID data distribution, as there are three non-IID clients out of five. Enabling HDH can mitigate data heterogeneity by applying data augmentation, which is expected to improve global model accuracy and promote faster convergence. The selection_value of 4 is chosen to exclude clients with lower CPU resources (3) while keeping at least two clients active, ensuring a balance between optimization and system stability. This decision aligns with the system's need to improve Val F1 without introducing significant overhead.
+
+**Signature:**
+CS=ON; MC=OFF; HDH=ON.
+

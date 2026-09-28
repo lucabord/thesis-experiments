@@ -1,0 +1,14 @@
+Round: 1
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=4 to exclude lower-CPU clients (3) while keeping three high-spec clients (5) active. This reduces the straggler effect, improves Total Round Time, and lowers Training Time variance without impacting global model accuracy.
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+"client_selector":"OFF", "message_compressor":"ON", "heterogeneous_data_handler":"OFF", "selection_value":null, "rationale":"Enable the Message Compressor to reduce communication time for large models, which is especially beneficial given the high communication time observed in the last round. The selection value for the Client Selector is kept OFF to avoid excluding any clients, ensuring at least two clients remain active while testing the effect of message compression on communication efficiency."CS=OFF; MC=ON; HDH=OFF.
+
+[Rationale HDH] | role=HDH
+Activate Heterogeneous Data Handler to address the non-IID data distribution among clients. This should improve the global model accuracy (Val F1) by mitigating class imbalances. The presence of three non-IID clients with suboptimal Val F1 suggests that balancing their data would be beneficial, and this can be achieved by enabling HDH without significantly impacting the overall training efficiency given the model size (CNN 16k).
+CS=OFF; MC=OFF; HDH=ON
+

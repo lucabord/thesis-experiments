@@ -1,0 +1,15 @@
+Round: 9
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=4 to exclude clients with CPU=3 while keeping three active clients. This balances reducing Total Round Time and Training Time without significantly impacting Val F1, which slightly decreased in the last round. The selection ensures at least two active clients and improves communication efficiency by focusing on higher-spec clients.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+In this round, we observe that enabling the Message Compressor (MC) has led to an increase in communication time and a slight drop in Val F1. Given the model size is not extremely large, the overhead of compression outweighs the benefits. To optimize communication time without the negative impact, we will disable the MC. The Client Selector remains active with a selection value of 4 to ensure at least two high-spec clients are included, and the Heterogeneous Data Handler is kept to address any remaining non-IID client issues. The rationale for the Client Selector is based on previous configurations and the need to maintain model diversity and avoid the straggler effect.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+Heterogeneous Data Handler (HDH) is necessary to mitigate the non-IID data distribution among clients. The Val F1 has slightly decreased, indicating that balancing the data distribution among non-IID clients may improve global model accuracy. Enabling HDH will address class imbalances in non-IID subsets, potentially boosting Val F1, especially given the significant proportion of non-IID clients (3 out of 5).
+CS=ON; MC=ON; HDH=ON
+

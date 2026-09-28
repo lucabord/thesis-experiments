@@ -1,0 +1,15 @@
+Round: 1
+Policy: caching
+
+[Rationale CS] | role=CS
+Client_selector=ON and selection_value=3 to exclude only the Low-Spec clients (CPU=3) while keeping the three 5-CPU clients active; this preserves at least two active clients and reduces Total Round Time without killing the round. By including the three clients with higher CPU, the training time and communication time are expected to improve due to reduced straggler effect.
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Enable Message Compressor for large CNN models to reduce communication time, which is a bottleneck with the current high max communication time. This should help improve global model accuracy and reduce round completion time, especially with larger models.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+The current Val F1 of 0.3038 is low, and the system has 3 non-IID clients (1, 2, 4) that can benefit from Heterogeneous Data Handler (HDH) to mitigate data heterogeneity and improve global model accuracy. HDH will address the class imbalance on non-IID data, and since it's only applied to non-IID clients, it's appropriate to enable it while monitoring its impact on training and communication time.
+CS=OFF; MC=OFF; HDH=ON
+

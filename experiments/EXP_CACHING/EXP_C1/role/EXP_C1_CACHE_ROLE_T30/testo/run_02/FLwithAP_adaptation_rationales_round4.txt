@@ -1,0 +1,17 @@
+Round: 4
+Policy: caching
+
+[Rationale CS] | role=CS
+Set client_selector=ON with selection_value=3 to exclude lower-spec clients (CPU=3) while keeping three high-spec clients active, reducing Total Round Time and Training Time without affecting model performance.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale MC] | role=MC
+Enable the Message Compressor to address the increasing Communication Time observed in the last round (57.39s), which could be optimized by compressing model updates to reduce bandwidth usage. This decision is motivated by the need to improve Communication Time without introducing significant overhead, as the system has not previously used the Message Compressor and the impact on Training Time must be carefully monitored.
+CS=ON; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+"client_selector": "OFF",
+"message_compressor": "OFF",
+"heterogeneous_data_handler": "ON",
+"rationale": "Given the presence of non-IID clients, enabling the Heterogeneous Data Handler (HDH) can mitigate data heterogeneity and improve global model accuracy. The previous round saw a slight improvement in Val F1, suggesting that HDH may continue to aid in balancing data distributions among clients. However, the increased training time observed last round should be monitored closely, but the potential benefits for model performance outweigh the current computational overhead. CS and MC remain OFF to maintain minimal configuration, avoiding unnecessary computational overhead from CS and potential communication bottlenecks from MC, respectively. HDH is activated to enhance non-IID client performance without impacting the core system configuration negatively." CS=OFF; MC=OFF; HDH=ON.
+

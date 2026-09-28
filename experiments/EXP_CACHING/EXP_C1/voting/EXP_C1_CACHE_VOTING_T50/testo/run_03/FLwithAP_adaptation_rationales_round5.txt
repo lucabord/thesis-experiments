@@ -1,0 +1,23 @@
+Round: 5
+Policy: caching
+
+[Rationale A1] | agent=1
+Set client_selector=ON and selection_value=4 to drop the two clients with 3 CPUs while keeping the three 5-CPU clients active. This improves Total Round Time and Training Time without risking system crashes. Message Compressor and Heterogeneous Data Handler remain OFF due to lack of clear communication bottlenecks and non-IID data improvement needs.
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale A2] | agent=2
+"client_selector":"OFF","message_compressor":"ON","heterogeneous_data_handler":"ON","rationale":"Including all clients may help improve global model accuracy. Enabling the Message Compressor could reduce communication time, and the Heterogeneous Data Handler will mitigate non-IID data issues for better generalization. CS=<OFF>; MC=<ON>; HDH=<ON>."
+CS=OFF; MC=OFF; HDH=OFF
+
+[Rationale A3] | agent=3
+"client_selector":"ON","selection_value":3,"message_compressor":"ON","heterogeneous_data_handler":"OFF"
+
+The rationale is as follows:  
+To optimize communication time, Message Compressor is enabled for larger models where it provides benefits. Client Selector remains active with a threshold that excludes lower-CPU clients while maintaining at least two active. Heterogeneous Data Handler is kept OFF as non-IID client improvements are modest and local overhead is a concern.
+
+CS=<ON>; MC=<ON>; HDH=<OFF>.
+CS=OFF; MC=OFF; HDH=OFF
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector with selection_value=3 to include all high-spec clients (CPU=5) while excluding lower-spec clients (CPU=3), ensuring at least two active clients and improving Total Round Time and Training Time without negatively impacting Val F1. No need to activate Message Compressor or Heterogeneous Data Handler as the system is performing well and the models are manageable size; these patterns would introduce unnecessary overhead.
+
