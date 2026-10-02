@@ -1,0 +1,15 @@
+Round: 4
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate client_selector with selection_value=4 to exclude lower-CPU clients (3) while retaining 2 high-spec clients (5), thus reducing Training Time and Communication Time without causing system crash. The selection is safe as it excludes exactly two lower-CPU clients while including the two highest-CPU clients. This maintains model diversity and improves performance metrics.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale MC] | role=MC
+Enabling the Message Compressor will reduce communication time, which is a significant bottleneck given the increasing round time and the large model size (MLP). The CPU distribution across clients (5,5,5,3,3) justifies keeping at least two high-spec clients active, and enabling compression will mitigate the growing communication overhead without negatively impacting model performance.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+HDH is kept active to mitigate the non-IID data distribution among clients and improve global model accuracy as observed by the Val F1 increase from 0.7471 to 0.7515 in the last round. The pattern effectively balances data heterogeneity, especially with the current mix of Same Data and New Data across clients, without causing significant overhead that would negatively impact training time or communication time.
+CS=ON; MC=OFF; HDH=ON
+

@@ -1,0 +1,28 @@
+round,policy,tag,turn,agent,role,rationale
+1,caching,[Rationale CS],,,CS,"Activate Client Selector with selection_value=3 to exclude slower clients, thereby reducing Training Time and Total Round Time. This choice keeps three active clients to maintain system stability while potentially improving global model performance. CS=ON; MC=OFF; HDH=OFF."
+1,caching,[Rationale MC],,,MC,"Enable Message Compressor to reduce communication time, which is currently a significant bottleneck (max 71.9s) in the last round. The high communication time suggests compression could help without overwhelming overhead for the model size.
+CS=OFF; MC=ON; HDH=OFF"
+1,caching,[Rationale HDH],,,HDH,"Activate Heterogeneous Data Handler to address class imbalance and non-IID data among 3 non-IID clients, improving global model accuracy and supporting better Val F1 performance; this strategy balances the trade-off between local computation overhead and global model benefits.
+CS=OFF; MC=OFF; HDH=ON"
+2,caching,[Rationale CS],,,CS,"Activate the Client Selector with selection_value=4 to exclude clients with lower CPU resources, reducing Training Time and Communication Time. This maintains at least two active clients while improving overall round performance. Keeping the other patterns OFF allows us to test the impact of Client Selector without additional overhead.
+CS=ON; MC=OFF; HDH=OFF"
+2,caching,[Rationale MC],,,MC,"The system is performing well with improved Val F1, reduced Total Round Time, Training Time, and Communication Time. Given the moderate model size and sufficient client resources, enabling the Message Compressor would introduce unnecessary computational overhead without significant benefits. It is prudent to keep it OFF to maintain current performance.
+CS=OFF; MC=OFF; HDH=OFF"
+2,caching,[Rationale HDH],,,HDH,"Activate the Client Selector with selection_value=3 to exclude clients with lower CPUs (3) while keeping at least two higher-CPU clients active. This reduces the straggler effect, improving Total Round Time and Training Time. The selection_value is chosen based on the observed CPUs [5,5,5,3,3], ensuring at least two clients remain active.
+CS=ON; MC=OFF; HDH=OFF"
+3,caching,[Rationale CS],,,CS,"Activate the Client Selector with selection_value=3 to exclude the lower-CPU clients (3) while retaining the three 5-CPU clients active. This reduces total round time and training time without negatively impacting the global model accuracy, as it keeps the more powerful clients active and ensures at least two clients remain eligible. CS=ON; MC=ON; HDH=ON."
+3,caching,[Rationale MC],,,MC,"After evaluating the system metrics, the client_selector is kept active with a threshold of 3 to maintain performance improvements without excluding too many clients. The message_compressor is turned OFF as the communication time improvements are minimal and not significant enough to warrant the additional overhead. The heterogeneous_data_handler remains active to address non-IID client issues.
+CS=ON; MC=OFF; HDH=ON"
+3,caching,[Rationale HDH],,,HDH,"Non-IID clients (1, 2, 4) have data distribution imbalances, requiring mitigation. HDH is necessary to improve global model accuracy as evidenced by Val F1 increase. Although it adds local computation overhead, it's critical to address non-IIDness effectively. CS threshold set to 2 ensures two high-spec clients remain active without crashing, and MC is already active to help manage communication.
+CS=ON; MC=ON; HDH=ON"
+4,caching,[Rationale CS],,,CS,"Selecting clients with CPU > 4 will include the three clients with CPU=5, ensuring at least two active clients while excluding slower clients to reduce Total Round Time and Training Time; this configuration was used successfully in the previous round, showing stable performance and improved metrics.
+CS=ON; MC=OFF; HDH=OFF"
+4,caching,[Rationale MC],,,MC,"Enable MC to reduce communication time from 36.72s to potentially lower values. With the 5-CPU clients active, MC can compress updates efficiently without overburdening the system.
+CS=ON; MC=ON; HDH=OFF"
+4,caching,[Rationale HDH],,,HDH,"Enable Heterogeneous Data Handler to mitigate the non-IID data effects among the three non-IID clients (1, 2, and 4), improving the global model accuracy and fostering balanced class distribution.
+CS=OFF; MC=OFF; HDH=ON"
+5,caching,[Rationale CS],,,CS,"""client_selector"":""ON"",""selection_value"":3,""message_compressor"":""OFF"",""heterogeneous_data_handler"":""OFF"",""rationale"":""To optimize training time and total round time, set client_selector=ON with selection_value=3, excluding clients with 3 CPUs. This maintains at least two active clients while reducing straggler effect and round duration; CS=ON; MC=OFF; HDH=OFF."""
+5,caching,[Rationale MC],,,MC,"Enabling the Message Compressor can reduce the communication time, which is a clear bottleneck given the increased Training and Communication times. This will help manage the overhead without significantly impacting the overall performance.
+CS=ON; MC=ON; HDH=ON"
+5,caching,[Rationale HDH],,,HDH,"The Heterogeneous Data Handler (HDH) is necessary to address the data heterogeneity among non-IID clients. Since there are three non-IID clients and two IID clients, activating HDH will balance class distributions and potentially improve the global model accuracy. The Client Selector is set to 'ON' with a selection value of 3, which excludes the lower-CPU clients (3 and 3) while keeping the high-CPU clients (5, 5, 5) active. This setup ensures at least two clients remain active and avoids a system crash. The Message Compressor remains 'OFF' as communication time is not a significant bottleneck in the current setup.
+CS=ON; MC=OFF; HDH=ON"
