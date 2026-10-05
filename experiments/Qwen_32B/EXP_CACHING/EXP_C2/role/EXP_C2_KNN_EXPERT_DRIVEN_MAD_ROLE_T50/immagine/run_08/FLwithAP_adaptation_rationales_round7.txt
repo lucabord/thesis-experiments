@@ -1,0 +1,13 @@
+Round: 7
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=3 to exclude two 3-CPU clients (slower) while keeping three 5-CPU clients active. This reduces straggler impact and aligns with previous ON state. CPUs [5,5,5,3,3] ensure at least two clients (5>3) remain, avoiding system crash. Last-round metrics show Val F1 improved (+0.0493) despite increased Total Round Time, suggesting exclusion helps accuracy. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication Time mean increased by 10.28s to 45.46s with max 75.69s, exceeding 30% of Total Round Time (149.46s). Given the CNN 16k model size (not extremely large) and rising communication proportion, enabling MC can reduce communication overhead without excessive compression/decompression costs. The last3_mean CommunicationTime_s shows a +14.13s trend slope, making MC a justified test against persistent communication bottlenecks. CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Three non-IID clients exist with Val F1=0.6577 (delta +0.0493) and JSD=0.2867 (delta -0.0033). HDH must remain ON to address non-IIDness despite marginal F1 gains, as New Data clients persist and non-IID data distribution remains (3/5 clients). Turning OFF HDH risks degrading model generalization across heterogeneous data partitions.
+CS=ON; MC=OFF; HDH=ON
+

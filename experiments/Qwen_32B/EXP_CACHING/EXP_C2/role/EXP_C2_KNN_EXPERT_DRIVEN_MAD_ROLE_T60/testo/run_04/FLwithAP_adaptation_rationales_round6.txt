@@ -1,0 +1,13 @@
+Round: 6
+Policy: caching
+
+[Rationale CS] | role=CS
+CPU values [5,5,5,3,3] suggest excluding two 3-CPU clients to reduce straggler effects. Setting selection_value=3 keeps three 5-CPU clients (>=2 required) while dropping two 3-CPU clients, aligning with performance gains observed in Total Round Time (-72s delta). CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Recent communication time (19.98s) increased (+1.73s delta) despite client selector filtering low-CPU clients. Enable Message Compressor to reduce communication overhead for large model updates (MLP), targeting the 51.96s max communication time observed in prior rounds. Compressing gradients can alleviate bandwidth pressure without overwhelming CPUs since selector retains 3x 5-CPU clients. MC was previously active and remains relevant due to persistent high communication variance (min–max 2.01–46.42s). CS=ON; MC=ON; HDH=ON.
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients (clients 1,2,4) with data persistence including 3 'New Data' clients receiving fresh batches each round. Heterogeneous Data Handler mitigates non-IID effects via augmentation/rew weighting, crucial for handling new data distributions. Previous round (r6) showed +0.0144 F1 gain despite HDH being ON in r5. With JSD=0.2200 (moderate heterogeneity) and 3/5 non-IID clients, maintaining HDH helps stabilize convergence on evolving data distributions. HDH's computational overhead is justified given the 3 active 'New Data' clients requiring mitigation of distribution shifts. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+

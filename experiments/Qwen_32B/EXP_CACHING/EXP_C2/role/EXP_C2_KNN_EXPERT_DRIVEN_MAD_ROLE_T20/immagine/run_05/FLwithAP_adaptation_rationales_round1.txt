@@ -1,0 +1,14 @@
+Round: 1
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate client_selector to exclude low-CPU clients (3) and retain 3 clients with CPU=5. This reduces straggler impact on Training Time (mean=27.278s, min=6.91s, max=60.54s) and improves convergence by focusing on high-performance clients. The selection_value=3 is the smallest safe threshold to exclude two clients (CPU=3) while keeping three clients active (CPU=5). CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Communication Time mean is 38.67s with max 72.08s, indicating a bottleneck. Enabling MC can reduce communication time for larger models (CNN 16k), offsetting potential compression overhead. Last round showed no prior MC usage to test its effect; this round tests its benefit on communication time. MC=ON.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with Val F1=0.3316 (lower than typical baselines for non-IID FashionMNIST). Enabling HDH is critical to address class imbalance via augmentation/reweighting, despite the computational overhead. The JSD=0.3480 confirms meaningful non-IIDness requiring mitigation. Previous patterns were all OFF, so HDH activation tests its impact on improving model generalization.
+CS=OFF; MC=OFF; HDH=ON
+

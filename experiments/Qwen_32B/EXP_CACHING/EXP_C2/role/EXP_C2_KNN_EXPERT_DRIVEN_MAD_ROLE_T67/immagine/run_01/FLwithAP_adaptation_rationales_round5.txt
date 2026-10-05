@@ -1,0 +1,14 @@
+Round: 5
+Policy: caching
+
+[Rationale CS] | role=CS
+CPU values [5,5,5,3,3] allow selecting clients with CPU >4 (three 5-CPU clients) while excluding two 3-CPU clients. This reduces straggler impact without violating the two-client guardrail. The threshold excludes 3-CPU clients (CPU<=4) while retaining 5-CPU majority. Previous round metrics show Total Round Time decreased by 31s despite +6.55s training time delta, suggesting CPU-driven efficiency gains justify exclusion. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication Time mean increased by +2.24s (slope +4.87s/round) despite prior MC usage, suggesting growing communication bottlenecks as rounds progress. Message compression remains necessary to counteract rising communication overhead, especially with non-IID clients (3/5) requiring more data synchronization. Model size (CNN 16k) is moderate, where compression benefits typically outweigh CPU overhead. MC was previously ON with positive impact, so retaining it maintains consistent mitigation of communication delays. CS=ON (selection_value=3) and HDH=ON values preserved from previous AP as they align with system constraints (3 clients above threshold, non-IID data present). CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with batched data arrivals ('New Data'), which may benefit from HDH's class balancing strategies. Even though HDH was previously active, maintaining it ensures consistent mitigation of non-IID effects, especially as Val F1 (0.6022) remains below optimal and JSD (0.2767) reflects ongoing data heterogeneity. Keeping HDH active supports sustained model generalization despite computational overhead.
+CS=ON; MC=ON; HDH=ON
+

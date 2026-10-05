@@ -1,0 +1,13 @@
+Round: 1
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate client_selector with selection_value=3 to exclude clients with CPU=3 (2 clients) and retain the 3 high-CPU clients (5). This reduces straggler impact given training time range of 6.57–36.23s and communication time range of 2.03–52.49s. CPU threshold=3 ensures ≥2 clients (3 clients have CPU>3) while excluding at least one lower-CPU client. Previous round's Val F1 (0.3279) indicates early training phase where performance gains from selection outweigh potential diversity loss. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Communication Time (mean=23.25 s, max=52.49 s) is a significant bottleneck. Enabling Message Compressor reduces communication overhead for model updates, especially beneficial with 3 non-IID clients and mixed CPU capabilities. This addresses high communication variance observed in last round while balancing computational overhead. Last3_mean CommunicationTime_s (35.54 s) confirms need for mitigation. CS=OFF; MC=ON; HDH=OFF.
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with Val F1=0.3279, which is significantly lower than typical performance for AGNEWS. The Heterogeneous Data Handler (HDH) is specifically designed to mitigate non-IID effects through data augmentation and reweighting. Since HDH was OFF in the previous round and non-IID clients are present, activating HDH is critical to address data heterogeneity and improve global model accuracy. This decision aligns with the guardrail requiring HDH testing when non-IID clients are involved and F1 is suboptimal. HDH=ON; MC=OFF; CS=OFF
+CS=OFF; MC=OFF; HDH=ON
+

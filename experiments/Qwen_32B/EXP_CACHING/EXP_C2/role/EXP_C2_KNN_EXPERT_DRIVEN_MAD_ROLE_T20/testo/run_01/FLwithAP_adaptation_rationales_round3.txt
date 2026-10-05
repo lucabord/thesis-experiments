@@ -1,0 +1,14 @@
+Round: 3
+Policy: caching
+
+[Rationale CS] | role=CS
+Val F1 dropped by 0.0162 with current Client Selector ON (selection_value=4). Excluding low-CPU clients (3s) reduced diversity and harmed model accuracy. Disabling CS reintroduces all 5 clients, including the 3 non-IID clients, to improve Val F1 despite potential training time trade-offs. At least two clients (all 5 active) meet CPU > any threshold, satisfying the guardrail.
+CS=OFF; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Communication time increased by +2.683s (mean 16.28s, max 44.43s) in the last round. For small models like MLP, the computational overhead of compression/decompression likely outweighs benefits. Turning Message Compressor OFF reduces local computation costs without strong evidence that communication time is a bottleneck. MC was previously ON but its recent impact is ambiguous; periodic testing is justified. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale HDH] | role=HDH
+Activate HDH to address non-IID data from 3 clients and rising JSD (now 0.20), which harms Val F1 stability. HDH mitigates class imbalance via augmentation/distillation, essential for maintaining F1 gains in non-IID settings. Data persistence with 'New Data' (3 clients) suggests ongoing data heterogeneity requiring periodic HDH re-engagement. Previous HDH use aligns with non-IID context, and F1 decline (0.712→0.728→0.712) indicates need for renewed mitigation. CS=ON with selection_value=3 retains 3 high-CPU clients (CPUs 5,5,5) while excluding 2 low-CPU clients (3,3); MC=ON follows prior configuration.
+CS=ON; MC=ON; HDH=ON
+

@@ -1,0 +1,14 @@
+Round: 4
+Policy: caching
+
+[Rationale CS] | role=CS
+Current client CPUs [5,5,5,3,3] show heterogeneous capabilities. Setting selection_value=3 excludes the 2 low-CPU clients (CPU=3) while keeping 3 high-CPU clients (CPU=5) active, satisfying the minimum 2-client guardrail. This maintains throughput benefits from reducing the Straggler effect while preserving sufficient model diversity. Training time reduction and stable F1 improvement justify maintaining CS at this threshold. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time shows a rising trend (slope=+4.795s/round) and last-round mean of 30.967s, indicating it is becoming a bottleneck. Enable Message Compressor to reduce data size and mitigate this trend, even with slight computational overhead. This aligns with Example 3's rationale for addressing growing communication costs. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+The Heterogeneous Data Handler is activated to mitigate non-IID data effects (3 non-IID clients) and address the elevated JSD (0.2833). With data persistence set to 'New Data' for three clients, HDH helps balance class distributions during dynamic data arrivals, which aligns with the observed stagnating Val F1 (0.5278) and the need for improved generalization. HDH is kept active despite modest F1 gains due to the persistent non-IID conditions. CS=<ON>; MC=<OFF>; HDH=<ON>
+CS=ON; MC=OFF; HDH=ON
+

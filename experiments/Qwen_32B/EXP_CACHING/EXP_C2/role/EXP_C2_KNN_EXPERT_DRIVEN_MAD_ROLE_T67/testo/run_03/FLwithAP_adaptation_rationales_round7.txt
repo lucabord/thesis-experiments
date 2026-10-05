@@ -1,0 +1,14 @@
+Round: 7
+Policy: caching
+
+[Rationale CS] | role=CS
+The low-spec clients (CPU=3) exhibit longer training times (mean=46.833s, range 42.080–56.050s) compared to high-spec clients (CPU=5). Excluding them via CS with selection_value=3 (the smallest safe threshold) removes exactly the two 3-CPU clients while keeping all three 5-CPU clients active. This preserves two active clients, reduces training time by eliminating stragglers, and aligns with historical trends showing CS improves Total Round Time (-59.030s delta this round) and Training Time. CS was previously ON, so this decision maintains consistency. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Current communication time mean is 22.487s with a max of 51.860s (wide variation across clients). Enabling Message Compressor would reduce communication overhead without significant model size indications to the contrary. Communication time remains a bottleneck relative to training time (mean 46.833s), and compression benefits outweigh computational overhead in this regime. MC was OFF in prior rounds and is now activated to test impact on high-variance communication times.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with 'New Data' persistence, and Val F1 is improving (+0.0069) despite non-IID challenges. HDH mitigates non-IIDness through augmentation/distillation, which is critical to maintain accuracy as new non-IID data arrives in later rounds. Keeping HDH active aligns with the presence of non-IID clients and supports continued F1 improvement while balancing computational overhead.
+CS=ON; MC=OFF; HDH=ON
+

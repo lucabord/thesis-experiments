@@ -1,0 +1,13 @@
+Round: 5
+Policy: caching
+
+[Rationale CS] | role=CS
+Client Selector is kept active with selection_value=3 to exclude the two low-CPU clients (CPU=3), retaining three high-CPU clients (CPU=5). This mitigates the straggler effect, contributing to a -49.670s reduction in Total Round Time and aligning with historical trends of improved F1 with active Client Selector. The threshold ensures at least two clients (three in this case) remain active, adhering to guardrails. CS=ON; MC=OFF; HDH=ON
+
+[Rationale MC] | role=MC
+The message_compressor is kept OFF as communication time increases but remains a small fraction of total round time (19.8% in last round). For small model sizes like CNN 16k, compression overhead likely outweighs benefits. Current trend shows communication time growing by 4.85s per round but total round time is declining, suggesting compression isn't needed yet. Last-round communication time mean (38.2s) and delta (+1.86s) aren't yet critical for activation. MC=OFF.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system contains 3 non-IID clients with persistent data heterogeneity (JSD=0.2767) and 'New Data' for 3 clients. Heterogeneous Data Handler must remain ON to address non-IID effects and sustain the Val F1 improvement trend (0.6036, +0.0050 delta). Turning it off would risk model accuracy degradation as non-IID data remains unmitigated. CS=ON, MC=OFF per previous configuration. HDH is kept active. CS=ON; MC=OFF; HDH=ON
+

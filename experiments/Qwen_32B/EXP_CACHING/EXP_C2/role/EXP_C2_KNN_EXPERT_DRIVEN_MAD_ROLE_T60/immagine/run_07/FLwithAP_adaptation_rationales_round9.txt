@@ -1,0 +1,15 @@
+Round: 9
+Policy: caching
+
+[Rationale CS] | role=CS
+The current configuration retains three high-CPU clients (5,5,5) when client_selector is ON with selection_value=3, which excludes two low-CPU clients (3,3) while preserving at least two active clients. Excluding lower-CPU clients mitigates the Straggler effect, contributing to the observed 39.860s reduction in Total Round Time compared to previous rounds. The Val F1 remains above prior rounds (0.6491, +0.0345 delta), confirming this strategy's benefit despite increased Training Time mean (3.527s delta).
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Communication Time mean (35.55 s) has a rising trend (+2.92/slope) and max reaches 82.15 s, indicating compression benefits outweigh computational overhead for CNN 16k. Enabling MC reduces large model communication overhead without risking excessive training time degradation. Keep MC active as communication remains a bottleneck despite recent minor increases.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+System has 3 non-IID clients (IDs 1,2,4) and Val F1=0.6491 remains below baseline potential for FashionMNIST. With increasing JSD (0.2933) and batched New Data arrivals (3 clients), HDH is critical to mitigate class imbalance via distillation/augmentation. Previous HDH usage (last 3 rounds) showed Val F1 improved by +3.45% despite local computation overhead. System can tolerate HDH's training time penalty (mean +3.5s) since round time remains acceptable at 170.66s. HDH=ON accelerates convergence on non-IID data.
+CS=ON; MC=ON; HDH=ON
+

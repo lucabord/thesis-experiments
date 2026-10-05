@@ -1,0 +1,14 @@
+Round: 3
+Policy: caching
+
+[Rationale CS] | role=CS
+Set client_selector=ON and selection_value=3 to exclude clients with CPU=3 while keeping three 5-CPU clients active. This maintains at least two clients per round, aligns with guardrail preferences for minimal thresholds, and addresses Straggler effects evident in rising Training Time mean. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Enable Message Compressor (MC) to address rising communication time (mean=31.98s, +3.797s delta) which remains a bottleneck. While the model (CNN 16k) may not be extremely large, the communication time trend (7.267s slope) and last-round maximum (63.11s) justify compression despite potential decompression overhead. MC was previously active and aligning with its historical use maintains consistency in addressing the communication bottleneck. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients and data_persistence_per_client includes 'New Data' for 3 clients. Heterogeneous Data Handler (HDH) is kept active to address non-IID effects and data heterogeneity, which remains relevant as JSD increased in the last round. The selection_value=3 ensures at least 3 clients (CPU=5) are active, optimizing training efficiency while retaining sufficient model diversity.
+CS=ON; MC=ON; HDH=ON
+

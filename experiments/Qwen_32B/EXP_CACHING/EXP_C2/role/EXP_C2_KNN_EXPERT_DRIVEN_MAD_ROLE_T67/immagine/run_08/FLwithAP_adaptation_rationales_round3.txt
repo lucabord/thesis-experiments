@@ -1,0 +1,13 @@
+Round: 3
+Policy: caching
+
+[Rationale CS] | role=CS
+Set client_selector=ON and selection_value=3 (the smallest safe threshold) to exclude the 2 low-CPU clients (CPU=3) and retain 3 high-CPU clients (CPU=5). This maintains the straggler-mitigation strategy by removing underperforming clients, which improved Total Round Time by 25.21s in the last round. The selection_value=3 is valid as it leaves 3 active clients (5,5,5) while excluding 2 with CPU<=3. Prioritizing the smallest threshold per guardrails ensures minimal disruption while optimizing for Training Time and Round Time. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Message Compressor is ON to address rising communication time (mean=36.85s, +10.73s delta) as a bottleneck despite moderate model size. Compression overhead is acceptable given communication gains needed for large-scale FL.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Activate Heterogeneous Data Handler (HDH) to address increasing non-IID data heterogeneity (JSD=0.2733 with +0.1267 delta) and 3/5 non-IID clients. Despite computational overhead, HDH mitigates distribution divergence and stabilizes Val F1. Recent Val F1 (0.5505) is below desired levels for non-IID scenarios, requiring HDH intervention. New Data arrivals in 3/5 clients further justify HDH reactivation. CS=ON; MC=ON; HDH=ON
+

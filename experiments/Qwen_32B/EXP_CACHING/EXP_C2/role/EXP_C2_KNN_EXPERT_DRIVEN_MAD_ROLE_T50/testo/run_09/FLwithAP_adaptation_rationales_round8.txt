@@ -1,0 +1,14 @@
+Round: 8
+Policy: caching
+
+[Rationale CS] | role=CS
+The client_selector is kept ON to exclude the two 3-CPU clients (the lowest-capacity) while retaining the three 5-CPU clients, which improves Training Time by reducing straggler effects and maintains Val F1 improvement (delta +0.0029). The selection_value=3 is the smallest safe threshold that excludes lower-CPU clients without crashing the system. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication Time mean/min/max (24.85s /5.34s /55.14s) indicates uneven communication overhead. Recent rounds show CommunicationTime_s trend_slope increasing (2.63s per round). Enable Message Compressor to mitigate rising communication costs despite MLP model size; compressing large model updates may offset rising communication overhead without overloading training. CS=ON (prev setting); MC=ON; HDH=ON. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Heterogeneous Data Handler (HDH) remains active to address data heterogeneity from 3 non-IID clients. Recent Val F1 improved marginally (+0.0029) while JSD decreased (0.2100), suggesting partial mitigation of non-IID effects. HDH's local computation overhead is justified by persistent non-IID clients (3/5) and marginal F1 gains. Disabling HDH now risks stalling convergence on non-IID data. CS=<ON>; MC=<OFF>; HDH=<ON>.
+CS=ON; MC=OFF; HDH=ON
+

@@ -1,0 +1,13 @@
+Round: 2
+Policy: caching
+
+[Rationale CS] | role=CS
+Clients with CPU=3 show higher variability in Training Time (min–max: 2.60–17.86s) compared to CPU=5 clients (2.60–17.86s). The smallest safe threshold (3) excludes two 3-CPU clients while preserving three 5-CPU clients (CPU > 3), reducing straggler impact. Training Time mean decreased by -16.96s and Total Round Time by -43.50s since Round 1, validating client exclusion potential. CS is kept ON with selection_value=3 to further optimize round duration and training efficiency without risking client availability.
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+The current communication time (mean 29.42s) is not a clear bottleneck for this small model (CNN 16k). Compression overhead would likely outweigh benefits for modest-sized models without extreme bandwidth constraints. Message compressor remains OFF as historical metrics do not indicate communication time as a critical constraint. CS=OFF; MC=OFF; HDH=OFF.
+
+[Rationale HDH] | role=HDH
+Activate Heterogeneous Data Handler to address non-IID clients (3 out of 5 clients) and improve global model accuracy. The current Val F1 (0.5258) shows improvement but remains suboptimal for non-IID data. HDH mitigates data heterogeneity through augmentation/distillation, which aligns with the presence of 3 non-IID clients and 'New Data' persistence. Since HDH was previously OFF and non-IID clients are active, testing its effect is necessary despite computational overhead. CS=OFF; MC=OFF; HDH=ON.
+

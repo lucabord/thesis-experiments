@@ -1,0 +1,14 @@
+Round: 8
+Policy: caching
+
+[Rationale CS] | role=CS
+Set client_selector=ON with selection_value=3 to exclude the 2 low-spec clients (CPU=3) and retain 3 high-spec clients (CPU=5). This maintains ≥2 active clients while prioritizing faster training. The previous threshold (4) excluded the same clients but using the smallest valid threshold (3) aligns with guardrails to avoid arbitrary thresholds. Keeping CS active addresses the Straggler effect from low-CPU clients (which have 3.8s higher mean Training Time in the last 3 rounds) despite marginal Val F1 gains, as reducing Training Time (currently 49.35s average) is critical for stability. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Recent Communication Time mean (56.03s) shows a significant increase over prior 5-round average (40.226s). This growing communication overhead aligns with the known benefit of MC in reducing bandwidth usage for mid-sized models (CNN 16k). Despite the computational tradeoff, MC remains justified here to mitigate the current communication bottleneck that contributed to +18.6s increase in Total Round Time. Keeping MC ON allows us to probe whether compression benefits outweigh the added overhead in this high-communication regime.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Activate HDH to address non-IID data across 3 clients and mitigate class imbalance. The presence of 'New Data' in 3 clients indicates potential for evolving non-IID patterns, and HDH’s class reweighting/augmentation can improve generalization without excessive local overhead (Val F1 0.6379 remains below comparable IID baselines). CS=ON; MC=ON; HDH=ON
+

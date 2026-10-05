@@ -1,0 +1,13 @@
+Round: 3
+Policy: caching
+
+[Rationale CS] | role=CS
+Client Selector is kept ON to mitigate straggler effects from low-CPU clients (3). Set selection_value=3 (smallest safe threshold) to exclude clients with CPU=3 while retaining 3 high-CPU (5) clients. This maintains at least two active clients (3) and aligns with prior round's configuration. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+The model (CNN 16k) is relatively small, and the communication time increased (+6.77 s) with a rising trend slope (+7.76 s/round). Compression overhead likely outweighs benefits for this model size, so disable Message Compressor to reduce communication overhead. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with high data heterogeneity (JSD=0.2733, +0.1267 delta). HDH addresses non-IID data through augmentation/class reweighting, which is critical when Val F1 remains suboptimal (0.5407) despite client selection and compression. The presence of New Data in 3 clients further justifies HDH activation to handle batched data heterogeneity. Keeping HDH ON aligns with its initial deployment in previous rounds, and the computational overhead is acceptable given the need to stabilize model convergence on non-IID data. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+

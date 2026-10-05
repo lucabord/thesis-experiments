@@ -1,0 +1,15 @@
+Round: 3
+Policy: caching
+
+[Rationale CS] | role=CS
+Clients with CPU=3 (3 clients) are causing significant increases in Training Time (delta +34.671s) and Communication Time (delta +15.367s), likely due to the Straggler effect. Activate CS with selection_value=4 to exclude them, retaining the 3 clients with CPU=5 while ensuring at least 2 active clients. This addresses the growing Total Round Time (+8.780s) and stabilizes performance without risking system failure. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Message compression remains enabled to address rising communication time trends (7.54s per round slope), which now dominate 60.03s max communication time in the last round. The communication-to-training tradeoff favors MC when model updates remain large relative to client compute capacity. Message compression directly targets this bottleneck without requiring architectural changes to data or client selection strategies.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with 'New Data' persistence, and JSD (0.2380) indicates moderate heterogeneity. HDH mitigates non-IID effects through class reweighting/augmentation, which is critical to improve Val F1 (0.5543) given the persistent gap compared to IID runs. HDH was previously active but Val F1 stagnation in earlier rounds (-0.0177 delta vs. r2) suggests re-evaluation is needed. With 3 non-IID clients and 3 'New Data' clients, HDH should be re-enabled now to address growing JSD and test its impact on convergence for newly arriving heterogeneous data in later rounds.
+CS=ON; MC=ON; HDH=ON
+

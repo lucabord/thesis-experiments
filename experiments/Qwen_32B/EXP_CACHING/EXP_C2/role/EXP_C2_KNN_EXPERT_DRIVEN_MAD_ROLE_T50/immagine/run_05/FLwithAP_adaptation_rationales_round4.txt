@@ -1,0 +1,14 @@
+Round: 4
+Policy: caching
+
+[Rationale CS] | role=CS
+The client_selector is kept active with selection_value=3 to maintain exclusion of low-CPU (3) clients. This preserved three 5-CPU clients, contributing to a 50.24s reduction in Total Round Time while keeping Val F1 improving (+0.0078). The threshold is minimal (3) and valid since three clients remain active. Further exclusions risk violating the two-client minimum and harming model diversity. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Message Compressor (MC) was previously ON and communication time remains a bottleneck (last-round mean=32.640s with upward trend slope=5.261). Last round’s max communication time (68.7s) indicates compression benefits outweigh decompression overhead for current model size (CNN 16k). Keeping MC ON aligns with mitigating communication time for non-IID-heavy setups with 3 non-IID clients. CS=ON, MC=ON, HDH=ON
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with rising JSD (0.2833, +0.0100) and Val F1 remains low (0.5795). Heterogeneous Data Handler must stay ON to address non-IID data and prevent performance stagnation from class imbalances. HDH is critical when non-IID counts exceed 50% of clients, which is true here (3/5). Keeping HDH active supports model convergence despite increased computational overhead due to New Data arriving on 3 clients. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+

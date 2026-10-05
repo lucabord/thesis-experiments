@@ -1,0 +1,14 @@
+Round: 9
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=4 to exclude the 3-CPU clients (CPU=3) while retaining three 5-CPU clients. This maintains >=2 active clients per round and builds on the prior successful strategy (last round showed -96.25s Total Round Time improvement). The threshold ensures we avoid straggler effects from lower-CPU clients while preserving model diversity with a valid CPU threshold below max_cpu. CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Communication time remains a bottleneck with a last3_mean of 48.27s and upward trend slope (2.76), while model size (CNN 16k) benefits from compression. Keep MC=ON to maintain reduced communication time (mean -3.77s vs previous round) despite CPU overhead trade-offs. Previous MC=ON alignment shows consistent gains in recent rounds (r8: -3.77s vs r7). MC=ON balances compression overhead against large communication savings in multi-client settings (n=5). CS=ON/HDH=ON retained as per previous configuration. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with data imbalance, and HDH was previously active (per previous_ap). The Val F1 (0.6327) remains below baseline performance for non-IID setups. Re-enabling HDH is justified to address class distribution discrepancies in non-IID clients (ids 1,2,4), especially with 3 clients using 'New Data' which may compound heterogeneity. The computational overhead of HDH is acceptable since Training Time mean (58.29s) increased marginally despite HDH being ON in previous rounds. HDH activation aligns with the stated goal to improve model generalization on non-IID data. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+

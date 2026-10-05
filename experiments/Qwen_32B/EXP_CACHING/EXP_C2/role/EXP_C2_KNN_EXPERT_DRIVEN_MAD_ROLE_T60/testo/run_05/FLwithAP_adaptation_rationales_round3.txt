@@ -1,0 +1,12 @@
+Round: 3
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate Client Selector to exclude two low-CPU clients (CPU=3) while retaining three high-CPU clients (CPU=5), reducing straggler impact. Selection_value=3 is the smallest safe threshold that maintains ≥2 active clients (CPU>3) and ensures at least one client (CPU≤3) for exclusion. This should decrease Total Round Time and Training Time without crashing the system. Previous rounds show a negative Val F1 delta (-0.0044) but improved round times (-44.8s), suggesting hardware heterogeneity is a stronger bottleneck than data distribution effects. CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Current communication time mean increased (+4.41s) despite Message Compressor being ON previously. Given the MLP model (medium-sized) and AGNEWS dataset (text-based with compact updates), compression overhead likely outweighs benefits. Turn OFF MC to reduce CPU overhead from decompression; communication time may stabilize naturally with smaller payload sizes. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with a high JSD (0.2000) and increasing data heterogeneity (JSD delta +0.1100). HDH is required to mitigate non-IID effects via data augmentation/distillation, especially since 3/5 clients have New Data batches. Disabling HDH would worsen generalization on heterogeneous distributions. CS=ON; MC=ON; HDH=ON.
+

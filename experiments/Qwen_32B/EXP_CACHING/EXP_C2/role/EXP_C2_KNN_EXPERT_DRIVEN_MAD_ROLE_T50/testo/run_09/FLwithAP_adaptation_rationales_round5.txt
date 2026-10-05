@@ -1,0 +1,14 @@
+Round: 5
+Policy: caching
+
+[Rationale CS] | role=CS
+CPU-per-client [5,5,5,3,3] shows lower-CPU clients (3s) likely contribute to the straggler effect. Activate CS with selection_value=3 to exclude these clients while keeping 3 high-CPU clients active, reducing Training Time and Total Round Time as observed in previous rounds. Current Val F1 improved by +0.0045 despite higher training time mean, suggesting potential for further optimization. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Keep message_compressor ON to reduce communication time spikes observed in per-client metrics (max CommTime=34.670s), especially with large MLP models where compression benefits outweigh computational overhead. Current communication time mean is 15.717s with -0.350s delta, suggesting marginal improvement but remaining below training time (34.670s) which justifies sustained compression for critical peak reductions. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Enable HDH to address non-IID data distribution (3 non-IID clients present). This mitigates class imbalance and data heterogeneity, which is critical for improving Val F1 stability and convergence in mixed-IID/non-IID scenarios with batched new data arrivals (3 New Data clients). HDH helps balance local client distributions via augmentation/reweighting, necessary given JSD=0.22 and 3 non-IID clients. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+

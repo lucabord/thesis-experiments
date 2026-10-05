@@ -1,0 +1,14 @@
+Round: 2
+Policy: caching
+
+[Rationale CS] | role=CS
+The three clients with CPU=3 (lower-CPU devices) may exacerbate the Straggler effect, as indicated by the wide Training Time range (2.090–17.170 s). Activating Client Selector with selection_value=3 excludes these two 3-CPU clients while retaining the three 5-CPU clients. This balances performance gains from excluding stragglers while keeping at least two active clients (actually three), as required. The selection_value=3 is the smallest safe threshold that achieves this, aligning with the goal to prioritize minimal exclusion thresholds. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Communication time trend slope (0.81) indicates gradual increase despite recent delta decrease (-2.369s). Given the 3 non-IID clients and 'New Data' persistence in 3/5 clients, compression could mitigate future communication bottlenecks without significant overhead for a 16k-parameter model. Activation tests compression benefits while leveraging recent training time improvements (-16.190s delta). MC=ON;
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients and 3 'New Data' clients, which may introduce distribution shifts and class imbalances. The Val F1 (0.5275) remains low despite a +0.2074 delta in the last round. Since HDH is off in the previous AP and non-IID clients are active, enabling HDH is critical to test its ability to mitigate non-IID effects through class reweighting/augmentation, even with a potential trade-off in local computation time. CS and MC are kept as previous AP to avoid introducing multiple variables.
+CS=OFF; MC=OFF; HDH=ON
+

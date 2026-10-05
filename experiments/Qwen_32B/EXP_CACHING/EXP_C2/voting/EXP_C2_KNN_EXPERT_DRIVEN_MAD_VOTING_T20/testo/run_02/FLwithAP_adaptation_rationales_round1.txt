@@ -1,0 +1,16 @@
+Round: 1
+Policy: caching
+
+[Rationale A1] | agent=1
+Activate Client Selector (CS) with selection_value=3 to exclude two 3-CPU clients (clients 4-5) and retain three 5-CPU clients. This reduces Straggler effect impact on Training Time (current max=35.05s) while keeping ≥2 active clients. Enable Heterogeneous Data Handler (HDH) to address 3 non-IID clients and low Val F1=0.3396, which is below typical convergence thresholds for AGNEWS. Avoid Message Compressor (MC) for now as MLP model size is unknown and Training Time (mean=18.55s) with high variation (min=6.47s to max=35.05s) suggests CPU-bound bottleneck rather than communication. Prioritize HDH for non-IID mitigation and CS for resource allocation. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A2] | agent=2
+Activate Client Selector (ON, threshold=3) to exclude low-CPU clients (CPU=3) and reduce Straggler effect, lowering Training Time (from 18.55s avg, 35.05s max) and Total Round Time (72.54s). Enable Message Compressor (ON) to address high Communication Time (25.25s avg, 57.36s max) and reduce bandwidth usage. Turn on Heterogeneous Data Handler (ON) to mitigate non-IID data (3/5 clients) and improve Val F1 (0.3396) via class reweighting/augmentation. All patterns are activated to test their combined impact on balancing performance and accuracy in the first round. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+
+[Rationale A3] | agent=3
+Activate Client Selector (ON) with selection_value=3 to exclude low-CPU clients (CPU=3) and retain three high-CPU clients (5,5,5), reducing straggler effects while maintaining at least two active clients. Enable Message Compressor (ON) to mitigate high communication time (mean=25.25s, max=57.36s), especially beneficial given the MLP model's moderate size. Enable Heterogeneous Data Handler (ON) to address the 3 non-IID clients and improve Val F1 (0.3396), as non-IID data and New Data persistence suggest class imbalance issues. CS=ON; MC=ON; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector (selection_value=3) to exclude low-CPU clients (CPU=3) and reduce Training/Total Round Time by leveraging 3 high-CPU clients (CPU=5). Enable Message Compressor to address high Communication Time (mean=25.25s, max=57.36s) and reduce bandwidth overhead. Turn on Heterogeneous Data Handler to mitigate non-IID data (3 clients) and improve Val F1 (0.3396), which lags significantly compared to typical federated learning benchmarks. All patterns are activated for the first time to test their combined impact on balancing performance and accuracy. CS=ON; MC=ON; HDH=ON
+

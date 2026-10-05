@@ -1,0 +1,12 @@
+Round: 7
+Policy: caching
+
+[Rationale CS] | role=CS
+The three 3-CPU clients are causing straggler delays (has_delay_clients=True). Excluding them with selection_value=3 keeps 3 clients active (CPU=5) and avoids round-crashing. Previous ON state showed +0.0464 Val F1 delta and -41.57s Total Round Time delta despite +3.19s Training Time mean. Selection_value=3 is the smallest safe threshold to exclude slow clients while maintaining redundancy. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time increased sharply in the last round (58.62s, up +8.15s) despite using a moderate-sized CNN 16k model. Enabling Message Compressor (MC) reduces communication time for non-trivial models like CNN 16k, where compression overhead is outweighed by bandwidth savings. The model’s parameter size justifies MC activation to counteract rising communication costs. CS and HDH settings are inherited from the previous round but remain valid under current constraints (non-IID data present). CS=ON; MC=ON; HDH=ON.
+
+[Rationale HDH] | role=HDH
+Heterogeneous Data Handler is kept active to address the 3 non-IID clients with 'New Data' in their data persistence configuration. Despite recent Val F1 improvement, the presence of new data in non-IID clients suggests sustained non-IIDness that HDH can mitigate through reweighting/augmentation, especially since round times remain stable (mean training time 50.113s) and HDH was previously active (previous_ap). CS=ON; MC=OFF; HDH=ON.
+

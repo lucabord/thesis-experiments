@@ -1,0 +1,13 @@
+Round: 9
+Policy: caching
+
+[Rationale CS] | role=CS
+Val F1 has declined by 0.0276 while Total Round Time increased by 12.98s. The three 3-CPU clients were excluded with CS ON, but their exclusion correlates with worsening F1. Turning CS OFF will restore model diversity by including all 5 clients, which may counteract the non-IID data imbalance (3 non-IID clients) and stabilize F1 at the cost of slightly higher Training Time (currently 58.1s mean). CS=OFF; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time remains high with a rising trend (+3.867s mean) and occupies 29.8% of total round time, but model size is small (CNN 16k) where compression overhead likely dominates benefits. Maintain MC=OFF per previous decision to avoid unnecessary compute costs; communication bottlenecks can be addressed via client selection (excluding lower-CPU devices) and data handling (HDH active). Previous rounds show MC is ineffective for small models and should be avoided unless communication becomes extreme. CS=ON with selection_value=3 retains 3 clients (CPU=5) while excluding 2 lower-CPU (3) clients, reducing straggler effects; HDH=ON already active to address non-IID data per prior config. CS=<ON>; MC=<OFF>; HDH=<ON>.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+Enable HDH to address data heterogeneity from 3 non-IID clients and mitigate Val F1 stagnation (-0.0276 delta). Current JSD (0.2933) and New Data persistence in 3 clients suggest continued need for mitigation. HDH was previously active and Val F1 degradation correlates with non-IID impacts; re-enabling improves generalization despite local computation overhead. CS=ON; MC=OFF; HDH=ON. CS=<ON>; MC=<OFF>; HDH=<ON>.
+

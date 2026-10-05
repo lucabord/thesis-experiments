@@ -1,0 +1,14 @@
+Round: 5
+Policy: caching
+
+[Rationale CS] | role=CS
+The client_selector is activated with selection_value=3 to exclude the two low-CPU clients (CPU=3) while retaining three high-CPU clients (CPU=5). This reduces the impact of stragglers from slower devices, potentially improving Total Round Time (last-round delta: -37.68s) and Training Time (mean: 40.957s, delta: +6.617s). The threshold=3 is the smallest safe value that ensures at least two active clients (three in this case) and aligns with the observed CPU distribution [5,5,5,3,3].
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale MC] | role=MC
+Communication time (mean=38.63s, +6.277s delta) shows upward trend with slope=+3.77s/round, indicating growing bottleneck. Enable message_compressor to reduce communication overhead for CNN 16k model, which balances benefits of compression vs computational cost. Last 5 round communication times show consistent increase, warranting proactive mitigation.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients, and 'New Data' persistence suggests ongoing data heterogeneity. HDH mitigates non-IID effects via augmentation/distillation, which improves Val F1 (0.6146 in last round) despite computational overhead. With 3 non-IID clients and F1 delta +0.0369, HDH remains critical to address persistent class imbalances. JSD decrease (-0.0067) shows minor improvement but non-IID data still exists, requiring HDH to stabilize convergence. HDH was active in previous rounds and its removal risks re-aggravating non-IID issues as 'New Data' clients may introduce new imbalances. CS=ON; MC=OFF; HDH=ON.
+

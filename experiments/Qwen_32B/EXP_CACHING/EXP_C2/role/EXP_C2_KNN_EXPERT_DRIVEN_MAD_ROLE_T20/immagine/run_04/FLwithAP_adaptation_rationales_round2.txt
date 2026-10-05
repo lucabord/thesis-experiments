@@ -1,0 +1,13 @@
+Round: 2
+Policy: caching
+
+[Rationale CS] | role=CS
+Client Selector is activated to exclude lower-CPU clients (CPU=3), reducing straggler impact on Total Round Time (90.11s) and Training Time (10.39s mean). At least three clients (CPU=5) remain active with selection_value=3, maintaining system stability while prioritizing faster hardware. The improvement in Val F1 (+0.2043) and reduced communication time (-6.43s) supports this optimization. CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+The Message Compressor adds computational overhead for small models (16k parameters) like this CNN, where compression benefits are marginal compared to the added CPU cost. Since communication time (25.78s mean) is not extremely high relative to training time (10.39s mean), and the model is compact, enabling MC would likely worsen net performance. Prioritize other optimizations first. MC remains OFF for now. CS=OFF; MC=OFF; HDH=OFF.
+
+[Rationale HDH] | role=HDH
+Activate HDH to address non-IID data in 3 of 5 clients (clients 1, 2, 4), which likely contributes to low Val F1 (0.4887) despite F1 improving by +0.2043 this round. The data_persistence_per_client shows 3 clients with New Data, indicating ongoing non-IID data arrival that HDH is designed to mitigate through class reweighting/augmentation. With training time mean (10.393s) and acceptable round time (-47.740s delta), HDH overhead is justified for improving convergence on non-IID data. Previous HDH inactivity (last 2 rounds) necessitates testing its impact given persistent non-IID clients. CS/MC remain OFF per previous state as per role focus constraints.
+CS=OFF; MC=OFF; HDH=ON
+

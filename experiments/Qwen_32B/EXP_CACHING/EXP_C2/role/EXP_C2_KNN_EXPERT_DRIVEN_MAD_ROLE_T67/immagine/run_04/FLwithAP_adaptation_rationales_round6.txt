@@ -1,0 +1,13 @@
+Round: 6
+Policy: caching
+
+[Rationale CS] | role=CS
+CPU distribution includes three 5-CPU clients and two 3-CPU clients. Setting selection_value=4 excludes the 3-CPU clients while keeping three 5-CPU clients active. This maintains sufficient client diversity (three clients) to avoid crashes while mitigating the Straggler effect. The Total Round Time decreased in the last round, but Training Time increased slightly; retaining higher-CPU clients may further reduce Training Time variability. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication Time mean (38.58s) shows marginal increase but remains moderate relative to Total Round Time (131.84s). For CNN 16k model size, compression overhead likely outweighs benefits here. Temporarily disable Message Compressor to probe system behavior while maintaining recent improvements in Total Round Time (-52.9s delta); CS=ON; MC=OFF; HDH=ON. CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients (IDs 1,2,4) with clear class imbalance indicated by JSD=0.29. Given the recent +0.0281 Val F1 improvement aligns with early HDH benefits but remains sub-optimal for non-IID FashionMNIST, re-activating HDH is critical to address data heterogeneity. New Data persistence on 3 clients suggests batched data arrivals may be creating fresh non-IID conditions requiring HDH's class reweighting/distillation mitigation. HDH has previously been on and should be tested again to verify its impact on stabilizing F1 gains.
+CS=ON; MC=ON; HDH=ON
+

@@ -1,0 +1,13 @@
+Round: 4
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=3 to exclude lower-CPU clients (3) and retain three clients (CPU=5). This mitigates the Straggler effect, reduces Total Round Time (last round decreased by 90.12s), and preserves sufficient client diversity (three active clients). The threshold adheres to guardrails by ensuring at least two clients (CPU>3) remain active. CS is kept active as prior rounds demonstrated improved Val F1 (delta +0.0129) and communication efficiency. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time trend shows an upward slope (+5.89s/round) despite recent 2.77s reduction in last round. Enabling Message Compressor mitigates long-term communication time growth while model size (CNN 16k) remains moderate. The 0.173 communication share suggests compression remains beneficial without creating excessive computational overhead; MC=ON
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with rising JSD (0.2833, +0.0100 delta), indicating increasing data heterogeneity. Activating HDH will apply class reweighting/augmentation to mitigate non-IID effects, improving global model generalization. While Val F1 shows modest gains (0.5777, +0.0129 delta), HDH is specifically designed for non-IID scenarios and has been shown to accelerate convergence in similar configurations. Its computational overhead is acceptable here given the relatively high CPU resources available in active clients (3×CPU=5). CS=ON; MC=ON; HDH=ON.
+

@@ -1,0 +1,13 @@
+Round: 1
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate client_selector to exclude low-CPU clients (CPU=3) and prioritize the three 5-CPU clients. This reduces training time variance (last round training time max=36.5s) by eliminating stragglers, while preserving at least two active clients. Selection_value=3 is the smallest threshold excluding lower-CPU clients safely. The Val F1 (0.3384) is suboptimal, but client hardware limitations likely contribute to poor performance; prioritizing higher-CPU clients may improve metrics in subsequent rounds. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+The communication time in the last round had a mean of 17.45s with a maximum of 38.01s, and its trend slope is 7.59 (increasing). Enabling the Message Compressor can reduce communication time overhead while the current MLP model size is moderate enough to avoid compression/deserialization costs outweighing benefits. MC is activated to test its impact on stabilizing communication time. MC=ON; other patterns are carried forward from previous configuration. CS=OFF; HDH=OFF.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+System has 3 non-IID clients with low Val F1 (0.3384), significantly below baseline levels for similar datasets. Activating Heterogeneous Data Handler is critical to address class imbalance and non-IID effects in newly-arrived data (3 New Data clients). HDH will apply data augmentation/distillation to mitigate non-IID challenges despite its computational overhead, as the current accuracy indicates severe underperformance that requires targeted intervention. CS=OFF; MC=OFF; HDH=ON
+

@@ -1,0 +1,14 @@
+Round: 1
+Policy: caching
+
+[Rationale CS] | role=CS
+The low-spec clients with CPU=3 are contributing to the Straggler effect, as evidenced by training times as high as 58.83 s (vs 6.83 s minimum). Activating the Client Selector with selection_value=3 will exclude the two 3-CPU clients while retaining the three 5-CPU clients. This maintains a safe threshold with at least two active clients (three in this case) and should reduce Total Round Time by eliminating delays from weaker devices. This aligns with the guardrail to prefer the smallest safe selection_value that excludes at least one lower-CPU client. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Communication Time max (60.06s) exceeds mean (33.10s) and trend_slope is increasing (8.86), indicating growing communication bottlenecks. Enable Message Compressor to reduce payload size and mitigate high Communication Time variability. Model 'CNN 16k' is not excessively small to negate compression benefits. MC is turned ON for this round to test impact on communication efficiency.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients (IDs 1,2,4) with Val F1=0.3129 significantly lower than typical performance. JSD=0.3480 confirms substantial non-IIDness. HDH must be activated early to mitigate data heterogeneity via class reweighting/augmentation. Despite computational overhead, the low F1 justifies testing HDH's impact on convergence for non-IID clients with New Data persistence. CS=OFF and MC=OFF retained per previous configuration.
+CS=OFF; MC=OFF; HDH=ON
+

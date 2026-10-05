@@ -1,0 +1,14 @@
+Round: 4
+Policy: caching
+
+[Rationale CS] | role=CS
+Clients with CPU=3 (slowest) likely contribute to Straggler effect. Activate Client Selector with selection_value=3 to exclude them, retaining 3 high-CPU clients (CPU=5) which reduces Total Round Time and Training Time. Last-round Training Time increased (+5.383s) suggests excluding low-CPU clients may improve efficiency further. Minimum safe threshold is 3 to ensure at least two active clients (three remain active with CPU>3). CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Current communication time mean increased to 17.403s with upward trend slope (2.918). For MLP-based training on AGNEWS (dense vectorizable data), compression overhead is justified by potential communication reductions. Keep message_compressor ON to counteract rising communication costs while leveraging the 3/5 client exclusion from Client Selector (selection_value=3) that maintains 3 active 5-CPU clients. Previous compression showed benefits (last3_mean=13.9s vs last=31.77s) despite occasional spikes. CS=ON; MC=ON; HDH=ON.
+
+[Rationale HDH] | role=HDH
+Heterogeneous Data Handler (HDH) is activated to address the presence of 3 non-IID clients and rising JSD (0.21). The increase in JSD indicates growing data heterogeneity, which HDH mitigates through class reweighting/augmentation. With 3 non-IID clients and 'New Data' in 3 clients, HDH is critical to maintain model generalization. Previous activation (round 3) showed stable Val F1 (+0.0186) despite non-IID challenges; reactivating ensures continuity for improving convergence on non-IID data. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+

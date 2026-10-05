@@ -1,0 +1,14 @@
+Round: 3
+Policy: caching
+
+[Rationale CS] | role=CS
+Val F1 decreased by -0.0454 in the last round while the client_selector was active, indicating that excluding lower-CPU clients may have harmed model accuracy due to reduced diversity in participating clients. Deactivating the client_selector will include all 5 clients in the next round, preserving model generalization. This aligns with the guardrail to reconsider exclusion when metrics stagnate or decline. CS=OFF; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+The Message Compressor (MC) is turned OFF because the last round's communication time increased (delta +2.352s) despite MC being ON in the previous round. The rising communication time trend (slope +4.7657) suggests that the overhead of compression may outweigh its benefits. Disabling MC will reduce the computational overhead of compression/decompression, which could help stabilize or lower communication times in the next round. CS and HDH retain previous values as per guardrail instructions.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+3 non-IID clients are present (client IDs 1,2,4), and data_persistence_per_client indicates 3 clients are receiving New Data. Heterogeneous Data Handler is required to mitigate non-IID effects and maintain Val F1 stability, especially with newly arriving heterogeneous data batches. Previous HDH activation (in round 2) showed 0.728 F1, which was higher than the current 0.6824. Re-enabling HDH now is critical to counterbalance increased JSD (0.1960) and preserve model accuracy.
+CS=ON; MC=ON; HDH=ON
+

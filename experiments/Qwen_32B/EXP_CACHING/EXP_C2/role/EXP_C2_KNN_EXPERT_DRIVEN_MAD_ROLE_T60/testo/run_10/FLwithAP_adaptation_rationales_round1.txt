@@ -1,0 +1,13 @@
+Round: 1
+Policy: caching
+
+[Rationale CS] | role=CS
+Current configuration includes clients with CPU=3 and CPU=5. Activating Client Selector with selection_value=3 excludes the two low-CPU clients (CPU=3) while keeping three 5-CPU clients active, which satisfies the requirement of at least two active clients and addresses the straggler effect observed in training times. This reduces total round time and training time without compromising client diversity, as three clients remain engaged. CS=<ON>; MC=<OFF>; HDH=<OFF>.
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Communication Time max (45.49s) is high relative to Round Time (59.83s), indicating potential bottleneck. Enabling MC may reduce peak communication time despite minimal overhead for MLP model size. Last-round Communication Time tail shows declining trend (-10.15 slope), but current round's 2.22s minimum suggests unevenness across clients. Testing MC is prudent to evaluate its net impact on communication efficiency before locking in a decision. CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients (IDs 1, 2, 4) contributing to low Val F1 (0.3398). Heterogeneous Data Handler is required to mitigate non-IID effects through class reweighting/augmentation, as non-IID clients exceed half the population and Val F1 is significantly below baseline performance levels for federated learning with non-IID data. This aligns with guardrails recommending HDH activation when non-IID clients are present and F1 is underperforming. CS=OFF; MC=OFF; HDH=ON
+

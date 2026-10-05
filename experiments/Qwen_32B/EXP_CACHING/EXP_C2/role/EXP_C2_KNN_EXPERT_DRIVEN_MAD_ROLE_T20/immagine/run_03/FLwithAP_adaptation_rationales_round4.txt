@@ -1,0 +1,15 @@
+Round: 4
+Policy: caching
+
+[Rationale CS] | role=CS
+The current CPU distribution [5,5,5,3,3] has three high-spec clients (5 CPUs) and two low-spec (3 CPUs). Setting client_selector=ON with selection_value=3 excludes the two 3-CPU clients (potential stragglers), leaving three 5-CPU clients active. This maintains at least two clients (three in this case) while reducing training and round times by removing lower-capacity participants. The selection_value=3 is the smallest safe threshold to exclude 3-CPU clients without crashing the system.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Message Compressor (MC) reduces communication time, which remains a significant portion of total round time (19.5% share). With communication time showing a rising trend (+5.19s/round slope) despite recent reductions, enabling MC helps mitigate growing communication overhead for the CNN 16k model. The slight computational cost is justified by the 2.003s mean communication time reduction observed in the last round when MC was previously active. MC should be reapplied as a countermeasure against the escalating communication time trend while model complexity remains moderate.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Non-IID data present in 3/5 clients with JSD=0.2833 and data_persistence_per_client indicates ongoing non-IID data arrivals. Previous HDH=ON with improving Val F1 (0.317→0.6008), but current F1 remains suboptimal compared to potential for FashionMNIST. Re-activate HDH to address persistent class imbalance in non-IID clients (1,2,4) despite computational overhead. HDH was previously active and should be re-evaluated when new non-IID data arrives in later rounds.
+CS=ON; MC=ON; HDH=ON
+

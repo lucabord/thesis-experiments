@@ -1,0 +1,14 @@
+Round: 5
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate client_selector to exclude low-CPU clients (CPU=3) and retain three 5-CPU clients. This reduces straggler effects, improving Total Round Time while maintaining at least two active clients. Selection_value=3 is the smallest safe threshold to exclude lower-CPU clients. Val F1 improved (+0.0329) and Total Round Time decreased (-54.16s) with this strategy last round, justifying continued use. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time (mean=34.233s, max=60.57s) remains elevated with an upward trend slope of +4.41s per round. Enabling Message Compressor could reduce communication time for the moderate-sized CNN 16k model, especially given the 20% share of communication in total round time and recent spikes up to 71.03s in some clients. The overhead of compression is justified here due to non-IID clients (3/5) and the potential for bandwidth gains. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+The Heterogeneous Data Handler (HDH) is kept ON to address data heterogeneity from 3 non-IID clients (clients 1, 2, 4). Despite the JSD decreasing (-0.0067), it remains at 0.2767, indicating persistent non-IID data distribution. With 3 clients using 'New Data' (batched arrivals), new non-IID data may continue to arrive, justifying HDH retention. The previous HDH activation correlated with a +0.0329 Val F1 improvement, suggesting its benefit outweighs computational overhead. HDH remains critical for mitigating class imbalance and improving convergence on non-IID subsets. CS=<ON>; MC=<OFF>; HDH=<ON>
+CS=ON; MC=OFF; HDH=ON
+

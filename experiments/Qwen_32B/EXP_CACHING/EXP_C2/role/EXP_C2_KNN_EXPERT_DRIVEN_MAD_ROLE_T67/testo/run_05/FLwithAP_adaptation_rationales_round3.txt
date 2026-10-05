@@ -1,0 +1,14 @@
+Round: 3
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate client_selector with selection_value=3 to exclude the two 3-CPU clients while keeping all three 5-CPU clients active. This maintains at least two active clients and mitigates the straggler effect, which aligns with the observed decrease in Training Time (-2.700s) and Total Round Time (-35.160s) in the last round. Excluding lower-capacity clients preserves computational efficiency without risking system failure, as at least three clients remain above the threshold. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Turn OFF Message Compressor due to increasing communication time trend (slope +4.56) and marginal model size (AGNEWS). Compression overhead likely outweighs benefits for small models, and recent communication time deltas show +4.467s despite compression. MC was ON previously but current metrics suggest decompression/compression costs harm net communication efficiency. MC=OFF
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+Activate HDH to address non-IID clients (3/5) and mitigate rising JSD (0.20), which correlates with data heterogeneity. New Data arrivals in 3 clients may amplify distribution shifts, making HDH critical for reweighting and augmentation to stabilize Val F1. HDH was previously ON and should be retested now that non-IID metrics have worsened. HDH=ON; CS=ON; MC=ON
+CS=ON; MC=ON; HDH=ON
+

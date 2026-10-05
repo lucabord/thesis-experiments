@@ -1,0 +1,14 @@
+Round: 2
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate client_selector to exclude 3-CPU clients (lowest two) and retain three 5-CPU clients. This addresses the Straggler effect by leveraging higher-capacity clients. CPU threshold=3 is the smallest safe value ensuring at least two clients (three active) while excluding slower devices. Excluding lower-CPU clients reduces Training Time (last-round mean: 9.827s vs. prior 26.192s) and Communication Time (32.733s vs. 42.04s) without compromising Val F1 progress (+0.2262 delta). CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Message Compressor remains OFF as communication time (mean 32.7s) is not a critical bottleneck for this CNN 16k model. The observed -9.3s delta in communication time from last round already shows improvement without compression overhead. Model size does not justify activation.
+CS=OFF; MC=OFF; HDH=OFF
+
+[Rationale HDH] | role=HDH
+The presence of 3 non-IID clients (IDs 1, 2, 4) with 'New Data' persistence indicates ongoing data heterogeneity challenges. The current Val F1 (0.530) lags significantly behind potential for this setup, while JSD (0.1467) shows moderate non-IID divergence. Activating HDH now will mitigate class imbalance effects in non-IID clients, as required by the 'New Data' batch arrivals in future rounds. This aligns with guardrail requirements for early HDH testing when non-IID clients are present.
+CS=OFF; MC=OFF; HDH=ON
+

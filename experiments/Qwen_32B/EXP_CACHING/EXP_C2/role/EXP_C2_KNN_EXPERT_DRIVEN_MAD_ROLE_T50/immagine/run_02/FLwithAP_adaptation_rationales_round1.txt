@@ -1,0 +1,15 @@
+Round: 1
+Policy: caching
+
+[Rationale CS] | role=CS
+Clients with CPU=3 (2 clients) show max Training Time (61.58 s) and max Communication Time (83.89 s), contributing to straggler effect. Activate Client Selector with selection_value=3 (smallest safe threshold) to retain 3 clients with CPU=5 (5>3) while excluding the 2 low-CPU clients. This reduces potential straggler impact on Total Round Time without violating the 2-client minimum requirement. The selected threshold aligns with the first CPU step-down in the client distribution (5→3).
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Communication time (mean 42.04s) is significant but model size (CNN 16k) is relatively small. Compression introduces overhead that may negate benefits for small models; current metrics do not justify activation of message compressor. MC is kept OFF.
+CS=OFF; MC=OFF; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Activate HDH to address 3 non-IID clients with New Data persistence. Current Val F1 (0.3038) is significantly lower than typical iid baselines, indicating severe distributional skew. HDH's class reweighting/augmentation will improve global generalization despite local computation overhead. JSD of 0.3480 confirms high data heterogeneity warranting mitigation.
+CS=OFF; MC=OFF; HDH=ON
+

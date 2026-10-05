@@ -1,0 +1,13 @@
+Round: 5
+Policy: caching
+
+[Rationale CS] | role=CS
+Client Selector is kept ON to exclude low-CPU clients (CPU=3) and prioritize high-performance clients (CPU=5) for faster training. With three 5-CPU clients remaining, the threshold t=4 ensures at least two active clients while reducing training time variability. This maintains the previous configuration's benefits in reducing Total Round Time (last delta: -70.400s) while avoiding straggler effects from slower devices. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Recent communication time (14.657s mean) shows variance (min 2.24 / max 31.41s). Keeping message_compressor ON maintains reduced communication time from previous rounds while balancing minor compression overhead. The positive delta (-7.770s communication time) in last round suggests net benefit despite the computational cost. CS=ON; MC=ON; HDH=ON.
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients and the Jensen-Shannon Divergence (JSD) is increasing (0.2200, +0.0100 delta), indicating worsening data heterogeneity. Heterogeneous Data Handler (HDH) remains ON to mitigate non-IID effects via class reweighting/augmentation, as it has been previously activated and non-IID clients are still active. Turning it OFF might exacerbate generalization issues given the rising JSD and current Val F1 decline (-0.0265 delta). Keeping it ON aligns with the requirement to address non-IID data when present, even if F1 stagnates in short-term rounds. HDH=ON; CS=ON; MC=ON.
+CS=ON; MC=ON; HDH=ON
+

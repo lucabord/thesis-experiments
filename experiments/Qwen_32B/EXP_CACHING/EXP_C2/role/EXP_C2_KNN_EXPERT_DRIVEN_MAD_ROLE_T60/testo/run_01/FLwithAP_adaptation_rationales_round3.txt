@@ -1,0 +1,13 @@
+Round: 3
+Policy: caching
+
+[Rationale CS] | role=CS
+CPU distribution shows 3 clients with 5 CPUs and 2 with 3 CPUs. Setting selection_value=3 excludes the 2 low-CPU clients (3) while keeping 3 high-CPU clients (5) active. This maintains at least 2 active clients, mitigates Straggler effects, and leverages faster hardware to reduce Total Round Time and Training Time despite a slight Val F1 dip in the last round. The threshold is the smallest safe value to balance exclusion and system stability. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time mean increased by +2.420s in the last round (44.6s max observed), with a positive trend slope (6.037). Enabling MC reduces communication payload size, which is critical given the large observed max communication time (44.6s). The MLP model size isn't specified as small, so the computational overhead is justified for reducing this bottleneck. MC remains ON to address rising communication time.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Enable Heterogeneous Data Handler (HDH) to address increasing data heterogeneity (JSD increased by 0.11) and handle non-IID clients (3/5). The presence of 'New Data' in 3 clients indicates batched arrivals that may exacerbate non-IIDness, making HDH necessary to re-balance class distributions and improve convergence on evolving non-IID subsets. CS=ON; MC=ON; HDH=ON.
+

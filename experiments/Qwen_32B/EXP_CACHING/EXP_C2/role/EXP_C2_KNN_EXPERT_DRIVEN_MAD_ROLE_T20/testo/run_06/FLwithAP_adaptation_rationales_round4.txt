@@ -1,0 +1,14 @@
+Round: 4
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate client_selector to exclude clients with CPU=3 (2 clients), keeping 3 clients with CPU=5 to mitigate the straggler effect. This reduces total round time and training time while maintaining at least two active clients. The selection_value=3 is the smallest safe threshold that excludes lower-CPU clients and aligns with the observed CPU distribution {5,5,5,3,3}. CS=ON; MC=OFF; HDH=ON
+
+[Rationale MC] | role=MC
+Current communication times show significant variability (mean=21.68s, max=53.73s), suggesting compression could reduce bottlenecks. Although MC introduces computational overhead, the high communication time in some clients (e.g., 53.73s) justifies enabling it to test potential reductions in this bottleneck. The MLP model size isn't explicitly large, but the observed communication deltas (-7.117s in last round) indicate compression could provide marginal gains without severe trade-offs. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+The heterogeneous_data_handler is kept ON to mitigate the non-IID data distribution affecting 3 clients, as evidenced by the JSD increasing to 0.2100 and presence of New Data in 3 clients. The slight Val F1 degradation (-0.0063) suggests persistent non-IID challenges that HDH can address through data augmentation and reweighting. Given the system’s ongoing non-IID workload and the potential for new data to exacerbate heterogeneity, maintaining HDH is critical to stabilize model accuracy. CS=<ON>; MC=<OFF>; HDH=<ON>
+CS=ON; MC=OFF; HDH=ON
+

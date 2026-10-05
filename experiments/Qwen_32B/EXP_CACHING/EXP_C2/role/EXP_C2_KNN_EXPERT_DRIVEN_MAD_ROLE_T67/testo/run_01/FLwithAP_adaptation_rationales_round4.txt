@@ -1,0 +1,14 @@
+Round: 4
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=3 to exclude the two 3-CPU clients while keeping three 5-CPU clients active. This minimizes straggler impact on Training Time (mean: 28.107s vs prior round) and Total Round Time (82.230s vs 140.36s in prior). At least two clients (three in this case) remain active, satisfying guardrails. Previous client_selector=ON and recent Val F1 improved (+0.0190) supports continuing this strategy. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+The communication time mean increased by 0.430s in the last round with MC active, suggesting compression overhead may outweigh benefits for this MLP model on AGNEWS. Disable MC to avoid unnecessary computational costs while retaining the client_selector=ON and HDH=ON from prior stable configurations. Last-round communication metrics indicate diminishing returns for compression on smaller models. CS=<ON>; MC=<OFF>; HDH=<ON>
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients and increasing JSD (0.21) over recent rounds, indicating data heterogeneity persists. With 3 clients having 'New Data' that may exacerbate non-IID effects, HDH is critical to mitigate class imbalances and improve Val F1. Keeping HDH ON aligns with the presence of non-IID clients and supports convergence despite computational overhead. HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+

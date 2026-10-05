@@ -1,0 +1,12 @@
+Round: 6
+Policy: caching
+
+[Rationale CS] | role=CS
+The CPU distribution has three high-spec clients (CPU=5) and two low-spec (CPU=3). A selection_value=3 ensures at least three clients (all 5-CPU) remain active while excluding the two 3-CPU clients. This maintains diversity (three active clients), reduces straggler effects, and improves Training Time by leveraging higher-capacity clients. Previous rounds (last3_mean TrainingTime: 34.24s) suggest removing lower-CPU clients could stabilize training time despite the current round’s +5.8s increase (which aligns with the -0.34 trend slope). Val F1 remains stable with a +0.008 delta, supporting continued exclusion of slower clients. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time mean increased (+1.310s) and trend slope is rising (1.98), indicating growing communication bottlenecks. Enabling Message Compressor (MC) helps reduce communication time for larger models (e.g., MLP) while client CPUs (5x5, 5x3) can absorb compression overhead. MC was previously active and remains appropriate here to counteract rising communication costs. CS=ON; MC=ON; HDH=ON.
+
+[Rationale HDH] | role=HDH
+Activate Heterogeneous Data Handler to address 3 non-IID clients with high data heterogeneity (JSD=0.22). New data is arriving for 3/5 clients, and non-IID validation F1 (0.74) lags behind potential. Re-enable HDH to balance class distributions via augmentation/distillation and improve global model generalization while maintaining acceptable round times. CS=ON; MC=ON; HDH=ON.
+

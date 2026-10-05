@@ -1,0 +1,14 @@
+Round: 9
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=3 to exclude the two 3-CPU clients while keeping the three 5-CPU clients active. This maintains at least two clients and optimizes performance by reducing Training Time and Total Round Time, as lower-CPU clients (3) likely contribute to slower execution. Recent metrics show Val F1 improved slightly (+0.0054), indicating current client selection supports stability. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Disable message_compressor due to small model size (CNN 16k) where compression overhead outweighs communication time benefits. Communication time has increased by +8.53s in last round but this is likely due to non-compression related factors (network variance or batched data transfers). Model size is too small to justify compression costs. CS and HDH retained from previous configuration.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients (clients 1,2,4) with evolving data (3/5 clients have 'New Data'). The JSD (0.2933) indicates persistent data heterogeneity. HDH mitigates non-IID effects through augmentation or distillation, which is critical here since data persistence includes New Data arrivals for 3/5 clients. Keeping HDH ON will address class imbalance in non-IID subsets while round times (mean Training=58.4s) remain acceptable for handling the local computation overhead of HDH. HDH was ON in previous rounds, and the marginal +0.0054 Val F1 improvement suggests its benefits outweigh the computational cost given the ongoing data heterogeneity.
+CS=ON; MC=ON; HDH=ON
+

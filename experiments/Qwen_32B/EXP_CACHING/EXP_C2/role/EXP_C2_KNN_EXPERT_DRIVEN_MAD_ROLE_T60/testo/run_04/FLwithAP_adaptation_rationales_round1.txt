@@ -1,0 +1,13 @@
+Round: 1
+Policy: caching
+
+[Rationale CS] | role=CS
+Three clients have CPU=5 while two have CPU=3. Setting client_selector=ON with selection_value=3 excludes the two slowest clients (CPU=3) while keeping three active, aligning with the minimum two-eligible-client requirement. This reduces Straggler effect impact on Training Time (33.34s max observed) and Total Round Time (49.23s). The Val F1 remains unaddressed as Client Selector focuses on infrastructure efficiency first. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Communication time shows high variability (min 2.16s vs. max 34.4s) and a positive trend (slope +1.3s/round). Enabling Message Compressor could mitigate this bottleneck for the next round. While compression adds computational overhead, the MLP model on AGNEWS dataset likely benefits from reduced communication payload given these current metrics. This is a one-time test to evaluate its impact on balancing communication vs. training overhead. CS=<OFF>; MC=<ON>; HDH=<OFF>
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+The presence of 3 non-IID clients with current Val F1=0.3242 (below typical IID baselines) indicates strong data heterogeneity. Activating HDH is critical to apply class reweighting/augmentation and mitigate non-IID effects through local computation. This aligns with guardrail requirements to test HDH early when non-IID clients exist and metrics fall below expected ranges. CS=OFF; MC=OFF; HDH=ON.
+

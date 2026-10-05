@@ -1,0 +1,14 @@
+Round: 9
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate client_selector with selection_value=3 to exclude two clients with CPU=3 while retaining three 5-CPU clients. This balances client capacity and mitigates stragglers: current Training Time mean increased slightly (+3.6s) but Total Round Time improved by 62s, suggesting potential gains from reducing lower-CPU participants. The threshold is minimal yet safe (3 is the smallest value that excludes at least one client while keeping ≥2 clients active). CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Communication Time remains a significant fraction (16.1%) of Total Round Time despite recent reduction. Message Compressor is retained ON to maintain communication efficiency given the large model (MLP) and variable client communication times (min 10.73s, max 35.13s). The overhead from compression is justified by the potential bandwidth savings, especially with non-IID clients contributing to higher transmission needs. CS=ON; MC=ON; HDH=ON.
+
+[Rationale HDH] | role=HDH
+Non-IID clients (3/5) with high JSD (0.2100) indicate ongoing data heterogeneity. HDH mitigates this through augmentation/distillation, improving convergence on non-IID data. Val F1 (0.7526) shows gradual improvement but remains suboptimal compared to baseline performance on this dataset. Reactivating HDH addresses persistent non-IID effects while maintaining sufficient client participation (3 clients active via CS=ON) to avoid overfitting. HDH=ON aligns with presence of New Data in 3/5 clients, which may require adaptive handling of incoming heterogeneous batches. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+

@@ -1,0 +1,15 @@
+Round: 4
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=3 to exclude clients with CPU=3 while keeping the three 5-CPU clients active. This maintains at least two active clients, reduces Training Time by mitigating the Straggler effect from lower-CPU devices, and leverages faster clients to improve Total Round Time. Val F1 has improved consistently, indicating current client diversity supports convergence. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Message Compressor was ON in previous rounds but communication time increased (+3.773s delta) while training time also rose (+7.633s). For small models (CNN 16k), compression overhead likely outweighs benefits. Disable MC to reduce computational overhead and allow communication time to stabilize. Communication Time mean is 32.58s (last round), which is moderate but not critical for compression. Disabling MC avoids the decompression penalty for minimal gain. CS and HDH remain unchanged from previous round to maintain CPU filtering and non-IID mitigation. CS=<ON>; MC=<OFF>; HDH=<ON>.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+Three non-IID clients exist (clients 1, 2, 4), and JSD is moderate (0.2833), indicating persistent data heterogeneity. The Val F1 (0.5480) remains below desired levels despite prior HDH activation, suggesting further mitigation of non-IID effects via class reweighting/augmentation is warranted. New Data clients may increase heterogeneity, necessitating HDH reactivation to maintain convergence stability. HDH is kept active to address ongoing non-IID challenges.
+CS=ON; MC=ON; HDH=ON
+

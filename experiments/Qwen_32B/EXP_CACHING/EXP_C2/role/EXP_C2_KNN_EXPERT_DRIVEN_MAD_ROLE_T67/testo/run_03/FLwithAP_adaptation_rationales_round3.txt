@@ -1,0 +1,14 @@
+Round: 3
+Policy: caching
+
+[Rationale CS] | role=CS
+The CPU distribution has three high-capacity clients (CPU=5) and two lower-capacity clients (CPU=3). Setting selection_value=4 ensures exclusion of the lower-CPU clients (CPU=3) while keeping three 5-CPU clients active (minimum two required). This mitigates the Straggler effect, reduces Training Time and Total Round Time, while preserving sufficient client diversity. The threshold is the smallest safe value that excludes lower-CPU clients without risking a system crash. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time remains a critical bottleneck with a rising trend (+6.03s/round slope) despite previous activation of Message Compressor. The last round's communication time (44.5s max) justifies continuing compression to reduce large model updates for the MLP architecture. Communication proportion (0.188 of total time) supports ongoing compression benefits. MC is kept active.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+The current configuration shows 3 non-IID clients and a JSD of 0.2000 indicating significant data heterogeneity. The recent +0.1100 JSD delta confirms worsening non-IID effects. With 3/5 clients having New Data persistence, activating HDH now is critical to address non-IIDness through class balancing and data augmentation before performance diverges further. The marginal +0.0001 Val F1 improvement suggests HDH is needed for meaningful optimization. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+

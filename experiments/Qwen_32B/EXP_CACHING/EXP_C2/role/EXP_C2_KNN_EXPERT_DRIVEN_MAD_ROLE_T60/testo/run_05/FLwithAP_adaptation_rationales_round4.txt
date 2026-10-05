@@ -1,0 +1,13 @@
+Round: 4
+Policy: caching
+
+[Rationale CS] | role=CS
+Current configuration shows 3 clients with CPU=5 and 2 with CPU=3. Selecting clients with CPU>4 (selection_value=4) retains 3 clients (CPU=5) while excluding the 2 low-CPU clients. This maintains 3 active clients (>=2 required) and reduces Straggler effect by filtering out lower-capacity devices. Recent Total Round Time decreased by 71s when clients were filtered, validating this approach. The threshold satisfies guardrails: at least two clients (3 active) with CPU>4 and one client (CPU=3) with CPU<=4. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+The last round's communication time (mean=18.78s, max=49.46s) indicates persistent bottlenecks despite compression being ON in previous rounds. Enabling message_compressor continues to mitigate high communication time (49.46s in one client) by reducing data volume, even with added compression overhead. This aligns with the pattern's purpose to optimize communication-critical scenarios like large models or heterogeneous data (AGNEWS), especially when communication proportion trends are ambiguous (Comm share r3=0.145). MC is kept active to maintain prior optimizations.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Heterogeneous data handler is kept active to address 3 non-IID clients and rising JSD (0.2100, +0.0100), which indicate persistent data heterogeneity. Non-IID clients with 'New Data' (3 instances) suggest incoming batched data requiring mitigation of distribution shifts. Despite computational overhead, HDH remains necessary to improve global model F1 on heterogeneous data. HDH has been previously used and its continued activation aligns with the presence of non-IID data in the system. CS=ON; MC=ON; HDH=ON.
+

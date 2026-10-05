@@ -1,0 +1,13 @@
+Round: 1
+Policy: caching
+
+[Rationale CS] | role=CS
+CPU values show 3 lower-spec clients (CPU=3). Activate Client Selector with selection_value=3 to exclude them, retaining 3 high-CPU clients (CPU=5). This mitigates Straggler effect, reduces Training/Total Round Time, while maintaining >2 active clients per guardrails. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Communication Time mean (20.43s) with max 45.6s indicates communication is a bottleneck. Enabling Message Compressor can reduce communication overhead without prior evidence of compression overhead dominating, as Val F1 is low and round time benefits may outweigh compression costs for current model size. CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with Val F1=0.3398 significantly lower than expected for AGNEWS. The JSD=0.2920 confirms substantial data heterogeneity. Activating Heterogeneous Data Handler is critical to address non-IID effects through class reweighting/augmentation, which will improve convergence and model accuracy. This is the first round, making it the optimal time to test HDH's impact on mitigating data heterogeneity. HDH has been OFF in previous rounds despite non-IID clients being present, requiring this exploratory activation. CS=<OFF>; MC=<OFF>; HDH=<ON>
+CS=OFF; MC=OFF; HDH=ON
+

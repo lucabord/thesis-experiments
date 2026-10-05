@@ -1,0 +1,14 @@
+Round: 1
+Policy: caching
+
+[Rationale CS] | role=CS
+Enable Client Selector to exclude clients with CPU=3 (stragglers), retaining three high-CPU clients (CPU=5) for faster training/communication. Selection_value=3 is the smallest safe threshold ensuring at least two clients remain active (three clients in this case), directly addressing high training/communication time variability. CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Current communication time (mean=37.86s, max=76.37s) suggests it is a bottleneck. For a 16k-parameter CNN model of moderate size, compression could reduce this overhead. The Message Compressor is activated to test its effect on communication time, despite potential decompression overhead, given the current communication-centric bottleneck.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients, which directly justifies enabling HDH to mitigate data heterogeneity effects. The low Val F1 (0.3013) suggests convergence issues likely caused by non-IID data, making HDH activation critical at this early stage to test its impact on model accuracy. HDH=ON
+CS=OFF; MC=OFF; HDH=ON
+

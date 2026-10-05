@@ -1,0 +1,13 @@
+Round: 5
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=3 to exclude two 3-CPU clients while retaining three 5-CPU clients (minimum two required). This mitigates stragglers and reduces Training Time variability. Training Time mean increased in the last round despite lower round time, indicating potential underutilization of high-CPU clients. CPU threshold=3 is the smallest safe value to exclude lower-capacity clients without crashing the system. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+The communication time mean (32.170s) shows marginal improvement but remains within acceptable bounds. For small models like CNN 16k, compression overhead outweighs bandwidth savings. Disabling MC avoids unnecessary CPU cycles for compression/decompression while maintaining stable communication metrics. Recent communication share (0.184) indicates it’s not a critical bottleneck. This aligns with historical data where MC provided minimal net benefit for similar model sizes.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients, and the Val F1 (0.6047) remains below comparable IID benchmarks. HDH mitigates non-IID effects via reweighting/augmentation, which can improve F1 without excessive overhead since round times have improved significantly (-62.420 s delta). Enabling HDH addresses persistent data heterogeneity (JSD=0.2767) and aligns with guardrails recommending it for non-IID clients. CS=ON with selection_value=4 excludes low-CPU clients (3 CPUs), keeping 3/5 clients active (5,5,5), while MC=ON maintains low communication time. CS=ON; MC=ON; HDH=ON.
+

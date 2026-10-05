@@ -1,0 +1,14 @@
+Round: 3
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=3 to exclude 3-CPU clients and retain 3 clients with 5 CPUs. This reduces straggler impact on Training Time (mean +15.53s last round) while preserving 3 active clients (guardrail-compliant). Prior CS=ON improved Val F1 +0.1453 last round without stagnation. JSD=0.2733 suggests non-IID remains relevant, but CS=ON avoids overburdening lower-CPU clients. CPU=3 is the lowest safe threshold to exclude slowest clients while maintaining 2+ active nodes.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+The Message Compressor was previously ON, but the model size (CNN 16k) is relatively small, leading to marginal communication time benefits versus the computational overhead. The recent Communication Time trend (5.47 s increase per round) and Training Time mean (+15.53 s) suggest compression overhead outweighs savings. Disabling MC removes this overhead while maintaining network efficiency gains. For small models, the compression cost reduces training efficiency without significant communication time reduction. Keep client_selector and HDH at previous states as per guardrails. CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+Activate HDH to address the 3 non-IID clients and rising JSD (0.2733). Mitigating non-IID effects is critical as 60% of clients have non-IID data and 3/5 use 'New Data' with batched arrivals. HDH improves generalization through class reweighting/augmentation despite local computation overhead, which is justified by the significant F1 improvement potential (0.5658 global F1 with +0.1453 delta suggests room for optimization). CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+

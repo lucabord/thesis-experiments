@@ -1,0 +1,14 @@
+Round: 8
+Policy: caching
+
+[Rationale CS] | role=CS
+CPU distribution shows three 5-CPU clients and two 3-CPU clients. Setting client_selector=ON with selection_value=4 excludes the two 3-CPU clients while keeping three 5-CPU clients active (≥2 required). This mitigates the Straggler effect by prioritizing higher-capacity clients, aligning with the observed +5.297 s increase in Training Time mean (suggesting bottleneck from slower clients). The threshold 4 is valid because it satisfies the guardrails (≥2 clients above threshold and ≥1 below). CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication Time has increased by +1.740s in the last round with a strong upward trend slope (+2.9968s/round). Given the CNN 16k model size and observed communication overhead (mean 49.3s), enabling Message Compressor could mitigate this bottleneck. Compression benefits outweigh compression overhead for mid-sized models where communication is a clear bottleneck. The previous configuration already had MC active, supporting its relevance in this scenario. MC=ON; other patterns retained from previous configuration. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Activate HDH to address 3 non-IID clients (IDs 1,2,4) with rising JSD (0.2900, +0.0033 delta) and stagnant Val F1 (0.6284). HDH mitigates non-IID data heterogeneity through augmentation/distillation, which is critical with 'New Data' persistence in 3 clients. Re-enabling HDH after prior activation (r8: ON) helps stabilize convergence under persistent class imbalance from batched non-IID updates. HDH was last used in r8 (ON) with marginal F1 improvement (+0.0277), warranting reactivation to test sustained impact.
+CS=ON; MC=ON; HDH=ON
+

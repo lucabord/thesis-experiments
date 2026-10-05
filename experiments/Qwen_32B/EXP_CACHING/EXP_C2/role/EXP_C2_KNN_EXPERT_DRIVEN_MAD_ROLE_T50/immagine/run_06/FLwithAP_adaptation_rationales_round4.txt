@@ -1,0 +1,13 @@
+Round: 4
+Policy: caching
+
+[Rationale CS] | role=CS
+Val F1 decreased (-0.0321) despite Total Round Time reduction, indicating possible loss in model diversity from excluding 3-CPU clients. Turn CS OFF to re-include all clients and restore representation of lower-CPU devices (2 clients with CPU=3), which may help recover Val F1 while balancing round time improvements. CS=OFF; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Current communication time (mean 29.86s) is lower than previous rounds despite MC being ON. Training time (mean 35.6s) is now a larger component of round time. Disabling MC reduces computational overhead from compression/decompression, which could improve local training efficiency. The model size (CNN 16k) is moderate, so compression benefits may be marginal here. Prioritize offloading CPU resources for training given non-IID data and 3 clients with New Data arrivals that may benefit from HDH. CS remains ON with selection_value=3 to exclude 2 low-CPU clients while keeping 3 high-CPU clients active; MC=OFF; HDH=ON.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+Heterogeneous Data Handler is kept active to address the 3 non-IID clients in the system. The Val F1 has shown a decline (-0.0321) in the last round, and the JSD remains at 0.2833, indicating persistent data heterogeneity. Since non-IID clients are present and Val F1 is underperforming compared to potential, maintaining HDH is critical to test its mitigating effect through class reweighting or augmentation. The data_persistence_per_client shows 'New Data' for 3 clients, suggesting ongoing non-IID data arrivals, which aligns with HDH activation guidance. CS=ON; MC=ON; HDH=ON.
+

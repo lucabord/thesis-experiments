@@ -1,0 +1,14 @@
+Round: 2
+Policy: caching
+
+[Rationale CS] | role=CS
+The current client CPU distribution ([5,5,5,3,3]) includes lower-CPU clients (3) that may cause straggling. Activating Client Selector with selection_value=3 excludes the 3-CPU clients while maintaining 3 active 5-CPU clients. This reduces Training Time (min 11.79s vs 6.68s) and mitigates slowdowns while ensuring at least two clients remain active. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Communication Time mean is 16.797 s with a minor +0.473 s delta. No strong evidence of communication bottleneck; model (MLP) size suggests compression overhead would outweigh benefits. Keep MC OFF for now to avoid unnecessary computational overhead.
+CS=OFF; MC=OFF; HDH=OFF
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients (1, 2, 4) with data heterogeneity indicated by JSD=0.09. Enabling HDH mitigates non-IID effects through class reweighting/augmentation, which should improve Val F1 (0.7422) by addressing imbalances in these clients. Given the presence of 'New Data' in 3 clients, HDH's synthetic data balancing aligns with emerging data shifts. Previous HDH deactivation may have limited diversity correction, making activation now critical for stabilizing convergence on heterogeneous data.
+CS=OFF; MC=OFF; HDH=ON
+

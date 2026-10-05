@@ -1,0 +1,13 @@
+Round: 2
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate Client Selector to exclude clients with CPU=3 (slowest) by setting threshold=3. This keeps 3 clients (CPUs=5) active, reducing Total Round Time and Training Time while ensuring at least two active clients. Previous rounds had Val F1 improving despite training time increases, indicating faster clients may enhance stability. CS=<ON>; MC=<OFF>; HDH=<OFF>
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+The communication time (mean 22.05s) remains a significant portion of the round despite recent improvements, and its trend (0.4475 s/round) indicates growing overhead. The large standard deviation (min 5.71–53.67s) suggests inconsistent client behavior. Enabling Message Compressor would prioritize reducing communication time, which is likely to become a bottleneck again. Even with an MLP model, compression could offset the observed upward trend in communication time without requiring prior activation. This one-time test aligns with the need to proactively address potential bottlenecks. CS=OFF; MC=ON; HDH=OFF.
+
+[Rationale HDH] | role=HDH
+Enable HDH to address 3 non-IID clients (IDs 1, 2, 4) with New Data persistence, which may cause distribution shifts in later rounds. Current Val F1 (0.7351) is improving but lags behind typical IID performance baselines. HDH will mitigate non-IID effects through class reweighting/augmentation without overloading training time (mean 26.36s). Early activation is prudent given the data heterogeneity. CS=OFF; MC=OFF; HDH=ON.
+

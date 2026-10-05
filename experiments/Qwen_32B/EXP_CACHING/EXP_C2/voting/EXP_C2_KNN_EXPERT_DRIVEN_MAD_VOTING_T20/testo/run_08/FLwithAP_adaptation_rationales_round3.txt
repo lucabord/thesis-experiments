@@ -1,0 +1,16 @@
+Round: 3
+Policy: caching
+
+[Rationale A1] | agent=1
+Val F1 decreased (-0.79%) while Communication Time increased (+5.5s). Message Compressor (MC) likely introduced overhead for small MLP models, so deactivate it. Heterogeneous Data Handler (HDH) may have caused local computation overhead, and F1 is slightly down—deactivate to test recovery. Client Selector remains ON with selection_value=3 (smallest safe threshold) to retain high-CPU clients, reducing straggler effects and maintaining improved Training/Total Round Time. CS=ON; MC=OFF; HDH=OFF
+
+[Rationale A2] | agent=2
+Val F1 decreased slightly (-0.0079) while JSD increased (+0.11), indicating worsening non-IID effects. HDH is activated to address data heterogeneity, especially for 3 'New Data' clients. Message Compressor is turned OFF due to rising communication time (mean +5.5s) likely from compression overhead. Client Selector remains ON with selection_value=4 (safe threshold) to retain 3 high-CPU clients (5s) and avoid stragglers. Training time is improving (slope -3.18), but communication overhead dominates. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A3] | agent=3
+Val F1 stagnates (delta -0.0079) and JSD increases (delta +0.11), suggesting non-IID data challenges. Keep CS ON (selection_value=4) to retain 3 high-CPU clients (5s), ensuring minimal Straggler effect while preserving diversity. Disable MC since Communication Time mean increased by 5.500s, likely due to compression overhead for MLP’s smaller model size. Turn OFF HDH: Val F1 degradation suggests it may not offset local computation costs (Training Time reduced by 3.620s). Prioritize stability over additional overhead until non-IID data effects stabilize. CS=<ON>; MC=<OFF>; HDH=<OFF>
+CS=ON; MC=OFF; HDH=OFF
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector with selection_value=3 to exclude low-CPU clients (CPU=3) and reduce Straggler effect, improving Total Round Time and Training Time. Disable Message Compressor due to rising communication time (mean +5.5s) despite prior activation, suggesting overhead outweighs benefits. Deactivate Heterogeneous Data Handler as Val F1 declined (-0.79%) despite non-IID clients (3/5), indicating potential overhead outweighing mitigation benefits. CS=ON; MC=OFF; HDH=OFF.
+

@@ -1,0 +1,14 @@
+Round: 4
+Policy: caching
+
+[Rationale CS] | role=CS
+Current CPU distribution [5,5,5,3,3] supports activating CS with selection_value=3. This excludes the two low-CPU clients (CPU=3) while keeping three high-CPU clients (CPU=5) active, adhering to the minimum 2-client requirement. Excluding weaker clients mitigates the Straggler effect observed in rising Training Time (mean +23.031s). CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication Time has increased to 54.06s in the last round with an upward trend slope (5.15), indicating growing bottleneck risk. Enabling Message Compressor is necessary to reduce communication overhead despite added computational cost, as communication time dominates Total Round Time (comm share: 12.7%) and remains volatile. Historical compression benefits are observed in large-model scenarios, and AGNEWS text data implies substantial transmission volumes. The upward communication trend justifies compression despite the marginal training time increase (23s delta), as total round time still improved (-67.84s). CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with data persistence set to 'New Data', suggesting evolving class imbalances that require HDH's data augmentation techniques. Val F1 (0.694) has declined since r2 (0.728) despite HDH=ON in previous rounds, but JSD (0.202) indicates persistent non-IID effects. Given the mix of non-IID clients with new data batches and the risk of convergence stagnation, reactivating HDH can help rebalance class distributions and improve generalization. HDH remains critical for non-IID systems until validation metrics stabilize.
+CS=ON; MC=ON; HDH=ON
+

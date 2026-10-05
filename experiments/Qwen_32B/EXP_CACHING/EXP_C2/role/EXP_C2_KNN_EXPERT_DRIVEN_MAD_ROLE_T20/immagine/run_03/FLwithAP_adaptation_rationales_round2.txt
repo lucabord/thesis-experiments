@@ -1,0 +1,14 @@
+Round: 2
+Policy: caching
+
+[Rationale CS] | role=CS
+The system has 3 clients with CPU=5 and 2 clients with CPU=3. Activating the Client Selector with selection_value=3 excludes the 2 lower-CPU clients while retaining the 3 high-CPU clients. This reduces the Straggler effect, improves Total Round Time (last round: -47.18s) and Training Time (mean -16.55s) by leveraging faster hardware. The threshold is safe: 3 clients (CPU>3) remain, and 2 clients (CPU<=3) are excluded. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Communication time mean (33.18s) remains significant with no clear recent downward trend (slope -0.055s). Message compression reduces bandwidth-heavy communication overhead in moderate-sized models (CNN 16k), with potential to improve round efficiency without excessive CPU cost. Testing MC is justified as communication represents 26-29% of total round time.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Activate Heterogeneous Data Handler to address non-IID data from 3 clients (IDs 1,2,4), which reduces Val F1 convergence efficiency. HDH's data augmentation/distillation strategies directly target non-IID mitigation, and preliminary results show F1 is lower than typical for this dataset. Since 3/5 clients have persistent data heterogeneity ('New Data' for 3 clients), HDH can help balance class distributions despite added local computation costs. Previous rounds had HDH OFF; testing it now is justified to verify its impact on stabilizing F1 and improving global model generalization.
+CS=OFF; MC=OFF; HDH=ON
+

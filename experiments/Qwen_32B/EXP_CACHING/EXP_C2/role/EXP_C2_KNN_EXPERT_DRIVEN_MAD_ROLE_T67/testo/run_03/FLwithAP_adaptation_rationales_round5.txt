@@ -1,0 +1,13 @@
+Round: 5
+Policy: caching
+
+[Rationale CS] | role=CS
+The CPU values [5,5,5,3,3] allow exclusion of two 3-CPU clients by setting selection_value=3 (smallest safe threshold). This preserves three 5-CPU clients to reduce Training Time (mean=34.05s) and mitigate Straggler effects from lower-CPU devices. Last-round Total Round Time improved by 44s, suggesting CS remains beneficial. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+The Message Compressor (MC) was previously ON, but communication time (17.913s mean) contributes only 12.6% of the total round time. Disabling MC removes its compression/decompression overhead without significantly risking communication time, especially since client CPUs are heterogeneous (max=5, min=3) and model size (MLP) is moderate. Keeping MC OFF aligns with the principle of avoiding unnecessary overhead when communication time is not a critical bottleneck. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale HDH] | role=HDH
+Heterogeneous Data Handler remains active to address the 3 non-IID clients and rising JSD (0.2200, +0.0100), which indicates increasing data distribution divergence. Keeping HDH ON ensures mitigation of non-IID effects through class reweighting or distillation, potentially improving Val F1 stability and generalization despite the local computation overhead. HDH has shown historical benefits for non-IID clients in similar scenarios, and its impact can be further validated in this round. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+

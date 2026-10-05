@@ -1,0 +1,13 @@
+Round: 3
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=3 to exclude the two low-CPU clients (CPU=3) while retaining three high-CPU clients (CPU=5). This maintains ≥2 active clients, reduces Straggler effect impact on Total Round Time (current delta -36.75s), and aligns with Training Time min-max range (19.32–44.37s). Previous threshold compliance with CPU distribution validated.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Communication time shows an increasing trend (slope +6.63) and remains relatively high (mean 27.89s) with max spikes. The large CNN model (16k parameters) likely benefits from compression to offset rising communication overhead, justifying MC activation despite potential CPU tradeoffs for this round. CS=OFF; MC=ON; HDH=OFF.
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients and data_persistence_per_client indicates 3 clients receive New Data batches per round. With JSD=0.2733 (up +0.1267) and Val F1=0.4933 (up +0.0046), data heterogeneity remains a critical bottleneck. Activating HDH is essential to mitigate non-IID effects through class balancing and distillation, especially with New Data clients introducing batched heterogeneity. HDH was previously ON and should be retained to maintain continuity in addressing data divergence. CS=ON; MC=ON; HDH=ON.
+

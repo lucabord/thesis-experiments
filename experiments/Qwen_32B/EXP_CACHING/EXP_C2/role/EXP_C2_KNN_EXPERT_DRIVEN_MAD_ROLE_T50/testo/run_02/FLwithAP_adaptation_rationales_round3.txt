@@ -1,0 +1,14 @@
+Round: 3
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate the Client Selector to exclude lower-CPU clients (CPU=3) by setting selection_value=3. This ensures at least three clients remain active, reducing Total Round Time and Training Time. The threshold is the smallest valid value that excludes the two 3-CPU clients, balancing performance and model diversity. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time mean has increased by +0.540s with a steep upward trend (+7.40s slope) and last-round Communication Time reached 54.06s (max 57.68s). For this medium-sized MLP model, the overhead from compression is likely offset by communication time reduction when transmission dominates. Enable MC to test its impact on reducing these high communication latencies; the trend suggests immediate need for mitigation.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+The presence of 3 non-IID clients and increasing JSD (0.2000, +0.1100) indicates data heterogeneity is worsening. HDH is required to address non-IID effects through class reweighting/augmentation, especially with 3 clients having 'New Data' arrivals. The previous round had HDH=ON, but Val F1 stagnated. Given the rising JSD and persistent non-IID clients (1,2,4), reactivating HDH will test its effectiveness against evolving data distribution. This aligns with guardrails requiring HDH activation for non-IID systems.
+CS=ON; MC=OFF; HDH=ON
+

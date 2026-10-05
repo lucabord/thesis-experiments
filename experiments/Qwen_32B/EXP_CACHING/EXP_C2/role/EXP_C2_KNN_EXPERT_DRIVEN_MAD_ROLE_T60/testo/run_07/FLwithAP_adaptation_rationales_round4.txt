@@ -1,0 +1,14 @@
+Round: 4
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=3 to exclude low-CPU clients (CPU=3) and retain 3 high-CPU clients (CPU=5). This reduces Training Time and mitigates the Straggler effect while preserving at least two active clients. Last-round Training Time mean increased by +5.14s, suggesting CPU limitations are impacting performance; excluding lower-CPU clients aligns with optimizing round efficiency. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Current communication time shows an upward trend (last3_mean=13.70s, trend_slope=+2.94s) despite compression being active. For MLP models on AGNEWS, where parameter counts are moderate, compression overhead likely outweighs benefits. Disabling MC eliminates CPU cycles spent on compression/decompression, directly reducing communication overhead. Recent communication time spike (31.65s) suggests that even with compression, communication has become a bottleneck. This decision tests if removing MC can stabilize communication time without requiring model-specific tradeoffs. CS=<ON>; MC=<OFF>; HDH=<ON>
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients and a rising JSD (0.21), indicating increasing data heterogeneity. Keeping HDH=ON ensures class reweighting and augmentation mitigate non-IID effects, especially with 'New Data' clients (3 of 5) receiving fresh batches. This supports Val F1 stability while avoiding long-term performance loss from non-IID divergence. CS=ON (selection_value=3) targets CPU=5 clients (3 of 5), avoiding stragglers while preserving at least two active clients. MC=ON retained from previous round due to large model communication overhead (mean CommTime=17.9s). CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+

@@ -1,0 +1,14 @@
+Round: 1
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate Client Selector to exclude low-CPU clients (CPU=3) by setting selection_value=4, which keeps three high-CPU clients (CPU=5) active. This reduces training time variability (mean 26.63s, max 59.21s) by avoiding stragglers while maintaining two+ active clients. The low Val F1 (0.3038) suggests potential gains from faster convergence with fewer clients. CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+High communication time variance (min 12.26s vs max 84.71s) suggests potential bottleneck. For a moderate CNN 16k model, compression may reduce data size while balancing overhead. Enabling MC to test impact on communication time, despite no prior activation, given current high communication proportion.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Activate HDH to mitigate non-IID effects on 3 out of 5 clients. With JSD=0.3480 and Val F1=0.3038 (below baseline for FashionMNIST), data heterogeneity is likely hindering convergence. Enabling HDH will apply class reweighting/augmentation to non-IID clients, improving generalization despite computational overhead. Two clients have 'Same Data' while three have 'New Data', making this a critical test for handling emerging non-IID patterns. HDH is kept ON for early intervention. CS=<OFF>; MC=<OFF>; HDH=<ON>
+CS=OFF; MC=OFF; HDH=ON
+

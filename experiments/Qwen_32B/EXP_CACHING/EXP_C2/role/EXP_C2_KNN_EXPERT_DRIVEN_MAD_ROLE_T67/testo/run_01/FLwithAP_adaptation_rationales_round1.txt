@@ -1,0 +1,14 @@
+Round: 1
+Policy: caching
+
+[Rationale CS] | role=CS
+The Client Selector should be activated to exclude clients with CPU=3 (the two low-spec clients) by setting selection_value=3. This threshold ensures at least two clients (three with CPU=5) remain active, reducing Total Round Time and Training Time by mitigating the Straggler effect. The value 3 is the smallest safe threshold that excludes the slowest clients while maintaining active client count >=2. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Communication time has a positive trend slope (6.695 s/round) with a max of 31.99 s in the last round. Enabling Message Compressor may mitigate rising communication costs without strong evidence of small-model inefficiency; test MC's impact on this increasing trend. MC=<ON>
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+System has 3 non-IID clients contributing to low Val F1 (0.3197) and moderate JSD (0.2920). HDH mitigates non-IID effects through augmentation/reweighting, which is critical for improving generalization on heterogeneous data. Previous rounds kept HDH OFF despite non-IID clients being present, so activating it now tests its impact on convergence and accuracy. This aligns with guardrails requiring HDH activation early when non-IID clients exist.
+CS=OFF; MC=OFF; HDH=ON
+

@@ -1,0 +1,13 @@
+Round: 4
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=3 to exclude 3-CPU clients (CPU=3) while retaining three 5-CPU clients, reducing straggler impact on Total Round Time (98.79s) and Training Time (mean 40.22s). Excluding two lower-CPU clients balances client diversity and performance given three non-IID clients and rising JSD (0.2640). Safe threshold ensures ≥2 clients remain (3×CPU=5). CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Recent communication time mean (20.646s) remains significant with high client-level variation (max=54.49s). Despite MLP model type, the overhead of compression is justified here to reduce communication bottleneck. Message compression should mitigate high max communication times while balancing local overhead. MC=ON aligns with historical patterns showing compression benefits for moderate-to-high communication loads.
+CS=OFF; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with 'New Data' persistence, and JSD is increasing (0.264), indicating growing data heterogeneity. Despite a marginal Val F1 drop (-0.0034), HDH is critical for mitigating non-IID effects on these clients. Re-enabling HDH maintains alignment with the primary goal of handling non-IID data, especially with 3/5 clients having dynamic, heterogeneous data streams. HDH remains ON per guardrails requiring it when non-IID clients exist and new data arrives. CS=OFF; MC=OFF; HDH=ON
+

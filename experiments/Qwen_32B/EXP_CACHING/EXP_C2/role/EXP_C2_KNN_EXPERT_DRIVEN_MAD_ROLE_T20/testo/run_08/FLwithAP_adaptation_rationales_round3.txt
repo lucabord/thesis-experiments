@@ -1,0 +1,12 @@
+Round: 3
+Policy: caching
+
+[Rationale CS] | role=CS
+CPU distribution shows 3 clients with 5 CPUs and 2 with 3 CPUs. Setting client_selector=ON with selection_value=3 excludes the two 3-CPU clients while keeping three 5-CPU clients active. This reduces the straggler effect without risking round termination (minimum 2 clients retained). The recent Val F1 decrease (-0.0079) may be linked to data heterogeneity (JSD=0.2000), but the training time reduction (-1.723s mean) suggests potential benefits from faster clients dominating training. This threshold is the smallest valid value that excludes lower-CPU clients. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time increased by +5.823s despite MC being ON previously, suggesting compression overhead may now outweigh benefits given model size (MLP) and data persistence (mix of Same/New Data). Turn OFF MC to observe if communication time stabilizes while retaining CS and HDH for CPU optimization and non-IID mitigation. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale HDH] | role=HDH
+Non-IID clients (3 of 5) and increasing JSD (0.2000) indicate data heterogeneity is worsening. HDH mitigates non-IID effects through class reweighting/augmentation, which is critical when new data batches arrive (3 clients have 'New Data'). Despite a small Val F1 drop in last round, HDH remains necessary to address structural heterogeneity from both static and dynamic non-IID data sources. The previous AP had HDH ON, and conditions for its use (non-IID clients + rising JSD) are currently met. CS=ON; MC=ON; HDH=ON
+

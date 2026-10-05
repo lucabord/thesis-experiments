@@ -1,0 +1,15 @@
+Round: 6
+Policy: caching
+
+[Rationale CS] | role=CS
+The current configuration shows high Training Time (mean 40.963s) and communication time variability (min–max 2.26–36.58s). Excluding the two low-CPU clients (CPU=3) using selection_value=3 keeps three high-CPU clients (CPU=5) while meeting the 2-client minimum. This mitigates the Straggler effect, reducing training slowdowns from weaker devices and potentially lowering Total Round Time. Training Time increased by +6.293s in the last round, suggesting that slow clients contribute to delays; selective pruning preserves model diversity while optimizing for speed. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+The Message Compressor was previously active but communication time increased by +1.047s last round. For a small model like MLP (observed in config), compression overhead likely outweighs benefits. Communication time mean is 16.763s with a positive slope of +2.0356, suggesting decompression adds computational overhead rather than offsetting communication costs. Disabling MC avoids this overhead while maintaining current training efficiency. Previous configuration (MC=ON) was experimentally adjusted based on current performance tradeoffs. CS=ON (copied from previous state); MC=OFF; HDH=ON (copied from previous state).
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+Activate heterogeneous_data_handler to mitigate non-IID effects from 3 non-IID clients and maintain performance improvements on new data arrivals (3 clients with 'New Data'). The current Val F1 (0.7425) has a marginal +0.008 increase in the last round, but JSD=0.22 confirms persistent data heterogeneity. Keeping HDH ON ensures adaptation to new non-IID patterns despite computational overhead, as required by non-IID clients and new data persistence. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+

@@ -1,0 +1,14 @@
+Round: 2
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate Client Selector to mitigate Straggler effect by excluding low-CPU clients (CPU=3). Selection_value=3 ensures three 5-CPU clients remain active (safe threshold), reducing total round time while maintaining sufficient model diversity. Training time mean increased but communication time mean decreased in last round, suggesting potential for further time optimization. Val F1 improved significantly, allowing client exclusion without compromising performance for now. CS=<ON>; MC=<OFF>; HDH=<OFF>
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Communication time (14.837s mean) has decreased by -5.865s from the previous round, indicating it's not currently a bottleneck. Enabling Message Compressor would add computational overhead for uncertain gains, especially with a modest-sized MLP model. Communication time variance (4.640–33.900s) remains high, but without clear evidence of a fixed bottleneck, maintaining MC=OFF avoids unnecessary overhead. CS=OFF and HDH=OFF are retained as per previous configuration. CS=OFF; MC=OFF; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Activate Heterogeneous Data Handler (HDH) to mitigate non-IID effects from 3 out of 5 clients (clients 1,2,4). The current Val F1 (0.7213) lags behind typical iid performance (0.84-0.87 in iid scenarios), and while JSD improved (0.09), data heterogeneity remains. HDH's augmentation/class reweighting should improve convergence stability for these non-IID clients without excessive overhead (only 3 new data clients exist). This tests HDH's impact on mixed IID/NON-IID configurations with New Data arrivals.
+CS=OFF; MC=OFF; HDH=ON
+

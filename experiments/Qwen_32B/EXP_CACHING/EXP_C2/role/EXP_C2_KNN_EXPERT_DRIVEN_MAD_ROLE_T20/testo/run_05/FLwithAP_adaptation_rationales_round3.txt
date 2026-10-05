@@ -1,0 +1,13 @@
+Round: 3
+Policy: caching
+
+[Rationale CS] | role=CS
+CPU distribution shows 3 clients with CPU=5 and 2 with CPU=3. Selecting clients with CPU>4 ensures 3 active clients (CPU=5) while excluding lower-CPU clients (CPU=3). This maintains at least two active clients and addresses straggler effects given has_delay_clients=True. Selection_value=4 is the smallest safe threshold that meets guardrail requirements for client count. CS is kept active as it improved round time metrics in prior rounds.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Recent communication time increased sharply (+4.053s mean delta) with a positive trend slope (+4.597s). While Message Compressor was previously active, the rising communication costs and potential compression overhead (especially for MLP models) suggest disabling it to stabilize metrics. Prioritize avoiding computational overhead when communication benefits are uncertain. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale HDH] | role=HDH
+Activate HDH to address increased JSD (0.2000) and 3 non-IID clients with New Data arriving. The Val F1 stagnation (-0.0044) and elevated data heterogeneity warrant mitigating non-IID effects through class reweighting/augmentation. HDH remains critical for stabilizing model performance when new non-IID data batches are introduced. CS=ON; MC=ON; HDH=ON.
+

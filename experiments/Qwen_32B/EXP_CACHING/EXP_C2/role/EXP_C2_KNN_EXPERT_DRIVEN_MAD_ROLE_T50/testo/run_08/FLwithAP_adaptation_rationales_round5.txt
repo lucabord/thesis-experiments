@@ -1,0 +1,13 @@
+Round: 5
+Policy: caching
+
+[Rationale CS] | role=CS
+Client Selector remains ON to mitigate the Straggler effect by excluding low-CPU clients (3 CPUs). Selection_value=3 ensures only two 3-CPU clients are excluded while keeping three 5-CPU clients active, maintaining at least two clients per round and leveraging recent improvements in Total Round Time (-64.75 s). CPU distribution allows safe exclusion without risking round failure. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Communication time remains a significant bottleneck with a mean of 15.75s (min–max 2.37–34.18s) and an upward 5-round trend (+2.95/s). Enabling Message Compressor (MC) mitigates this by reducing payload size, especially for non-IID clients (3/5), even with MLP models. The overhead from compression is justified given the potential to maintain or reduce communication time, aligning with past MC benefits in high-communication regimes. Last-round MC was ON with a -1.63s communication time delta, supporting continued activation. MC is kept active. CS=ON; MC=ON; HDH=ON.
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with 'New Data' persistence, and Val F1 remains stagnant (0.7353) with increasing JSD (0.2200). Heterogeneous Data Handler is required to mitigate non-IID data effects through class reweighting/augmentation, even if at the cost of local computation overhead. HDH is kept active per guardrail requirements for non-IID configurations. CS=ON; MC=ON; HDH=ON.
+

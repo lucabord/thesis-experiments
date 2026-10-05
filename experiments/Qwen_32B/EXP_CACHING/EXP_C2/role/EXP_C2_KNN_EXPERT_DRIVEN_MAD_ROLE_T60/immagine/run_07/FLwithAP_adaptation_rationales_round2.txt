@@ -1,0 +1,14 @@
+Round: 2
+Policy: caching
+
+[Rationale CS] | role=CS
+The Client Selector is activated to exclude lower-CPU clients (CPU=3) and retain three high-CPU clients (CPU=5). This reduces the risk of the Straggler effect, as evidenced by the sharp decrease in Training Time mean (from 26.63s → 9.95s) in the last round. The threshold t=3 is the smallest safe value that excludes 2 clients while preserving at least 3 active participants. Previous rounds showed high Training Time variability (min–max 2.63–17.23s), suggesting capacity-driven performance gains from this selection. CS=<ON>; MC=<OFF>; HDH=<OFF>.
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Communication time (mean 33.16s, max 76.04s) remains high relative to training time (mean 9.95s), suggesting a bottleneck. The model size (16k) is moderate, where compression overhead is outweighed by bandwidth gains. Enable Message Compressor to reduce communication time while avoiding consecutive activations; current round is first safe trial. CS=OFF; MC=ON; HDH=OFF.
+
+[Rationale HDH] | role=HDH
+System has 3 non-IID clients (1,2,4) with Val F1=0.4314. HDH mitigates non-IID effects through augmentation/reweighting, which is critical when class imbalance exists. Since Val F1 is significantly lower than potential and non-IID clients are present, activate HDH to improve model generalization. The local computation overhead is acceptable given the opportunity to fix the current poor performance. HDH was previously OFF for multiple rounds; now is the optimal time to test its impact on non-IID data.
+CS=OFF; MC=OFF; HDH=ON
+

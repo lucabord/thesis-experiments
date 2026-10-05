@@ -1,0 +1,14 @@
+Round: 6
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate Client Selector to mitigate the Straggler effect by excluding lower-CPU clients (CPU=3). With CPUs {5,5,5,3,3}, setting selection_value=4 ensures three high-CPU clients remain active, reducing Training Time and Total Round Time while maintaining model diversity. The previous round saw a 5.58s increase in training time, and excluding 3-CPU clients should mitigate this by eliminating slower contributors. The delta in Val F1 is positive, indicating exclusion does not yet harm convergence. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Recent communication time trend shows a +3.24s/round upward slope, but last round’s -6.21s delta indicates compression is currently effective. Communication remains a bottleneck (mean=15.85s, max=33.46s). Keeping MC=ON preserves the immediate benefit while the upward trend is still minor. Prioritize compression for large models (AGNEWS) and non-IID data, where it offsets non-IID effects indirectly by reducing client synchronization delays. CS=ON (prev), HDH=ON (prev); MC=ON to sustain recent communication time gains. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Activate heterogeneous_data_handler (HDH) to address non-IID data from 3 clients (IDs 1, 2, 4) with JSD=0.22. While HDH increases local computation, the current Val F1 (0.7453) remains below typical iid benchmarks (0.84+), and data_persistence_per_client includes 3 'New Data' clients likely introducing ongoing non-IID shifts. Maintaining HDH preserves convergence gains seen in prior rounds despite computational overhead. HDH was previously ON for 6 rounds with +0.0119 F1 delta in last round, showing marginal but consistent improvement. CS=ON; MC=ON; HDH=ON.
+

@@ -1,0 +1,14 @@
+Round: 7
+Policy: caching
+
+[Rationale CS] | role=CS
+Val F1 improved by +0.0271 despite increased Total Round Time. Excluding 3-CPU clients (selection_value=3) maintains 3 active clients (CPU=5), balancing performance gains from stronger devices while avoiding round instability. Current selection_value=3 (the smallest safe threshold) ensures sufficient client diversity while mitigating straggler effects from weaker clients. CS=ON; MC=ON; HDH=OFF
+
+[Rationale MC] | role=MC
+Current model (CNN 16k) is relatively small, and communication time remains a growing bottleneck (trend slope +3.38 s/round) despite MC being ON in previous rounds. With small model size, compression overhead likely outweighs benefits. Disabling MC reduces computational overhead from compression/decompression, which may help stabilize increasing Training Time (mean +4.85s vs last round) and mitigate Total Round Time growth (+16.42s delta). MC=OFF aligns with guidance to avoid it for small models.
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with 'New Data' persistence, indicating ongoing data heterogeneity challenges. HDH mitigates non-IID effects via augmentation/class reweighting, which could improve Val F1 (current 0.6625) by balancing class distributions. While HDH increases local computation, the round time tolerance remains acceptable (last round 159.38s). Testing HDH now aligns with guardrails requiring early exploration for non-IID setups. CS and MC are retained from previous AP. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+

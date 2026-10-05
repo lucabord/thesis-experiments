@@ -1,0 +1,14 @@
+Round: 4
+Policy: caching
+
+[Rationale CS] | role=CS
+Client Selector is kept active to exclude low-CPU clients (3-CPU), mitigating the Straggler effect. At selection_value=3, three 5-CPU clients remain active, maintaining system stability while reducing Training Time variance (min-max: 24.11–54.48s → 24.11–54.48s). Val F1 improved by 6.2% last round, indicating current configuration supports performance gains. Safe threshold chosen as smallest value (3) that excludes 3-CPU clients while ensuring ≥2 active clients. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time is increasing (trend slope +4.84 s/round) and last-round max was 62.12s, indicating a bottleneck. For the CNN 16k model, compression may offset overhead gains here. Enable MC to test if reducing payload size improves communication efficiency despite moderate model size.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+The current system has 3 non-IID clients and 3 clients with 'New Data' persisting in later rounds. Given the 0.0100 JSD increase and the need to adapt to evolving non-IID data distributions (as per 'New Data' clients), enabling HDH helps mitigate persistent class imbalances. Despite HDH's computational cost, its activation remains justified to improve F1 convergence rates on non-IID data subsets. The 0.5980 Val F1 is still below comparable IID benchmarks, necessitating targeted intervention.
+CS=ON; MC=OFF; HDH=ON
+

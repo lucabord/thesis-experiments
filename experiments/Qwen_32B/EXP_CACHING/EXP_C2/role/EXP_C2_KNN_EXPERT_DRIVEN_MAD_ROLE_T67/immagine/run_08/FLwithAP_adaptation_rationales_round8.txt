@@ -1,0 +1,13 @@
+Round: 8
+Policy: caching
+
+[Rationale CS] | role=CS
+Val F1 has dropped by -0.0313 in the last round, suggesting that excluding lower-CPU clients (CPU=3) may be reducing model diversity and harming global accuracy. Activated clients with CPU=5 contributed to increased Training Time (+2.953 s), but this came at the cost of Val F1 decline. Keeping Client Selector OFF allows inclusion of all 5 clients to maintain data diversity and potentially reverse the Val F1 drop. This aligns with guardrail guidance to re-include lower-CPU clients if Val F1 stagnates or decreases. CS=OFF; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Message Compressor (MC) reduces communication time for large models. Recent communication time mean is 42.25s with a positive trend slope of +3.01s per round, indicating increasing communication overhead. While MC introduces compression/decompression overhead, the model size (CNN 16k) balances the trade-off. Keeping MC ON aligns with mitigating rising communication bottlenecks and improving Total Round Time. MC was previously ON, and historical metrics show communication time remains a significant fraction of Total Round Time (28.6% in last round), justifying its retention. CS=ON; MC=ON; HDH=ON.
+
+[Rationale HDH] | role=HDH
+The presence of 3 non-IID clients and a Val F1 drop of 3.13% in the last round indicates worsening model generalization. Heterogeneous Data Handler mitigates non-IID class imbalances and improves convergence, even though it increases local computation overhead. Activation aligns with observed data heterogeneity (JSD=0.29) and New Data clients, which may introduce new distribution shifts requiring re-balancing. HDH was previously active but F1 degraded, suggesting renewed activation is needed to address evolving non-IID effects. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+

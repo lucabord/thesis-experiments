@@ -1,0 +1,12 @@
+Round: 9
+Policy: caching
+
+[Rationale CS] | role=CS
+Exclude low-CPU clients (CPU=3) to mitigate straggler effects from the two 3-CPU clients, which helps reduce Total Round Time (-77.65s vs previous round) while maintaining at least three high-CPU (5) clients for faster training. A selection_value=3 is the smallest valid threshold to exclude the 3-CPU clients without crashing the system. Recent Val F1 remains stable despite minimal decrease (-0.0018), indicating training benefits outweigh diversity loss from excluding two clients. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Message Compressor is turned OFF. Recent communication time (25.34s mean) shows a marginal improvement (−0.69s delta) without compression, while training time increased (+4.047s delta). With non-IID clients and an active Heterogeneous Data Handler, compression overhead risks worsening training time further. Current communication time is manageable; MC is disabled to prioritize training efficiency. CS is ON with selection_value=3 (excludes 2 clients with CPU=3 while keeping 3 high-CPU clients active). HDH remains ON to address non-IID data (3 clients). CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+Activate Heterogeneous Data Handler to address the 3 non-IID clients (IDs 1,2,4) present in the system configuration, which directly aligns with the pattern's intended use case. Despite the marginal Val F1 (-0.0018) and stable JSD (0.2100), maintaining HDH ON preserves mitigation of non-IID effects, especially with 3/5 clients operating on New Data batches. HDH's local computation overhead is justified by the need to prevent performance degradation in non-IID subsets, where F1 remains 0.7543 (global) but specific non-IID client F1s could be lower. Repeating HDH activation is acceptable since its last usage (previous round) was already ON, and new data persistence dynamics require ongoing attention. CS=ON; MC=ON; HDH=ON.
+

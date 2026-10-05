@@ -1,0 +1,15 @@
+Round: 6
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate client_selector with selection_value=3 to exclude clients with CPU=3 (weaker devices) while retaining three high-CPU clients (CPU=5). This minimizes straggler impact and reduces total round time (observed -72.51s last round) by leveraging higher-capacity resources without violating the minimum 2-client guardrail. The threshold is the smallest safe value that balances exclusion of lower-CPU clients with sufficient participation.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale MC] | role=MC
+Enable Message Compressor (MC) to address rising communication time (last=70.8s, trend slope +3.84) despite recent marginal improvement (-1.883s). For medium-size CNN models, compression benefits typically outweigh decompression overhead when communication time is a growing bottleneck. Maintain Client Selector and HDH at previous settings as their configurations align with non-IID data (HDH=ON) and CPU heterogeneity (CS=ON).
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+The presence of 3 non-IID clients and increasing JSD (0.2900) indicates data heterogeneity remains a challenge. Keeping HDH=ON maintains class reweighting/augmentation to stabilize convergence despite new data arrivals in 3 clients. HDH's last activation improved F1 to 0.6134 (delta +0.0017), and round times remain within safe margins. Reassess HDH only if F1 stagnates for 2+ rounds or new data persistence shifts significantly.
+CS=ON; MC=OFF; HDH=ON
+

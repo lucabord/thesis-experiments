@@ -1,0 +1,15 @@
+Round: 1
+Policy: caching
+
+[Rationale CS] | role=CS
+The system has three clients with CPU=5 and two with CPU=3. Activating the Client Selector with selection_value=3 excludes the two low-CPU clients (CPU=3) while retaining three high-CPU clients (CPU=5). This reduces straggler-induced delays, as low-CPU clients likely contribute to max training times (60.15s) and elongated total round time (110.25s). Excluding them should lower both Training Time and Total Round Time without violating the two-eligibles-per-round constraint.
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Communication time (mean=37.36s, max=72.02s) is high relative to training time (mean=27.04s). Enabling Message Compressor reduces communication overhead despite small model size (CNN 16k) due to observed communication bottleneck; prior off state lacks evidence against benefits in this non-IID-heavy (3/5 clients) setup with elevated round times. Last round metrics justify testing compression's trade-off.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Enable HDH to address 3 NON-IID clients causing data heterogeneity, given the low Val F1 (0.3079) and JSD (0.3480). HDH is critical for mitigating non-IID effects in this configuration, even though it adds local computation overhead. This is the first round, so proactive testing is warranted.
+CS=OFF; MC=OFF; HDH=ON
+

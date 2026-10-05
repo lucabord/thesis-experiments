@@ -1,0 +1,14 @@
+Round: 1
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate Client Selector to exclude low-CPU clients (3) while retaining three high-CPU clients (5), reducing straggler effects. CPU threshold 3 is the smallest safe value ensuring ≥2 clients remain active (3 clients meet CPU>3). This should lower Total Round Time by eliminating slowest clients. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Current communication time (mean 35.47s, range 8.96–68.4s) shows variability but not consistent bottlenecking. For the small CNN 16k model, enabling MC would introduce compression/decompression overhead without guaranteed gains. Prioritize keeping MC OFF to avoid unnecessary computational costs unless communication time becomes a dominant bottleneck in subsequent rounds. MC=OFF.
+CS=OFF; MC=OFF; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Enable Heterogeneous Data Handler to address 3 non-IID clients (clients 1,2,4) and low initial Val F1 (0.3120). The non-IID subset likely causes class imbalance requiring mitigation through augmentation or reweighting. This is the first round and Val F1 needs improvement; HDH's local computation overhead (15-20% typical) is acceptable given 27.1s avg training time. Data persistence includes 3 'New Data' clients which may benefit from ongoing HDH adaptation. HDH=ON;
+CS=OFF; MC=OFF; HDH=ON
+

@@ -1,0 +1,14 @@
+Round: 2
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate Client Selector to exclude 3-CPU clients (the slower group) and retain three 5-CPU clients. This reduces the straggler effect impact, as the remaining clients can train faster. The threshold 3 is the smallest safe value that excludes the 3-CPU clients while ensuring at least two (3+5=8) active clients. Training Time and Total Round Time may improve by avoiding client-level slowdowns. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Communication time mean (15.97 s) shows slight upward trend (slope +0.4575) despite small model (MLP). Enable Message Compressor to test reduction potential without CPU filtering or non-IID mitigation. MC overhead acceptable here given moderate client CPU (max 5) and no recent usage. MC=ON.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Activate HDH to address the 3 non-IID clients (non_iid_clients=[1,2,4]). The observed JSD=0.0900 confirms data heterogeneity. Enabling HDH now (first round opportunity) aligns with guidance to test its impact on non-IID data early in training. The Val F1 (0.7278) is still improving compared to prior rounds (delta +0.4036), but non-IID mitigation remains critical. The computational overhead from HDH is justified given the potential for F1 score improvement and mitigation of data heterogeneity effects.
+CS=OFF; MC=OFF; HDH=ON
+

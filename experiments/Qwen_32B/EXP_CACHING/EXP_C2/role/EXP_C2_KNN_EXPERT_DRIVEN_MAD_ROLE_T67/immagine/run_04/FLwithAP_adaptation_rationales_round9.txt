@@ -1,0 +1,13 @@
+Round: 9
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate client_selector to retain high-CPU clients (5/5/5) and mitigate Straggler effects. CPUs=[5,5,5,3,3] → selection_value=3 is the smallest safe threshold excluding low-CPU clients while maintaining ≥2 active clients (3 clients with CPU>3). Prior rounds showed Val F1 stagnation but improved Total Round Time with exclusion of low-CPU clients. CS=ON; MC=OFF; HDH=ON. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Message Compressor is activated to address the increasing communication time trend (slope=+1.98) despite recent single-round improvements. With communication time contributing ~22% of total round time and communication shares rising steadily over rounds (r5:0.187 → r8:0.221), compression could mitigate this growing bottleneck. The model (CNN 16k) is moderate in size, making overhead from compression acceptable given the communication overhead. Other patterns are retained per previous configuration. CS=ON; MC=ON; HDH=ON.
+
+[Rationale HDH] | role=HDH
+Heterogeneous Data Handler (HDH) is activated to mitigate non-IID effects (3/5 clients are non-IID). Val F1 has declined by -0.0211 in the last round, indicating underperformance that may stem from data heterogeneity. While HDH increases local computation, its benefits for convergence on non-IID data outweigh the overhead. With 3 'New Data' clients, data distribution shifts may compound heterogeneity, making HDH critical for stabilization. HDH was already ON in the previous round but is retained here to maintain consistency in addressing persistent non-IID challenges. CS and MC configurations from previous AP are preserved per the role focus. CS=<ON>; MC=<OFF>; HDH=<ON>
+CS=ON; MC=OFF; HDH=ON
+

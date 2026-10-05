@@ -1,0 +1,13 @@
+Round: 6
+Policy: caching
+
+[Rationale CS] | role=CS
+Current configuration has clients with CPU=3 causing potential Straggler effect. Set client_selector=ON with selection_value=3 to exclude CPU=3 clients, leaving three 5-CPU clients active. This preserves minimum two active clients while prioritizing computation power to reduce Total Round Time; ensures stable exclusion of lower-CPU clients without crashing the round. CS=ON; MC=OFF; HDH=ON
+
+[Rationale MC] | role=MC
+Communication time is increasing (mean +4.377s vs previous round, trend slope +2.80625) and constitutes 18% of total round time. For a moderate model size (CNN 16k), compression overhead is justified to mitigate rising communication bottlenecks. Enabling MC aligns with Example 3's logic where increased communication share merits activation. CS=ON with selection_value=3 follows guardrail rules (keeps 3 clients with CPU>3), HDH=ON remains from previous round to address 3 non-IID clients. CS=ON; MC=ON; HDH=ON.
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients, and data persistence shows 3 'New Data' batches arriving in later rounds. With JSD increasing to 0.2900 and Val F1 stagnating at 0.6101 (+0.0054 delta), HDH remains critical to mitigate non-IID effects. Keeping HDH ON maintains class reweighting/augmentation to address heterogeneity, despite its computational overhead. HDH was already active in prior rounds; turning it OFF risks destabilizing convergence on non-IID subsets. CS=<ON>; MC=<OFF>; HDH=<ON>
+CS=ON; MC=OFF; HDH=ON
+

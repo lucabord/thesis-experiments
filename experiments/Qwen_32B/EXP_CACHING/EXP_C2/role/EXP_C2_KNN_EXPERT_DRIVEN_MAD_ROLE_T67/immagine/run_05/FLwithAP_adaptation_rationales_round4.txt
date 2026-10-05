@@ -1,0 +1,14 @@
+Round: 4
+Policy: caching
+
+[Rationale CS] | role=CS
+CPU distribution includes three high-spec clients (5) and two low-spec (3). Selecting clients with CPU>3 ensures at least two active participants while removing underperforming 3-CPU clients. This mitigates the straggler effect by reducing Training Time (mean+6.9s) and preserves the three highest-capacity clients to accelerate Total Round Time (−75.92s delta). Excluding 3-CPU clients aligns with observed Training Time variance (min–max 24.90–53.77s), where lower CPUs likely contribute to tail delays.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale MC] | role=MC
+Current communication time (mean 32.86s, delta -1.89s) remains below 40% of total round time (108.96s), indicating it is not a critical bottleneck yet. The model size ('CNN 16k') is not explicitly classified as large-scale, and compression overhead might outweigh benefits for smaller models. Keeping MC off preserves computational resources while maintaining stable communication time. Further monitoring is needed before activating MC. CS=<ON>; MC=<OFF>; HDH=<ON>.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients (clients 1, 2, 4) and a rising JSD (0.2833, +0.0100), indicating increasing data heterogeneity. Since HDH was ON in the previous round and the non-IID clients have 'New Data' persistence (3 clients), maintaining HDH helps mitigate ongoing non-IID effects caused by dynamic data arrivals. Disabling HDH now would risk worsening F1 stability on heterogeneous data, especially with persistent class imbalances. HDH is kept active to address this critical non-IID challenge. CS=ON; MC=OFF; HDH=ON
+

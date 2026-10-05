@@ -1,0 +1,15 @@
+Round: 4
+Policy: caching
+
+[Rationale CS] | role=CS
+Val F1 stagnated/declined (delta -0.0013) despite Total Round Time improvements. This suggests reduced client diversity from excluding 3-CPU clients (via prior CS=ON) may be harming model generalization. Re-including all clients (CS=OFF) preserves diversity from both 5-CPU and 3-CPU non-IID clients (3/5 total), which is critical for balancing accuracy vs. training time. This aligns with the guideline to re-include lower-capacity clients when Val F1 metrics stagnate. CS=<OFF>; MC=<ON>; HDH=<ON>
+CS=OFF; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Communication Time mean increased by +5.097s and trend_slope shows rising trend. For model CNN 16k (small size), compression overhead likely outweighs communication savings; disable MC to avoid compression-related overhead while communication time remains moderate (mean=32.75s). CS=<ON>; MC=<OFF>; HDH=<ON>
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients contributing to high JSD (0.2833). HDH must remain ON to address non-IID data through reweighting/augmentation. JSD increased +0.1567 in the last round, confirming persistent data heterogeneity. Previous HDH activation (round 3) coincided with F1 rising from 0.388 to 0.539, but recent F1 stagnation (-0.0013 delta) suggests continued need for HDH to maintain convergence despite elevated JSD. HDH is kept active to mitigate non-IID effects in the ongoing training phase.
+CS=ON; MC=ON; HDH=ON
+

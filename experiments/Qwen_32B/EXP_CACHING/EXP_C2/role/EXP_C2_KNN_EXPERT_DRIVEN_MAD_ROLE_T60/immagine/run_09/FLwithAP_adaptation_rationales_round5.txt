@@ -1,0 +1,13 @@
+Round: 5
+Policy: caching
+
+[Rationale CS] | role=CS
+System has 3 clients with 5 CPUs and 2 with 3 CPUs. Activate client_selector with selection_value=3 to exclude the 3-CPU clients, ensuring at least two active clients while mitigating the Straggler effect. This maintains three high-CPU clients (5>3), aligns with the smallest safe threshold, and improves training/round time without compromising diversity as Val F1 is improving. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Message Compressor was ON in previous rounds, but with model size CNN 16k (not large) and communication share declining (from 0.260 to 0.174), compression overhead may outweigh benefits. Communication Time mean increased by +1.790s in last round despite MC. Temporarily disable MC to avoid unnecessary overhead while monitoring communication trends; apply sparingly if needed later. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with data heterogeneity (JSD=0.2767) and 3/5 clients receiving 'New Data' per round. HDH must remain ON to address non-IID effects and ensure convergence stability, despite local computation overhead. HDH was previously active (last 5 rounds) and Val F1 has improved by +8.14% with ongoing data diversity, necessitating sustained mitigation of class imbalance through augmentation/distillation.
+CS=ON; MC=ON; HDH=ON
+

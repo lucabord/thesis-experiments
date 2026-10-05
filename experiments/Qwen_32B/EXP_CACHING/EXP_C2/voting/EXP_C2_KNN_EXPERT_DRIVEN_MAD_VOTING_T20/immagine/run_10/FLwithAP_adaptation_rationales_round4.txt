@@ -1,0 +1,15 @@
+Round: 4
+Policy: caching
+
+[Rationale A1] | agent=1
+Activate Client Selector with selection_value=3 to exclude 3-CPU clients (CPU=3) while retaining 3 clients with CPU=5, reducing training time and straggler effects. Enable Message Compressor to address rising communication time (mean 33.57s, max 62.92s) despite small model size, as high communication overhead justifies testing. Keep Heterogeneous Data Handler ON to address 3 non-IID clients and rising JSD (0.2833), especially with 3/5 clients receiving New Data. Recent Val F1 (0.6008) shows improvement but remains low, warranting HDH for non-IID mitigation. CS=ON; MC=ON; HDH=ON.
+
+[Rationale A2] | agent=2
+Activate Client Selector with selection_value=3 to exclude low-CPU clients (CPU=3) and retain 3 high-CPU clients (CPU=5). This reduces straggler effects, improving Total Round Time and Training Time. Communication Time is increasing but model size (CNN 16k) is moderate; avoid MC overhead unless communication becomes a clear bottleneck. Keep HDH ON to address non-IID data (3 clients) with rising JSD (0.2833) and 3 'New Data' clients, which require ongoing mitigation. Recent Val F1 improved by +0.0691 despite non-IID challenges, suggesting HDH is effective but should be sustained. CS=ON; MC=OFF; HDH=ON
+
+[Rationale A3] | agent=3
+Recent communication times (mean=33.57s, max=62.92s) remain high despite improved Total Round Time, justifying Message Compressor activation. Client Selector stays ON with selection_value=3 (minimum safe threshold) to retain 3 high-CPU clients (5-CPU) and reduce Straggler effects. Heterogeneous Data Handler is kept ON to address 3 non-IID clients and new data arrivals (3/5 clients), aligning with elevated JSD (0.2833). Val F1 is rising (+0.0691), but communication overhead and non-IID effects require mitigation. CS=ON; MC=ON; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+Val F1 improved by +0.0691 with CS=ON (selection_value=3) in the previous round, maintaining three high-CPU clients (5-CPU) while excluding two 3-CPU clients. Communication Time increased by +4.547s, suggesting MC=ON could reduce this bottleneck despite model size (CNN 16k). HDH=ON remains critical for 3 non-IID clients and elevated JSD (0.2833). Enabling MC aligns with majority decision to test compression benefits for moderate-sized models. CS=ON is kept active to sustain reduced Training Time (mean=33.417s) and Total Round Time (113.360s). CS=<ON>; MC=<ON>; HDH=<ON>.
+

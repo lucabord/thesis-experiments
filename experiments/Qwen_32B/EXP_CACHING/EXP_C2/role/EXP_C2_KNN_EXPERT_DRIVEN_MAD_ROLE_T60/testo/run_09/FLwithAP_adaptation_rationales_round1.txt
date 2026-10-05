@@ -1,0 +1,15 @@
+Round: 1
+Policy: caching
+
+[Rationale CS] | role=CS
+The client selector is activated to exclude low-CPU clients (CPU=3) while keeping three high-CPU clients (CPU=5) active, ensuring at least two clients remain. This mitigates the Straggler effect, as seen in the wide Training Time range (6.25–34.93s) and Communication Time min–max (2.04–41.29s) in the last round. The threshold of 3 is the smallest safe value to exclude the two slowest clients without terminating the round. Early activation is justified due to the system's high non-IID client count (3/5) and stagnant Val F1 (0.3251), which may benefit from faster convergence via reduced latency. CS=<ON>; MC=<OFF>; HDH=<OFF>.
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Current communication time mean is 18.75s (41.29s max), comprising ~34% of Total Round Time (55.71s). While last round's min communication time was low (2.04s), this reflects variability across clients. Message compression could reduce average communication duration without prior overhead penalties, especially if model size justifies it. Testing MC ON in this configuration allows evaluating its impact on bandwidth-constrained rounds while maintaining baseline training efficiency. MC is activated for one round to probe potential improvements in skewed communication time scenarios.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Activate the Heterogeneous Data Handler to address non-IID data imbalance (3 non-IID clients with JSD=0.2920) and low Val F1 (0.3251). Given the presence of 'New Data' in 3 clients, HDH's data augmentation/distillation can improve convergence and generalization on heterogeneous distributions. This is the first round, so testing HDH's impact on F1 is critical before assessing trade-offs with training time.
+CS=OFF; MC=OFF; HDH=ON
+

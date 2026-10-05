@@ -1,0 +1,13 @@
+Round: 4
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate client_selector with selection_value=3 to exclude low-CPU clients (CPU=3) and prioritize 3 high-CPU clients (CPU=5), reducing straggler effects. Threshold is the smallest safe value that ensures ≥2 clients remain active (CPUs 5>3) while excluding slower clients (CPUs 3≤3). This maintains system stability while targeting performance gains. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Current communication time mean is 61.49s (last round) with an upward trend (+5.096s/round). For a CNN 16k model, the overhead of compression is likely justified by reducing communication bottlenecks. Enable MC to address high communication time without prior evidence of compression overhead dominating; this tests its value in the high-communication regime. MC=ON
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients, and JSD is increasing (0.2833, +0.01 delta), indicating growing data heterogeneity. Heterogeneous Data Handler must remain ON to address non-IIDness and improve Val F1 (0.6008) through class reweighting/augmentation. Keeping HDH active ensures continued mitigation of data skew in clients with New Data (3/5). CS is kept ON at selection_value=4 to exclude lowest-CPU clients (CPU=3) while retaining 3 clients (CPU=5); MC remains OFF as communication time (mean=27.08s) is not a clear bottleneck. CS=ON; MC=OFF; HDH=ON.
+

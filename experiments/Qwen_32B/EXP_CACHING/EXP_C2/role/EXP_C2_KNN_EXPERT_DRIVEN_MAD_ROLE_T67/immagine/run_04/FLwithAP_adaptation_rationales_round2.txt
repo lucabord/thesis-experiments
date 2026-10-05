@@ -1,0 +1,15 @@
+Round: 2
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=3 to exclude the two clients with CPU=3. This threshold satisfies the safety guardrail (three clients with CPU=5 >3 and two clients with CPU=3 <=3). Excluding lower-CPU clients mitigates the Straggler effect observed in the last round (Total Round Time delta -46.680 s, Training Time mean delta -17.941 s). Keeping three high-CPU clients active maintains redundancy while optimizing round time. No changes to other patterns as per guardrails for role focus.
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Current communication time (25.343s mean) has decreased significantly from previous rounds, indicating it is not a critical bottleneck. Given the small model size ('CNN 16k'), compression overhead may outweigh communication time savings. Maintain MC=OFF to avoid unnecessary computational costs.
+CS=OFF; MC=OFF; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Activate Heterogeneous Data Handler to address 3 non-IID clients and mitigate data imbalance. Current Val F1 (0.4887) is below standard for non-IID setups, while JSD decreased (-0.2013) suggests data heterogeneity remains a challenge. HDH enables class reweighting/augmentation to improve model generalization on non-IID partitions without exceeding local computation budgets. CS/MC remain OFF as previous_ap had no active patterns.
+CS=OFF; MC=OFF; HDH=ON
+

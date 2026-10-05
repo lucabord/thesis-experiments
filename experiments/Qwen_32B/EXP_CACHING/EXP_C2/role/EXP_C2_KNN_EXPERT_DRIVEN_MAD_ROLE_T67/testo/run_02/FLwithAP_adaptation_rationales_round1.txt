@@ -1,0 +1,15 @@
+Round: 1
+Policy: caching
+
+[Rationale CS] | role=CS
+CPU values [5,5,5,3,3] show two low-CPU clients (3) that may contribute to straggling. Activate Client Selector with selection_value=3 to exclude them, keeping three high-CPU clients (5) active. This reduces potential slowdowns while preserving at least two clients (three remain active). Current Total Round Time (71.82s) and Training Time (max 34.87s) suggest room for improvement via client heterogeneity mitigation. CS=<ON>; MC=<OFF>; HDH=<OFF>.
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Communication Time (mean=25.28s, max=57.52s) is a bottleneck, with high variance across clients. Enabling Message Compressor can reduce this overhead while maintaining compatibility with the small MLP model. The trend shows communication time is decreasing (-13.21/slope) but remains significant; testing compression's impact is justified given the high max values observed. MC=ON; no other patterns modified from prior state.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Activate HDH to mitigate non-IID effects from 3 clients (IDs 1,2,4) with Val F1=0.3396 below typical IID benchmarks. The JSD=0.2920 confirms significant data heterogeneity requiring augmentation/class reweighting to improve convergence. HDH is needed early in training despite increased local computation since non-IID clients hold 60% of total clients.
+CS=OFF; MC=OFF; HDH=ON
+

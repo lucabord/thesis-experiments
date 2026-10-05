@@ -1,0 +1,14 @@
+Round: 5
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate client_selector with selection_value=3 to exclude low-CPU clients (CPU=3) and retain three high-CPU clients (CPU=5). This reduces straggler effects while maintaining two active clients, improving Total Round Time and Training Time metrics observed in the last round. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time mean is 36.730s with a +3.325s per round upward trend, indicating a clear bottleneck. Enabling Message Compressor (MC) is necessary to reduce communication overhead despite the small computational cost, given the CNN 16k model size and observed communication time increase in the last round. MC was previously active and should be re-enabled to address this bottleneck. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Enable Heterogeneous Data Handler to address 3 non-IID clients and mitigate data heterogeneity. Despite computational overhead, the potential accuracy gains justify the cost, especially with New Data batches arriving (3 clients) that could benefit from class reweighting/augmentation. Val F1 stagnation (0.6115, +0.0282 delta) indicates non-IID data remains a bottleneck. HDH=ON has been effective historically for similar scenarios.
+CS=ON; MC=ON; HDH=ON
+

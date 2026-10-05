@@ -1,0 +1,14 @@
+Round: 1
+Policy: caching
+
+[Rationale CS] | role=CS
+Client Selector is activated to mitigate the Straggler effect by prioritizing clients with higher CPU capacity (CPU=5) while keeping at least two clients (three in this case) active. The threshold selection_value=3 safely excludes the two clients with CPU=3, reducing potential training and communication delays while maintaining system stability. This aligns with the observed CPU distribution and the need to improve Val F1 (0.3384) by optimizing for faster clients. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Current communication time (mean=17.418s, min=2.42s, max=37.66s) shows variability but no clear bottleneck requiring compression. MLP model size is moderate—compression overhead may outweigh benefits for non-large models. MC activation would add computational overhead without strong evidence of communication time being a critical bottleneck (total round time is stable at ~51.95s). Last-round communication time increased (last=35.35s), but no trend suggests persistent worsening requiring MC. MC is kept OFF to avoid unnecessary overhead.
+CS=OFF; MC=OFF; HDH=OFF
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients (IDs 1,2,4) with current Val F1 at 0.3384, significantly below typical iid performance. Activating HDH is necessary to mitigate non-IID data distribution effects through class reweighting or augmentation, which can improve global model generalization. This aligns with guardrail requirements to enable HDH early when non-IID clients are present and metrics are suboptimal. HDH=ON; CS=OFF; MC=OFF.
+CS=OFF; MC=OFF; HDH=ON
+

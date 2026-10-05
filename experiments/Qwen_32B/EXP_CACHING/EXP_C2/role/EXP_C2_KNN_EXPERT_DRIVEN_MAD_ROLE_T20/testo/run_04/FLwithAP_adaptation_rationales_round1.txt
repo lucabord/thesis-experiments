@@ -1,0 +1,14 @@
+Round: 1
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate the Client Selector to exclude 3-CPU clients (lowest capacity) and prioritize 5-CPU clients, reducing straggler effects. Training/communication times show high variability (TrainingTime: 6.31–34.59s, CommTime: 2.3–34.17s), suggesting slow clients delay rounds. Excluding 2/5 clients with CPU=3 (threshold=3) ensures ≥2 active clients (CPU>3: 3 clients), improving round efficiency without crashing the system. This aligns with observed high total round time (48.7s) and Val F1=0.3242, indicating potential gains from reducing device heterogeneity. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Communication time is a bottleneck (mean=16.08s, max=34.17s) with increasing trend (slope=+6.62). Enable message compressor to reduce communication overhead; the computational cost is acceptable for a moderate model size (AGNEWS-MLP), and current communication time dominates total round time (48.70s). CS=<OFF>; MC=<ON>; HDH=<OFF>.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+System has 3 non-IID clients with Val F1=0.3242 (below typical thresholds for this dataset), indicating significant distribution heterogeneity. Heterogeneous Data Handler is required to mitigate non-IID effects through class reweighting/augmentation. The current JSD=0.2920 confirms data skew. Since 3/5 clients have non-IID data and Val F1 remains suboptimal despite New Data persistence for 3 clients, HDH should be activated in early rounds to address distribution disparities. HDH=ON will test whether synthetic data balancing can improve global model generalization.
+CS=OFF; MC=OFF; HDH=ON
+

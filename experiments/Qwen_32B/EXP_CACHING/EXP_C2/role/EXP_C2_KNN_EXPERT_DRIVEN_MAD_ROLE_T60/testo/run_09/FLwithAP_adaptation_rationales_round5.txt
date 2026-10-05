@@ -1,0 +1,14 @@
+Round: 5
+Policy: caching
+
+[Rationale CS] | role=CS
+Client Selector is activated with selection_value=3 to exclude the two 3-CPU clients while retaining three 5-CPU clients (CPU > 3). This threshold is the smallest safe value that reduces training time by focusing on higher-capacity devices without crashing the system. Last-round metrics show training time increased by 6.31s, suggesting exclusion of 3-CPU clients could mitigate Straggler effects. Total Round Time decreased by 55.66s in the last round, indicating improved parallelization when fewer clients are active. CPU threshold 3 ensures at least two clients remain (three meet CPU > 3), complying with guardrails. No changes made to Message Compressor or Heterogeneous Data Handler; retained their previous 'ON' states. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Recent Communication Time mean (15.293s) shows marginal improvements but remains below 18s. With non-IID data present (3/5 clients) and HDH active, the communication overhead is manageable. Disabling MC avoids additional computation costs on small model sizes. Recent Training Time increased by +6.310s, suggesting CPU overhead optimization takes priority over marginal communication gains. MC has been ON for 3 consecutive rounds; cycling it OFF probes if overhead savings can accelerate training without sacrificing convergence. CS=<ON>; MC=<OFF>; HDH=<ON>
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+The current configuration has 3 non-IID clients (IDs 1,2,4) and JSD=0.22 with increasing trend (delta +0.01), indicating persistent non-IID challenges. Despite HDH being active in previous rounds, Val F1 only improved marginally (+0.0045) in last round, suggesting that reapplying HDH is necessary to address evolving data distribution shifts from clients with New Data persistence. HDH mitigates class imbalance and improves convergence on non-IID datasets, even though it adds local computation overhead; the tradeoff is justified by the need to lift F1 from stagnant levels. CS and MC configurations are preserved from previous round as per role focus. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+

@@ -1,0 +1,14 @@
+Round: 3
+Policy: caching
+
+[Rationale CS] | role=CS
+CPU distribution shows three clients with 5 CPUs and two with 3 CPUs. Selection_value=3 is the smallest safe threshold that excludes the two 3-CPU clients while keeping three 5-CPU clients active. This reduces Straggler effects, accelerates Training/Total Round Time, and maintains at least two active clients. Previous activation with similar thresholds improved performance metrics.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+The communication time mean increased by +3.023s in the last round (16.827s) despite MC being ON, indicating compression overhead outweighs benefits for this model size. Model scale (MLP on AGNEWS) is small, where compression-decompression overhead typically harms net communication gains. Turning MC OFF will eliminate this overhead and allow communication time to potentially decrease. Last 3 rounds show communication time trend slope of +3.64s, requiring MC OFF to break this upward trajectory. CS=ON (selection_value=3) and HDH=ON values retained from previous configuration as per role focus restriction.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with increased data heterogeneity (JSD=0.2000, +0.1100 delta). Enabling HDH addresses non-IID data effects through class reweighting/augmentation, which is critical given the presence of New Data clients and rising JSD. Previous HDH activation (last 3 rounds) suggests continued relevance for maintaining Val F1 stability in non-IID conditions. HDH is kept active as non-IID clients remain a persistent factor in the system configuration. CS=ON; MC=ON; HDH=ON
+

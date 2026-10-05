@@ -1,0 +1,13 @@
+Round: 1
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate Client Selector to exclude 3-CPU clients (the two slowest) by setting selection_value=3. This reduces straggler impact, improves Training Time (last-round max=33.78s for 5-CPU clients vs 3-CPU clients), and preserves three active clients (CPUs>3). Early exclusion of lower-CPU clients may accelerate convergence despite low Val F1 (0.3314), as non-IID clients (3/5 total) require more time to train. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Communication time has a steep upward trend (slope=6.77s/round) with max=34.55s observed in the last round, indicating significant bottleneck potential. While model size is unspecified, the trend suggests enabling compression to counteract rising communication overheads despite computational trade-offs. This aligns with MC activation criteria for bottleneck scenarios.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with JSD=0.2920 and Val F1=0.3314, which is significantly lower than typical baselines. The Heterogeneous Data Handler is critical to address data heterogeneity through augmentation/class reweighting, which could improve convergence and accuracy. Although HDH adds local computation overhead, the current low F1 justifies testing its impact on mitigating non-IID effects. Previous patterns were all OFF, so this is the first required intervention. HDH must be activated early in training to address non-IID clients. CS=OFF; MC=OFF; HDH=ON.
+

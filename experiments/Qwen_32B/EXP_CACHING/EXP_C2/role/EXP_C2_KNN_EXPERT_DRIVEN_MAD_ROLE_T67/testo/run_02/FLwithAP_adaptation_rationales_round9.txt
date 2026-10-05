@@ -1,0 +1,13 @@
+Round: 9
+Policy: caching
+
+[Rationale CS] | role=CS
+Three clients have CPU=5, and two have CPU=3. Setting selection_value=3 excludes the two low-spec clients (CPU=3) while keeping three high-CPU clients (CPU=5) active. This mitigates the Straggler effect, reduces Training Time (from 54.897s → potential further reduction), and maintains a safe threshold with at least two active clients. Historical data shows training time improvements in prior rounds (mean decrease of -0.807s) justify exclusion of weaker clients. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Communication time mean increased by +2.525s and trend slope is rising (0.3567), indicating growing communication overhead. Enabling MC to mitigate this bottleneck despite model size (MLP) as compression benefits outweigh overhead here; current Val F1 shows stability (delta +0.0142) to justify testing MC impact. CS=OFF; MC=ON; HDH=OFF.
+
+[Rationale HDH] | role=HDH
+Activate Heterogeneous Data Handler to mitigate non-IID data effects on 3 out of 5 clients (non_iid_clients=[1,2,4]). The current Val F1 (0.7426) lags behind potential due to data heterogeneity (JSD=0.21), and HDH's data augmentation/distillation can improve convergence stability. Despite 3 'New Data' clients introducing fresh non-IID patterns, HDH should counterbalance these effects without overloading training time, as training time mean (54.897s) remains acceptable.
+CS=OFF; MC=OFF; HDH=ON
+

@@ -1,0 +1,14 @@
+Round: 9
+Policy: caching
+
+[Rationale CS] | role=CS
+The Training Time mean has increased by 3.687s and Total Round Time rose by 10.7s compared to the previous round. The 3 CPU=3 clients may be causing straggler delays. Activate the Client Selector with selection_value=3 to exclude them, keeping all 5-CPU clients active (3 clients), which meets the minimum requirement of two clients while reducing potential slowdowns from lower-CPU devices. This maintains the current active Client Selector configuration but targets specific stragglers. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time has a strong upward trend (slope 1.84s/round) and now constitutes 22.6% of the total round time. The increasing bottleneck in communication justifies maintaining Message Compressor to leverage compression benefits and offset this growth. MC's computational overhead is acceptable given the model size (MLP) and the critical need to cap communication costs. Keeping MC active aligns with the observed communication time escalation.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Enable HDH to address the 3 non-IID clients (1, 2, 4) and their 'New Data' persistence, which suggests ongoing data heterogeneity. Although Val F1 improved slightly (+0.0010) in the last round, the 0.2100 JSD indicates persistent distributional divergence. Re-enabling HDH after previous rounds could help stabilize convergence and improve generalization, especially with batched data arrivals in non-IID clients. HDH's local computation overhead is acceptable given the stable 53.107s average training time and need to counteract non-IID impacts.
+CS=ON; MC=ON; HDH=ON
+

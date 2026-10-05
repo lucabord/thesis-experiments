@@ -1,0 +1,15 @@
+Round: 3
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=3 to exclude low-CPU clients (3 CPUs) and retain 3 high-CPU clients (5 CPUs). This reduces Training Time (mean=22.28s ↓) and mitigates stragglers; at least 3 clients remain active (valid threshold). CS=ON; MC and HDH retained from previous config.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Communication time increased by +2.023s in last round despite compression being active, suggesting overhead outweighs benefits for MLP model size. Turn OFF message_compressor to eliminate unnecessary computational overhead and let communication time return to baseline. Last3 communication time trend shows instability with spikes up to 52.51s in round 2; decompression overhead likely contributes to this variability. For small models, compression overhead typically negates communication gains.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+Enable Heterogeneous Data Handler to address 3 non-IID clients with rising JSD (0.2000, +0.1100 vs prior). Non-IID clients (IDs 1,2,4) require mitigation via class reweighting/augmentation to improve generalization. Historical data shows F1 stagnation without HDH in prior rounds with similar non-IID distributions. HDH was previously active and aligns with mitigation priorities for high-JSD scenarios. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+

@@ -1,0 +1,13 @@
+Round: 9
+Policy: caching
+
+[Rationale CS] | role=CS
+The Client Selector is activated with selection_value=3 to exclude clients with CPU=3 (the lowest 2 clients) while keeping 3 clients with CPU>3 (CPU=5) active. This mitigates the Straggler effect by reducing training/communication delays from low-spec clients, aligning with the observed +4.18s increase in Training Time and -43.65s decrease in Total Round Time. The threshold of 3 is the smallest safe value that excludes lower-CPU clients without violating the minimum 2 active clients rule. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication Time increased (+7.66s) despite previous MC=ON, suggesting compression overhead outweighs benefits. Disable MC to reduce computational load and investigate lower communication Time. Client Selector remains ON (as in PrevAP) with selection_value=3 to exclude 3-CPU clients while keeping 3 active 5-CPU clients. Heterogeneous Data Handler stays ON per guardrail requirements. MC=OFF due to rising Comm Time trends conflicting with compression benefits. CS=<ON>; MC=<OFF>; HDH=<ON>
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients (1,2,4) with dynamic 'New Data' persistence. Activating HDH is critical to mitigate non-IID effects via class reweighting/augmentation, which improves generalization. Despite the slight Val F1 dip (-0.0037), non-IID data persistence (3 clients) and JSD=0.21 justify keeping HDH ON to address data heterogeneity. Previous HDH activation (last 3 rounds) aligns with guardrails requiring testing for non-IID scenarios. CS=ON; MC=ON; HDH=ON.
+

@@ -1,0 +1,12 @@
+Round: 6
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=3 (lowest safe threshold) to exclude two 3-CPU clients while retaining three 5-CPU clients. This preserves diversity and addresses the Straggler effect, which aligns with reduced Total Round Time (down 38.73s) despite rising Training Time. Training Time increased (+22.46s) despite 3-CPU exclusion, suggesting further optimization via CPU filtering is needed. Communication Time also rose (+9.38s), but Client Selector adjustment remains critical here for mitigating slow clients. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+The Message Compressor is turned OFF to test its impact, as communication time increased by +9.387s in the last round despite being active. This suggests compression overhead may outweigh benefits in this round. Recent communication time proportion (0.103) is moderate but not critical; disabling MC could reduce computational overhead and align with stable global metrics. CS remains ON with selection_value=3 to retain 3 high-CPU clients (5-CPU) while excluding 2 low-CPU clients (3-CPU). HDH stays ON to address 3 non-IID clients. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale HDH] | role=HDH
+Heterogeneous Data Handler (HDH) is kept active to address 3 non-IID clients with new data arrivals (data_persistence_per_client=New Data), despite minor Val F1 dip (-0.0007). HDH mitigates non-IID effects via class reweighting/augmentation, crucial for AGNEWS text datasets with known class imbalances. JSD reduction (-0.0120) suggests some progress, but maintaining HDH ensures continued handling of dynamic non-IID data from New Data clients, balancing generalization against local computation costs. CS=ON; MC=ON; HDH=ON.
+

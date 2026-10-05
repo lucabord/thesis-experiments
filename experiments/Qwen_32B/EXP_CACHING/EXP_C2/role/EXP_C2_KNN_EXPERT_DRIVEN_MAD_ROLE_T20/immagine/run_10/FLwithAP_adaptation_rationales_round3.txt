@@ -1,0 +1,14 @@
+Round: 3
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate Client Selector to exclude 3-CPU clients (CPU=3) while keeping 5-CPU clients active. This reduces Straggler effect risks given observed training/communication time improvements in prior rounds. At least three 5-CPU clients remain active, satisfying the two-client minimum guardrail. Selection_value=3 is the smallest valid threshold that excludes the two low-CPU clients. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Communication Time mean (27.66s) remains moderate and has decreased from previous rounds. For CNN 16k model size, compression overhead likely outweighs benefits. No clear bottleneck detected to justify MC activation. Current configuration keeps MC OFF as per previous settings.
+CS=OFF; MC=OFF; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Activate Heterogeneous Data Handler (HDH) to address non-IID clients (clients 1, 2, 4). With 3/5 clients marked as non-IID and current Val F1=0.5395, enabling HDH improves data distribution balancing through augmentation and class reweighting, which is critical for convergence in non-IID settings. Prior AP had HDH OFF despite non-IID presence; activation now tests its impact on stabilizing F1 gains observed in last round (+0.1512 delta). HDH is required early to mitigate non-IID drift, especially with 'New Data' persisting for 3 clients.
+CS=OFF; MC=OFF; HDH=ON
+

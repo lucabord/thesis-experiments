@@ -1,0 +1,14 @@
+Round: 1
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=3 to exclude the two lower-CPU clients (CPU=3) while maintaining three active clients (CPU=5). This addresses the Straggler effect by prioritizing high-capacity clients, reducing Training Time (mean=19.144s, min=6.61s, max=36.63s) and Total Round Time (67.06s). The threshold ensures at least two clients (CPU>3) remain active, aligning with system constraints and CPU distribution {5,5,5,3,3}. CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Enable Message Compressor to address sporadically high communication times (e.g., 52.63s in Round 1), even though recent communication time was low (2.93s). The wide variation (min 2.93–max 52.63s) and the presence of large-CPU clients (CPU=5) suggest compression could stabilize and reduce communication overhead. MC's computational cost is acceptable for MLP models if communication is a recurring bottleneck. This is a test to verify its impact given the inconsistent trends.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Activate Heterogeneous Data Handler (HDH) to address 3 non-IID clients with observed data heterogeneity (JSD=0.2920) and low Val F1=0.3279. HDH mitigates non-IID effects through data balancing/augmentation, which is critical for improving model generalization when non-IID clients constitute 60% of the system (3/5 clients). This is a necessary test to evaluate its impact on Val F1, even with computational overhead, since non-IID data is explicitly present and F1 is suboptimal. HDH=<ON>.
+CS=OFF; MC=OFF; HDH=ON
+

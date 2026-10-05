@@ -1,0 +1,14 @@
+Round: 1
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate client_selector to exclude low-CPU clients (3) while keeping at least two 5-CPU clients active. This mitigates the Straggler effect by leveraging higher-capacity devices, reducing Training Time and Total Round Time. CPUs [5,5,5,3,3] ensure selection_value=3 is safe (3 clients remain active). Previous metrics show training time max=34.43s and communication time max=45.38s, suggesting performance gains are achievable by focusing on higher-CPU clients. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Observed Communication Time mean=20.36s with max=45.38s, indicating communication bottleneck. Enabling Message Compressor can reduce communication overhead without immediate model size context suggesting excessive computational cost. The median communication time reduction potential justifies testing compression despite minor computational overhead risks.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+System has 3 non-IID clients with Val F1=0.3398, which is significantly lower than typical benchmarks. Enable HDH to mitigate non-IID data heterogeneity via class reweighting/augmentation. HDH's computational overhead is acceptable for early-round testing since round times are not yet saturated. This follows the protocol to activate HDH when non-IID clients >50% and Val F1 lags behind comparable runs.
+CS=OFF; MC=OFF; HDH=ON
+

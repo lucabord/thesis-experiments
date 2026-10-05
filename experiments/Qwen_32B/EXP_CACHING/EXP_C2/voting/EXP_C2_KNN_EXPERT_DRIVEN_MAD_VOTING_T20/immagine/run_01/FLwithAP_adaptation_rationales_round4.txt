@@ -1,0 +1,15 @@
+Round: 4
+Policy: caching
+
+[Rationale A1] | agent=1
+Enable Message Compressor to address rising communication time (mean +1.220s) and reduce overhead. Keep Client Selector ON with selection_value=3 to exclude low-CPU clients and maintain faster training. Retain Heterogeneous Data Handler ON to manage non-IID data (3 clients) and support Val F1 improvement. CS=ON; MC=ON; HDH=ON.
+
+[Rationale A2] | agent=2
+Activate Client Selector with selection_value=4 to exclude 3-CPU clients and prioritize 5-CPU clients (3 active), reducing Straggler effect and improving Total Round Time (-137s delta). Val F1 increased (+0.0536) despite HDH overhead (training time +6.93s). HDH remains ON to address 3 non-IID clients (JSD=0.2833) and sustain F1 gains. MC stays OFF as communication time share (13.9%) is manageable and not a bottleneck for large model (CNN 16k). CS=ON; MC=OFF; HDH=ON
+
+[Rationale A3] | agent=3
+Activate Client Selector (CS) with selection_value=3 to exclude 3-CPU clients (only 2 available) and retain 3 clients with 5-CPU. This reduces Training Time by avoiding stragglers while maintaining diversity. Heterogeneous Data Handler (HDH) remains ON to mitigate non-IID effects (3/5 clients are non-IID), as JSD=0.2833 indicates data divergence. Message Compressor (MC) stays OFF because communication time (mean 37.42s) is not a critical bottleneck (share ~13-14% of total round time), and the model (CNN 16k) is small enough that compression overhead would likely outweigh benefits. Training Time mean increased slightly (+6.93s), suggesting lower-CPU clients may be slowing progress, but Val F1 improved by +0.0536. CS=ON; MC=OFF; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector (selection_value=3) to exclude low-CPU clients (CPU=3) and reduce Total Round Time, leveraging the 3 high-CPU clients (CPU=5). Keep Message Compressor OFF as communication time improvements are marginal and model size (CNN 16k) is moderate. Maintain Heterogeneous Data Handler ON to address non-IID data (3 clients) and improve Val F1 (0.5943), which is still lower than comparable IID runs. Training Time increased slightly (+6.93s) but Total Round Time improved significantly (-137s), justifying CS activation. JSD increased (0.2833) indicates ongoing data heterogeneity, reinforcing HDH necessity. CS=ON; MC=OFF; HDH=ON.
+

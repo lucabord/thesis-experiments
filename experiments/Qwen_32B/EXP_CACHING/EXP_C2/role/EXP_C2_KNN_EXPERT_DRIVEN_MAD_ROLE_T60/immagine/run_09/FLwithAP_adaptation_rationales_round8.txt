@@ -1,0 +1,13 @@
+Round: 8
+Policy: caching
+
+[Rationale CS] | role=CS
+The system has 3 high-CPU clients (5) and 2 low-CPU clients (3). Setting client_selector=ON with selection_value=3 ensures all low-CPU clients are excluded while keeping 3 high-CPU clients active. This maintains minimum required clients (2) and leverages their higher capacity to reduce total round time and training time. The recent total round time decreased by -74.96s, indicating effectiveness of excluding low-CPU clients. The smallest safe threshold (3) optimizes exclusion without crashing. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Recent communication time shows an upward trend (mean 34.47s, max 80.95s) despite compression being active. The computational overhead of compression may outweigh benefits for moderate model size (CNN 16k). Sporadically disabling MC reduces CPU strain and avoids consecutive rounds with potential diminishing returns. MC=OFF aligns with avoiding consecutive activation while testing its necessity. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale HDH] | role=HDH
+The presence of 3 non-IID clients (clients 1,2,4) and a JSD of 0.2900 indicates persistent data heterogeneity. The 'New Data' data persistence for 3 clients (including non-IID ones) suggests ongoing class imbalance risks. Enabling HDH improves global model robustness against non-IIDness by balancing class distributions through augmentation/distillation. Given the recent Val F1 (0.6257) lags behind ideal convergence rates for non-IID scenarios, HDH remains justified despite computational overhead. Previous HDH activation was part of the previous_ap configuration; the decision here is to keep it active to continue mitigating non-IID effects in this round.
+CS=ON; MC=ON; HDH=ON
+

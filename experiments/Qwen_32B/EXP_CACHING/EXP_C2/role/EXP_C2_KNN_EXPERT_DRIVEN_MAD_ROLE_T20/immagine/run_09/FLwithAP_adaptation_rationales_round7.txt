@@ -1,0 +1,12 @@
+Round: 7
+Policy: caching
+
+[Rationale CS] | role=CS
+Exclude low-CPU clients (CPU=3) to mitigate the Straggler effect. selection_value=3 ensures three high-CPU clients (CPU=5) remain active, optimizing Total Round Time and Training Time. Recent deltas show increasing round/training times, suggesting further benefits from excluding slower clients. CS=ON; MC=ON; HDH=OFF.
+
+[Rationale MC] | role=MC
+The communication time (mean 47.227s) increased by 10.963s despite Message Compressor being ON in previous rounds. With a model size of 16k parameters (not large) and rising communication overhead, disabling MC avoids compression/decompression costs that likely outweigh savings. For smaller models, MC often harms efficiency when communication time increases rather than decreases. Switch to OFF to test if raw transmission becomes faster. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with data heterogeneity (JSD=0.2867) and New Data persistence in 3 clients, which increases non-IID risks. Activating HDH now to mitigate class imbalance via reweighting/augmentation will improve global generalization, especially as Val F1 (0.6098) remains below comparable IID benchmarks. Since HDH has been OFF since previous rounds and round times (152.95s) remain tolerable for overhead, this is a valid test case for potential F1 improvement. CS=ON; MC=ON; HDH=ON
+

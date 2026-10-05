@@ -1,0 +1,14 @@
+Round: 5
+Policy: caching
+
+[Rationale CS] | role=CS
+CPU distribution shows 3 high-spec clients (CPU=5) vs. 2 low-spec (CPU=3). Activate client_selector with selection_value=3 to exclude low-spec clients while ensuring at least 3 active clients, reducing Training Time overhead caused by slower devices. This maintains sufficient client diversity (3/5 clients) while leveraging stronger hardware to stabilize round performance.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale MC] | role=MC
+Communication time mean increased by +4.930s in last round, indicating a growing bottleneck. Enabling Message Compressor can reduce communication overhead for large model updates (MLP with 3 clients at CPU=5). The fluctuating high communication times (e.g., 53.66s max in round 4) further justify testing compression despite potential computational costs. CS=ON; MC=ON; HDH=ON.
+
+[Rationale HDH] | role=HDH
+Non-IID clients (n=3) maintain suboptimal Val F1 (0.7413). HDH remains active to address non-IID effects via data reweighting/augmentation, despite local computation overhead, since 3/5 clients have 'New Data' batch arrivals requiring persistent mitigation. Last-round Val F1 improved by +0.0136 with HDH active, and JSD increased (+0.0100), confirming ongoing heterogeneity. Keeping HDH=ON preserves non-IID convergence improvements.
+CS=ON; MC=OFF; HDH=ON
+

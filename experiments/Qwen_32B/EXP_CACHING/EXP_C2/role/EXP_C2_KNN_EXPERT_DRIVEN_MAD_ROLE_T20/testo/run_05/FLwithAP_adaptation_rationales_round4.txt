@@ -1,0 +1,13 @@
+Round: 4
+Policy: caching
+
+[Rationale CS] | role=CS
+Client Selector is kept active to exclude 3-CPU clients (CPU=3) while retaining three 5-CPU clients, mitigating the straggler effect and reducing Total Round Time (delta -51.130s) and Training Time (mean +6.130s). The selection_value=3 is the smallest safe threshold that excludes slower clients without crashing the system. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+The Message Compressor (MC) introduces computational overhead, as evidenced by the +6.13s increase in mean Training Time. While communication time decreased (-3.07s), the training overhead may outweigh gains for smaller models like MLP. Disabling MC in the next round tests whether reduced computational load on clients (especially those with 3 CPUs) improves Training Time without significantly increasing communication time, which currently remains within a manageable range (mean=17.03s).
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+Enable HDH to address non-IID data from 3 clients (IDs 1, 2, 4) and mitigate class imbalance effects. The current JSD of 0.2100 indicates moderate heterogeneity, and HDH improves generalization by balancing local data distributions through augmentation or reweighting. With 3 'New Data' clients, HDH also adapts to evolving data heterogeneity without significant computational overhead compared to the observed +6.130s Training Time delta, which is primarily driven by other factors. CS=ON; MC=ON; HDH=ON
+

@@ -1,0 +1,14 @@
+Round: 3
+Policy: caching
+
+[Rationale CS] | role=CS
+Current CPU distribution includes three high-spec clients (CPU=5) and two low-spec (CPU=3). Setting client_selector=ON with selection_value=3 excludes the two CPU=3 clients, maintaining three active clients to reduce Straggler effect impact. This aligns with observed Training Time mean increase (+17.473s) and Communication Time mean increase (+4.000s) from last round, suggesting lower-CPU clients contribute to delays. Val F1 decline (-0.0156) may benefit from faster convergence with higher-capacity clients. Minimum safe threshold (3) balances inclusion/exclusion per guardrails. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication Time mean/min/max in last round (37.173 / 9.170 / 75.860 s) shows communication remains a bottleneck despite prior compression. Enabling MC again despite prior ON state is necessary due to rising Communication Time (trend slope +9.23s), and CNN 16k model size still justifies compression benefits. Compression overhead is tolerable given client RAM (2GB) and CPU headroom (5-CPU clients active).
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Enable HDH to address rising JSD (0.2733 with +0.1267 delta) and mitigate non-IID data from 3 clients, which degrades model generalization. HDH's class reweighting/augmentation will counterbalance data heterogeneity, despite the computational overhead, since non-IID data persistence includes New Data batches that risk further distribution shifts. HDH was previously active and is critical for improving Val F1 stability in high-JSD regimes. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+

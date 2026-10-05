@@ -1,0 +1,15 @@
+Round: 9
+Policy: caching
+
+[Rationale CS] | role=CS
+System has 3 high-CPU (5) clients and 2 low-CPU (3) clients. Setting client_selector=ON with selection_value=3 excludes the 2 low-CPU clients while keeping 3 high-CPU clients active. This mitigates the Straggler effect by removing slower clients, reduces training and round time overhead, and maintains sufficient client diversity (at least 2 active clients). The threshold balances CPU exclusion (3 is the smallest safe value excluding 3-CPU clients) with system stability (3 > 5-1=4 is invalid, 3 ≤ max(5)-1=4 is valid).
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Recent communication time (mean=48.420s) shows a +5.227s delta and a +1.998s trend slope, indicating growing bottlenecks. Enabling MC helps reduce communication overhead while high-CPU clients (5x) can absorb compression/decompression costs. The communication share (0.300 in r8) exceeds historical averages, making MC activation justified for bandwidth optimization despite small model size (CNN 16k). CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+There are 3 non-IID clients with 'New Data' persistence introducing ongoing data heterogeneity. The JSD of 0.2933 and the 3:2 non-IID:IID ratio justify maintaining HDH to counterbalance distributional shifts from batched data arrivals. Disabling HDH at this stage would risk destabilizing model convergence given the current 0.6453 Val F1 and recent +0.0208 F1 improvement. HDH remains critical for balancing class distributions across non-IID clients receiving new data per round. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+

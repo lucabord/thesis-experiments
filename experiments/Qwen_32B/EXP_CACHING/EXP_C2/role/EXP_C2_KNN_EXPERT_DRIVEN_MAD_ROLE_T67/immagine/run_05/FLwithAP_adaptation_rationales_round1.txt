@@ -1,0 +1,14 @@
+Round: 1
+Policy: caching
+
+[Rationale CS] | role=CS
+Three clients (CPU=5) exhibit significantly faster Training Times (min 6.74s) compared to two clients (CPU=3) with max 57.35s. Enabling Client Selector with selection_value=3 excludes the two slowest clients (CPU=3) while retaining three clients (CPU>3). This reduces Total Round Time and mitigates the Straggler effect without crashing the system. The threshold excludes only the slowest clients (CPU=3) and preserves three active clients (CPU=5). CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Last round communication time (mean 37.23s) suggests a non-negligible bottleneck. With model size (CNN 16k) and client network variation, enable Message Compressor to test potential communication time reduction without incurring extreme overhead; preliminary compression benefits outweigh decompression costs for mid-size models like CNN 16k. CS=<OFF>; MC=<ON>; HDH=<OFF>.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with Val F1=0.3316, significantly below typical convergence thresholds. Enabling HDH is critical to mitigate data heterogeneity through class reweighting or augmentation, especially with 'New Data' arriving in 3/5 clients. This is the first round where HDH should be tested to assess its impact on convergence despite computational overhead. HDH=ON.
+CS=OFF; MC=OFF; HDH=ON
+

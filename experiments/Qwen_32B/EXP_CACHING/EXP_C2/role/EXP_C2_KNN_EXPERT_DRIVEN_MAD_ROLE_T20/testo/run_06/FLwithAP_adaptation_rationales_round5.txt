@@ -1,0 +1,15 @@
+Round: 5
+Policy: caching
+
+[Rationale CS] | role=CS
+The current CPU distribution [5,5,5,3,3] includes two slow clients (CPU=3) that may cause straggler effects. Set client_selector=ON with selection_value=3 to exclude these two low-CPU clients while keeping three 5-CPU clients active. This preserves at least two clients and reduces Total Round Time (current mean=80.24s, down -43.6s from previous round) by removing clients with higher Training Time variance (min 30.76s vs. max 44.09s in last round). The smallest valid threshold (3) safely balances exclusion of low-capacity clients while maintaining sufficient client diversity.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Communication Time mean increased by +5.090s while trend slope remains positive (2.18s/round), suggesting MC overhead might outweigh benefits for MLP-based training with AGNEWS dataset. Temporarily disable Message Compressor to reduce computational overhead, especially since communication time proportion is 11.6% (r4) and model size likely doesn't justify compression. Last 5 communication time trend indicates marginal improvements may require MC deactivation. CS=<ON>; MC=<OFF>; HDH=<ON>.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+System has 3 non-IID clients and data_persistence_per_client includes 3 'New Data' clients receiving incremental batches. Non-IID data distribution (JSD=0.2200, +0.0100 delta) and incoming new data batches require HDH to apply class reweighting/augmentation for better convergence. Last 5 Val F1 trends (0.328→0.7413) show marginal improvement but non-IID challenges persist. HDH mitigates class imbalance in non-IID subsets while new data arrivals create fresh heterogeneity - enables local synthetic data generation to improve global model generalization. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+

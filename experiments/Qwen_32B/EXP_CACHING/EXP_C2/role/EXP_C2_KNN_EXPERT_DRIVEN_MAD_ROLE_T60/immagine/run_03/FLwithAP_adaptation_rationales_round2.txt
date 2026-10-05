@@ -1,0 +1,15 @@
+Round: 2
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate Client Selector to exclude clients with CPU=3 (2 clients) while retaining 3 high-CPU (5) clients. This reduces straggler effects, improves parallelization efficiency, and leverages the smallest safe threshold to maintain client diversity. Training/comm time deltas (-17.17s/-4.88s) confirm marginal gains persist without catastrophic F1 loss (current 0.50 vs baseline 0.32). CS=<ON>; MC=<OFF>; HDH=<OFF>
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Current communication time (mean 28.18s) remains a significant fraction of total round time (99.13s). Enabling Message Compressor could reduce communication overhead without overwhelming 5-CPU clients capable of handling compression/decompression. Slight negative slope (-0.08s/round) in communication time suggests marginal improvement potential, but compression may provide additional gains for this moderate CNN model (16k parameters). MC is activated to test its impact on communication bottleneck.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+The presence of 3 non-IID clients (1,2,4) with 'New Data' persistence introduces data heterogeneity that could hinder convergence. HDH mitigates non-IID effects through augmentation or reweighting, improving global accuracy (Val F1). Current Val F1 (0.50) remains low despite JSD reduction (-0.2013), suggesting continued benefits from HDH's intervention. Activate HDH now to test its impact on non-IID data balance. HDH=ON
+CS=OFF; MC=OFF; HDH=ON
+

@@ -1,0 +1,13 @@
+Round: 3
+Policy: caching
+
+[Rationale CS] | role=CS
+Client Selector is activated to mitigate the Straggler effect by excluding lower-CPU clients (3-CPU) and retaining three 5-CPU clients, ensuring at least two active clients. The selection_value=3 is the smallest safe threshold that meets the guardrail requirement of at least two clients with CPU > t (three clients remain active). This reduces Training Time and Total Round Time, as evidenced by the recent significant reductions in both metrics (-2.790 s for Training Time and -83.920 s for Total Round Time). The slight Val F1 dip (-0.0067) is offset by improved system efficiency. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Enable Message Compressor to mitigate rising communication time (last=56.76s, trend slope +7.74) despite model size uncertainty; compressing large updates (e.g., AGNEWS dataset) likely offsets overhead gains in this high-comm regime.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Non-IID clients (3 of 5) with increasing JSD (Δ=+0.11) and marginal Val F1 degradation (-0.0067) indicate persistent data heterogeneity. HDH must remain ON to mitigate non-IID effects via class reweighting/augmentation, especially with 3 New Data clients (batched arrivals) requiring ongoing heterogeneity mitigation. Previous HDH activation (3 non-IID clients) showed marginal benefit, but recent JSD trend and new data persistence warrant retaining HDH to stabilize F1 convergence. CS=ON; MC=ON; HDH=ON.
+

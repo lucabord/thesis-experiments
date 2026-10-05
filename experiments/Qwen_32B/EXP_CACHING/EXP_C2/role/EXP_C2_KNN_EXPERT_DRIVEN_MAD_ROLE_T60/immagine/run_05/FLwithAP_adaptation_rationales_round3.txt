@@ -1,0 +1,14 @@
+Round: 3
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate client_selector to exclude low-CPU clients (CPU=3) by setting selection_value=3. This keeps 3 clients (CPU=5) active, reducing Training Time variance (last round's mean=26.16s, max=41.35s) caused by lower-capacity devices while ensuring at least two active clients. Training Time increased by 16.3s in last round, suggesting potential straggler effects from excluded clients. Simulate effect: CPU>3 includes 3 clients (valid). CS is reactivated after being ON previously to test continued benefits for Total Round Time and Training Time optimization. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time increased in the last round (+9.220 s) while message_compressor was active. For a model with 16k parameters (moderate size), the compression overhead likely outweighs the benefits, especially with non-IID clients and high JSD (0.2733). Disabling MC reduces computational overhead, addressing the rising communication time trend (slope +6.07 s/round). Previous MC activation did not yield the expected communication time reduction. message_compressor=OFF
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+Activate HDH to address non-IID data heterogeneity indicated by JSD=0.2733 and 3/5 non-IID clients. Despite local computation overhead, HDH's augmentation/reweighting improves generalization on heterogeneous data distributions; previous rounds show F1 improved from 0.332→0.5648 with HDH=ON in prior configuration. Keep HDH ON to maintain mitigation against growing non-IID effects.
+CS=ON; MC=ON; HDH=ON
+

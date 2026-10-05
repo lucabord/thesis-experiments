@@ -1,0 +1,14 @@
+Round: 1
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate Client Selector to exclude lower-CPU clients (3 CPUs) and retain 3 high-CPU clients (5 CPUs) to reduce Training Time variability and mitigate Straggler effects. This aligns with the observed wide Training Time range (6.95–60.4s) and ensures at least two active clients (three in this case). CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+The model size (CNN 16k) is relatively small, where compression overhead likely outweighs benefits for communication time reduction. Current communication time (mean 38.78s, max 72.68s) is notable but not dominant (33% of total round time). Enabling MC would add local compression overhead, risking training time increases. Since the model is not large and the communication time trend shows mild improvement (-1.085s/slope), MC activation is not justified for this round.
+CS=OFF; MC=OFF; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Activate HDH to address non-IID data (3 out of 5 clients are non-IID with JSD=0.3480) and low Val F1 (0.3316). The current Val F1 is significantly worse than typical IID baselines, and HDH is required to test its impact on mitigating data heterogeneity. Despite local computation overhead, the system's round time (115.62s) and training time (27.1s mean) suggest acceptable capacity for HDH. Heterogeneous_data_handler has been OFF in previous rounds and must be probed here.
+CS=OFF; MC=OFF; HDH=ON
+

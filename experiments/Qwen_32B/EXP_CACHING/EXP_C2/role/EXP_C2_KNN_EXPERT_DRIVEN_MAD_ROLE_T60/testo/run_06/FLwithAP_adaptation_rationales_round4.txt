@@ -1,0 +1,14 @@
+Round: 4
+Policy: caching
+
+[Rationale CS] | role=CS
+Current CPU distribution is [5,5,5,3,3]. Activating Client Selector with selection_value=3 excludes two low-CPU clients (CPU=3) while keeping three high-CPU clients (CPU=5) active. This addresses the Straggler effect by reducing Training Time variance (observed 34.43s vs 18.92s in latest training times). Threshold t=3 is safe since it ensures >2 active clients (3 clients with CPU>3) and excludes a subset of lower-CPU clients (trend slope for TrainingTime_s is negative at -1.55/s, suggesting potential improvement). Previous CS=ON configuration was maintained with adjusted threshold to optimize for non-IID data handling. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Current communication time (14.040s mean) is relatively low with a significant -7.263s delta, suggesting no immediate bottleneck requiring MC activation. Enabling MC would introduce compression overhead that could outweigh benefits for this model/dataset size. Wait for communication time to increase before engaging compression. MC=OFF.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+Activate HDH to address non-IID data (3/5 clients) and rising JSD (delta +0.0100), which suggests worsening data heterogeneity. Despite a slight Val F1 decline (-0.0063), 3 clients have 'New Data' persisting, indicating ongoing heterogeneity that HDH must handle to stabilize convergence. Prioritize HDH for class balancing in non-IID subsets. CS=<ON>; MC=<OFF>; HDH=<ON>
+CS=ON; MC=OFF; HDH=ON
+

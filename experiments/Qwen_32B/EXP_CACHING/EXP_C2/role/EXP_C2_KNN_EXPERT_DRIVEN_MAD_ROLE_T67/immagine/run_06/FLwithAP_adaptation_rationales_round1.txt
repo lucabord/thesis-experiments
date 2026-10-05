@@ -1,0 +1,14 @@
+Round: 1
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate client_selector to exclude the two low-CPU clients (CPU=3) while retaining three high-CPU clients (CPU=5), reducing Training Time variability (max 61.42s) and Total Round Time (112.800s) by mitigating stragglers. This aligns with observed Training Time slope (-12.29s) and Communication Time slope (+17.18s) indicating uneven client performance. CS=<ON>; MC=<OFF>; HDH=<OFF>.
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Communication Time mean (40.128s) with high variance (9.71–78.44s) suggests communication overhead as a bottleneck. Enabling Message Compressor (MC) will reduce bandwidth usage and potentially lower communication times, despite the small model size (16k CNN). Since MC is OFF in previous AP and rising communication time trend (slope +17.18s) indicates opportunity for improvement, testing MC is justified here. CS=OFF; MC=ON; HDH=OFF.
+
+[Rationale HDH] | role=HDH
+Activate HDH to address non-IID data in 3/5 clients (client_ids 1,2,4). The current Val F1 of 0.3013 suggests poor convergence likely caused by data heterogeneity. With 3 clients using 'New Data' batches, HDH's data augmentation/reweighting can mitigate non-IID effects. The low Val F1 compared to baseline IID runs (2/5 IID clients) further justifies testing HDH to improve global model generalization despite its computational overhead. HDH remains OFF in previous round but non-IID conditions persist, requiring activation to address this critical bottleneck.
+CS=OFF; MC=OFF; HDH=ON
+

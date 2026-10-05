@@ -1,0 +1,14 @@
+Round: 1
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate Client Selector to exclude 3-CPU clients (CPU=3) which have max Training Time of 35.29s, while retaining 3 clients with CPU=5 for sufficient model diversity. Selection_value=3 is the smallest safe threshold ensuring at least two clients (3/5 clients) remain active. This reduces Straggler effect impact without compromising client diversity.
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Current communication time mean=18.75 s with max=41.43 s, suggesting a bottleneck. Enable Message Compressor to reduce communication overhead while monitoring training time trade-offs; the MLP model size is moderate enough that compression benefits should outweigh decompression costs. CS=OFF; MC=ON; HDH=OFF.
+
+[Rationale HDH] | role=HDH
+Activate HDH to mitigate non-IID effects (3 non-IID clients with data_persistence=New Data and JSD=0.2920) despite computational overhead. Early activation is critical here as Val F1 (0.3251) is poor and aligns with low baseline performance typical of non-IID scenarios. This matches the guidance to test HDH when non-IID clients are present and F1 stagnates.
+CS=OFF; MC=OFF; HDH=ON
+

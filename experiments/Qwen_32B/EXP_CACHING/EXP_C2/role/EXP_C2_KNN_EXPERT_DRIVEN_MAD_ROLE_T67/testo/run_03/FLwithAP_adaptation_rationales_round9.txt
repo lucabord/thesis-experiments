@@ -1,0 +1,13 @@
+Round: 9
+Policy: caching
+
+[Rationale CS] | role=CS
+Low-spec clients with CPU=3 may cause straggler effects. Activate client_selector with selection_value=3 to exclude them, ensuring at least three high-CPU (5) clients remain active. This maintains round stability while improving Total Round Time by 43.97s (last round) by eliminating straggler clients. The threshold is valid since 3 clients have CPU > 3, and 2 clients have CPU <= 3 (meeting guardrail requirements). CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+{"client_selector":"ON","selection_value":4,"message_compressor":"ON","heterogeneous_data_handler":"OFF","rationale":"Communication time remains a bottleneck (mean=26.41s, delta +3.73s) and accounts for 24% of total round time (110.71s). Message compression reduces data size for large model updates, offsetting the marginal compression overhead (MLP model) by lowering bandwidth consumption. Prior compression usage showed 26.57s 5-round average communication time; maintaining MC=ON maintains consistent compression benefits while monitoring trade-offs. Client_selector and HDH settings follow previous AP state. CS=<ON>; MC=<ON>; HDH=<OFF>.">
+CS=OFF; MC=OFF; HDH=OFF
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with data heterogeneity (JSD=0.21) and 3 clients with New Data persistence, indicating potential need for HDH to address distribution shifts. HDH was previously activated and F1 shows marginal improvement (+0.0010), suggesting continued mitigation of non-IID effects may be beneficial. With 3 non-IID clients in a 5-client setup, enabling HDH helps balance class distributions and improve generalization despite computational overhead. The New Data persistence pattern implies HDH should be maintained to handle evolving data batches in future rounds. CS=ON; MC=ON; HDH=ON.
+

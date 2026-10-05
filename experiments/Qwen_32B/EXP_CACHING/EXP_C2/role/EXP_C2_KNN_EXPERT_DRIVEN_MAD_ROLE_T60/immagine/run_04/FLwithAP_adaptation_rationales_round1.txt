@@ -1,0 +1,13 @@
+Round: 1
+Policy: caching
+
+[Rationale CS] | role=CS
+Current configuration has 3 non-IID clients and low Val F1 (0.2844). Client CPUs [5,5,5,3,3] allow setting selection_value=3 to exclude 2 low-CPU clients (CPU=3) while keeping 3 high-CPU clients (CPU=5) active. This reduces straggler effect risks by focusing on faster clients, which should lower Training Time (mean 26.7s) and Total Round Time (97.7s). JSD of 0.3480 suggests data heterogeneity is already moderate, so immediate HDH activation isn't prioritized. Previous rounds had all patterns OFF; activating CS alone provides baseline performance insight. At least 3 clients remain active, satisfying the 2-client minimum requirement. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Communication Time has a high mean (32.406s) and max (59.81s), with an increasing trend (slope +3.05s per round). Enabling Message Compressor reduces communication overhead and mitigates this bottleneck, despite potential compression/decompression costs. The model size (CNN 16k) is moderate, where compression benefits likely outweigh computational costs given current communication time proportions. Total Round Time is uniformly 97.69s, indicating communication dominates training time variability. last3_mean communication time is 27.04s, but last round’s 59.81s outlier suggests urgent need for compression. CS=OFF; MC=ON; HDH=OFF.
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with low initial Val F1 (0.2844). HDH addresses data heterogeneity via augmentation and reweighting, critical for non-IID data. Despite increased local computation, improving Val F1 takes precedence over marginal training time increases. HDH was previously OFF, so activating it now tests its impact on convergence.
+CS=OFF; MC=OFF; HDH=ON
+

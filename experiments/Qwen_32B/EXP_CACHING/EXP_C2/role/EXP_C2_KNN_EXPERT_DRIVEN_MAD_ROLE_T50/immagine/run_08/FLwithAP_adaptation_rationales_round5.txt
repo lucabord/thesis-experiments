@@ -1,0 +1,13 @@
+Round: 5
+Policy: caching
+
+[Rationale CS] | role=CS
+The current system configuration shows 3 clients with CPU=5 and 2 with CPU=3. Setting client_selector=ON with selection_value=3 ensures the three 5-CPU clients remain active, excluding the two 3-CPU clients to mitigate the Straggler effect. This reduces Training Time variance (observed max of 60.37s) and lowers Total Round Time by eliminating slower clients, aligning with the previous AP of keeping CS active. At least two clients (3 total) are active, satisfying the guardrail requirement. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Message Compressor increases overhead for small models (CNN 16k) without clear communication bottleneck (last3_comm_mean=30.89s). Compression benefits diminish when communication share remains moderate (last_round_comm_share=0.180). Disable MC to reduce computational overhead while training time (mean=40.97s) remains elevated. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients (IDs 1,2,4) and data persistence includes 'New Data' for 3 clients. Keeping HDH ON continues to address data heterogeneity, which is critical for improving Val F1 on non-IID data. Although Val F1 increased marginally (+0.0235), it remains below optimal levels, and HDH's mitigation of non-IID effects through class reweighting/augmentation is needed to enhance model convergence and generalization, especially with ongoing data arrivals. HDH was previously ON and remains active to test sustained impact. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+

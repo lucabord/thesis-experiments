@@ -1,0 +1,13 @@
+Round: 5
+Policy: caching
+
+[Rationale CS] | role=CS
+Clients with CPU=3 (two devices) are slower than the 5-CPU peers. Activating Client Selector with selection_value=3 excludes the two low-CPU clients while retaining three 5-CPU clients. This maintains sufficient diversity (three active clients) while reducing straggler impact, aligning with the observed Total Round Time reduction (-69.75s) and Val F1 improvement (+0.0174). The threshold is the lowest safe value that excludes lower-CPU clients. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+message_compressor remains OFF because model size (CNN 16k) is small, and current communication time mean (31.3s) is moderate with minimal overhead. Compression overhead would likely outweigh benefits for this model scale. Previous communication time trends show slight improvement (-0.587s delta), suggesting no urgent bottleneck to address with MC at this stage. CS=<ON>; MC=<OFF>; HDH=<ON>
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+Activate HDH to mitigate non-IID data effects (3 non-IID clients present). HDH was previously active and may improve generalization through data augmentation, especially with New Data clients (3/5) potentially introducing shifting distributions. Despite computational overhead, Val F1 (0.5994) remains below ideal levels for non-IID datasets, warranting continued testing of HDH's impact on convergence. Recent JSD (0.2767) indicates persistent distributional divergence requiring mitigation. CS=ON; MC=OFF; HDH=ON
+

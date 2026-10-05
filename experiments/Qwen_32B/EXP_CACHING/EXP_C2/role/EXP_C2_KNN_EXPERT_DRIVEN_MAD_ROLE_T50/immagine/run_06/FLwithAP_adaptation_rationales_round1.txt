@@ -1,0 +1,14 @@
+Round: 1
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate the Client Selector to exclude low-CPU clients (CPU=3) and reduce the Straggler effect. The selection_value=3 (smallest safe threshold) ensures three clients (CPU=5) remain active, optimizing Total Round Time and Training Time. This addresses the observed high training time variability (6.23–60.61 s) and delays. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Current communication time (mean=39.17s, max=77.6s) represents ~35% of total round time (113.16s). Even for moderate CNN 16k models, reducing communication overhead through compression could help mitigate the observed straggler effect (clients with max 77.6s communication time). Enable MC to test its impact on reducing communication time variability while balancing potential CPU overhead from compression/decompression. MC has been OFF in previous rounds, so this controlled experiment is justified.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Activate HDH to address non-IID data distribution (3/5 clients are non-IID with JSD=0.3480), which likely contributes to the low Val F1 (0.3013). HDH's data augmentation/class balancing will improve convergence on heterogeneous data despite increased local computation overhead. This is a high-impact intervention for non-IID scenarios.
+CS=OFF; MC=OFF; HDH=ON
+

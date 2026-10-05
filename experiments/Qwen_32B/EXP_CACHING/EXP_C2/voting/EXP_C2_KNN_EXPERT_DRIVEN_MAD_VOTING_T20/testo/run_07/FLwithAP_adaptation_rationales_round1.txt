@@ -1,0 +1,15 @@
+Round: 1
+Policy: caching
+
+[Rationale A1] | agent=1
+Activate Client Selector (CS=ON, t=3) to exclude 2 low-CPU clients (3-CPU) and reduce straggler impact, as training/comm times vary widely (TrainingTime_s: 6.59–35.53s; CommTime_s: 2.02–37.28s). Enable Message Compressor (MC=ON) to mitigate high communication time (mean 17.26s, max 37.28s) despite potential compression overhead, given large round-time variance. Turn on Heterogeneous Data Handler (HDH=ON) to address 3 non-IID clients (JSD=0.2920) and low Val F1 (0.3384). All patterns are activated for first-time testing to address stragglers, communication bottlenecks, and non-IID data, despite potential overhead trade-offs. CS=ON; MC=ON; HDH=ON.
+
+[Rationale A2] | agent=2
+Activate Client Selector with selection_value=3 to exclude low-CPU clients (CPU=3) and reduce Training Time variability (max=35.53s) and Total Round Time. Enable Heterogeneous Data Handler to address 3 non-IID clients with low Val F1 (0.3384). Communication Time is moderate (mean=17.26s) with no clear bottleneck for Message Compressor. CS=ON; MC=OFF; HDH=ON
+
+[Rationale A3] | agent=3
+Activate Client Selector (CS) with selection_value=3 to exclude 2 low-CPU clients (CPU=3) and retain 3 high-CPU clients (CPU=5). This reduces straggler impact on Total Round Time (52.68s) and mitigates Communication Time variance (min 2.02s vs max 37.28s). Enable Heterogeneous Data Handler (HDH) to address 3 non-IID clients (JSD=0.2920) and improve Val F1 (0.3384), which lags behind baseline expectations. Message Compressor (MC) is OFF: communication time (17.26s avg) isn't critical enough to justify compression overhead for MLP models. CS=ON; MC=OFF; HDH=ON
+
+[Coordinator Rationale] | role=Coordinator
+"client_selector":"ON", "message_compressor":"OFF", "heterogeneous_data_handler":"ON", "selection_value":3 "rationale":"Activate Client Selector (CS=ON, selection_value=3) to exclude low-CPU clients (CPU=3) and reduce Straggler effect, improving Total Round Time and Training Time. Enable Heterogeneous Data Handler (HDH=ON) to address 3 non-IID clients with poor Val F1 (0.3384), mitigating data heterogeneity. Keep Message Compressor (MC=OFF) as communication time (mean 17.26s) isn't extreme and model size (MLP) may not justify compression overhead. CS=ON; MC=OFF; HDH=ON."
+

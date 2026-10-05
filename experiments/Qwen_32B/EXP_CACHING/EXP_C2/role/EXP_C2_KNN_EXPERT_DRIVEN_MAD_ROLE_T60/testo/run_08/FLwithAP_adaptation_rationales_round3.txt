@@ -1,0 +1,13 @@
+Round: 3
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=4 to exclude clients with CPU=3 while keeping three 5-CPU clients active. This maintains sufficient client diversity (3 clients) to avoid round crashes while reducing training and total round time through straggler mitigation. Lower-CPU clients (CPU=3) are excluded as they are likely causing slowdowns given the observed +5.280s communication time mean delta in the last round. The threshold is valid as it ensures at least two clients (3) have CPU > 4. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Recent communication time has increased by +5.280 s (mean=22.523 s), despite Message Compressor being ON in previous rounds. This suggests the overhead from compression may now outweigh its benefits, especially with the MLP model size (moderate) and 3 clients having 'New Data' (potentially increasing model update sizes). Disabling MC may reduce computational overhead and stabilize communication time. Last3 mean communication time is 17.24 s vs current 22.52 s, indicating a recent performance degradation likely tied to compression. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale HDH] | role=HDH
+The Heterogeneous Data Handler is activated due to 3 non-IID clients and a recent increase in JSD (0.2000), which indicates worsening data heterogeneity. Val F1 has marginally decreased (-0.0079), suggesting potential underperformance from non-IID data. Enabling HDH will mitigate class imbalances via augmentation/distillation, despite added local computation costs, as the current round's Total Round Time (83.310s) remains acceptable for absorbing this overhead. HDH was previously ON in round 2, but its impact on metrics is inconclusive without recent trials. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+

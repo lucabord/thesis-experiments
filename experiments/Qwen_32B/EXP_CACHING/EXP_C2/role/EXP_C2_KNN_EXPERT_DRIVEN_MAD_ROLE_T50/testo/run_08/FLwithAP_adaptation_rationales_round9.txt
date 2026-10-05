@@ -1,0 +1,12 @@
+Round: 9
+Policy: caching
+
+[Rationale CS] | role=CS
+Activating client_selector with selection_value=3 excludes two low-CPU clients (CPU=3), keeping three 5-CPU clients active. This reduces straggler effects from lower-spec clients, potentially lowering total round and training times while maintaining sufficient client participation. The selection_value=3 is the smallest safe threshold that excludes lower-CPU clients and leaves at least two active, aligning with the system's CPU distribution. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+The communication time has shown a rising trend (slope=1.2932) in recent rounds, indicating increasing network overhead. With 3 non-IID clients and a mix of 5/3 CPU clients, the model size and data heterogeneity justify keeping MC active to mitigate growing communication bottlenecks. Enabling MC aligns with observed rising communication time proportions (0.21) and ensures bandwidth optimization despite minor computational overhead. CS=ON; MC=ON; HDH=ON.
+
+[Rationale HDH] | role=HDH
+System has 3 non-IID clients with JSD=0.2100 indicating data heterogeneity. HDH is critical to mitigate non-IID effects via class reweighting or distillation, even though it adds local computation overhead. Previous rounds show HDH was active (last 3 Val F1: 0.754, 0.733, 0.735) and current Val F1 (0.7526) remains below ideal convergence. Since 3/5 clients have non-IID data and data_persistence_per_client includes 3 New Data clients, maintaining HDH is necessary to handle evolving heterogeneity. Disabling HDH risks stagnation in F1 score due to unmitigated non-IID distributions. CS=ON; MC=ON; HDH=ON.
+

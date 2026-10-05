@@ -1,0 +1,14 @@
+Round: 5
+Policy: caching
+
+[Rationale CS] | role=CS
+Client Selector is kept active with selection_value=3 to exclude the two 3-CPU clients while retaining three 5-CPU clients (minimum of two required to avoid crash). This mitigates the Straggler effect by prioritizing higher-performance clients, which should reduce Total Round Time and Training Time given last-round mean training time min=31.810s vs max=61.250s. The previous configuration already used CS=ON, and current CPU distribution supports maintaining this setting without risking client underrepresentation. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+The Message Compressor remains OFF as current communication time (mean 31.1s, max 51.4s) shows acceptable performance without compression overhead. The model size (16k) suggests minimal gains from compression, and recent communication time reduction (-6.75s) indicates sufficient optimization without activation. Maintaining MC OFF preserves computational resources for local training.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+The Heterogeneous Data Handler is kept active to continue mitigating non-IID data effects across three clients, supported by a slight Val F1 increase (0.6193) and ongoing presence of New Data in three clients. HDH remains critical for balancing class distributions in this non-IID scenario. CS=<ON>; MC=<OFF>; HDH=<ON>.
+CS=ON; MC=OFF; HDH=ON
+

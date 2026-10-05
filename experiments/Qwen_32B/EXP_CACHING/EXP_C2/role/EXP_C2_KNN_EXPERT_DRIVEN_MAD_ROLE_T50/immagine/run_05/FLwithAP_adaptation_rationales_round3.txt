@@ -1,0 +1,12 @@
+Round: 3
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate client_selector to exclude low-CPU clients (CPU=3) and reduce straggler effects. Selection_value=3 ensures three high-CPU clients (CPU=5) remain active, balancing model diversity with performance gains. The threshold meets guardrails: three clients (CPU>3) remain, minimizing Training Time (last round mean=26.45s) and Total Round Time (117.56s). CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time has a positive trend slope (5.29 s/round) with last-round mean of 35.1s and max 68.7s. Model size (CNN 16k) is moderate but communication time is a clear bottleneck. Enabling MC would reduce communication overhead despite potential compression overhead. The rising trend justifies proactive mitigation before communication time dominates total round time. MC has been OFF in recent rounds while communication costs are increasing, making this an optimal testing opportunity. CS=ON; MC=ON; HDH=ON.
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients and data_persistence_per_client includes 3 'New Data' batches, indicating potential evolving non-IID challenges. HDH is already active (per previous_ap) and Val F1 improved (+0.1537 in last round) despite rising JSD (+0.1267), suggesting HDH's mitigation remains beneficial. Reactivating HDH maintains its counteraction of class imbalance and improves generalization for non-IID clients. CS=ON/selection_value=4 (from prior config, keeping high-CPU clients); MC=OFF (as per prior config). CS=ON; MC=OFF; HDH=ON.
+

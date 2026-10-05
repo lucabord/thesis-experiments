@@ -1,0 +1,12 @@
+Round: 9
+Policy: caching
+
+[Rationale CS] | role=CS
+Current system has CPUs [5,5,5,3,3], max_cpu=5. Previous selection_value=4 excluded 3-CPU clients. The smallest safe threshold that excludes lower-CPU clients is 3. This ensures three clients (all 5-CPU) remain active while meeting the 2-eligibility guardrail. Reducing selection_value from 4→3 maintains the same client set but aligns with preferring the minimal threshold to avoid over-selecting. This preserves diversity while mitigating stragglers. CS=ON; MC=ON; HDH=OFF.
+
+[Rationale MC] | role=MC
+Communication time has increased by +9.36 s in last round with MC active. For small CNN 16k models, compression overhead likely outweighs benefits. Turn OFF MC to eliminate this overhead and assess whether raw communication time (without compression) stabilizes or decreases. Client_selector remains ON with threshold 3 (excludes 2 clients with CPU=3 while retaining 3 clients with CPU=5; this aligns with previous config and guards against round failure). HDH remains OFF as non-IID data mitigation has not been tested yet. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale HDH] | role=HDH
+Activate HDH to address non-IID data (3 non-IID clients present) and improve global model generalization. With Val F1 stagnating at 0.6346 and increasing JSD (0.2933), HDH's data augmentation and class reweighting are critical to counteract data heterogeneity. This aligns with guardrails requiring HDH activation for non-IID clients early in training. CS=ON; MC=ON; HDH=ON.
+

@@ -1,0 +1,14 @@
+Round: 4
+Policy: caching
+
+[Rationale CS] | role=CS
+Low-spec clients with CPU=3 contribute to Straggler effect. Activating Client Selector with selection_value=3 excludes them while keeping three 5-CPU clients active. This reduces Training Time and Total Round Time. At least two clients remain active (three), ensuring system stability. Last-round Training Time mean increased by +6.52s, indicating potential performance bottlenecks from lower-CPU clients. Excluding them should mitigate these delays.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale MC] | role=MC
+The current model (CNN 16k) is relatively small, and MC introduces compression overhead that may negate communication time benefits. With communication time mean=36.09s (delta +8.19s) and model size low, MC remains OFF. Last3_mean communication time=27.90s suggests marginal gains from compression, insufficient to justify overhead. No strong evidence to activate MC for this model size. CS and HDH kept at previous ON states per guardrails. CS=<ON>; MC=<OFF>; HDH=<ON>
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with new data arrivals (data_persistence=New Data), which maintains data heterogeneity. The Heterogeneous Data Handler (HDH) mitigates non-IID effects through techniques like class reweighting, which is critical for stabilizing convergence in rounds with data heterogeneity. The current Val F1 (0.5550) remains significantly below typical iid performance thresholds, and the JSD (0.2833) indicates non-negligible distribution drift. Keeping HDH=ON ensures synthetic data balancing compensates for class imbalances introduced by non-IID clients with dynamic (New Data) data persistence. This aligns with the recommendation to activate HDH when non-IID clients are present and maintains consistency with its prior activation. CS=ON; MC=OFF; HDH=ON.
+

@@ -1,0 +1,14 @@
+Round: 2
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate Client Selector to exclude low-CPU clients (CPU=3) and keep three high-CPU (CPU=5) clients active. This reduces Straggler effect risks and aligns with the observed 47.95s decrease in Total Round Time since Round 1. The threshold t=3 is the smallest value that excludes the 3-CPU clients while preserving ≥2 active clients (3 clients remain with CPU>3). Training Time mean has decreased by 16.31s, supporting capacity-based selection. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Communication Time mean is 33.17s with high variability (5.32–72.84s). For a CNN model (16k params), compressing messages will likely reduce communication overhead proportionally more than the added compression cost. Enable Message Compressor to leverage its trade-off and lower this bottleneck component of Total Round Time. MC is kept OFF in previous rounds but should be probed for marginal benefit here. MC=ON; other patterns remain as per previous configuration.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with persistent data heterogeneity. HDH improves global model generalization by mitigating non-IID effects through reweighting/augmentation. Val F1 (0.53) is below baseline potential for FashionMNIST with mixed data persistence. Enabling HDH aligns with guardrail requirements to test its impact early on non-IID clients. CS=<OFF>; MC=<OFF>; HDH=<ON>.
+CS=OFF; MC=OFF; HDH=ON
+

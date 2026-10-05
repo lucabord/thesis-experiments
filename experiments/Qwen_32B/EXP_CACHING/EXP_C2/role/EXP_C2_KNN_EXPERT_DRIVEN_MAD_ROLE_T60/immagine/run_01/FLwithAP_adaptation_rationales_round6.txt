@@ -1,0 +1,15 @@
+Round: 6
+Policy: caching
+
+[Rationale CS] | role=CS
+Client Selector is kept active to exclude the 2 lower-CPU clients (CPU=3) and retain 3 high-CPU clients (CPU=5), aligning with the observed 79s reduction in Total Round Time while Val F1 improved by +0.0057. The selection_value=3 is the smallest safe threshold that maintains at least two active clients (three clients with CPU>3). CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Message compressor remains ON to counteract the rising communication time trend (slope +4.13s/round) despite model size (16k CNN parameters). The communication time mean (33.95s) is still significant compared to training time (45.78s), making compression beneficial for balancing overhead. Enabling MC helps mitigate future communication bottlenecks even with moderate model size. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+The Heterogeneous Data Handler (HDH) is activated to mitigate non-IID effects among three non-IID clients (1, 2, 4) contributing to Val F1 stagnation (last delta +0.0057, 0.6145 total). Non-IID clients outnumber IID ones (3:2), and JSD (0.29) indicates moderate distribution divergence. HDH is critical early in training to address class imbalance and improve global model generalization. The Val F1 of 0.6145 lags behind the final values observed in comparable IID experiments (0.87+ in Example 6), justifying HDH retention to boost convergence. CS=ON (selection_value=3) ensures at least two clients (CPUs>3) remain active (clients 0-2 with CPUs=5), balancing model diversity and performance. MC=ON remains for communication time benefits. HDH=ON is retained as non-IID clients persist and Val F1 gains are suboptimal.
+
+CS=ON; MC=ON; HDH=ON
+

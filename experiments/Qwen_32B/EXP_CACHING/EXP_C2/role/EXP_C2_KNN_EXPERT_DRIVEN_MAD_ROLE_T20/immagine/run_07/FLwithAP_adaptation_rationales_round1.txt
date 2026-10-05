@@ -1,0 +1,15 @@
+Round: 1
+Policy: caching
+
+[Rationale CS] | role=CS
+Current client CPUs [5,5,5,3,3] show distinct straggler candidates (3-CPU clients). Activating Client Selector with selection_value=4 excludes low-CPU clients (CPU=3) while retaining 3 high-CPU (5) clients. This addresses the Straggler effect by reducing training/round time without crashing the system (minimum 2 clients remain active). Preliminary Val F1 (0.3186) suggests optimization is critical to avoid stagnation. CS=<ON>; MC=<OFF>; HDH=<OFF>
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+High communication time (mean 33.79s, max 63.45s) suggests a bottleneck. Activate Message Compressor to reduce communication overhead despite potential computational costs, as the CNN 16k model size may benefit from compression. Previous MC=OFF with no historical evidence to confirm necessity. MC=ON now to test impact on communication time.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+System has 3 non-IID clients with JSD=0.3480 and Val F1=0.3186 (significantly worse than comparable IID runs). HDH is required to mitigate non-IID data heterogeneity via class balancing/augmentation. Even though HDH adds local computation overhead, current metrics indicate severe distributional challenges that justify testing this pattern to improve global model accuracy. Last-round-only metrics show no prior HDH usage despite high non-IID prevalence.
+CS=OFF; MC=OFF; HDH=ON
+

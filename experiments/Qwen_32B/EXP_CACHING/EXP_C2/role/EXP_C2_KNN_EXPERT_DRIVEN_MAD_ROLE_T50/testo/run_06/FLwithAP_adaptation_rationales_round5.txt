@@ -1,0 +1,13 @@
+Round: 5
+Policy: caching
+
+[Rationale CS] | role=CS
+allows this threshold to safely exclude one lower-CPU group without crashing the round."}  
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Message Compressor is turned OFF to reduce computational overhead from compression/decompression, which may be outweighing communication time savings for current model size. Training Time increased in the last round (+6.277s), and Communication Time remains moderate (mean=19.69s) with high variability (min–max=2.64–45.92s). Since MC was active previously but communication time trends upward (+5.587s delta), it may no longer provide net benefits here. Turning MC OFF allows evaluating if training efficiency improves without compression overhead while maintaining adequate communication time. CS is kept ON with selection_value=3 to exclude low-CPU clients (3s) and preserve 3 high-CPU clients (5s); HDH is kept ON due to 3 non-IID clients. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale HDH] | role=HDH
+Activate Heterogeneous Data Handler (HDH) to address non-IID data distribution (3 non-IID clients present) and increasing JSD (0.2200) compared to prior rounds. HDH mitigates class imbalance in non-IID clients by synthetic augmentation or reweighting, which is critical for stabilizing Val F1 (0.7413) and preventing performance degradation as new non-IID data batches arrive (3/5 clients with 'New Data'). Enabling HDH ensures robustness against heterogeneity while maintaining at least two clients with CPU > threshold (3) via client_selector=ON (selection_value=3). HDH is kept active to test its cumulative impact on convergence. CS=ON; MC=ON; HDH=ON.
+

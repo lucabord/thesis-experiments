@@ -1,0 +1,14 @@
+Round: 1
+Policy: caching
+
+[Rationale CS] | role=CS
+The Client Selector is activated with selection_value=3 to exclude the two clients with CPU=3 (slowest), keeping three 5-CPU clients active. This reduces the risk of stragglers and lowers Training/Total Round Time by leveraging higher-capacity devices, while maintaining at least two active clients. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Enable Message Compressor to reduce communication time, which contributed up to 59.62s (max) and 32.60s (mean) in the last round—significant portion of the 108.52s total round time. Since the model (CNN 16k) is moderate-sized, compression overhead is likely offset by communication gains. Testing MC is justified in Round 2 to verify improvements while maintaining system stability. MC=ON
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Activate Heterogeneous Data Handler to mitigate non-IID effects from 3 non-IID clients (IDs 1,2,4) and improve Val F1=0.3129 (which lags behind typical performance on non-IID FashionMNIST). The presence of 'New Data' in 3 clients and moderate JSD=0.3480 indicates ongoing data heterogeneity requiring intervention. HDH's data augmentation/distillation can improve class balancing on non-IID partitions, though local computation will increase.
+CS=OFF; MC=OFF; HDH=ON
+

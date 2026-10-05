@@ -1,0 +1,14 @@
+Round: 4
+Policy: caching
+
+[Rationale CS] | role=CS
+Client Selector is kept active to exclude the two low-CPU clients (CPU=3) while retaining the three high-CPU clients (CPU=5), aligning with the guardrail of at least two active clients. The smallest safe selection_value=3 achieves this without crashing the system. Last-round metrics show a significant reduction in Total Round Time (-58.53s) despite increased Training Time (+5.8s), suggesting improved efficiency from prior exclusion of stragglers. Continued activation of CS preserves this benefit while maintaining at least two clients. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Recent communication time spikes (up to 57.97s) suggest communication is becoming a bottleneck. Activate Message Compressor to reduce high communication overhead observed in tail rounds. The MLP model's size is unspecified but compression remains justified given communication time trends and max values. CS and HDH follow previous configuration.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients (clients 1, 2, 4) and JSD=0.2100 indicates data heterogeneity. HDH was previously active and contributed to Val F1 improvement (+0.0142). Keeping HDH ON maintains mitigation of non-IID effects, especially with New Data persistence for 3 clients. Current round metrics show HDH remains effective for stabilizing F1 trends and balancing class distribution in non-IID partitions. CS=<ON>; MC=<OFF>; HDH=<ON>
+CS=ON; MC=OFF; HDH=ON
+

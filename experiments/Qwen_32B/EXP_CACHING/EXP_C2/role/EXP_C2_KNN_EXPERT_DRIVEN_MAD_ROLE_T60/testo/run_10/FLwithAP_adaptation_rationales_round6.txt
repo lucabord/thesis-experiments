@@ -1,0 +1,14 @@
+Round: 6
+Policy: caching
+
+[Rationale CS] | role=CS
+The CPU distribution [5,5,5,3,3] shows three high-CPU clients (5) and two low-CPU clients (3). Setting 'client_selector' ON with 'selection_value'=3 excludes the two 3-CPU clients while retaining three 5-CPU clients (satisfying the guardrail of at least two active clients). This mitigates the Straggler effect by eliminating lower-performing clients, reducing Training Time (from 30.35s last round to potentially lower values) and Total Round Time (from 72.13s). The minimal Val F1 improvement (0.7314, +0.0069) justifies this trade-off, as excluding underperforming clients can improve convergence efficiency without significantly sacrificing model diversity. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Message Compressor (MC) reduces communication time, which is critical given the communication time's increasing trend (slope=+2.87 s/round). Last round's max communication time (48.12 s) indicates potential bottleneck, and compression can mitigate this without overwhelming training time (mean training time=41.3 s). Previous MC was ON, so reactivating aligns with prior configuration and addresses rising communication costs. MC=ON; CS=ON; HDH=ON.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Activate HDH to address the 3 non-IID clients (IDs 1, 2, 4) in the system. Non-IID data distribution (JSD=0.22) and the presence of New Data in 3 clients suggest HDH can mitigate class imbalance and improve convergence. While Val F1 increased slightly (+0.0069), the current score (0.7314) lags behind comparable IID runs, warranting HDH intervention to enhance global model generalization. HDH's local computation overhead is acceptable here due to sufficient client resources (max CPU=5). Previous HDH activation showed potential for F1 improvement in similar non-IID scenarios. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+

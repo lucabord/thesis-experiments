@@ -1,0 +1,14 @@
+Round: 6
+Policy: caching
+
+[Rationale CS] | role=CS
+Current configuration shows 3 high-CPU clients (5) and 2 low-CPU clients (3). Activating Client Selector with selection_value=3 excludes the 2 low-CPU clients while keeping 3 active clients, addressing the Straggler effect. This threshold meets all guardrail requirements (at least 2 clients above threshold, 1+ below), and previous ON state confirms no crash risk. Training time increased slightly but total round time decreased significantly, validating this strategy for performance optimization. Last-round Training Time min-max [38.06–61.16] and Communication Time [18.26–67.09] confirm client heterogeneity justifies exclusion.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale MC] | role=MC
+Activate Message Compressor to address rising communication time (mean: 39.187s, +4.953s delta, +2.93 slope). The increasing communication overhead justifies enabling compression despite potential computation costs. Recent communication share (0.186) and rising trend support this decision; compression could reduce bandwidth usage for the CNN 16k model without overwhelming clients. MC was OFF in recent rounds despite clear communication bottlenecks, necessitating a test activation. CS and HDH settings remain unchanged from previous AP.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Heterogeneous Data Handler is kept active to address the 3 non-IID clients in the system (clients 1,2,4). The current Val F1 (0.6075) shows modest improvement but remains suboptimal relative to standard IID benchmarks. Given the presence of non-IID clients and New Data in 3/5 clients, HDH remains necessary to mitigate class imbalance effects through data augmentation and reweighting. The previous round's JSD of 0.29 confirms persistent data heterogeneity requiring mitigation. CS remains active with selection_value=3 to maintain 3 high-CPU clients (CPU=5) while excluding lower-spec clients (CPU=3) based on safe threshold calculation. MC stays OFF as communication time mean (39.187s) does not yet justify compression overhead. CS=ON; MC=OFF; HDH=ON.
+

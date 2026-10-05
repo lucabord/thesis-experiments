@@ -1,0 +1,14 @@
+Round: 3
+Policy: caching
+
+[Rationale CS] | role=CS
+Current CPU distribution [5,5,5,3,3] allows a smallest safe threshold of 3 to exclude only 3-CPU clients while keeping 3 clients active. Lowering selection_value from 4 to 3 maintains the same active clients but aligns with guardrail preferences for minimal exclusion thresholds. Excluding 3-CPU clients reduces Straggler effect (evidenced by -66.370s total round time delta). At least 2 clients remain eligible (3 clients with CPU >3) and 1 excluded (2 clients with CPU <=3), meeting safety constraints.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+The message_compressor is turned OFF because the communication time mean (13.703s) has decreased significantly from 22.88s in the last 3 rounds, and the recent outlier (56.48s) might not justify the computational overhead of compression for this model size. Keeping it OFF preserves resources while maintaining recent communication efficiency gains. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale HDH] | role=HDH
+The heterogeneous_data_handler remains ON to address non-IID clients (3 out of 5) and mitigate the rising JSD (0.2000, +0.1100 delta). High data heterogeneity persists, requiring HDH to improve model generalization and stabilize F1 despite its computational overhead.
+CS=ON; MC=ON; HDH=ON
+

@@ -1,0 +1,12 @@
+Round: 5
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate client selector with selection_value=3 to exclude low-CPU clients (3) while retaining three high-CPU clients (5). This maintains sufficient client diversity (3 active clients) and aligns with observed Total Round Time reduction (-45.8s) in last round, which indicates straggler mitigation benefits. Training Time increase (+7.813s) is offset by reduced communication overhead and faster round completion. At least two clients (3) remain active post-threshold, satisfying guardrails. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time (15.667s mean) accounts for ~22% of total round time (69.720s). With an MLP model (moderate size) and heterogeneous clients (CPU=3/5), compression overhead is likely offset by bandwidth savings. Recent communication time decreased (-1.433s delta) but remains significant; enable MC to further optimize this bottleneck. CS=ON (selection_value=3) keeps 3 high-CPU clients active (5,5,5) while excluding lower-CPU clients (3,3). HDH=ON per previous configuration. CS=ON; MC=ON; HDH=ON.
+
+[Rationale HDH] | role=HDH
+The Heterogeneous Data Handler (HDH) was previously active but the Val F1 has stabilized at 0.7353 with minimal improvement, while Training Time increased by +7.81 s. Given the plateau in Val F1 and the overhead from HDH, temporarily disabling it allows testing whether the model can maintain performance without the additional local computation burden. This adjustment could help reduce Training Time and Total Round Time without compromising F1 stability. CS=ON; MC=OFF; HDH=OFF.
+

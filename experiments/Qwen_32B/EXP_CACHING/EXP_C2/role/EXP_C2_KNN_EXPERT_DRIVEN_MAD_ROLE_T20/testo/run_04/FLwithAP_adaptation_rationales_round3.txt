@@ -1,0 +1,14 @@
+Round: 3
+Policy: caching
+
+[Rationale CS] | role=CS
+The CPU distribution [5,5,5,3,3] shows three clients with max CPU (5) and two with lower capacity. Setting client_selector=ON with selection_value=3 excludes the two 3-CPU clients while keeping three 5-CPU clients active, ensuring at least two clients remain. This reduces training time variability caused by weaker clients, aligning with the observed 2.82s reduction in training time mean delta from prior rounds. The threshold is the smallest safe value that maintains active client diversity and mitigates straggler effects. CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Communication time trends are rising (trend slope +4.74s/round) but current mean=13.643s (min–max 2.04–30.92s) remains moderate for an MLP model. Disabling compressor removes compression/decompression overhead while maintaining acceptable communication times; prioritize resource efficiency given recent Val F1 stagnation (delta -0.0091). CS=<ON>; MC=<OFF>; HDH=<ON>
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with 'New Data' persistence, and JSD increased by +0.11, indicating rising data heterogeneity. Val F1 recently declined (-0.0091) despite client selector and compressor being active. Enabling HDH will address class imbalances and improve generalization through local data augmentation and reweighting, which is critical for stabilizing F1 on non-IID data. Previous HDH activation (last round) shows the system can tolerate its computational overhead while training time still improved (-2.82s mean). Since non-IID clients remain active and data persistence is dynamic (3/5 clients with 'New Data'), HDH should stay ON to continuously adapt to evolving distribution shifts. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+

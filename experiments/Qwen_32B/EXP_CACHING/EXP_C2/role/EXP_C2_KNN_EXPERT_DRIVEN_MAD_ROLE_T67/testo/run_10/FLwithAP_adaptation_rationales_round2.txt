@@ -1,0 +1,14 @@
+Round: 2
+Policy: caching
+
+[Rationale CS] | role=CS
+The current system has two groups of clients (CPU=5 and CPU=3). Activating the Client Selector with selection_value=3 excludes the two low-spec clients (CPU=3) while keeping three high-CPU clients (CPU=5) active. This reduces the impact of slower clients on Total Round Time and Training Time by focusing resources on the fastest subset, which is critical given the observed +6.335s training time mean increase in the last round. At least two clients remain active (three in this case), satisfying the system guardrail. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+The communication time mean is currently low (4.17s) with a slight positive trend (0.39s/round), but no evidence suggests it has become a bottleneck requiring compression. The overhead from compression would likely outweigh benefits given the MLP model's moderate size and favorable communication times. Keeping MC=OFF preserves computational resources without sacrificing communication efficiency. CS=<OFF>; MC=<OFF>; HDH=<OFF>.
+CS=OFF; MC=OFF; HDH=OFF
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients (IDs 1,2,4), and HDH is designed to mitigate non-IID effects through class reweighting or augmentation. The current Val F1 (0.7368) could benefit from addressing data heterogeneity, as HDH has been OFF in all previous rounds and non-IID data is confirmed via data_distribution_counts. Activating HDH aligns with the objective to improve global model accuracy despite potential computational overhead. HDH=ON
+CS=OFF; MC=OFF; HDH=ON
+

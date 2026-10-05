@@ -1,0 +1,14 @@
+Round: 3
+Policy: caching
+
+[Rationale CS] | role=CS
+Client Selector is kept active to maintain reduced total round time by excluding 3-CPU clients (CPU=3 <= threshold=3). CPUs [5,5,5,3,3] ensure three 5-CPU clients remain active (>3), satisfying the minimum two-client guardrail. Previous activation (selection_value=3) improved total round time by -61.78s and communication time by -4.48s, albeit with increased training time (+15.8s). Retaining this threshold balances faster rounds despite higher training time overhead for critical clients. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication Time remains a significant portion of Total Round Time (mean 28.4s vs Training Time 25.8s). For a moderate model size (16k parameters), compression reduces network overhead without overwhelming computation. Last-round communication improved slightly (-4.48s delta), so retaining MC sustains this benefit. MC=ON;
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with persistent data heterogeneity (JSD=0.2733, +0.1267 delta) and 3 'New Data' clients, indicating evolving non-IID patterns. HDH was previously active and Val F1 improved (+0.0791) despite suboptimal absolute levels. Given ongoing non-IID conditions and no evidence of HDH harm in the last round (last Val F1=0.5120), retaining HDH is justified to further stabilize convergence and improve accuracy in this heterogeneous setting. HDH=ON
+CS=ON; MC=ON; HDH=ON
+

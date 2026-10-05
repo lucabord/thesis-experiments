@@ -1,0 +1,14 @@
+Round: 3
+Policy: caching
+
+[Rationale CS] | role=CS
+Current client CPUs [5,5,5,3,3] allow a safe threshold at 3 (excludes 3-CPU clients while retaining 3 active clients). Prior rounds showed Total Round Time improved by excluding lower-CPU clients; Val F1 remains marginally stable (-0.91%) but recent delta shows improved efficiency (Training Time -4.003s, Comm Time -2.850s). Selection_value=3 is minimal yet excludes slowest clients, balancing diversity and performance. CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Message Compressor shows diminishing returns for small models like MLP, where compression overhead outweighs benefits. Disabling MC reduces CPU-bound compression costs that might counteract recent communication time reductions. Communication proportion remains low (15.3%), confirming MC is unnecessary here. The increasing communication time trend (4.71/slope) suggests even with MC on, other bottlenecks dominate. MC should be retested only if communication proportion exceeds 30%.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+The presence of 3 non-IID clients and rising JSD (0.2000 with +0.1100 delta) indicates worsening data heterogeneity. The 'New Data' persistence for 3 clients (60%) suggests incoming data batches may compound heterogeneity. HDH is critical to mitigate non-IID effects via class reweighting/augmentation, even though it introduces local computation overhead. Recent Val F1 (0.7187) is acceptable for maintaining HDH, as disabling it risks further degradation as heterogeneity increases. HDH was previously ON and should remain active for now to counteract diverging data distributions.
+CS=ON; MC=ON; HDH=ON
+

@@ -1,0 +1,13 @@
+Round: 4
+Policy: caching
+
+[Rationale CS] | role=CS
+The Client Selector is kept active to exclude clients with CPU=3 while retaining three high-CPU clients (CPU=5) for faster training. Selection_value=3 is the smallest safe threshold ensuring at least two clients (CPU=5) remain active, aligning with the guardrail preference for minimal safe thresholds. This maintains reduced round times without risking round failure. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+The communication time trend (slope +4.302) indicates a rising bottleneck despite prior compression benefits (delta -4.003 s in last round). The MLP model is moderate in size, and communication share remains high (0.156 in last round). Enabling MC maintains compression overhead vs. bandwidth trade-off to counteract the upward trend and sustain reduced communication time. Keeping MC ON aligns with its prior activation in round 4 and guards against renewed communication bottlenecks as model updates grow in later rounds. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Non-IID clients (3/5) and rising JSD (0.2100, +0.0100) indicate growing data heterogeneity. Heterogeneous Data Handler is activated to address this via class reweighting/augmentation, which improves convergence on non-IID data despite local computational overhead. HDH remains ON to test its sustained impact on stabilizing Val F1 (0.7232) and mitigating non-IID degradation. CS=ON; MC=ON; HDH=ON.
+

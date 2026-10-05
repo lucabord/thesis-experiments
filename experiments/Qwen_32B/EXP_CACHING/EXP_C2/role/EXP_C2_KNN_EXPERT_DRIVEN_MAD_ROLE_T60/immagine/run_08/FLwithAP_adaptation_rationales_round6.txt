@@ -1,0 +1,15 @@
+Round: 6
+Policy: caching
+
+[Rationale CS] | role=CS
+CPU values [5,5,5,3,3] include three high-CPU (5) and two low-CPU (3) clients. Activating Client Selector with selection_value=3 ensures at least two high-CPU clients (CPU>3) remain active (three clients) while excluding low-CPU clients. This mitigates the Straggler effect by prioritizing higher-performance devices, addressing the observed increase in Training Time mean (+7.243 s) and Communication Time mean (+5.147 s) from last round. The threshold t=3 is safe since it excludes two clients (CPU=3) and retains three (CPU=5), satisfying guardrail requirements.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale MC] | role=MC
+Communication Time has shown a positive trend slope (2.58875) and last-round mean (36.473 s) suggests increasing bottleneck potential. Enabling Message Compressor may offset rising communication overhead for this moderate-sized CNN 16k model, leveraging compression efficiency gains despite minor computational tradeoffs. Last 3 communication share percentages (0.185) remain stable but warrant proactive optimization. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients (IDs 1, 2, 4) and JSD is rising (0.29), indicating persistent data heterogeneity. HDH was previously activated to mitigate non-IID effects, and with batched New Data in 3 clients, its local augmentation/distillation remains critical to improve global model generalization despite computational overhead. Disabling HDH now would risk exacerbating performance gaps in non-IID partitions. HDH=ON aligns with the presence of non-IID clients and the observed JSD trend. CS=<ON>; MC=<OFF>; HDH=<ON>.
+CS=ON; MC=OFF; HDH=ON
+

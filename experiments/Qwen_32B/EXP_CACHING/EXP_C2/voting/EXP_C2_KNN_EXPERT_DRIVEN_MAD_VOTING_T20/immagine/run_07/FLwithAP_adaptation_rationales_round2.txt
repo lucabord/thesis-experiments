@@ -1,0 +1,15 @@
+Round: 2
+Policy: caching
+
+[Rationale A1] | agent=1
+Activate Client Selector with selection_value=3 to exclude low-CPU clients (3 CPUs) and reduce training/communication time variance. Keep Message Compressor OFF since model size (16k) is small and communication time is already improving. Enable Heterogeneous Data Handler to address non-IID data (3 clients) and improve Val F1 (0.4301), which remains lower than comparable IID runs. Training time (mean 10.2s) and round time (110.47s) are acceptable for overhead. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A2] | agent=2
+Activate Client Selector (CS=ON, selection_value=3) to exclude 3-CPU clients (2 clients) and retain 3 high-CPU clients (5-CPU), reducing straggler effect and accelerating Training Time (mean=10.207s vs previous 26.562s). Enable Heterogeneous Data Handler (HDH=ON) to mitigate non-IIDness (3/5 clients) and improve Val F1 (0.4301, +0.1115 delta). Disable Message Compressor (MC=OFF) as model size (CNN 16k) is small, and Communication Time (33.47s) is already decreasing (-1.608s delta). CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A3] | agent=3
+Activate Client Selector with selection_value=4 to exclude the 3-CPU clients (only 3 clients with CPU=5 remain active), reducing Training Time (last-round mean=10.2s) and Total Round Time (110s) by mitigating stragglers. Enable Heterogeneous Data Handler to address the 3 non-IID clients, improving Val F1 (0.4301) despite increased local computation overhead, as non-IID data likely limits convergence. Defer Message Compressor since communication time (33.47s) is already decreasing (trend slope -1.24) and model size (CNN 16k) may not justify additional compression overhead. CS=ON; MC=OFF; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector (selection_value=3) to exclude low-CPU clients (CPU=3) and reduce Straggler effect, improving Total Round Time and Training Time. Enable Heterogeneous Data Handler to address non-IID data (3 clients) and improve Val F1 (0.4301). Message Compressor remains OFF as communication time is already decreasing (-1.608s delta) and model size (CNN 16k) may not justify compression overhead. CS=ON; MC=OFF; HDH=ON.
+

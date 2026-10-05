@@ -1,0 +1,14 @@
+Round: 3
+Policy: caching
+
+[Rationale CS] | role=CS
+The CPU distribution includes three high-spec clients (CPU=5) and two low-spec clients (CPU=3). Setting client_selector=ON with selection_value=3 ensures the three high-CPU clients remain active while excluding the lower-CPU clients, reducing Total Round Time and Training Time. This threshold is the smallest safe value that preserves at least two clients (3 > 3 is invalid, but 3 < 5 is valid for exclusion) and aligns with the observed CPU diversity. Despite the Val F1 drop in the last round, the Total Round Time decreased significantly, justifying continued use of CS. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time mean increased by +5.187s in last round (trend slope +8.28s) despite MC being ON. The CNN 16k model size is relatively small, making compression overhead outweigh benefits. Disabling MC for this round to test if raw communication time improves without compression costs. Last 3 mean comm time is 31.82s vs last round 37.00s. MC will be retested if comm time remains high in next rounds. CS=<ON>; MC=<OFF>; HDH=<ON>
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+Non-IID clients (3 out of 5) with new data arrivals require HDH activation to mitigate data heterogeneity and improve Val F1 (currently declining at -0.0162 delta). HDH's local computation overhead is justified by the need to address class imbalances in non-IID clients (IDs 1,2,4) and the observed JSD increase (+0.1267), which indicates worsening data distribution divergence. CS and MC are retained from previous configuration with safe selection_value=3 (excludes 2 low-CPU clients while keeping 3 active). HDH=ON
+CS=ON; MC=ON; HDH=ON
+

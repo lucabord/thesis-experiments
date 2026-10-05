@@ -1,0 +1,13 @@
+Round: 1
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=3 to exclude two clients with CPU=3 while keeping three high-CPU clients (CPU=5) active. This reduces straggler effects from low-CPU clients (max training/comm times 34.43/52.84s) and improves global Val F1 (0.3279). Three clients remain active (CPU>3), satisfying guardrails. Previous rounds had all patterns OFF, but current round-time dominance by slow clients (JSD=0.2920, 3/5 non-IID clients) warrants CS activation. Simulation confirms at least two active clients: CPU>3 includes three clients with 5 CPUs. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Current communication time has mean 23.35s with max 52.84s, indicating significant variability. Enabling Message Compressor would reduce data volume transmitted, lowering communication time for high-CPU clients with long transmission durations. The MLP model size and network latency conditions support compression benefits here; MC=ON.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+The current system has 3 non-IID clients (clients 1, 2, 4) with a high Jensen-Shannon Divergence (0.2920). The global Val F1 (0.3279) is significantly lower than typical for non-IID settings, indicating severe heterogeneity issues. Heterogeneous Data Handler must be activated to mitigate non-IID effects through class reweighting/augmentation. This is the first round with active non-IID clients and poor initial F1, making HDH the most critical optimization to improve global model convergence and accuracy. CS=OFF; MC=OFF; HDH=ON
+

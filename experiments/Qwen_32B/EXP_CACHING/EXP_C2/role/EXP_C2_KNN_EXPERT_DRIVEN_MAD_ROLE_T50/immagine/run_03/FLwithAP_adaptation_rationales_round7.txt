@@ -1,0 +1,13 @@
+Round: 7
+Policy: caching
+
+[Rationale CS] | role=CS
+Current CPU distribution [5,5,5,3,3] supports selection_value=4 to exclude clients with CPU=3 while keeping three clients with CPU=5 active (minimum of 2 required). This mitigates the Straggler effect by eliminating slower clients, aligning with the observed -59.57s reduction in Total Round Time and +0.0449 improvement in Val F1. Maintaining this threshold preserves computational efficiency without compromising model diversity. CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Current communication time mean (40.153 s) shows marginal improvement (-0.973 s) but remains volatile with high max (67.290 s). For a CNN 16k model, compression overhead may outweigh benefits. Temporarily disable MC to observe communication time trends without overhead. Maintain CS=ON (selection_value=3) and HDH=ON as per previous configuration to sustain progress on straggler effect and non-IID mitigation. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale HDH] | role=HDH
+Non-IID clients (3/5) exhibit significant data heterogeneity (JSD=0.2867) and Val F1 remains suboptimal at 0.656. The Heterogeneous Data Handler is kept active to mitigate class imbalance via augmentation/distillation, which accelerates convergence in non-IID settings. Despite local overhead, round times (148.31s) and training time (45.89s avg) remain within acceptable bounds. HDH should continue until F1 approaches IID baseline (0.87) or round efficiency degrades. CS and MC follow previous configuration. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+

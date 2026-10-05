@@ -1,0 +1,13 @@
+Round: 5
+Policy: caching
+
+[Rationale CS] | role=CS
+Client Selector is kept active to exclude lower-CPU clients (CPU=3), as the three high-CPU clients (CPU=5) can reduce Total Round Time and Training Time by avoiding straggler effects. Selection_value=3 is the smallest safe threshold that excludes two low-CPU clients while keeping three high-CPU clients active. Training Time mean increased slightly in the last round, suggesting potential improvement by prioritizing faster clients. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication Time mean increased by +2.96s in the last round despite MC being ON, indicating diminishing returns from compression. For an MLP model (relatively small), the computational overhead of compression likely outweighs benefits. MC has been ON for three consecutive rounds; turning it OFF will eliminate compression overhead to offset the +5.58s Training Time delta, while communication time proportion (now 24.3% of Total Round Time) remains manageable without compression for a small model. This tests if overhead removal improves Total Round Time further. CS=<ON>; MC=<OFF>; HDH=<ON>
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+The Heterogeneous Data Handler is kept ON to address the 3 non-IID clients (IDs 1, 2, 4) and mitigate the increasing JSD (0.2200). While Val F1 improved marginally (+0.0022), the persistent non-IID data distribution and high JSD indicate ongoing data heterogeneity. Keeping HDH active maintains class reweighting/augmentation for better convergence on non-IID subsets despite the computational overhead. HDH was ON in the previous round and remains necessary given the system's non-IID composition. CS=ON; MC=ON; HDH=ON.
+
