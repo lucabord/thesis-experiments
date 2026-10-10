@@ -1,0 +1,12 @@
+Round: 4
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate the Client Selector with selection_value=3 to exclude the two low-CPU clients (CPU=3) while maintaining three high-CPU clients (CPU=5) active. This preserves at least two clients per round, reduces Straggler effects, and aligns with the system’s Total Round Time improvement in the last round despite the Val F1 stagnation. The threshold is the smallest safe value that excludes lower-CPU clients and maintains sufficient diversity. CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Message compressor remains ON to counter the increasing communication time trend (slope +4.054) and recent high values (up to 47.95s). Despite last-round improvement in communication time (-3.623s), sustained compression benefits are needed for larger models (MLP) with rising communication costs. Compression overhead is acceptable given non-IID clients require HDH's mitigation, and training time increases (+7.637s) remain marginal. CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with data_persistence_per_client='New Data' for 3 clients. HDH is ON in previous_ap and should remain active to mitigate non-IIDness in the current round. Non-IID clients (clients 1,2,4) with New Data batches require ongoing data heterogeneity mitigation to prevent Val F1 degradation (current F1=0.7232). The JSD metric (0.2100) confirms data distribution divergence. HDH should be retained to address non-IID effects from dynamic data persistence patterns. CS=ON; MC=ON; HDH=ON.
+

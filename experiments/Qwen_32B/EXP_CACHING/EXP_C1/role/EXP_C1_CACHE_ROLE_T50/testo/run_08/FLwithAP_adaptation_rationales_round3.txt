@@ -1,0 +1,13 @@
+Round: 3
+Policy: caching
+
+[Rationale CS] | role=CS
+CPU-per-client heterogeneity (5,5,5,3,3) allows using client_selector to exclude the two lowest-capacity clients (CPU=3) by setting selection_value=3. This preserves three active clients (CPU>3) to mitigate the Straggler effect while maximizing training efficiency. The selection_value=3 is the smallest safe threshold that excludes only the 3-CPU clients (two), aligning with the goal of reducing Training Time (last3_mean=38.18s) and Total Round Time (delta-56.07s). Previous configurations (last3_mean=38.18s) confirm sustained training efficiency gains from excluding lower-CPU clients. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Disable Message Compressor due to rising communication time (+5.000s) despite prior compression use. The MLP model likely benefits less from compression, where decompression overhead may exceed gains in small-to-moderate model sizes. Turning off MC removes this computational bottleneck and aligns with the observed communication time increase in the last round. CS=<ON>; MC=<OFF>; HDH=<ON>.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+The heterogeneous_data_handler is kept active to mitigate non-IID data effects (3/5 clients are non-IID, JSD=0.2000), which could otherwise degrade Val F1. With 'New Data' clients persisting, ongoing non-IID mitigation is critical. Current Val F1 (0.7343) shows marginal decline (-0.0079) and rising JSD (+0.1100), justifying continued HDH usage to stabilize model generalization through class reweighting/augmentation. CS=ON; MC=ON; HDH=ON.
+

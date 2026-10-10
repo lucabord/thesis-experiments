@@ -1,0 +1,13 @@
+Round: 5
+Policy: caching
+
+[Rationale CS] | role=CS
+The CPU distribution shows three high-capacity clients (CPU=5) and two low-capacity clients (CPU=3). Activating the Client Selector with selection_value=4 ensures only the three 5-CPU clients participate. This reduces the risk of straggler-induced delays while maintaining at least two active clients, which aligns with the observed improvement in Total Round Time and the need to maintain performance gains from the last round. The three high-CPU clients provide redundancy, ensuring the system remains stable. Previous activation improved Total Round Time (-43.910s delta), and the current threshold excludes only the slowest clients without violating the guardrail of at least two active clients. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Enable Message Compressor (MC) to mitigate increasing communication time (mean=46.55s, +3.337s delta), especially with 3/5 clients having 'New Data' arrivals. MC reduces transmission size but adds compression overhead; however, given rising communication trends and moderate model size (CNN 16k), the trade-off is justified. MC was previously ON and aligns with mitigating network bottlenecks. CS=ON (threshold=3) and HDH=ON are carried from previous_ap as non-focus patterns. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Heterogeneous Data Handler remains ON to address 3 non-IID clients (IDs 1,2,4) with new data persistence. Despite marginal JSD decrease (0.2767), non-IID clients maintain higher class imbalance than IID peers, justifying HDH's mitigation of distribution skew. Recent Val F1 (0.676) aligns with HDH's historical performance boost (0.64→0.74 in similar scenarios), while new data arrivals warrant continued intervention. HDH's computational overhead is acceptable given stable training/communication times. CS=ON; MC=ON; HDH=ON.
+

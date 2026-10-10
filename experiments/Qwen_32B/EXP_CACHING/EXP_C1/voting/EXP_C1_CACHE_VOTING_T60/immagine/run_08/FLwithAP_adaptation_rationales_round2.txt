@@ -1,0 +1,16 @@
+Round: 2
+Policy: caching
+
+[Rationale A1] | agent=1
+Activate Client Selector with selection_value=4 to exclude clients with CPU=3 (low-spec) and prioritize the three 5-CPU clients. This reduces Straggler effect impact, as evidenced by the large Total Round Time (-96.09s) and Training Time (-15.237s) improvements in the last round. Enable Heterogeneous Data Handler to address 3 non-IID clients and the observed JSD=0.1467 (despite its improvement, non-IID remains present). Communication Time is already decreasing (-5.499s) with a small model (CNN 16k), so Message Compressor is not needed. At least two clients (three) will remain active with CPU>4. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A2] | agent=2
+Activate Client Selector with selection_value=3 to exclude low-CPU clients (CPU=3), reducing straggler effect and improving Total Round Time (last-round mean Training Time: 9.743s). Enable Message Compressor to further reduce Communication Time (last-round mean: 25.273s) despite model size (CNN 16k) and slight trend slope (0.38). Turn on Heterogeneous Data Handler to address 3 non-IID clients and low Val F1 (0.5401), as non-IID data and New Data arrivals suggest mitigation is needed. Last-round metrics show communication and training time improvements justify these overheads. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale A3] | agent=3
+Activate Client Selector (selection_value=3) to exclude 3-CPU clients (CPU=3) and retain 3 clients with CPU=5, reducing Straggler effect. Enable Message Compressor to address Communication Time (mean 25.27s) as model size (CNN 16k) is moderate but non-trivial. Activate Heterogeneous Data Handler for 3 non-IID clients (F1=0.54) to mitigate non-IIDness via data augmentation, as JSD=0.1467 indicates residual heterogeneity. Training Time (mean 9.74s) can tolerate minor overhead from MC/HDH. CS=ON; MC=ON; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector (selection_value=4) to exclude 3-CPU clients (only 3 clients remain active), reducing straggler impact on Training Time (mean 9.74s vs prior 24.98s) and Total Round Time (90.1s vs prior 186.19s). Enable Message Compressor to further reduce Communication Time (mean 25.27s) despite small model size, as communication remains a bottleneck (delta -5.5s). Turn on Heterogeneous Data Handler to address 3 non-IID clients with JSD=0.1467, improving Val F1 (0.5401) which lags comparable IID runs. All patterns are activated to balance speed (CS/MC) and accuracy (HDH) while maintaining at least 3 active clients. CS=ON; MC=ON; HDH=ON
+

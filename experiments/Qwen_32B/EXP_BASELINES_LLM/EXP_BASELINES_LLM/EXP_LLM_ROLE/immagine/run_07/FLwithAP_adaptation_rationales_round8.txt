@@ -1,0 +1,14 @@
+Round: 8
+Policy: role
+
+[Rationale CS] | role=CS
+Activate Client Selector to exclude low-CPU clients (3) and prioritize high-CPU clients (5) to mitigate Straggler effect. Current configuration has 3 non-IID clients and stagnant Val F1 (0.6048), but training time remains stable (mean 54.04s). Threshold 3 excludes two 3-CPU clients (client 4) while retaining three 5-CPU clients (clients 1,2,3), balancing diversity and performance. CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Turn message_compressor OFF to avoid computational overhead from compression/decompression steps, which may outweigh benefits for the small CNN 16k model. With moderate communication time (mean 43.68s) and a negative training time trend (-1.096s/round), reducing overhead can optimize Total Round Time. Keep client_selector ON with selection_value=3 to exclude 3-CPU clients while maintaining 3 active clients. CS=<ON>; MC=<OFF>; HDH=<ON>
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+The presence of 3 non-IID clients (IDs 1,2,4) and 3 'New Data' clients indicates data heterogeneity remains a challenge. The Val F1 (0.6048) stagnates compared to previous rounds (r4:0.547 → r7:0.605), suggesting the global model struggles with non-IID distributions. The Heterogeneous Data Handler (HDH) addresses this by mitigating class imbalances through augmentation/reweighting. While HDH was previously ON, the lack of significant F1 improvement and persistent non-IID data (especially with batched 'New Data' arrivals) justifies reactivating HDH to reassess its impact on convergence. The communication-to-training trade-off is acceptable since communication time (43.68s) isn't extreme yet.
+CS=ON; MC=ON; HDH=ON
+

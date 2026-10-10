@@ -1,0 +1,14 @@
+Round: 1
+Policy: caching
+
+[Rationale CS] | role=CS
+Client Selector is activated with selection_value=3 to exclude the two low-CPU clients (3 CPUs) while maintaining three active clients (5 CPUs). This reduces straggler effects caused by slower clients, which aligns with high training time variability (7.12–65.29 s) and high communication time (9.67–73.82 s) in the last round. By prioritizing clients with 5 CPUs, Total Round Time and Training Time should decrease, as the excluded clients (3 CPUs) likely contribute disproportionately to delays. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Communication Time mean (38.48s) and max (73.82s) indicate significant communication overhead despite moderate model size (CNN 16k). Enabling Message Compressor (MC) can reduce this bottleneck by compressing model updates, even for mid-sized models when communication costs are high. The trade-off of compression/decompression overhead is justified here to prioritize communication efficiency.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+System has 3 non-IID clients with New Data persistence. Val F1 (0.3079) is significantly lower than baseline, and JSD (0.3480) confirms high data heterogeneity. HDH must be activated early to address non-IID effects through augmentation/reweighting, even if it incurs local overhead, as this is critical for improving convergence and global model accuracy. Previous AP inactivity on HDH warrants immediate activation to test its impact on stabilizing F1.
+CS=OFF; MC=OFF; HDH=ON
+

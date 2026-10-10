@@ -1,0 +1,14 @@
+Round: 3
+Policy: caching
+
+[Rationale CS] | role=CS
+Set client_selector=ON with selection_value=3 to exclude 3-CPU clients while keeping all 5-CPU clients active. This preserves the minimal required diversity (3 clients) and may mitigate the Straggler effect given the rising Training Time delta (+25.333 s) and communication time mean (+12.153 s) while stabilizing Val F1. The smallest safe threshold (3) ensures exclusion of low-CPU clients without risking underparticipation. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time shows an increasing trend (slope +6.67s) with recent peaks at 65.1s/round. For a CNN 16k model of moderate size, compression overhead is justified by the growing communication bottleneck. Message compression reduces payload size to offset bandwidth constraints, aligning with the observed 12.15s/round delta increase. Enabling MC maintains the previous mitigation strategy for this persistent communication bottleneck.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Activate heterogeneous_data_handler to mitigate non-IID effects (3 non-IID clients present, JSD=0.2733). Increasing JSD suggests data heterogeneity is worsening convergence; HDH's data augmentation and class reweighting can improve model generalization despite local computation overhead. Previous activation of HDH showed minimal F1 improvement (0.0061), but sustained JSD growth requires proactive mitigation. New Data clients (3 active) receiving batched data may further benefit from HDH's balancing. HDH is kept active per previous on/off pattern. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+

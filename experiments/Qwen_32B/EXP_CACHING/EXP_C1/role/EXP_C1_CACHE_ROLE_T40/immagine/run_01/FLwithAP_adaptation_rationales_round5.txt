@@ -1,0 +1,12 @@
+Round: 5
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate Client Selector to exclude low-CPU clients (3) and retain all 5-CPU clients (3). At least two clients remain active (CPU=5>3), fulfilling the guardrail. This mitigates Straggler effects and aligns with training time improvements observed in prior rounds. Previous MC and HDH states are preserved. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication Time (mean=48.66s) shows increasing trend (+3.65s/round) and dominates Total Round Time (22.7% share). Enable Message Compressor to mitigate communication bottleneck for the large CNN 16k model with New Data clients (3/5) streaming additional data. The 16k parameter count suggests moderate model size where compression benefits outweigh CPU overhead, especially as bandwidth constraints persist. Last round's communication time (83.16s) validates the need for active mitigation. CS=ON; MC=ON; HDH=ON.
+
+[Rationale HDH] | role=HDH
+3 non-IID clients are present with 'New Data' persistence (3/5 clients), indicating ongoing data heterogeneity requiring mitigation. Heterogeneous Data Handler is ON to address class imbalance and improve convergence on non-IID data despite local computation overhead. CS is kept ON with selection_value=4 to exclude slowest clients (CPU=3) while retaining 3 clients with CPU=5, preserving diversity and reducing Straggler impact. MC is kept ON to maintain communication time reduction from previous rounds. Total Round Time (-29s) and F1 (+0.044) trends justify retaining all active patterns. CS=ON; MC=ON; HDH=ON.
+

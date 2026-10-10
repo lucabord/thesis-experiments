@@ -1,0 +1,13 @@
+Round: 3
+Policy: caching
+
+[Rationale CS] | role=CS
+Excluding clients with CPU=3 (low-spec) via Client Selector improves Total Round Time and Training Time by leveraging higher-capacity clients (CPU=5). Last-round metrics show significant time reductions and stable Val F1. Selection_value=3 is the minimal safe threshold excluding two low-CPU clients while keeping three active. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Current communication time (mean=16.44s) shows decreasing delta (-3.23s), but trend slope is positive (6.22) indicating long-term risk of rising communication overhead. Enable Message Compressor to counteract this trend and maintain efficiency, especially with 3 non-IID clients (JSD=0.20) and mixed CPU capabilities. The model size (MLP) is medium-sized, making compression benefits plausible without overwhelming overhead. CS=ON; MC=ON; HDH=ON.
+
+[Rationale HDH] | role=HDH
+Enable Heterogeneous Data Handler to address non-IID data (3/5 clients are non-IID) and rising JSD (0.2000 with delta +0.1100), which indicates increasing data heterogeneity. Despite HDH being active in the previous round (r3), the marginal F1 decline (-0.0005) and new data arrivals (3/5 clients have 'New Data') suggest persistent non-IID challenges. Re-enabling HDH now will help stabilize convergence and mitigate class imbalance from batched non-IID data. CS=<ON>; MC=<OFF>; HDH=<ON>.
+CS=ON; MC=OFF; HDH=ON
+

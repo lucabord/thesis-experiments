@@ -1,0 +1,14 @@
+Round: 2
+Policy: role
+
+[Rationale CS] | role=CS
+Activate client_selector to exclude the 2 clients with CPU=3 and keep the 3 clients with CPU=5 active, which minimizes straggler impact. Training Time max is 35.13s (likely from the 3-CPU clients), and Communication Time max is 34.41s. Excluding lower-CPU clients reduces the risk of long training/communication tails while maintaining at least 2 active clients (3 clients meet CPU>3 threshold). The smallest valid threshold is 3, as it ensures 3 active clients. CS is kept active per the observed CPU heterogeneity and to test its effect on Val F1 stagnation (0.3242, no delta). CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Activate message_compressor to mitigate high communication time (max 34.41s). The MLP model size combined with variable client communication times suggests potential for compression benefits. The trend slope for communication time is +0.595s/round, indicating gradual worsening that could be offset by compression. While there is overhead, the observed communication time variability justifies testing this optimization.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Enable Heterogeneous Data Handler to address 3 non-IID clients with Val F1=0.3242, which is significantly lower than typical performance for mixed data. Non-IID data distribution (JSD=0.2400) and batched New Data (3/5 clients) create persistent class imbalance. HDH will activate data augmentation and reweighting to mitigate non-IID effects and improve model convergence despite increased local computation overhead.
+CS=OFF; MC=OFF; HDH=ON
+

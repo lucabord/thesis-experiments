@@ -1,0 +1,16 @@
+Round: 4
+Policy: caching
+
+[Rationale A1] | agent=1
+Client Selector is activated with selection_value=3 to exclude low-CPU clients (CPU=3) and retain three high-CPU clients (CPU=5), reducing Training Time and Total Round Time while maintaining at least two active clients. Message Compressor remains OFF as communication time improvements are marginal and model size (MLP) is not large enough to justify compression overhead. Heterogeneous Data Handler is kept ON to address non-IID data (3 clients) and rising JSD (0.2100), despite a minor Val F1 dip (-0.0003), as it mitigates data heterogeneity critical for convergence. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A2] | agent=2
+Activate Client Selector with selection_value=4 to exclude the two low-CPU clients (CPU=3) and retain three high-CPU clients (CPU=5). This reduces Straggler effect impact, as evidenced by the significant Total Round Time reduction (-118.120s) in previous rounds. Communication Time mean improved (-5.150s) despite HDH being active, but MC remains OFF due to MLP’s small model size (compression overhead likely outweighs benefits). HDH is kept active to counter non-IID data (3/5 clients) and recent JSD increase (+0.01), though Val F1 stagnates slightly (-0.0003). At least two clients (3/5 with CPU=5) remain active, satisfying guardrails. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A3] | agent=3
+System has 3 non-IID clients and increasing JSD (0.2100, +0.0100) indicates growing data heterogeneity. Keep Heterogeneous Data Handler ON to mitigate non-IID effects. Client Selector is activated with selection_value=3 to exclude the 2 clients with CPU=3 (lowest 2/5 clients), preserving 3 high-CPU (5) clients to reduce straggler impact. Training Time increased (+5.383s) despite this, but Total Round Time improved significantly (-118.120s) justifies the trade-off. Message Compressor remains OFF since model is small (MLP) and communication time (17.283s mean) is not extreme. Current Val F1 (0.734) is marginally lower than previous round, but this is expected when excluding lower-CPU clients. CS=<ON>; MC=<OFF>; HDH=<ON>.
+CS=ON; MC=OFF; HDH=ON
+
+[Coordinator Rationale] | role=Coordinator
+CPU distribution shows 3 high-spec clients (CPU=5) and 2 low-spec (CPU=3). Activating CS with selection_value=3 excludes low-spec clients while keeping 3 active clients, mitigating the Straggler effect. Training Time increased slightly (+5.38s) but Total Round Time dropped significantly (-118s), suggesting client exclusion improves overall efficiency. MC remains OFF as Communication Time mean (17.28s) is moderate and trend slope is negative (-5.15s). HDH stays ON to address 3 non-IID clients and rising JSD (0.2100), despite marginal Val F1 decline (-0.0003), as data heterogeneity persists with New Data clients. CS=ON; MC=OFF; HDH=ON.
+

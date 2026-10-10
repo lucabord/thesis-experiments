@@ -1,0 +1,15 @@
+Round: 1
+Policy: caching
+
+[Rationale A1] | agent=1
+Activate Client Selector (selection_value=3) to exclude 3-CPU clients and reduce Straggler effect, improving Total Round Time (current 66.3s with training time range 7.67–46.97s). Enable Message Compressor to address high communication time variability (min 3.79s vs max 48.12s). Activate Heterogeneous Data Handler to mitigate non-IID data (3 clients) and low Val F1 (0.336). All patterns are activated to address bottlenecks in training/communication time and non-IID data, with at least two 5-CPU clients (clients 1-3) remaining active. CS=ON; MC=ON; HDH=ON.
+
+[Rationale A2] | agent=2
+Val F1 (0.336) is critically low for AGNEWS, likely due to 3 non-IID clients. Activate HDH to mitigate non-IID data imbalance. Client Selector ON with selection_value=4 excludes 2 low-CPU clients (CPU=3), reducing stragglers and focusing training on 3 high-CPU (5) clients to improve Training Time (current max 46.97s). Enable MC to address high Communication Time mean (22.6s) and max (48.1s), leveraging compression benefits for MLP model. CS=ON; MC=ON; HDH=ON.
+
+[Rationale A3] | agent=3
+1) Client Selector (CS): Enable to exclude 3-CPU clients (lowest tier) and retain 3 high-CPU clients (CPU=5), reducing Straggler effect. Selection_value=3 is the smallest safe threshold (3-CPU clients are excluded, 3 clients remain active). 2) Message Compressor (MC): Communication Time is highly variable (3.79–48.12s); enable to reduce high communication times. 3) Heterogeneous Data Handler (HDH): 3 non-IID clients exist with low Val F1 (0.3360), and data_persistence_per_client includes 3 'New Data' clients suggesting ongoing non-IID arrivals. HDH is critical to address non-IID data. CS=ON; MC=ON; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector (selection_value=3) to exclude low-CPU clients (CPU=3) and reduce straggler effects, improving Total Round Time. Enable Message Compressor to address high communication time variance (min 3.79s vs. max 48.12s). Turn on Heterogeneous Data Handler to mitigate non-IID data (3 clients) and low Val F1 (0.336), which lags behind typical performance for non-IID scenarios. All patterns align with majority voting and system constraints. CS=ON; MC=ON; HDH=ON.
+

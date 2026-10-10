@@ -1,0 +1,13 @@
+Round: 3
+Policy: caching
+
+[Rationale CS] | role=CS
+Client Selector is kept ON with selection_value=3 to exclude the two 3-CPU clients (lowest-capacity) while keeping three 5-CPU clients active. This reduces Total Round Time and Training Time by mitigating the Straggler effect, as evidenced by the recent 67.05s reduction in Total Round Time and 8.71s reduction in Training Time mean. The threshold 3 is the smallest safe value that excludes lower-CPU clients while retaining at least two active clients (exactly three remain). CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Recent communication time mean increased to 18.877s (+2.613s delta) despite prior MC use, suggesting compression overhead may outweigh benefits for MLP model size. Disable MC to eliminate decompression costs and stabilize communication time trends with current model scale. MC=OFF
+CS=OFF; MC=OFF; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Non-IID clients (3/5 total) with New Data batch arrivals introduce increasing data heterogeneity (JSD=0.2000, +0.1100 delta). HDH is critical to mitigate non-IID effects through class balancing or augmentation, especially with 3 non-IID clients receiving continuously evolving data (New Data) rather than static data. While Val F1 shows a small decrease (-0.0196), HDH remains necessary to counteract the rising divergence indicated by JSD. Previous activation of HDH suggests it is part of the ongoing mitigation strategy. HDH=ON; CS=ON; MC=ON; HDH=ON. CS=ON; MC=ON; HDH=ON.
+

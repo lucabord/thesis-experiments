@@ -1,0 +1,13 @@
+Round: 6
+Policy: role
+
+[Rationale CS] | role=CS
+Client Selector is kept active to exclude the two 3-CPU clients, leaving three 5-CPU clients. This maintains at least two active clients while mitigating the straggler effect. Threshold 3 is the smallest safe value to exclude lower-CPU clients, aligning with the guardrail to prefer minimal thresholds that preserve sufficient client participation. Excluding 3-CPU clients reduces Total Round Time and Training Time without risking system instability. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time (mean 40.64s) represents 19.4% of Total Round Time (209.35s), indicating a communication bottleneck. Enabling Message Compressor will reduce this overhead. Although model size (CNN 16k) is moderate, compression benefits outweigh potential compression-decompression overhead for current communication time proportions. This aligns with the strategy of activating MC when communication time is a clear bottleneck (Guardrails). CS and HDH remain as in previous round.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Heterogeneous Data Handler (HDH) remains ON to address non-IID clients (3/5 clients) and 'New Data' arrivals, which maintain persistent class imbalance. Keeping HDH active sustains its mitigation of non-IID effects despite no Val F1 improvement in the last round, as convergence may require multiple rounds. Data reweighting/augmentation is critical for 3 non-IID clients with fluctuating New Data patterns. CS=ON; MC=OFF; HDH=ON.
+

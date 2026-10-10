@@ -1,0 +1,14 @@
+Round: 8
+Policy: caching
+
+[Rationale CS] | role=CS
+Client Selector is kept active with selection_value=3 to exclude low-CPU clients (3s) while maintaining three high-CPU (5s) clients. This preserves round efficiency (evidenced by 109.85s Total Round Time reduction) and avoids system crash (at least two 5-CPU clients remain active). Val F1 slightly decreased (-0.0114), but excluding 3s likely mitigates straggler effects, aligning with historical trends of reduced Training/Comm Time. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time remains high (mean=47.243 s, 18.0% of round time), but model size (CNN 16k) is moderate. Compression overhead risks outweigh benefits for non-large models. Previous rounds show MC OFF maintains stable communication time trends without excessive overhead. Avoid activation unless communication proportion exceeds 30% of total round time or model size increases significantly. MC=OFF
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+Non-IID clients (3/5) persist, and 3/5 clients have New Data arrivals, indicating ongoing data heterogeneity. Heterogeneous Data Handler (HDH) remains active to address non-IID effects through reweighting/augmentation, despite the marginal Val F1 decline (-0.0114). HDH is critical to stabilize convergence in non-IID scenarios with dynamic data persistence (New Data). CS=<ON>; MC=<OFF>; HDH=<ON>.
+CS=ON; MC=OFF; HDH=ON
+

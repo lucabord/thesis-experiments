@@ -1,0 +1,12 @@
+Round: 4
+Policy: caching
+
+[Rationale CS] | role=CS
+Exclude low-CPU clients (3) to mitigate straggler effect by selecting clients with CPU >3 (5s), ensuring at least 3 active clients. This reduces training time and total round time while maintaining model diversity with non-IID data. Previous configuration had CS ON, but lowering selection_value to 3 optimally excludes the weakest clients without over-filtering. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Message Compressor is turned ON to address rising communication time (mean=49.41s, +7.36s delta). With a CNN 16k model and increasing communication burden (slope +3.69s/round), compression benefits outweigh overhead risks. Client Selector and HDH retained from previous config (CS=ON, HDH=ON). Communication time remains a clear bottleneck despite CPU heterogeneity (3/5 clients at 5 CPUs). CS=ON; MC=ON; HDH=ON.
+
+[Rationale HDH] | role=HDH
+Activate Heterogeneous Data Handler due to 3 non-IID clients and increasing JSD (0.2833), which indicates worsening data heterogeneity. The presence of 'New Data' in 3 clients further suggests incoming non-IID data requiring mitigation. HDH improves generalization through class reweighting/augmentation and is critical early when non-IIDness is pronounced. CS=ON; MC=OFF; HDH=ON. CS=ON; MC=OFF; HDH=ON.
+

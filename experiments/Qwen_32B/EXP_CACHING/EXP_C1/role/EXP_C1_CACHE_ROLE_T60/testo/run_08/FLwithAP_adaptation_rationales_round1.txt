@@ -1,0 +1,14 @@
+Round: 1
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate client_selector to exclude low-CPU clients (CPU=3) by setting selection_value=3. This leaves three 5-CPU clients active, mitigating straggler effects. Training Time ranges from 8.49–48.94s indicate significant slowdowns from weak clients. Selection_value=3 is the smallest safe threshold (≥2 clients remain active) and aligns with CPU distribution {5,5,5,3,3}. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+The communication time variance (3.5–36.41s) indicates a potential bottleneck. Enabling Message Compressor can reduce this overhead without prior overhead evidence, as MLP models (moderate size) may benefit from reduced transmission. Testing MC is justified to assess communication optimization.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Activate HDH to address non-IID data distribution (3/5 clients are non-IID with JSD=0.2920) and low Val F1 (0.3327). Mitigating class imbalance via data reweighting or augmentation is critical to improving global model accuracy, especially with 'New Data' arriving in 3 clients. HDH must be tested early in training to assess its impact on convergence despite computational overhead. HDH=ON; CS=OFF; MC=OFF.
+CS=OFF; MC=OFF; HDH=ON
+

@@ -1,0 +1,15 @@
+Round: 3
+Policy: caching
+
+[Rationale A1] | agent=1
+Client Selector is kept ON with selection_value=3 to exclude low-CPU clients (CPU=3) and mitigate the Straggler effect, which improved Total Round Time in the previous round. Message Compressor is OFF because the model size is small (CNN 16k), where compression overhead may outweigh communication benefits. Heterogeneous Data Handler remains ON to address non-IID data (3 clients), as Val F1 increased by 0.1481 and JSD is high (0.2733), indicating ongoing data heterogeneity. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A2] | agent=2
+Activate Client Selector with selection_value=3 to exclude low-CPU clients (3 CPUs) while retaining three 5-CPU clients. This mitigates the straggler effect, reducing Total Round Time by 65s and improving Val F1 by +0.1481. Heterogeneous Data Handler remains ON to address non-IID data (3/5 clients) and high JSD (0.2733), which requires ongoing mitigation for convergence. Message Compressor stays OFF due to modest communication time (34.97s mean) and the CNN 16k model's relatively small size, where compression overhead would likely outweigh benefits. Recent trends show communication time increased (+9s), but training time also improved (mean 28.18s), justifying no change. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A3] | agent=3
+Activate Client Selector with selection_value=3 to exclude low-CPU clients (CPU=3), reducing Training Time (mean=28.18s, delta +18.32s) and Total Round Time (delta -65s). Enable Message Compressor to address rising Communication Time (mean=34.97s, delta +9s) despite computational overhead, given moderate model size (CNN 16k). Maintain Heterogeneous Data Handler to counter non-IID effects (3 clients, JSD=0.2733) and support Val F1 improvement (+0.1481), especially with New Data clients (3/5) contributing ongoing heterogeneity. CS=ON; MC=ON; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+Val F1 improved by +0.1481 while Total Round Time decreased by 65.2s, indicating CS=ON with selection_value=3 (excluding CPU=3 clients) remains effective. HDH=ON is retained to address 3 non-IID clients and rising JSD (0.2733), despite increased Training Time (mean +18.3s). MC=OFF avoids overhead for CNN 16k model where compression benefits are marginal. At least three 5-CPU clients remain active (CPU>3), satisfying guardrails. CS=<ON>; MC=<OFF>; HDH=<ON>.
+

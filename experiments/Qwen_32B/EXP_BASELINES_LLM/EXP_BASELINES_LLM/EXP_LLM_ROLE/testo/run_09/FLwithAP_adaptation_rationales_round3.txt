@@ -1,0 +1,13 @@
+Round: 3
+Policy: role
+
+[Rationale CS] | role=CS
+Client Selector is kept ON with selection_value=3 to exclude the 3-CPU clients (CPU <= 3) and retain the three 5-CPU clients. This mitigates the straggler effect by focusing on high-spec clients. Since the current Val F1 is stable (0.7320) and training/communication times have not worsened, maintaining this threshold preserves resource efficiency while ensuring at least two active clients (three in this case). The smallest safe threshold is used to minimize disruption. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time remains high (mean=19.00s, max=45.58s in last round) with increasing trend (+6.20s/round slope). Message Compressor reduces data size but adds CPU overhead. For medium models (MLP) and large communication volumes, benefits outweigh costs. Keep MC ON to mitigate communication bottlenecks despite marginal training time trade-offs. CS=ON with selection_value=4 (excludes 2 slowest clients with CPUs=3, keeping 3 clients with CPUs=5 active). HDH=ON to address 3 non-IID clients in system configuration. CS=ON; MC=ON; HDH=ON.
+
+[Rationale HDH] | role=HDH
+Enable Heterogeneous Data Handler (HDH) to address non-IID data in 3 clients, which may improve global model accuracy (Val F1=0.7320 is stagnant). Despite computational overhead, HDH is necessary for mitigating data heterogeneity (JSD=0.2700) and improving convergence on non-IID subsets. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+

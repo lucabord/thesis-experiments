@@ -1,0 +1,14 @@
+Round: 2
+Policy: caching
+
+[Rationale CS] | role=CS
+Client Selector is activated with selection_value=4 to exclude two clients with CPU=3, leaving three clients with CPU=5 active. This addresses the Straggler effect by prioritizing high-CPU clients, which could reduce Training Time (which increased by +13.59s last round) and Total Round Time (despite a recent -8.02s delta, the absolute value remains high at 102.81s). At least two clients (CPU=5) will remain active, satisfying the guardrail. Val F1 is improving (+0.3853) despite all clients currently being active, but the higher Training Time suggests potential gains from pruning slower clients. JSD (0.09) is low, but excluding clients maintains system resilience while testing performance impact. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Communication Time shows historical variability (min 8.08s to max 49.16s). While current communication time is low, the 3-round average (34.48s) suggests it could reemerge as a bottleneck. Enable MC to test its impact on reducing high-end communication times without assuming model size, as it benefits large models. The low trend slope (-0.05) indicates marginal improvement potential, warranting proactive testing.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Activate HDH to address non-IID data (3 clients) causing potential generalization issues. While training time increased slightly (+13.59s), round time remains lower than previous (-8.02s). HDH mitigates class imbalances through reweighting/augmentation, which could improve Val F1 (0.7213) further despite synthetic data overhead. HDH has been OFF in all prior rounds but is essential for non-IID scenarios per system configuration.
+CS=OFF; MC=OFF; HDH=ON
+

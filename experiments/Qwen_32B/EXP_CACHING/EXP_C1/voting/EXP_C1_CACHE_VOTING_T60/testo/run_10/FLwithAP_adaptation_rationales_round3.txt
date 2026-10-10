@@ -1,0 +1,12 @@
+Round: 3
+Policy: caching
+
+[Rationale A1] | agent=1
+Val F1 decreased in the last round (-0.0196) despite reduced Training Time (-5.333s). This suggests the current Client Selector configuration (excluding 3-CPU clients) may be harming accuracy. Turning CS OFF preserves all clients (5 total) to maintain model diversity, especially for 3 non-IID clients. Message Compressor is turned OFF as Communication Time increased (+2.757s) despite compression overhead, likely due to MLP model size not justifying compression benefits. Heterogeneous Data Handler remains ON to address non-IID data (3 clients) and new data arrivals (3 clients with 'New Data'), despite F1 drop, as JSD increased (+0.11) indicating growing heterogeneity. CS=OFF; MC=OFF; HDH=ON.
+
+[Rationale A2] | agent=2
+Val F1 decreased (-0.0196) and JSD increased (+0.11), indicating higher data heterogeneity from new data arrivals. Client Selector remains ON with selection_value=3 to retain 3 clients (CPU=5) and exclude 2 low-CPU clients (CPU=3), balancing round time and diversity. Message Compressor is OFF as communication time increased (+2.757s) despite compression, suggesting MLP model size benefits less from compression. Heterogeneous Data Handler stays ON to address non-IID clients (3 of 5) and mitigate class imbalance from New Data. CS=ON; MC=OFF; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+The majority outcome of CS=OFF, MC=OFF, HDH=ON is driven by the need to address declining Val F1 (−0.0196) and rising JSD (+0.1100), which indicate worsening non-IID effects and model performance. Disabling the Client Selector (CS=OFF) preserves all clients to maintain model diversity, counteracting the Val F1 drop despite potential Straggler effects. Turning off Message Compressor (MC=OFF) avoids its computational overhead, which may have contributed to the marginal increase in Communication Time. Keeping Heterogeneous Data Handler (HDH=ON) is critical to mitigate non-IID data (3 clients) and stabilize F1, as HDH is the only pattern directly addressing data heterogeneity. The decision prioritizes accuracy over minor time improvements, aligning with the system’s primary goal of maximizing Val F1. CS=<OFF>; MC=<OFF>; HDH=<ON>.
+

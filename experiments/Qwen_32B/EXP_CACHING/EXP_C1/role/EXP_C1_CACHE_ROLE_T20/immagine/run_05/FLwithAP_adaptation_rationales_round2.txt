@@ -1,0 +1,14 @@
+Round: 2
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate Client Selector to exclude low-CPU clients (CPU=3) while retaining three high-CPU clients (CPU=5). This reduces training and total round time by mitigating stragglers without violating the 2-client minimum threshold. The threshold t=3 ensures 3 active clients (5-CPU) remain, aligning with CPU distribution {5,5,5,3,3} and the requirement that t must exclude at least one lower-CPU client while keeping ≥2 clients above t. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Communication time remains a moderate bottleneck (mean 26.383s, range 5.180–53.930s), and Message Compressor can reduce it for the next round. The model size (CNN 16k) is moderate but justifies compression to mitigate the highest outlier (53.930s). Enabling MC now tests its impact on communication time despite potential compression overhead. CS and HDH remain OFF as in previous AP.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients, and Val F1 (0.4205) remains suboptimal despite a +0.0889 improvement from the prior round. Activating HDH is necessary to address non-IID data through class reweighting/augmentation, which aligns with the guardrail requiring early HDH testing for non-IID scenarios. The presence of 3 'New Data' clients also indicates potential future non-IID data arrivals, making proactive HDH activation strategically justified. CS=<OFF>; MC=<OFF>; HDH=<ON>
+CS=OFF; MC=OFF; HDH=ON
+

@@ -1,0 +1,14 @@
+Round: 5
+Policy: caching
+
+[Rationale CS] | role=CS
+Excluding low-CPU clients (3) via Client Selector mitigates the Straggler effect, reducing Total Round Time and Training Time. Selection_value=3 is the smallest safe threshold to exclude lower-capacity clients while ensuring at least two active clients (three 5-CPU clients remain). This maintains system stability and improves convergence by prioritizing higher-performance devices. CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Model is small (CNN 16k), where compression overhead likely outweighs communication benefits. Previous MC=ON coincided with +4.617s communication time delta, suggesting marginal gains. With non-IID clients (3/5) and JSD=0.2767, keep HDH=ON from prior round. Client Selector=ON with selection_value=4 (max_cpu-1) retains 3 clients (CPUs=5) while excluding 2 low-CPU clients (3) to mitigate stragglers. Keep CS=ON as last round’s Training Time improved despite increased communication overhead. CS=<ON>; MC=<OFF>; HDH=<ON>.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+{"client_selector": "ON", "selection_value": 3, "message_compressor": "ON", "heterogeneous_data_handler": "ON", "rationale": "Enable HDH to address non-IID data (3/5 clients are non-IID) and improve global model accuracy. Val F1 is still improving but could benefit from better mitigation of class imbalances. Data persistence includes 'New Data' for 3 clients, suggesting ongoing non-IID challenges. HDH was previously ON, aligning with recommendations to test its impact on convergence when non-IID data persists. CS=<ON>; MC=<ON>; HDH=<ON>.">
+CS=OFF; MC=OFF; HDH=OFF
+

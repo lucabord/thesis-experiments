@@ -1,0 +1,14 @@
+Round: 3
+Policy: caching
+
+[Rationale CS] | role=CS
+The Client Selector (CS) is activated with selection_value=3 to exclude the two clients with CPU=3 while retaining the three high-CPU clients (5,5,5). This maintains at least two active clients, reduces Straggler effects, and improves Total Round Time without sacrificing round viability. The threshold adheres to guardrails by being the smallest safe value that excludes lower-CPU clients. CS=<ON>; MC=<OFF>; HDH=<ON>.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale MC] | role=MC
+Message Compressor remains OFF because communication time (mean 23.66s, max 54.10s) is not a dominant bottleneck relative to training time (mean 29.72s), and model size (MLP) suggests compression overhead may outweigh benefits. Communication proportion (12.7%) is low, and current configuration prioritizes avoiding unnecessary computational costs. MC has been OFF in recent rounds with no strong evidence to suggest activation is critical at this stage. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale HDH] | role=HDH
+Heterogeneous Data Handler is enabled to address the 3 non-IID clients and rising JSD (0.2000 with +0.1100 delta), which indicates increasing data heterogeneity. The New Data present in 3 clients suggests fresh non-IID data arrivals that require mitigation. Although Val F1 slightly declined (-0.0044), HDH remains necessary to stabilize convergence on non-IID data. Client Selector stays ON with selection_value=3 (minimum safe threshold to exclude 2 low-CPU clients while keeping 3 active), as in previous AP. CS=<ON>; MC=<OFF>; HDH=<ON>.
+CS=ON; MC=OFF; HDH=ON
+

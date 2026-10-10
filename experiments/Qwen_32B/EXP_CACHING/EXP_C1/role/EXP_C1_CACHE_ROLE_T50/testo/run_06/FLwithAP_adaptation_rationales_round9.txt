@@ -1,0 +1,12 @@
+Round: 9
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate client_selector to exclude low-CPU clients (CPU=3) and reduce Straggler effect. Selection_value=3 excludes 2/5 clients while preserving 3/5 (CPU>3) to maintain diversity and training progress. Previous patterns (MC/HDH) remain ON as instructed. CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Turn message_compressor OFF to reduce computational overhead from compression/decompression. With a mid-size MLP model on AGNEWS, the communication time trend slope (1.39s/round) suggests growing overhead, and recent spikes (38.62s in round 9) indicate diminishing returns from compression. Disabling MC will mitigate local computation delays while maintaining at least 3 active clients (CPU>3) via client_selector. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with data heterogeneity (JSD=0.2100) and 'New Data' for 3 clients, requiring mitigation of non-IID effects. Heterogeneous Data Handler was previously ON (prev_ap) and is necessary to address class imbalance and improve convergence stability in non-IID settings. Maintaining HDH ON supports F1 optimization despite minor overhead, as communication time remains elevated (last round mean 24.99s) and round time is trending upward (+10.28s delta). CS=ON; MC=ON; HDH=ON.
+

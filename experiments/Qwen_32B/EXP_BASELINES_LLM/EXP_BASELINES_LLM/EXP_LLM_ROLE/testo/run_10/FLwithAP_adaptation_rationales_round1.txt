@@ -1,0 +1,14 @@
+Round: 1
+Policy: role
+
+[Rationale CS] | role=CS
+Three clients have CPU=5 (maximum) and two have CPU=3. Activating Client Selector with selection_value=4 excludes clients with CPU=3 while maintaining three active clients (CPU>4). This mitigates the Straggler effect by removing low-CPU clients contributing to high Training Time maxima (33.99s) and improves Total Round Time consistency; CS=<ON>; MC=<OFF>; HDH=<OFF>
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Communication Time has a high max value (45.56s) and mean (20.47s). Enabling Message Compressor can reduce communication overhead without significant computational cost for an MLP model, especially when compared to the current high communication bottleneck. The slight trend reduction in communication time is insufficient; compression should be tested to verify impact. MC=ON;
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients (IDs 1,2,4) and HDH has been OFF in previous rounds. Non-IID data requires HDH to mitigate class imbalance and improve convergence. The last round's performance metrics show communication time min/max of 2.33-45.56s, but no Val F1 data is available to assess accuracy. According to guardrails, HDH must be enabled at least once early in training to test its effect on non-IID data. This round is the first opportunity to activate HDH and observe its impact on global model accuracy. CS=OFF; MC=OFF; HDH=ON.
+

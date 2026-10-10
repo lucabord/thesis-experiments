@@ -1,0 +1,15 @@
+Round: 4
+Policy: caching
+
+[Rationale A1] | agent=1
+The Client Selector remains ON with selection_value=3 to exclude 3-CPU clients (only 5-CPU clients active), reducing Training Time and Total Round Time (observed 40.130s training mean vs. previous 30.59s last3_mean). Heterogeneous Data Handler stays ON to address non-IID data (3 clients) and improve Val F1 (0.5474, +0.0309 delta), despite increased training overhead. Message Compressor remains OFF as the model (CNN 16k) is small, and communication time (36.59s mean) is not a critical bottleneck. JSD increase (0.2833) confirms ongoing data heterogeneity requiring HDH. Training Time trend is negative (-4.736) but current round shows temporary increase due to HDH overhead, which is acceptable given Val F1 gains. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A2] | agent=2
+The last round saw Val F1 improve (+0.0309) despite increased Training Time (+9.54s) and Communication Time (+4.22s). Client Selector remains ON with selection_value=3 to exclude 3-CPU clients (only 3-CPU clients left), retaining 3 high-CPU clients and mitigating the Straggler effect. Message Compressor is activated to address rising communication time (mean 36.59s, increasing slope 4.25s/round) and reduce network overhead, justified by the CNN 16k model size. Heterogeneous Data Handler stays ON to combat rising JSD (+0.01) and non-IID data (3 clients), ensuring class balance and mitigating performance degradation from data heterogeneity. All decisions align with optimizing Val F1 while managing bottlenecks. CS=ON; MC=ON; HDH=ON.
+
+[Rationale A3] | agent=3
+Activate Client Selector (selection_value=3) to exclude low-CPU clients (3 CPUs) and retain 3 high-capacity clients (CPU=5), reducing Straggler effect impact while preserving sufficient participation. Enable Message Compressor to mitigate elevated communication time (mean=36.59s, max=65.37s) for the CNN 16k model despite modest overhead. Keep Heterogeneous Data Handler active to address 3 non-IID clients with JSD=0.2833, leveraging recent Val F1 improvement (+0.0309) and 3/5 clients with 'New Data' requiring ongoing mitigation. Total Round Time improved by -114.56s, but communication remains a bottleneck. CS=ON; MC=ON; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector (selection_value=3) to exclude low-CPU clients (3 CPUs) and retain three high-CPU clients (5 CPUs), reducing Training Time and Total Round Time while maintaining diversity. Enable Message Compressor to mitigate rising Communication Time (mean=36.59s) despite model size (CNN 16k), as compression benefits outweigh overhead for moderate models. Keep Heterogeneous Data Handler ON to address 3 non-IID clients and rising JSD (0.2833), ensuring class imbalance mitigation despite local computation costs. Val F1 improved (+0.0309) and Total Round Time dropped (-114.56s) in last round, justifying continued optimization. CS=ON; MC=ON; HDH=ON.
+

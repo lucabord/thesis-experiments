@@ -1,0 +1,13 @@
+Round: 4
+Policy: caching
+
+[Rationale CS] | role=CS
+Current CPU distribution allows selecting clients with CPU > 3 to exclude lower-capacity devices while keeping three clients active (three with CPU=5). This maintains sufficient client diversity for training while addressing the Straggler effect, as observed in the recent 57.3s reduction in Total Round Time. Last-round Training Time mean (35.18s) suggests that higher-CPU clients are contributing effectively without overwhelming. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Keep message_compressor OFF as current communication time (mean 30.463s) with the CNN 16k model is not a dominant bottleneck. Enabling MC would add compression overhead for marginal communication gains. Training time (35.180s) is already comparable to communication time, suggesting optimization should focus on computational efficiency over bandwidth reduction. Last-round communication metrics show recent improvement (-2.657s delta) without compression, reinforcing that MC is unnecessary at this stage. MC=OFF
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+The Heterogeneous Data Handler (HDH) remains ON to address the 3 non-IID clients and their rising JSD (0.2833, +0.01 delta). Although Val F1 improved by +0.0651, non-IID clients require mitigation through data balancing techniques enabled by HDH. With 3 non-IID clients and 3 clients with New Data, HDH's overhead is justified to maintain convergence. Client Selector (ON) was kept per prior configuration (selection_value=4, excluding 2 low-CPU clients while preserving 3 active clients). Message Compressor (OFF) per prior decision. CS=ON; MC=OFF; HDH=ON.
+

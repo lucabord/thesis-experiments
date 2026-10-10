@@ -1,0 +1,15 @@
+Round: 4
+Policy: caching
+
+[Rationale CS] | role=CS
+Current CPU distribution [5,5,5,3,3] shows 3 low-CPU clients. Enabling client_selector with selection_value=3 excludes the 2 slowest clients (CPU=3) while keeping 3 high-CPU clients active, which optimizes Total Round Time and Training Time by reducing straggler impact. The threshold meets guardrail requirements (≥2 clients remain active). Last-round metrics confirm CPU-based selection improves performance.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale MC] | role=MC
+Communication time remains a bottleneck (mean=35.8s, 28% of Total Round Time). Model size (CNN 16k) suggests compression overhead is acceptable. Recent rounds show MC can reduce communication time without consecutive use, aligning with guardrail to test MC when communication metrics are critical. Activate MC to mitigate communication overhead in this configuration.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with New Data arriving in batches, and the JSD increased to 0.2833 in the last round. Activating HDH mitigates non-IID effects through class balancing and augmentation. Despite the local computation overhead, the observed Val F1 (0.6005) is improving from previous rounds, suggesting HDH's benefits outweigh its costs. Keeping HDH ON aligns with the protocol to test its impact on non-IID clients. CS=<ON>; MC=<OFF>; HDH=<ON>
+CS=ON; MC=OFF; HDH=ON
+

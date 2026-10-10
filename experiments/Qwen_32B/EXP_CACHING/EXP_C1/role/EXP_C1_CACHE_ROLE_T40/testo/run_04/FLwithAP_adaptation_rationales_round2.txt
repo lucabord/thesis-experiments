@@ -1,0 +1,13 @@
+Round: 2
+Policy: caching
+
+[Rationale CS] | role=CS
+The three high-CPU (5) clients contribute disproportionately to training delays (max training time of 87.24s vs. 37.79s). Activating Client Selector with selection_value=4 excludes the two low-CPU (3) clients while maintaining two active clients (three clients have CPU>4). This reduces straggler effect impact on training time and total round time, as supported by the observed +20.21s increase in total round time over last round.
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Communication time (mean 22.96s) increased significantly in the last round (+3.787s delta) while training time (mean 42.95s) grew more substantially (+16.987s delta). For MLP-based models, communication overhead becomes proportionally meaningful when communication time exceeds 20-30% of training time, which is approaching the threshold here. Enabling message_compressor would reduce bandwidth usage without introducing significant computational overhead for a lightweight MLP architecture, particularly beneficial for the 3 low-CPU clients (CPU=3) that likely experience network bottlenecks; CS=OFF; MC=ON; HDH=OFF.
+
+[Rationale HDH] | role=HDH
+3 clients have non-IID data with data_persistence=New Data in the system, creating distributional challenges. HDH mitigates non-IID effects via augmentation or reweighting to improve global F1. Even with moderate F1=0.7278 (+0.4036 delta), activating HDH addresses inherent class imbalance in non-IID clients [1,2,4] while maintaining acceptable round times. The computational overhead is justified to test its impact on convergence and F1 stability. HDH was previously OFF, requiring early activation to address non-IID data heterogeneity. CS=OFF; MC=OFF; HDH=ON.
+

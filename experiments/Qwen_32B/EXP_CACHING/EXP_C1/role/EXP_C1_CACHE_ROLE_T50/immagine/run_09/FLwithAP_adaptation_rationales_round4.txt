@@ -1,0 +1,14 @@
+Round: 4
+Policy: caching
+
+[Rationale CS] | role=CS
+The CPU distribution [5,5,5,3,3] contains two distinct groups. Setting 'client_selector'=ON with selection_value=3 ensures only the 3 clients with CPU=5 participate, excluding the 2 clients with CPU=3. This mitigates the Straggler effect by removing underpowered devices, aligning with the Total Round Time reduction observed in the last round (-66s). The threshold 3 is the smallest valid value that preserves at least 2 active clients (3 in this case) while excluding at least one low-CPU device. Val F1 is slightly improving (+0.0043), suggesting continued exclusion of weaker clients may yield further gains. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Recent communication time trends show an increasing slope (5.052s/round), suggesting growing overhead. With CNN 16k model and fluctuating client Comm Time (min–max:7.49–76.85s), enabling MC now to mitigate future bottlenecks before communication delays dominate round time; client_selector threshold 3 retains 3 high-CPU clients (CPU>3) and excludes 2 low-CPU clients (CPU≤3) as in previous rounds.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Heterogeneous Data Handler remains ON to mitigate non-IID effects (3 non-IID clients with New Data batches) and counter rising JSD (0.2833, +0.0100 delta). Keeping HDH active stabilizes Val F1 (0.5282) amid increasing data heterogeneity without risking client exclusion (CS=ON, MC=OFF). HDH=ON; CS=ON; MC=OFF
+CS=ON; MC=OFF; HDH=ON
+

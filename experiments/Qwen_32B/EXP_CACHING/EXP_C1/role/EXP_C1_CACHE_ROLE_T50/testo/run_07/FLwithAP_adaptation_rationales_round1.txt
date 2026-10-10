@@ -1,0 +1,14 @@
+Round: 1
+Policy: caching
+
+[Rationale CS] | role=CS
+The three low-CPU clients (CPU=3) may contribute to the Straggler effect, given the observed max Training Time (51.42s) and Communication Time (39.32s) for those clients. Activating the Client Selector with selection_value=3 excludes the 3-CPU clients while retaining three 5-CPU clients, ensuring at least two active clients and reducing Total Round Time by leveraging faster devices. This addresses the high JSD (0.2920) and Val F1 stagnation at 0.3384, prioritizing throughput over immediate diversity. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Enable Message Compressor to test potential reductions in communication time (mean=19.4s, range=4.12–39.32s) despite computational overhead. The current communication time variance is high, and compression could mitigate this, especially for clients with extreme values. Since MC was previously OFF and no strong evidence of inefficacy exists, testing its impact is justified.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+System has 3 non-IID clients (IDs 1,2,4) with data_persistence=New Data, creating persistent heterogeneity. Val F1=0.3384 is low compared to typical federated learning benchmarks (expect 0.6-0.8 for AGNews early). JSD=0.2920 confirms moderate data divergence. HDH is necessary to apply class reweighting/augmentation to mitigate non-IID effects in these 3 clients. Since HDH was previously OFF in round 1, this is a critical early intervention to improve global model convergence on heterogeneous data. The 3 New Data clients will benefit from HDH's data balancing techniques as fresh data batches arrive each round.
+CS=OFF; MC=OFF; HDH=ON
+

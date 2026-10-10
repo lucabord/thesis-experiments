@@ -1,0 +1,16 @@
+Round: 4
+Policy: caching
+
+[Rationale A1] | agent=1
+Activate Client Selector with selection_value=3 to exclude low-CPU clients (CPU=3) while keeping 3 high-CPU clients (CPU=5) active, reducing straggler effects and improving Total Round Time. Keep Message Compressor OFF as the CNN 16k model is small, where compression overhead outweighs benefits. Maintain Heterogeneous Data Handler ON to address 3 non-IID clients and mitigate data heterogeneity (JSD=0.2833), supporting Val F1 improvement (+0.0139 delta). Training Time increased slightly (+8.31s), but round time dropped significantly (-107s). CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A2] | agent=2
+Activate Client Selector with selection_value=3 to exclude low-CPU clients (CPU=3), reducing Training Time by leveraging higher-spec clients. Enable Message Compressor to mitigate rising Communication Time trends despite model size. Keep Heterogeneous Data Handler ON to address non-IID data and JSD increase; previous HDH usage aligns with non-IID mitigation needs. CS=ON; MC=ON; HDH=ON.
+
+[Rationale A3] | agent=3
+Activate Client Selector with selection_value=4 to exclude 3-CPU clients (indices 3-4) while retaining 3 high-CPU clients (indices 0-2). This reduces Training Time and mitigates Straggler effect given recent +8.3s Training Time delta. HDH remains ON to address 3 non-IID clients and new data arrivals (3/5 clients), compensating for JSD=0.2833. MC stays OFF as communication time (33.3s mean) isn't a major bottleneck for 16k CNN model. Val F1 (0.58) is improving despite higher heterogeneity. CS=<ON>; MC=<OFF>; HDH=<ON>
+CS=ON; MC=OFF; HDH=ON
+
+[Coordinator Rationale] | role=Coordinator
+"client_selector":"ON","message_compressor":"OFF","heterogeneous_data_handler":"ON","selection_value":3 "rationale":"Activate Client Selector with selection_value=3 to exclude low-CPU clients (CPU=3) and retain three high-CPU clients (CPU=5), mitigating the Straggler effect and improving Total Round Time (-107s delta). Keep Message Compressor OFF as Communication Time reduction is marginal (-1.65s) and model size (CNN 16k) is moderate. Maintain Heterogeneous Data Handler ON to address non-IID data (3 clients) and rising JSD (0.2833), which supports ongoing mitigation of data heterogeneity. Training Time increased slightly (+8.31s), but Total Round Time improved significantly. CS=ON; MC=OFF; HDH=ON."
+

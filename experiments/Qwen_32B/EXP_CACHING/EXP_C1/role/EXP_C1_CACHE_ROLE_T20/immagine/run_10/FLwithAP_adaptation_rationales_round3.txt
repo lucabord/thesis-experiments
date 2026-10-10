@@ -1,0 +1,14 @@
+Round: 3
+Policy: caching
+
+[Rationale CS] | role=CS
+Current CPU distribution {5,5,5,3,3} allows setting selection_value=3 to activate three clients (CPU>3) while ensuring at least two clients remain. This balances excluding low-CPU clients without eliminating diversity, given Val F1 improved by +0.0167 in the last round. Maintaining higher-CPU clients reduces straggler risk and aligns with guardrails to use the smallest safe threshold. CS=ON; MC=OFF; HDH=ON
+
+[Rationale MC] | role=MC
+Communication time is increasing (trend slope +5.41s) and last round's mean was 31.76s (high for moderate CNN 16k model). Compressing messages would reduce bandwidth pressure for clients with 5 CPUs (capable of handling compression overhead); prior 3 rounds' communication time increased from 24.40s to 31.76s. Enabling MC now to test mitigation while maintaining sufficient client capacity (3 CPU=5 clients active with selection_value=3). CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with increasing data heterogeneity (JSD=0.2733, +0.1267 delta). Activating HDH is critical to mitigate non-IID effects through class reweighting/augmentation, especially since 3/5 clients have batched 'New Data' arrivals that likely exacerbate heterogeneity. HDH was previously enabled and should be reactivated to improve global model F1, which is still below comparable baselines (0.5308 F1, +0.0167 delta).
+CS=ON; MC=OFF; HDH=ON
+

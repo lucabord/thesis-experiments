@@ -1,0 +1,14 @@
+Round: 3
+Policy: caching
+
+[Rationale CS] | role=CS
+CPU values are {5,5,5,3,3}. Selection_value=3 is the smallest safe threshold to exclude low-CPU clients (CPU=3) while keeping 3 high-CPU clients (5) active, ensuring at least two clients remain. This preserves training efficiency gains from reducing the Straggler effect observed in prior rounds (training time decreased by -6.87 s in last round). CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+The Message Compressor remains ON to address communication time increases observed in the last round (mean rose by 1.17s) despite slight overhead tradeoffs. Given the presence of large model updates and 3 non-IID clients, the compression benefit outweighs computational costs for maintaining low communication latency. The increasing trend in communication time (slope +6.12) justifies retaining MC. Communication time at 23s/mean is still a bottleneck worth managing, especially with the MLP model on AGNEWS dataset. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients and a high JSD (0.2000), indicating significant data heterogeneity. Enabling HDH is critical to mitigate non-IID effects via class reweighting/augmentation, as this is the early stage of training with New Data clients that could amplify distribution shifts. HDH was previously ON and aligns with the guardrail requirement to test its impact early when non-IID clients are present. Keeping HDH ON supports convergence stability despite computational overhead, given acceptable round times in recent rounds.
+CS=ON; MC=ON; HDH=ON
+

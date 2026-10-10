@@ -1,0 +1,13 @@
+Round: 9
+Policy: caching
+
+[Rationale CS] | role=CS
+Current CPU values {5,5,5,3,3} allow selection_value=3 (smallest safe threshold) to exclude two 3-CPU clients while keeping three 5-CPU clients active, optimizing Total Round Time and Training Time. Previous CS=ON with unspecified threshold, but current CPUs permit a validated threshold. System configuration guarantees at least two active clients (three with 5-CPU). Last-round Val F1 improved (+0.0045) and Total Round Time reduced (-49.900s), supporting continued CS use with refined selection_value=3. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Enable Message Compressor to address rising communication time (mean 54.27s, +4.74s delta). Communication time's trend slope is +2.39s/round, indicating sustained overhead growth. Even though model size is moderate (CNN 16k), the increasing communication bottleneck justifies compression benefits. Client Selector remains ON with selection_value=4 to exclude CPUs ≤4 (clients with 3 CPUs), maintaining ≥2 active clients (CPUs 5). Heterogeneous Data Handler stays OFF as previous non-IID F1 gains are unproven. MC=ON; CS=ON; HDH=OFF.
+CS=ON; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Activate Heterogeneous Data Handler to address non-IID clients (3 of 5) and rising JSD (0.2933). The global Val F1 (0.6815) remains suboptimal for non-IID settings, and three clients have 'New Data' persistence suggesting evolving data heterogeneity. Enabling HDH will mitigate class imbalance through reweighting/augmentation, improving convergence on non-IID data despite increased local computation. Last 5 rounds show marginal F1 improvement (0.632 → 0.6815) but stable JSD increase (Δ+0.0033), indicating HDH is needed to address non-IID challenges. CS=ON; MC=OFF; HDH=ON.
+

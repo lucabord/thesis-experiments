@@ -1,0 +1,13 @@
+Round: 2
+Policy: caching
+
+[Rationale CS] | role=CS
+CPU values are [5,5,5,3,3], enabling Client Selector with selection_value=3 excludes clients with CPU=3 while retaining three high-CPU clients (5). This mitigates the Straggler effect by leveraging the performance gap between CPU 5 and 3, improving Training Time and reducing Total Round Time. At least two clients remain active, satisfying the guardrail. Previous rounds showed significant Training Time improvements when low-CPU clients were excluded. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Communication time (34.783 s mean) remains a bottleneck with variable per-client costs (9.62–70.63 s). For a 16k CNN model, modest compression overhead is likely offset by communication gains. Recent trend slope (0.675) indicates unstable communication costs—enabling MC could stabilize and reduce it. Last-round delta (-3.579 s) shows marginal improvement but insufficient. Test MC to probe potential reduction in communication time. CS/HDH remain OFF per previous configuration. MC=ON
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with data heterogeneity (JSD=0.1467) and 3/5 clients with 'New Data' indicating dynamic data streams. Activating HDH mitigates non-IID effects through class reweighting/augmentation, which aligns with the observed need to improve global Val F1 (0.5294). This decision prioritizes addressing distribution shifts in non-IID clients while avoiding computational overhead from data persistence adjustments. HDH is kept ON to test its impact on convergence stability given the mixed data persistence profile. CS=OFF; MC=OFF; HDH=ON
+

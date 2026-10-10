@@ -1,0 +1,14 @@
+Round: 1
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate client_selector with selection_value=3 to exclude 3-CPU clients (lowest 20% of CPU resources) while retaining three 5-CPU clients. This addresses the straggler effect by eliminating the two slowest clients (54.3s max training time vs 8.75s min) and maintains at least two active clients. The threshold of 3 is the smallest safe value that excludes only the weakest clients. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Current communication time (mean=24.4s) with ML model (MLP) is moderate and not the dominant bottleneck (training time=26.8s). Message compression is typically more beneficial for large models where communication overhead is proportionally higher. With the trend in communication time decreasing (-10.22s/slope) and model size unspecified, enabling MC risks introducing compression/decompression overhead without guaranteed net gain. Priority remains improving Val F1 (0.336) via other patterns. MC=OFF.
+CS=OFF; MC=OFF; HDH=OFF
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with poor Val F1 (0.3360). Heterogeneous Data Handler is activated to mitigate non-IID effects and improve model generalization. Previous configuration lacked HDH despite clear data heterogeneity and suboptimal performance.
+CS=OFF; MC=OFF; HDH=ON
+

@@ -1,0 +1,12 @@
+Round: 3
+Policy: caching
+
+[Rationale CS] | role=CS
+The Client Selector is activated with selection_value=3 to exclude the two lowest-CPU clients (CPU=3) while retaining three high-CPU clients (CPU=5). This reduces training and total round time by mitigating the straggler effect, which is critical given the observed increase in JSD (0.11 delta) and Val F1 stagnation (-0.0067 delta). At least two clients remain active, adhering to guardrails. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+The Message Compressor is kept active to address the communication time trend slope of +7.83 s/round, which indicates increasing overhead despite recent reductions in mean communication time (15.76 s). Compression remains beneficial to counteract long-term communication bottlenecks, especially with MLP models where parameter size justifies the overhead of compression/decompression. The CPU threshold of 3 for Client Selector ensures at least two high-CPU clients remain active, preserving round stability while optimizing for computation-limited environments. CS=ON; MC=ON; HDH=ON.
+
+[Rationale HDH] | role=HDH
+The Val F1 has slightly decreased (−0.0067) in the last round despite reduced round time and communication time. The increased JSD (+0.1100) and 3 non-IID clients with 'New Data' suggest worsening data heterogeneity. HDH should be activated to mitigate non-IID effects through augmentation/distillation, as Val F1 stagnation indicates the need for better local data handling. Enabling HDH now will test its impact on stabilizing performance without sacrificing round time efficiency. CS=ON; MC=ON; HDH=ON
+

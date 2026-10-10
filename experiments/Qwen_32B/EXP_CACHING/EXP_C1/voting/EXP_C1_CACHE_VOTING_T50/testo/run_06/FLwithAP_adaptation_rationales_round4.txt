@@ -1,0 +1,15 @@
+Round: 4
+Policy: caching
+
+[Rationale A1] | agent=1
+Client Selector is kept ON with selection_value=4 to exclude the 3-CPU clients (CPU=3) and retain three 5-CPU clients, reducing the Straggler effect. Training Time increased slightly, but Total Round Time dropped significantly in the last round, suggesting CS is effective. Heterogeneous Data Handler remains ON to address rising JSD (0.21) and non-IID data (3 clients). Message Compressor is OFF as communication time (15.543s) is low and further reduction may not justify compression overhead. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A2] | agent=2
+Maintain client_selector=ON with selection_value=3 to preserve three high-CPU clients (5) and avoid straggler effects. HDH is activated again due to non-IID clients (3 of 5) and increasing JSD (0.21), especially with 'New Data' clients (3/5) in this round. Val F1 decline (-0.0063) suggests HDH is needed to counter non-IID data heterogeneity. Message compressor remains OFF as communication time (mean 15.5s) is not a bottleneck, and compression overhead would offset gains. Training time increased (+7.07s), but excluding low-CPU clients (3) maintains round efficiency. CS=ON; MC=OFF; HDH=ON. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A3] | agent=3
+Last round Val F1 decreased (0.7277) despite 3 non-IID clients and increased JSD (0.2100). Client Selector ON with selection_value=4 excludes 2 low-CPU clients (CPU=3) while keeping 3 high-CPU clients (CPU=5), aligning with reduced Training Time (mean=33.260s) and mitigating straggler effects. Message Compressor remains OFF as communication time (mean=15.543s) is improving (-6.927s delta). Heterogeneous Data Handler is turned OFF temporarily despite non-IID clients, since its previous activation (round 3) showed marginal F1 gains (0.734→0.7277) and training time overhead. Re-enable HDH in later rounds if JSD increases further with new data arrivals. CS=ON; MC=OFF; HDH=OFF
+
+[Coordinator Rationale] | role=Coordinator
+Val F1 slightly decreased (-0.0063) despite reduced Total Round Time (-141.610s), suggesting potential model diversity loss from excluding lower-CPU clients. However, Training Time increased (+7.070s) indicates the 3-CPU clients (IDs 4,5) are stragglers. Activate CS with selection_value=4 to retain 3 high-CPU clients (IDs 1-3) while excluding 2 lower-CPU clients, balancing speed and diversity. Keep HDH ON to address non-IID data (3 clients) and rising JSD (0.2100). MC remains OFF as communication time improved (-6.927s) without compression overhead. CS=ON; MC=OFF; HDH=ON.
+

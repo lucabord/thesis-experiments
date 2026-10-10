@@ -1,0 +1,13 @@
+Round: 1
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate the Client Selector to exclude clients with CPU=3 and prioritize the three 5-CPU clients. This mitigates the Straggler effect by reducing Training Time variance (current max=72.83s vs min=9.29s) while maintaining at least two active clients (clients 0,1,2 remain). The low Val F1 (0.2844) suggests potential gains from faster convergence via higher-quality clients. Safe threshold 3 excludes lower-CPU clients without crashing the system. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Current communication time (mean=38.4s, max=68.2s) suggests significant overhead. Enable Message Compressor to reduce communication time for the CNN 16k model, which benefits from compression due to moderate size and network constraints. The model's parameter count justifies the computational cost of compression/decompression. This aligns with guardrail guidance to activate MC when communication time is a bottleneck. CS=OFF; MC=ON; HDH=OFF.
+
+[Rationale HDH] | role=HDH
+System has 3 non-IID clients with Val F1=0.2844 (significantly lower than typical federated learning baselines). Data heterogeneity is confirmed by JSD=0.3480 and 3/5 clients marked as non-IID. HDH must be activated to mitigate non-IID effects via class reweighting/augmentation, even with computational overhead, to improve global model accuracy. CS/MC remain OFF as initial baseline configuration has no evidence of stragglers or communication bottlenecks. CS=<OFF>; MC=<OFF>; HDH=<ON>
+CS=OFF; MC=OFF; HDH=ON
+

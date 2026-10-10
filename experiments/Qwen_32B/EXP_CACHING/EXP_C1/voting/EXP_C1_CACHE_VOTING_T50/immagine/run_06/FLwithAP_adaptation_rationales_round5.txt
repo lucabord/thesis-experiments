@@ -1,0 +1,15 @@
+Round: 5
+Policy: caching
+
+[Rationale A1] | agent=1
+Activate Client Selector (selection_value=3) to exclude low-CPU clients (CPU=3), reducing Training Time (mean=73.7s) and Total Round Time (193s) by mitigating the Straggler effect. The two excluded clients (CPU=3) are below the threshold, leaving three 5-CPU clients active (valid per guardrails). Enable Heterogeneous Data Handler (HDH=ON) to address 3 non-IID clients and improve Val F1 (0.5831), which lags behind comparable IID runs. HDH will handle class imbalance from New Data arrivals (3 clients). Message Compressor (MC=OFF) is omitted because the model size (CNN 16k) is moderate, and communication time (mean=56.5s) is not yet a dominant bottleneck. Training Time increased slightly (+16.9s) in the last round, so avoid adding MC’s computational overhead unless communication time becomes a clear bottleneck. CS=ON; MC=OFF; HDH=ON
+
+[Rationale A2] | agent=2
+Activate Client Selector with selection_value=3 to exclude 3-CPU clients (lowest tier) and retain three 5-CPU clients. This reduces straggler impact on Training Time (last5_mean=56.8s) and Total Round Time (last=193s). Enable Heterogeneous Data Handler to address 3 non-IID clients, as JSD=0.24 and data_persistence_per_client includes 3 'New Data' clients that may introduce new heterogeneity. Avoid Message Compressor since Communication Time (mean=56.5s) is moderate and model size is small (CNN 16k). Recent Val F1 improvement (+0.0187) supports excluding weaker clients for faster convergence. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A3] | agent=3
+CS=OFF; MC=OFF; HDH=OFF
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector (CS=ON, selection_value=3) to exclude 2 low-CPU clients (CPU=3) and retain 3 high-CPU clients (CPU=5), reducing Straggler effect and improving Total Round Time. Keep Message Compressor OFF as model size (CNN 16k) is small, and compression overhead would outweigh benefits. Enable Heterogeneous Data Handler (HDH=ON) to address 3 non-IID clients and improve Val F1 (0.5831), which lags behind comparable IID runs despite JSD reduction. Training Time mean increased (+16.9s) but round time improved (-133.82s). CS=ON; MC=OFF; HDH=ON.
+

@@ -1,0 +1,14 @@
+Round: 8
+Policy: caching
+
+[Rationale CS] | role=CS
+Val F1 has decreased by 0.0439 from the previous round, indicating potential model diversity loss from excluding low-CPU clients. Deactivating the Client Selector to include all clients may improve Val F1 despite increased Total Round Time. CS=OFF; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Communication time remains elevated (mean=48.4s, +2.56s delta) with increasing trend (+2.96s/round slope). Given the moderate CNN 16k model size, MC's computational overhead might outweigh compression benefits for the current communication burden. Temporarily disable MC to reduce local computation costs and investigate whether the observed communication time increases stem from data persistence patterns (3/5 clients with 'New Data') rather than raw model size. MC=OFF; CS=ON (as previous) and HDH=ON (as previous) are retained per role focus requirements. CS=<ON>; MC=<OFF>; HDH=<ON>.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients and a Val F1 decline (-0.0439) compared to previous rounds, indicating data heterogeneity is degrading performance. Activating HDH is critical to apply class reweighting/augmentation for non-IID data (clients 1,2,4), even with computational overhead. The New Data persistence on 3 clients suggests evolving heterogeneity, requiring HDH intervention to stabilize convergence. This aligns with guardrails requiring HDH activation for non-IID scenarios.
+CS=ON; MC=ON; HDH=ON
+

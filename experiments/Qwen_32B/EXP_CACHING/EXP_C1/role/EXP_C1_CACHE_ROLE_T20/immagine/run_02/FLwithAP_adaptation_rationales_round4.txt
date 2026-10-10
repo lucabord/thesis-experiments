@@ -1,0 +1,13 @@
+Round: 4
+Policy: caching
+
+[Rationale CS] | role=CS
+Val F1 improves (+0.0989) with reduced Total Round Time (-52.27s) after excluding 3-CPU clients via CS. CPU distribution [5,5,5,3,3] allows selection_value=3 to retain 3 clients (CPUs >3) and exclude 2 clients (CPUs <=3), balancing capacity and diversity. Recent training time trends (-4.453s slope) suggest hardware heterogeneity remains, warranting CS to prevent stragglers. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time mean shows a rising trend (+6.78s slope) but remains below 40s for a small CNN 16k model. The overhead from compression is likely negligible, but since MC was ON in the previous round and training time increased by +6.85s (suggesting potential overhead), disabling MC may reduce client-side computational load. Communication time is not a dominant bottleneck (20-26% of total time), so sparingly disabling MC allows testing its impact on training time without compromising round completion. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale HDH] | role=HDH
+Activate Heterogeneous Data Handler to address non-IID data (3 clients) and increasing JSD (0.2833). Non-IID clients are present, and Val F1 remains suboptimal (0.6133), warranting HDH to mitigate data heterogeneity and improve convergence. This aligns with guidelines to use HDH early when non-IID clients are detected, especially with New Data clients (3/5) that may introduce fresh heterogeneity in later rounds. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+

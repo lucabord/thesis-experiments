@@ -1,0 +1,13 @@
+Round: 5
+Policy: caching
+
+[Rationale CS] | role=CS
+Client Selector is activated to exclude the two low-CPU clients (CPU=3) by setting selection_value=3. This threshold ensures at least two clients (those with CPU=5) remain active, mitigating the straggler effect while improving Total Round Time and Training Time. This choice adheres to guardrails by using the smallest safe threshold. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Last round's communication time (71.81s) is the highest observed, suggesting growing bottleneck. With CNN 16k model and three non-IID clients (New Data), enabling MC reduces compressed payload size despite added overhead. This mitigates communication bottleneck for large model gradients in non-IID scenarios; message_compressor is activated for first time to test impact. CS=ON; MC=ON; HDH=ON.
+
+[Rationale HDH] | role=HDH
+Heterogeneous Data Handler (HDH) remains ON to address the 3 non-IID clients in the system, which still dominate the client pool (60%). The presence of 'New Data' in 3 clients suggests ongoing data heterogeneity from batch arrivals, requiring HDH's class balancing and augmentation strategies to improve model generalization. Recent Val F1 (0.5829) is improving but lags behind baseline runs with higher F1 (e.g., 0.84 for IID clients in Example 6). HDH has been active in previous rounds and is critical for stabilizing non-IID clients, whose performance (0.64–0.67 in Example 6) historically benefits more from HDH than stable IID clients. JSD (0.2767) confirms persistent distributional divergence, warranting continued HDH activation. CS=<ON>; MC=<OFF>; HDH=<ON>.
+CS=ON; MC=OFF; HDH=ON
+

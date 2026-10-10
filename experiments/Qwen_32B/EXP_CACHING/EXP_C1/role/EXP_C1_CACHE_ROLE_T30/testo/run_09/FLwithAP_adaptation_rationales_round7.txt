@@ -1,0 +1,14 @@
+Round: 7
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=3 to exclude the two clients with CPU=3 (low-spec) while retaining all three clients with CPU=5. This maintains at least two active clients (three in this case) and reduces the risk of the Straggler effect. The observed Total Round Time (+29.5s) and Training Time (+6s) increases suggest slower clients are impacting performance; excluding them could restore efficiency without compromising model diversity. Simulating CPU>3 yields three active clients, satisfying the guardrail. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time mean increased by +8.23s (last3_mean=16.87s) despite previous MC=ON. Rising communication proportion (last Comm share=0.218) warrants re-enabling MC to compress model updates and reduce variable client CommTime (min=2.16s vs max=45.99s). The MLP model size remains moderate, but increasing JSD=0.22 and non-IID clients justify ongoing overhead from compression to mitigate transmission bottlenecks. CS=ON (sel=3) and HDH=ON retained from previous config as per guardrails. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+The presence of 3 non-IID clients and 3 'New Data' clients suggests ongoing data heterogeneity. HDH remains necessary to mitigate non-IIDness via augmentation or reweighting, especially as Val F1 improvements are marginal (+0.0009) and JSD is 0.22 (moderate heterogeneity). HDH has been previously active, and its resource overhead is justified by the need to address persistent data imbalances in non-IID subsets. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+

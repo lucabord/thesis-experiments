@@ -1,0 +1,15 @@
+Round: 3
+Policy: caching
+
+[Rationale CS] | role=CS
+CPU distribution shows 3x5-CPU and 2x3-CPU clients. Activate client_selector with selection_value=3 (smallest safe threshold) to exclude the 2x3-CPU clients, retaining 3x5-CPU clients. This reduces straggler impact while maintaining minimum 2 active clients, addressing +50.3s training time increase and +19.39s communication time delta observed in last round. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Communication Time has increased by +19.394s in the last round and shows a steep upward trend (+6.2/s slope), indicating a growing bottleneck. Enabling Message Compressor (MC) is necessary to mitigate this. The rising communication time with MC already ON in previous rounds suggests persistent bottlenecks, but the model (CNN 16k) may still benefit from reduced data size. Disabling MC would likely exacerbate the communication overhead, which is critical given the non-IID data (3/5 clients) and increasing Total Round Time. Thus, MC remains ON to prioritize communication efficiency despite compression/decompression overhead. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Activate Heterogeneous Data Handler (HDH=ON) to address 3 non-IID clients with high JSD (0.2380) and mitigate the Val F1 degradation (-0.0670 vs. previous round). The presence of 'New Data' in 3/5 clients (batched arrivals) suggests persistent non-IID data flow requires active mitigation. While HDH increases local computation, the significant class imbalance in non-IID clients (IDs 1,2,4) warrants testing its impact despite current F1 stagnation. HDH was previously active, so reactivating aligns with its intended use for non-IID scenarios.
+CS=ON; MC=ON; HDH=ON
+

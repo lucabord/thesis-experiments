@@ -1,0 +1,14 @@
+Round: 7
+Policy: caching
+
+[Rationale CS] | role=CS
+The lowest safe threshold for client selector is 3 (cpu_per_client: [5,5,5,3,3]), which excludes 2 clients (3-CPU stragglers) while keeping 3 active clients. This mitigates the Straggler effect, which could reduce Total Round Time and Training Time by removing slower clients. The selection_value is minimized as per guardrails, ensuring at least two active clients remain. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time has increased by +13.57s in the last round with a rising trend (slope +2.41s/round). Message compression is beneficial for reducing communication overhead, especially with CNN models. The current communication share (25.4%) justifies enabling MC to counteract rising transmission costs despite potential decompression overhead. Communication Time mean/min/max: 59.333 / 37.690 / 92.510 s; last 3 mean: 45.763s. Keeping MC active addresses communication bottlenecks in larger model scenarios. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Activate Heterogeneous Data Handler to address non-IID data (3/5 clients) and stabilize Val F1 gains on New Data clients. While JSD decreased slightly (-0.0033), ongoing presence of non-IID data with batched arrivals requires sustained mitigation. Enabling HDH will help balance class distributions during local training, supporting the observed +0.91% Val F1 improvement while maintaining diversity. HDH=ON; CS=ON; MC=ON. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+

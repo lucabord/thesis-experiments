@@ -1,0 +1,14 @@
+Round: 5
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate client_selector with selection_value=3 to exclude low-CPU clients (CPU=3) while retaining three 5-CPU clients. This maintains at least two active clients and addresses straggler effects indicated by high training time variability (mean 32.708s, min 3.75s, max 84.91s). Previous rounds showed training time reduction when excluding low-CPU clients, though Val F1 slightly decreased (-0.0013) in the last round. The selection_value=3 is the smallest safe threshold that excludes lower-CPU clients and preserves three active clients, balancing training efficiency and model diversity. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time is increasing with a positive trend slope (+3.01s/round), and absolute mean communication time rose by +16.75s in the last round. Enabling Message Compressor (MC) is warranted to counteract this growing bottleneck despite moderate model size (CNN 16k), as compression overhead is acceptable given available client CPUs (CS=ON, 5-CPU clients active). MC was OFF in the previous round, so activating it now follows the guideline to test its effect when communication time becomes a bottleneck. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+The Heterogeneous Data Handler (HDH) remains active to address persistent non-IID data in 3/5 clients, especially with 'New Data' clients receiving batched updates that could worsen heterogeneity in later rounds. HDH mitigates class imbalance in non-IID clients, which helps stabilize Val F1 despite local computation overhead. Previous rounds (e.g., round 3 with Val F1=0.614) show that HDH contributes to improving F1 when non-IID data is present. HDH=ON aligns with the system's need to handle dynamic data distributions. CS=<ON>; MC=<OFF>; HDH=<ON>.
+CS=ON; MC=OFF; HDH=ON
+

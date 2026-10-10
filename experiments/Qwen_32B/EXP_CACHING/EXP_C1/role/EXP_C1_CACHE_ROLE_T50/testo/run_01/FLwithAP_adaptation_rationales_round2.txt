@@ -1,0 +1,12 @@
+Round: 2
+Policy: caching
+
+[Rationale CS] | role=CS
+The system has 3 clients with CPU=5 and 2 clients with CPU=3. Setting selection_value=3 excludes the 2 lower-CPU clients while keeping 3 clients active, aligning with the requirement to prefer the smallest safe threshold that reduces straggler impact. Training and communication times increased in the last round, suggesting stragglers are slowing progress. Excluding 3-CPU clients should reduce total round time and training time by eliminating the slowest participants. CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Communication time has increased by +7.435s in the last round, and current mean communication time (25.6s) is relatively high. Enabling Message Compressor may reduce this bottleneck despite potential compression overhead, especially since the MLP model size is moderate and previous MC use was non-existent. Testing compression now aligns with optimizing for communication efficiency. CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Activate HDH to address non-IID clients (3 of 5), especially since data_persistence_per_client indicates 3 clients have 'New Data' requiring heterogeneity mitigation. Previous rounds show Val F1 improvement (+0.4085) but JSD remains moderate (0.09). HDH can stabilize convergence by balancing class distributions in non-IID clients (IDs 1,2,4) before new data arrivals. CS=OFF; MC=OFF; HDH=ON
+

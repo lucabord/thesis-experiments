@@ -1,0 +1,15 @@
+Round: 7
+Policy: caching
+
+[Rationale A1] | agent=1
+Activate Message Compressor to address rising communication time (mean +8.823s) despite small model size, testing its potential to reduce overhead. Keep Client Selector ON with selection_value=3 to maintain three high-CPU clients, leveraging their faster processing to stabilize training time. Retain Heterogeneous Data Handler ON to continue mitigating non-IID effects, supporting the positive Val F1 trend (+0.0441). CS=ON; MC=ON; HDH=ON.
+
+[Rationale A2] | agent=2
+Activate Client Selector with selection_value=3 to exclude low-CPU clients (CPU=3), improving Training Time and reducing Total Round Time by focusing on high-performance clients. Enable Message Compressor to mitigate the recent Communication Time spike (53.65s), leveraging its potential to reduce overhead despite model size. Keep Heterogeneous Data Handler ON as non-IID clients require ongoing mitigation to sustain Val F1 improvements (0.655) and JSD reduction. CS=ON; MC=ON; HDH=ON.
+
+[Rationale A3] | agent=3
+Activate Client Selector with selection_value=3 to exclude low-CPU clients (CPU=3), leaving three 5-CPU clients active. This mitigates Straggler effect, reduces Training Time (last=44.757s vs. last3_mean=40.857s) and Communication Time (last=41.700s vs. last3_mean=32.877s). Keep Heterogeneous Data Handler ON to address non-IID clients (3/5 total) and maintain Val F1 improvement (+0.0441 last round). Defer Message Compressor activation since Communication Time increase (last3_mean=32.877s) may be temporary and model size (16k CNN) suggests limited compression benefits. CS=ON; MC=OFF; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+Activate Message Compressor to reduce high communication time (mean 53.65s) despite computational overhead, as model size (CNN 16k) justifies compression benefits. Keep Client Selector ON with selection_value=3 to exclude 3-CPU clients (only 5-CPU clients active), mitigating straggler effects observed in rising training/communication deltas. Maintain Heterogeneous Data Handler ON to address 3 non-IID clients and improve Val F1 (0.6550), leveraging its proven impact on non-IID convergence. CS=ON; MC=ON; HDH=ON
+

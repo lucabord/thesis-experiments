@@ -1,0 +1,14 @@
+Round: 4
+Policy: caching
+
+[Rationale CS] | role=CS
+Observed three 5-CPU clients and two 3-CPU clients. Selection_value=3 is the smallest safe threshold excluding 3-CPU clients while keeping three 5-CPU clients active. This maintains sufficient diversity and reduces Straggler effect, as Val F1 continues improving. CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+The current small model (CNN 16k) likely yields limited compression gains. The observed 2.347s communication time increase despite MC being ON in the last round suggests compression overhead now outweighs benefits. Disable MC to avoid CPU-intensive compression/decompression for small payloads, leveraging reduced computational load to offset the minor communication tradeoff. The model size threshold for net gain appears unmet.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+Deactivate HDH for this round to test if the non-IID mitigation is still critical. With 3 non-IID clients and 'New Data' persisting, HDH can be re-enabled later if F1 stagnates. Current F1 improvement (+0.0701) and round time reduction (-46.03s) suggest existing optimizations (CS, MC) may suffice for now. HDH is resource-intensive; temporary deactivation allows isolating its impact while maintaining training progress.
+CS=ON; MC=ON; HDH=OFF
+

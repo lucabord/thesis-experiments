@@ -1,0 +1,13 @@
+Round: 5
+Policy: caching
+
+[Rationale CS] | role=CS
+The CPU distribution includes 3 high-spec clients (5-CPU) and 2 low-spec (3-CPU). Setting selection_value=3 excludes low-CPU clients while preserving at least two active clients (3 clients remain with CPU=5), which should reduce Training Time and mitigate Straggler effects observed in the last round's +8.360s Training Time delta. This threshold adheres to guardrails by ensuring ≥2 clients meet the CPU > t requirement and excludes at least one lower-CPU client. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+The Message Compressor remains OFF as communication time (17.863s) is not a critical bottleneck relative to total round time (79.700s). Recent communication time trends show marginal improvement (delta -0.307s) without compression, and enabling MC would introduce unnecessary computational overhead for small model sizes. Communication time's contribution to total round time (13.3% as 'Comm share') further supports retaining the current configuration without compression. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with data heterogeneity confirmed by JSD=0.2200. HDH improves generalization by addressing class imbalance in non-IID subsets. Recent Val F1 (0.7345) shows marginal improvement, but higher JSD suggests ongoing non-IID challenges. Keeping HDH ON ensures mitigation of data heterogeneity effects during aggregation. CS and MC follow previous configurations (CS=ON with selection_value=4, MC=OFF) as their impact analysis aligns with prior decisions.
+CS=ON; MC=OFF; HDH=ON
+

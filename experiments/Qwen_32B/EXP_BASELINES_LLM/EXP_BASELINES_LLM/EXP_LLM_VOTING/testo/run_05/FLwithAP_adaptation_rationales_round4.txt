@@ -1,0 +1,16 @@
+Round: 4
+Policy: voting
+
+[Rationale A1] | agent=1
+Client Selector is kept ON with selection_value=3 to exclude low-CPU clients (CPU=3) and reduce Straggler effect, aligning with the observed Training Time range (18.68–30.80s). Message Compressor is turned ON to address rising Communication Time (mean=20.61s, trend slope=+4.905) despite model size, as communication overhead may now outweigh training overhead. Heterogeneous Data Handler remains ON to mitigate non-IID effects (3/5 clients) and stabilize Val F1 (0.7169, no improvement in last round), though its impact is ambiguous. CS=ON; MC=ON; HDH=ON.
+
+[Rationale A2] | agent=2
+Activate Client Selector with selection_value=3 to exclude low-CPU clients (CPU=3), reducing Straggler effect impact. Training Time mean (22.897s) and Communication Time mean (20.610s) suggest CPU limitations are significant. MC remains OFF as communication overhead isn't critical (mean 20.61s with max 51.34s outlier). HDH stays ON to address 3 non-IID clients and recent New Data arrivals, despite stagnant Val F1, to test if non-IID mitigation improves performance in later rounds. CS=<ON>; MC=<OFF>; HDH=<ON>.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale A3] | agent=3
+Activate Client Selector with selection_value=3 to exclude the two 3-CPU clients (IDs 3 and 4), retaining three 5-CPU clients (IDs 0,1,2). This reduces Training Time (mean 22.897s) and mitigates Straggler effects, as lower-CPU clients have higher variability (max 30.8s). Communication Time remains a moderate bottleneck (mean 20.61s, max 51.34s), but Message Compressor is skipped due to the MLP model's small size, where compression overhead would likely outweigh benefits. Heterogeneous Data Handler is kept ON to address the 3 non-IID clients (IDs 1,2,4), especially as 3 clients receive New Data, which may benefit from HDH's class balancing in future rounds. Val F1 stagnates at 0.7169, but HDH may still require more time to show improvement on non-IID data. CS=ON; MC=OFF; HDH=ON
+
+[Coordinator Rationale] | role=Coordinator
+Maintain client_selector=ON with selection_value=3 to exclude low-CPU clients (CPU=3) while keeping three 5-CPU clients active, balancing round time and model diversity. Message_compressor=OFF as communication time (mean 20.61s) is not a critical bottleneck for this model size. Keep heterogeneous_data_handler=ON to address non-IID data (3 clients) and New Data arrivals, despite stagnant F1, to ensure long-term generalization. CS=ON; MC=OFF; HDH=ON.
+

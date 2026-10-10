@@ -1,0 +1,13 @@
+Round: 2
+Policy: caching
+
+[Rationale CS] | role=CS
+The current configuration has 3 clients with 5 CPUs and 2 clients with 3 CPUs. Activating the Client Selector with selection_value=3 excludes the two 3-CPU clients, leaving three 5-CPU clients active. This addresses potential Straggler effects from lower-CPU clients, reduces Training Time variance (last round max 52.94s for lower-CPU clients), and maintains sufficient client diversity (minimum 2 clients required is satisfied). Selection_value=3 is the smallest safe threshold that excludes lower-CPU clients while complying with guardrails. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Communication Time mean increased (+3.255s) with a rising trend slope (0.525) over rounds, indicating growing network overhead. Enabling MC reduces communication data size, potentially offsetting the increased transmission cost without significant computational penalties for small/medium models like MLP. The rising max communication time (45.000s) further justifies testing MC to validate its impact on bottleneck mitigation. CS=OFF; MC=ON; HDH=OFF.
+
+[Rationale HDH] | role=HDH
+Enable HDH to address 3 non-IID clients. The current Val F1 (0.7259) shows room for improvement on heterogeneous data, and JSD (0.09) indicates persistent distribution divergence. With 3 'New Data' clients likely introducing batched non-IID data, HDH can mitigate class imbalance and improve convergence on uneven distributions. This is the first round with non-IID clients, making early HDH activation strategic despite potential local computation overhead.
+CS=OFF; MC=OFF; HDH=ON
+

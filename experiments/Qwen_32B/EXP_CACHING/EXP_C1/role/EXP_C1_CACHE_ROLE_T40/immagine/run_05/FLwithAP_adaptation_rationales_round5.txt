@@ -1,0 +1,13 @@
+Round: 5
+Policy: caching
+
+[Rationale CS] | role=CS
+Set client_selector=ON with selection_value=3 to exclude low-spec clients (CPU=3), activating three 5-CPU clients. This reduces Training Time and Total Round Time by eliminating stragglers while maintaining at least two active clients, aligning with the observed +0.0362 Val F1 improvement and prior CS effectiveness. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+The model (CNN 16k) is small, and message compressor introduces overhead for modest compression benefits. Recent communication time increased (+7.820s) despite being ON previously, suggesting overhead outweighs savings. Disable to prioritize training efficiency. CS is kept ON with selection_value=3 (keeps 3 high-CPU clients), HDH is kept ON as 3 clients have non-IID data and Val F1 is improving. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale HDH] | role=HDH
+The presence of 3 non-IID clients with 'New Data' indicates ongoing data heterogeneity challenges. Reactivating HDH after 1 round of absence will help mitigate class imbalances through augmentation/distillation, particularly as JSD remains elevated (0.2767). The recent F1 improvement (+0.0362) suggests HDH could further accelerate convergence on non-IID data without compromising round time stability. HDH=ON
+CS=ON; MC=ON; HDH=ON
+

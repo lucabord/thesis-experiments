@@ -1,0 +1,13 @@
+Round: 3
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=4 to exclude lower-CPU clients (CPU=3) while keeping three 5-CPU clients active. This minimizes Straggler effect by prioritizing high-capacity clients, which should reduce Training Time (mean 35.02s) and Total Round Time (165.44s) without risking system failure (at least two clients remain active). The threshold is the smallest safe value that excludes weaker clients while preserving sufficient client diversity. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time has increased by +9.923s in the last round, with a trend_slope of +6.0057s, indicating a growing bottleneck. Enabling Message Compressor reduces data transfer volume, which directly addresses this issue. The moderate model size (CNN 16k) suggests compression benefits likely outweigh overhead. MC is kept ON to stabilize communication time and total round time. CS=ON; MC=ON; HDH=ON.
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with rising JSD (0.2733, +0.1267 delta) and 3 clients receiving 'New Data', indicating increasing data heterogeneity. The Heterogeneous Data Handler is critical here to mitigate non-IID effects via class reweighting/augmentation. While HDH adds local computation overhead, the persistent non-IID data distribution (3/5 clients) justifies its activation despite the Val F1 remaining below optimal levels (0.5648). The growing JSD trend necessitates proactive intervention to stabilize convergence.
+CS=ON; MC=ON; HDH=ON
+

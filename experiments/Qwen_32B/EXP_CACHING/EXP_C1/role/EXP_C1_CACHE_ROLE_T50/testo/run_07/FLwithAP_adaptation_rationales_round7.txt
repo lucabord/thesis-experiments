@@ -1,0 +1,14 @@
+Round: 7
+Policy: caching
+
+[Rationale CS] | role=CS
+Client Selector can mitigate the Straggler effect by excluding lower-CPU clients (3) while retaining three 5-CPU clients (CPU > 3). This reduces training time variability and total round time while maintaining system stability. With 3 clients active, performance metrics (e.g., +0.0336 Val F1 delta and -94.39 s Total Round Time) suggest further improvements may be achievable by eliminating slower clients. Safe threshold simulation confirms at least two clients remain active (3/5 clients with 5 CPUs), satisfying the 2-client minimum. CS=<ON>; MC=<OFF>; HDH=<ON>.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale MC] | role=MC
+The current Communication Time mean is 19.073 s (last round) with a 3-round moving average of 39.79 s. For moderate communication times and an MLP model (presumably medium size), enabling Message Compressor would add compression/decompression overhead without clear benefits. The delta for communication time (-9.495 s) and round time (-94.390 s) suggests efficiency improvements are already occurring. MC activation is deferred to when communication time becomes a clearer bottleneck. MC=OFF;
+CS=OFF; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with JSD=0.22 and increasing divergence (delta +0.012). HDH remains critical to address non-IID data heterogeneity, especially with 3/5 clients using 'New Data' which may introduce batched non-IID shifts. Previous HDH activation (last 7 rounds) shows positive Val F1 trends despite moderate computational overhead. Given persistent non-IID conditions and potential for new data imbalances in future rounds, HDH should stay ON to maintain F1 stability and convergence on heterogeneous data. CS=OFF; MC=OFF; HDH=ON.
+

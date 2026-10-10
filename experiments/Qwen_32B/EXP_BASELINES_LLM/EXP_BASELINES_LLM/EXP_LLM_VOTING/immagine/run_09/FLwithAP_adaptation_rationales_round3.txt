@@ -1,0 +1,16 @@
+Round: 3
+Policy: voting
+
+[Rationale A1] | agent=1
+Client Selector remains ON with selection_value=3 to exclude 3-CPU clients and mitigate the Straggler effect, reducing Training Time and Total Round Time. Message Compressor is turned OFF because the model (CNN 16k) is small, and compression overhead likely harms Communication Time (slope +8.56s). Heterogeneous Data Handler stays ON to address non-IID data (3 clients) and JSD=0.33, despite stagnant Val F1, as required by guardrails. Training Time max (16.49s) and Communication Time max (70.76s) suggest ongoing bottlenecks. CS=<ON>; MC=<OFF>; HDH=<ON>.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale A2] | agent=2
+Val F1 has stagnated (0.5034), and excluding low-CPU clients (via CS=ON) has not improved performance. Re-including all clients (CS=OFF) may enhance model diversity and F1. MC=ON reduces communication time (mean 32.427s) for large CNN 16k models. HDH=ON mitigates non-IID data (3 clients) to improve convergence. CS=OFF; MC=ON; HDH=ON.
+
+[Rationale A3] | agent=3
+Activate Client Selector (CS) with selection_value=3 to exclude lower-CPU clients (CPU=3) and reduce Straggler effect, preserving three 5-CPU clients. Message Compressor (MC) remains ON to mitigate communication time (mean 32.43s) for moderate-sized CNN models. Heterogeneous Data Handler (HDH) is kept active to address non-IID data (3/5 clients) with JSD=0.3300. Last-round Val F1 (0.5034) stagnates, but HDH is necessary for non-IID mitigation. Training/Comm time aggregates show wide ranges (CommTime: 5.96–70.76s) justifying CS and MC activation. CS=ON; MC=ON; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+Maintain current configuration to address stagnant Val F1 (0.5034) and high communication time (mean 32.43s). Client Selector (ON, selection_value=3) retains 3 high-CPU clients (5,5,5) to mitigate stragglers while preserving diversity. Message Compressor (ON) reduces communication overhead for CNN 16k model. Heterogeneous Data Handler (ON) addresses 3 non-IID clients with JSD=0.33. Training time (11.82s) remains acceptable despite HDH overhead. Recent rounds show no F1 improvement, so current patterns are kept active to test sustained impact. CS=ON; MC=ON; HDH=ON
+

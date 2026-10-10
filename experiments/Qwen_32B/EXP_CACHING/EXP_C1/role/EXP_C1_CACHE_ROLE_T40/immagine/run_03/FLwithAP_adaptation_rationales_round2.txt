@@ -1,0 +1,14 @@
+Round: 2
+Policy: caching
+
+[Rationale CS] | role=CS
+Current CPU distribution [5,5,5,3,3] allows a safe threshold of 3 to exclude 3-CPU clients while keeping 3 clients active (CPU>3). This addresses the Straggler effect observed in Training Time (mean 14.38s vs last3 mean 27.06s) and leverages the available compute diversity to reduce Total Round Time (-90.97s delta). The selection_value=3 is minimal yet sufficient to exclude low-CPU clients while maintaining at least 2 active clients.
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Communication Time remains a bottleneck with max 70.93s observed. Enabling Message Compressor would reduce model update transmission size, lowering communication time overheads while maintaining recent improvements in Val F1 and Total Round Time; compression is justified for CNN 16k model size. CS and HDH remain at previous OFF states.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+System has 3 non-IID clients (IDs 1,2,4) with JSD=0.1467, indicating data heterogeneity. HDH is required to mitigate non-IID effects via augmentation/reweighting, which should improve global Val F1 (0.4946) despite local computation overhead. New Data persistence (3/5 clients) suggests ongoing data heterogeneity requiring HDH. HDH was OFF in previous rounds but must be tested to assess impact on non-IID clients. CS=OFF; MC=OFF; HDH=ON.
+

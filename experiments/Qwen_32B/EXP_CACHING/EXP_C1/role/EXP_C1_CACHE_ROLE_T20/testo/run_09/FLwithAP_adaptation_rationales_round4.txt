@@ -1,0 +1,14 @@
+Round: 4
+Policy: caching
+
+[Rationale CS] | role=CS
+Current CPU distribution [5,5,5,3,3] allows setting client_selector=ON with selection_value=3 to exclude 3-CPU clients (lowers Total Round Time and Training Time) while keeping three 5-CPU clients active. Previous rounds showed Total Round Time dropped by 56.23s after exclusion; minor Val F1 (-0.0015) trade-off is acceptable for improved efficiency. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time mean decreased slightly (-0.097s) and its proportion of total round time has fallen to 13.4%. With 3 non-IID clients and New Data persistence, MC's compression overhead likely outweighs benefits for small MLP models. Temporarily disable MC to avoid consecutive-round compression overhead while maintaining HDH for non-IID mitigation. MC=OFF
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+Heterogeneous data is present in 3/5 clients (non-IID) with JSD=0.2100 (up +0.0100). HDH mitigates non-IIDness through class balancing and augmentation, which is critical for stabilizing Val F1 (currently 0.7300). With 3 clients receiving New Data per round, re-enabling HDH addresses evolving data distribution shifts. HDH was previously active and remains relevant for maintaining global model accuracy. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+

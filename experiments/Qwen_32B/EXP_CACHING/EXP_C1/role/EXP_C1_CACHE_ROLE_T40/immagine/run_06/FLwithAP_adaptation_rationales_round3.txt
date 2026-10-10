@@ -1,0 +1,13 @@
+Round: 3
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=3 to exclude lower-CPU clients (CPU=3) and retain three high-CPU clients (CPU=5), mitigating Straggler effects observed in Training Time (+21.51 s mean delta). This preserves at least two active clients and aligns with historical CPU distribution. Previous client_selector was ON, so this is maintained with updated threshold.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Recent Communication Time shows increasing trend (+8.063s mean delta) with last value at 72.31s, suggesting compression overhead may outweigh benefits for current model (CNN 16k). For small/medium models, MC often increases total communication time due to decompression costs. Temporarily disabling MC for next round to test baseline performance, as communication time reduction potential is low for this model size. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale HDH] | role=HDH
+Activate HDH to address non-IID clients (3 out of 5 clients) and rising JSD (0.2733), which indicate significant data heterogeneity. HDH mitigates class imbalance and improves convergence stability for non-IID data. Recent Val F1 (0.6135) shows room for improvement, and HDH is critical for handling New Data clients (3/5) with evolving distributions. Previous activation (HDH=ON) aligns with this decision, as deactivating it could worsen non-IID performance. CS=ON; MC=ON; HDH=ON
+

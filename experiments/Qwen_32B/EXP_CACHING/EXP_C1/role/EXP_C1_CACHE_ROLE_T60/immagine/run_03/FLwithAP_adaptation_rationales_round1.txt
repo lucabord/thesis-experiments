@@ -1,0 +1,14 @@
+Round: 1
+Policy: caching
+
+[Rationale CS] | role=CS
+The current configuration has three clients with CPU=5 and two with CPU=3. Setting client_selector=ON with selection_value=3 excludes the two clients with CPU=3 while keeping all three CPU=5 clients active. This maintains at least two clients (in fact, three clients) above the threshold and reduces straggler impact from lower-CPU devices. Training time mean (29.258s) shows significant variability (min=7.32s vs max=65.65s), indicating strong performance benefits from excluding slower clients. The threshold 3 is the smallest safe value that achieves this exclusion without risking under-two-clients eligibility. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Communication Time mean=34.434s with max=63.85s, but trend slope=-5.975s per round. Given model size is CNN 16k (moderate), compression overhead may outweigh benefits. No strong evidence communication time is bottleneck yet. Message Compressor is kept OFF for now to avoid computational overhead. MC=OFF
+CS=OFF; MC=OFF; HDH=OFF
+
+[Rationale HDH] | role=HDH
+The presence of 3 non-IID clients and a low Val F1 (0.3174) indicates data heterogeneity is hindering model performance. Activating HDH is critical to mitigate non-IID effects through class reweighting/augmentation, which will likely improve global model accuracy despite increased local computation costs. This aligns with the system's need to address non-IID data as a primary optimization target.
+CS=OFF; MC=OFF; HDH=ON
+

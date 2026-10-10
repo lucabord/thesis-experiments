@@ -1,0 +1,14 @@
+Round: 9
+Policy: caching
+
+[Rationale CS] | role=CS
+The current CPU distribution includes 3 high-CPU (5) and 2 low-CPU (3) clients. Activating Client Selector with selection_value=3 excludes low-CPU clients while keeping 3 high-CPU clients active (minimum 2 required). This addresses the rising Training Time (+5.573s) and Total Round Time (+23.510s) by mitigating the Straggler effect from slower clients, aligning with the observed +23.510s round time increase. CS=ON; MC=OFF; HDH=ON
+
+[Rationale MC] | role=MC
+Communication time is increasing (mean=52.37s, +3.75s delta) with a steep positive trend slope (1.86), indicating growing bottlenecks. Enabling Message Compressor (MC) could mitigate this by reducing payload size despite minor computational overhead, especially as communication proportion of round time has risen to 0.276 in recent rounds. MC is worth testing despite small model size (16k parameters) because cumulative communication time growth justifies the potential gains.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+3 non-IID clients with JSD=0.2933 and data_persistence_per_client showing 3 'New Data' clients indicate persistent data heterogeneity. Val F1 (0.6567) remains below expected for FashionMNIST with CNN models. HDH was ON in previous rounds with marginal F1 improvement (+0.0069), but sustained non-IID data (3/5 clients) and New Data clients warrant keeping HDH active to maintain mitigation against class imbalance effects. Turning it OFF now would risk F1 regression in future rounds with continued non-IID data arrivals.
+CS=ON; MC=OFF; HDH=ON
+

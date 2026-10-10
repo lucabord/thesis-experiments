@@ -1,0 +1,16 @@
+Round: 2
+Policy: caching
+
+[Rationale A1] | agent=1
+Activate Client Selector (selection_value=3) to exclude 3-CPU clients and reduce Training Time/Total Round Time by eliminating stragglers. Enable Heterogeneous Data Handler to address non-IID data (3 clients) and improve Val F1 despite local overhead. Defer Message Compressor as Communication Time (mean=17.83s, +1.032s delta) remains manageable and model size is moderate (MLP). Training Time mean increased by +9.22s but excluding 3-CPU clients should offset this. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A2] | agent=2
+Activate Client Selector with selection_value=3 to exclude low-CPU clients (CPU=3) and reduce Training Time (mean=32.027s) by leveraging 3 high-CPU clients (CPU=5). Enable Heterogeneous Data Handler to address non-IID data (3 clients) and improve Val F1 (0.7422), especially with New Data clients (3/5). Keep Message Compressor OFF as communication time (17.83s) is not a clear bottleneck, and model size (MLP) suggests marginal compression benefits. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A3] | agent=3
+Activate Client Selector with selection_value=3 to exclude low-CPU clients (3) and prioritize 5-CPU clients, reducing Straggler effect impact. Communication Time (17.83s mean) remains moderate, so Message Compressor is OFF. Enable Heterogeneous Data Handler for non-IID clients (3 of 5) to address data heterogeneity and improve Val F1, which increased from 0.333 (r1) to 0.7422 (r2). JSD (0.09) indicates moderate non-IIDness, warranting HDH. CS=ON (3); MC=OFF; HDH=ON.
+CS=ON; MC=OFF; HDH=ON
+
+[Coordinator Rationale] | role=Coordinator
+"client_selector":"ON", "message_compressor":"OFF", "heterogeneous_data_handler":"ON", "selection_value":3 "rationale":"Activate Client Selector (selection_value=3) to exclude low-CPU clients (CPU=3) and reduce Training Time by leveraging higher-capacity clients (CPU=5). Enable Heterogeneous Data Handler to address non-IID data (3 clients) and improve Val F1 (0.7422) despite increased local computation. Communication Time (17.83s) is not a critical bottleneck, so Message Compressor remains OFF. CS=ON; MC=OFF; HDH=ON."
+

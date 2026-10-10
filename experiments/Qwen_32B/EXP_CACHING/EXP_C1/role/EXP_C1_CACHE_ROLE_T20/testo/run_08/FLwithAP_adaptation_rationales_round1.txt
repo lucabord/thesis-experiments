@@ -1,0 +1,14 @@
+Round: 1
+Policy: caching
+
+[Rationale CS] | role=CS
+Current Val F1 is low (0.3327) despite significant training time variability (7.44–44.52s). The three low-CPU clients (CPU=3) show max training time (44.52s) and communication time (34.97s) compared to CPU=5 clients. Activating Client Selector with selection_value=3 (smallest safe threshold) excludes the 3-CPU clients while retaining all 5-CPU clients, reducing straggler impact and potentially lowering total round time. This aligns with the pattern's design to address CPU disparities and improve round efficiency. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Communication Time mean/min/max (16.76/2.76/34.97s) shows high variance and significant absolute duration. Enable Message Compressor to reduce communication overhead, especially with high max values impacting Total Round Time. The MLP model complexity is moderate but communication time remains the largest single-phase cost (mean=16.76s vs training mean=22.43s).
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Enable HDH to address 3 non-IID clients with Val F1=0.3327 (below typical performance for non-IID settings). Data persistence shows 3/5 clients have 'New Data', indicating dynamic data arrivals that benefit from HDH's augmentation/distillation techniques. This is the first round, so early activation is critical to mitigate non-IID effects and improve convergence. HDH should help balance class distributions and stabilize F1 gains despite computational overhead.
+CS=OFF; MC=OFF; HDH=ON
+

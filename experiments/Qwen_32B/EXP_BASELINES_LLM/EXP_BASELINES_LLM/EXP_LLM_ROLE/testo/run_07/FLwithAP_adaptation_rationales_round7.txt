@@ -1,0 +1,12 @@
+Round: 7
+Policy: role
+
+[Rationale CS] | role=CS
+Current CPU distribution has 3 clients with 5 CPUs and 2 with 3 CPUs. Selection_value=3 ensures only the 5-CPU clients (3 units) are active, excluding 3-CPU clients while maintaining at least 2 active clients. This preserves training efficiency and mitigates the straggler effect without crashing the system. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time mean is low (15.43s) with no recent upward trend. Turning off Message Compressor avoids compression overhead, as communication time proportion has decreased (0.106 in r6 vs r3:0.134). No strong evidence of communication bottleneck to justify active MC. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with Val F1 stagnating at 0.7363 over the last round. Heterogeneous Data Handler (HDH) is essential to address class imbalance in non-IID clients via reweighting/augmentation, which can improve global model generalization despite added local computation overhead. Previous HDH activation (in earlier rounds) did not resolve F1 stagnation, but recent non-IID data persistence (3/5 clients) and flat F1 justify re-enabling HDH to test renewed mitigation of distribution skew. CS=ON; MC=ON; HDH=ON
+

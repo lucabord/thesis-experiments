@@ -1,0 +1,13 @@
+Round: 5
+Policy: role
+
+[Rationale CS] | role=CS
+Current CPU_per_client [5,5,5,3,3] supports selection_value=3 to exclude lower-CPU clients while keeping three active clients (CPU=5). This mitigates the Straggler effect by leveraging higher-capacity clients, which may improve Training Time and Total Round Time. At least two clients (three in this case) will remain active, satisfying the guardrail. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time in the last round spiked to 55.99s (max observed) with a positive trend slope (+4.15), indicating growing bottleneck risks. Enabling Message Compressor could reduce payload size for MLP models, offsetting bandwidth constraints despite decompression overhead. This is especially relevant for client 4 (CPU=3, CommTime=55.99s) which is likely contributing disproportionately to delays. The benefit of reduced communication time justifies a single round test activation given the non-critical model size (MLP). CS=ON; MC=ON; HDH=ON.
+
+[Rationale HDH] | role=HDH
+The system has 3/5 non-IID clients with new data arrivals (data_persistence=New Data). Heterogeneous Data Handler is critical to address non-IID effects through class reweighting or augmentation, which could stabilize Val F1 improvements despite current stagnation in the last round (Val F1=0.7438). Since JSD remains at 0.2200, data heterogeneity persists, necessitating HDH activation to mitigate class imbalances in non-IID subsets. Previous HDH usage was recent (last round), but sustained new data arrivals justify re-enabling it to maintain mitigation against evolving non-IID challenges.
+CS=ON; MC=OFF; HDH=ON
+

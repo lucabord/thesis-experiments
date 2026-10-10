@@ -1,0 +1,15 @@
+Round: 3
+Policy: caching
+
+[Rationale CS] | role=CS
+Current system has 3 clients with CPU=5 and 2 with CPU=3. Setting client_selector=ON with selection_value=3 excludes the 2 low-CPU clients (CPU=3) while keeping 3 high-CPU clients (CPU=5) active. This reduces the Straggler effect by removing slower devices, which should lower Total Round Time and Training Time. Selection_value=3 is the smallest safe threshold that meets the requirement of at least two active clients (3 clients remain active). Recent metrics show increasing Training Time max (48.58s) and Total Round Time improvement potential by filtering low-capacity clients. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Communication time remains a bottleneck (mean=33.12s, max=63.38s), particularly in clients with 'New Data' which requires repeated model updates. Message compression reduces bandwidth usage without sacrificing convergence, as evidenced by historical MC=ON benefits in similar model sizes (CNN 16k). Current communication proportion (0.198) is still significant relative to global metrics. Enabling MC aligns with the observed 3.38s/slope increase in communication time, despite marginal computational overhead that is offset by bandwidth savings in larger model transmissions. MC=ON maintains consistency with previous round's configuration where MC=ON contributed to a -30.14s reduction in Total Round Time.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Activate HDH to address 3 non-IID clients and rising JSD (0.2733) indicating growing data heterogeneity. With 3 clients having New Data, HDH's class reweighting/augmentation will improve global F1 by balancing non-IID distributions despite added local computation overhead. HDH was previously ON with stable F1 (+3.24%) and remains critical for mitigating data imbalance as JSD increases.
+CS=ON; MC=ON; HDH=ON
+

@@ -1,0 +1,13 @@
+Round: 2
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=3 to exclude the two 3-CPU clients while keeping three 5-CPU clients active. This maintains at least two active clients and addresses the Straggler effect, improving Training Time (mean -17.51s delta) and Total Round Time (-40.68s delta). Prior exclusion of lower-CPU clients via this threshold aligns with observed improvements in last 3 rounds. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Current communication time (mean=30.020s, range=4.85-65.44s) is moderate but compressing would add overhead for a CNN 16k model where gains are uncertain. Previous rounds show gradual communication time improvement without compression (-5.626s delta), and training time dominates total round time. Since model size isn't extreme, avoid activation unless communication becomes a clear bottleneck; keep MC OFF for now.
+CS=OFF; MC=OFF; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Three non-IID clients are present in the system (clients 1, 2, 4) with a JSD of 0.1467. Activating HDH addresses class imbalance and data heterogeneity through techniques like augmentation or distillation. Although Val F1 improved by +0.1927 in the last round, it remains suboptimal (0.5047). Enabling HDH in this scenario helps mitigate non-IID effects, especially with 3 clients having 'New Data' that could introduce new heterogeneity in later rounds. The current Total Round Time (103s) and Training Time (mean 10.28s) are acceptable for testing the overhead of HDH. CS=OFF; MC=OFF; HDH=ON.
+

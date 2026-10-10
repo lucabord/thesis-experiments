@@ -1,0 +1,13 @@
+Round: 3
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate client_selector with selection_value=3 to exclude clients with CPU=3 while retaining three high-CPU (CPU=5) clients. This reduces straggler impact on Training Time (-18.527s delta) and preserves sufficient diversity (3 active clients). The threshold ensures at least two clients (3 active) remain eligible, complying with guardrails. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Message Compressor introduces compression/decompression overhead that appears to worsen communication time trends (slope +5.48 s/round) despite being ON previously. The model size (CNN 16k) is relatively modest, where compression overhead may outweigh benefits for small models. Turn MC OFF to test whether removing it stabilizes communication time. MC=OFF
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+Re-activate HDH due to increased JSD (0.2733) and 3 non-IID clients with new data arrivals (3/5 clients). Current Val F1 (0.4939) lags significantly behind optimal levels for non-IID FashionMNIST. HDH mitigates distributional shifts from New Data clients by class reweighting/augmentation, which is critical given rising heterogeneity (JSD +0.1267 delta) and mixed data persistence patterns. The 3 non-IID clients with New Data (clients 1,2,4) require active handling of evolving class imbalances. CS=ON; MC=ON; HDH=ON.
+

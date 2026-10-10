@@ -1,0 +1,13 @@
+Round: 5
+Policy: caching
+
+[Rationale CS] | role=CS
+Low-spec clients (CPU=3) may cause the straggler effect. Activate the Client Selector with selection_value=3 to exclude them and improve Total Round Time while maintaining at least two active clients (three 5-CPU clients remain). This aligns with prior activation and preserves training time consistency. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Communication time remains elevated (last=64.47s, mean=37.33s) despite prior compression, indicating persistent bottleneck. Model size (CNN 16k) is moderate, where compression benefits outweigh decompression overhead. Keep MC=ON to sustain communication time reductions critical for large-round-time scenarios. CS=ON; MC=ON; HDH=ON.
+
+[Rationale HDH] | role=HDH
+Activate heterogeneous_data_handler to address non-IID data across 3 clients (IDs 1, 2, 4) and New Data persistence in 3 clients. Despite moderate JSD (0.2767), Val F1 (0.6753) remains suboptimal compared to IID baselines, and batched data arrivals (New Data) risk exacerbating distribution shifts. HDH mitigates class imbalance through augmentation/distillation, improving convergence on non-IID data. Recent Val F1 has improved (+0.0719) but requires HDH to accelerate stability on dynamic data. HDH was ON previously and remains critical given ongoing non-IID presence. CS=ON; MC=ON; HDH=ON.
+

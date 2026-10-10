@@ -1,0 +1,12 @@
+Round: 6
+Policy: caching
+
+[Rationale CS] | role=CS
+Val F1 dropped (-0.0393) after excluding lower-CPU clients via CS, suggesting model diversity loss harms global performance despite faster training. Turn CS OFF to re-include all 5 clients, balancing round time vs accuracy. JSD increased (0.2900) indicates rising non-IID effects, but HDH remains ON to handle this. CS=OFF; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Enable Message Compressor to address increasing communication time (trend slope +3.74s) and rising communication share (0.211 in last round). While communication time recently decreased by 2.777s, the overall upward trend and high communication proportion justify testing MC despite small model size (CNN 16k). The CPU-per-client configuration (5/5/5/3/3) and active Client Selector (selection_value=4) ensure sufficient compute resources to handle compression overhead. The trade-off between compression time savings and CPU overhead should be validated in this scenario. CS=ON; MC=ON; HDH=ON.
+
+[Rationale HDH] | role=HDH
+Re-enable HDH to address non-IID clients (3 clients) and improve Val F1 stability. Current JSD=0.29 indicates ongoing data heterogeneity. While Val F1 decreased (-0.0393), HDH was previously active and should be retested to mitigate class imbalance from non-IID data arrivals (3/5 clients have 'New Data'). Total Round Time remains acceptable (133.760s). HDH overhead is justified to investigate potential F1 recovery in non-IID clients. CS=ON; MC=OFF; HDH=ON
+

@@ -1,0 +1,10 @@
+Round: 3
+Policy: caching
+
+[Rationale MC] | role=MC
+The Message Compressor's computational overhead likely outweighs benefits here. The model (MLP) is relatively small, and the last round showed a significant decrease in communication time (-10.203s delta) despite MC being ON. The communication time trend is still increasing (+7.79s/round), suggesting MC may not be effectively mitigating bottlenecks. Disabling MC reduces overhead without sacrificing communication gains observed in recent rounds. CS remains ON with selection_value=4 to exclude the two slowest clients (CPUs=3), maintaining at least three clients active. HDH stays ON to address non-IID data (3 clients) and data persistence (3 New Data) effects. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale HDH] | role=HDH
+The presence of 3 non-IID clients and a rising JSD (0.2000, +0.1100 delta) indicates escalating data heterogeneity. Activating HDH is critical to mitigate non-IID effects through class reweighting or augmentation, especially since data_persistence_per_client includes 3 'New Data' clients arriving in batches, which compounds heterogeneity. HDH was previously ON and should be reactivated now to stabilize Val F1 (which declined slightly -0.0067) despite the computational overhead. HDH is needed to improve convergence on the 3 non-IID clients (IDs 1,2,4). CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+

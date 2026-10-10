@@ -1,0 +1,14 @@
+Round: 4
+Policy: caching
+
+[Rationale CS] | role=CS
+Val F1 has decreased in the last round (-0.0355), suggesting that excluding clients (CS=ON) may be reducing model diversity and harming convergence. Re-include all clients (CS=OFF) to reintroduce data from non-IID clients (e.g., client 4 with CPU=3) and stabilize F1 improvement. Client CPU values [5,5,5,3,3] ensure at least two clients remain active even with CS=OFF. This decision prioritizes model accuracy over marginal round time gains given the current F1 decline.
+CS=OFF; MC=OFF; HDH=ON
+
+[Rationale MC] | role=MC
+Communication Time mean is 38.49 s, and its trend_slope is +6.165 s/round, indicating increasing overhead. Message Compressor reduces communication bandwidth at the cost of modest computational overhead, which is justified here as communication remains a significant proportion (26.6% of Total Round Time). Testing MC in this round to assess its ability to cut communication time before it becomes a dominant bottleneck. Recent communication share (0.202) suggests current rounds have not fully offset hardware diversity delays, so optimizing communication is prudent.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Heterogeneous Data Handler is activated due to 3 non-IID clients (IDs 1,2,4) with increasing JSD (0.2833, +0.0100) indicating worsening data heterogeneity. Three clients have 'New Data' persistence, suggesting evolving non-IID patterns requiring mitigation. Despite previous activation in round 3 showing 0.5780 Val F1 (down from 0.614 in r3), the persistent JSD trend and 3/5 non-IID clients justify re-testing HDH to address non-IID effects from batched data arrivals. HDH was previously ON in round 1 (F1=0.301) and round 3 (F1=0.614) but remains underutilized. With acceptable Total Round Time (-80s delta) and no indication HDH caused degradation in round 3, reactivation is prudent for non-IID mitigation. CS=ON; MC=OFF; HDH=ON.
+

@@ -1,0 +1,15 @@
+Round: 5
+Policy: caching
+
+[Rationale A1] | agent=1
+Activate Client Selector with selection_value=3 to exclude 3-CPU clients (CPU=3) while retaining 3 clients with CPU=5, reducing straggler impact on Training Time (+7.307s delta) and Total Round Time (-116.3s delta). Enable Message Compressor to address rising Communication Time (mean +2.997s, trend slope +4.6s) despite small model size (CNN 16k), as high client-level variance (max 71.19s) justifies compression. Keep Heterogeneous Data Handler active for 3 non-IID clients with improving Val F1 (+0.0141) and New Data arrivals. CS=ON; MC=ON; HDH=ON.
+
+[Rationale A2] | agent=2
+Activate Client Selector with selection_value=4 to exclude 3-CPU clients (now 3 remaining 5-CPU clients), leveraging their higher compute to reduce Straggler effects. Training Time mean increased by +7.3s in last round, but excluding weaker clients may balance this. Message Compressor remains OFF due to model size (CNN 16k) and marginal communication time gains (mean=38.8s). Heterogeneous Data Handler stays ON to address 3 non-IID clients and sustain JSD reduction (-0.0067 delta). At least two clients (three 5-CPU) remain active. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A3] | agent=3
+Activate Client Selector with selection_value=3 to include high-CPU clients (CPU=5) and exclude low-CPU clients (CPU=3), reducing Training and Total Round Times while maintaining Val F1 improvement. Keep Message Compressor OFF as Communication Time is not the primary bottleneck for the current model size. Retain Heterogeneous Data Handler ON to address non-IID data and continue improving Val F1 despite increased Training Time. CS=ON; MC=OFF; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector with selection_value=3 (smallest safe threshold) to retain 3 high-CPU clients (5,5,5) while excluding 2 low-CPU clients (3,3), reducing straggler impact. Keep Message Compressor OFF as communication time remains low (mean=38.8s) and model size is modest. Maintain Heterogeneous Data Handler ON to address 3 non-IID clients and improve Val F1 (0.6084) despite marginal JSD reduction. CS=ON; MC=OFF; HDH=ON.
+

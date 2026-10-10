@@ -1,0 +1,13 @@
+Round: 4
+Policy: caching
+
+[Rationale CS] | role=CS
+The system has 3 high-CPU clients (5 CPUs) and 2 low-CPU clients (3 CPUs). Setting client_selector=ON with selection_value=3 ensures only the 3 high-CPU clients participate, addressing the Straggler effect while meeting the guardrail of at least two active clients. This preserves Total Round Time improvements observed in the last round and aligns with the improving Val F1 trend. The selection_value=3 is the smallest valid threshold to exclude lower-CPU clients. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time remains a bottleneck with increasing trend (+6.78/slope) and recent spikes (76.56s in last round). While MC adds computational overhead, the 4.717s reduction in communication time during last round validates its efficacy for this model size (CNN 16k). The benefits of reduced communication latency outweigh the marginal training overhead, justifying continued activation. CS=ON; MC=ON; HDH=ON.
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with data persistence 'New Data', indicating ongoing non-IID data challenges. JSD is 0.2833 (delta +0.0100) and Val F1 (0.5813) lags compared to typical IID performance. HDH mitigates non-IID effects via class reweighting/augmentation, which is critical for improving global model generalization. Reactivating HDH is justified here due to persistent non-IID data and rising JSD despite recent F1 improvement. HDH is kept active per the pattern's necessity for non-IID mitigation.
+CS=ON; MC=ON; HDH=ON
+

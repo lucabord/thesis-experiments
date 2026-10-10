@@ -1,0 +1,15 @@
+Round: 5
+Policy: caching
+
+[Rationale A1] | agent=1
+Activate Client Selector with selection_value=3 to exclude 3-CPU clients (CPU=3), leveraging 5-CPU clients for reduced Training Time and Total Round Time (3 clients active). Disable Message Compressor to avoid communication overhead, as communication time increased (+3.087s) despite compression, suggesting overhead outweighs benefits. Keep Heterogeneous Data Handler ON to address non-IID data (3 clients) and stabilize Val F1 (0.7254), as HDH is critical for non-IID mitigation and new data arrivals (3 clients with 'New Data'). CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A2] | agent=2
+Activate Client Selector (CS) with selection_value=4 to exclude low-CPU clients (3s) and retain 3 high-CPU clients (5s), reducing Training Time (mean increased by +6.637s) and mitigating Straggler effects. Deactivate Message Compressor (MC) due to rising Communication Time (+3.087s mean) and likely small MLP model size, where compression overhead outweighs benefits. Keep Heterogeneous Data Handler (HDH) ON to address 3 non-IID clients and rising JSD (0.2200), despite marginal Val F1 gain, as it mitigates data heterogeneity critical for convergence. Use last-round metrics only. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A3] | agent=3
+Client Selector is kept ON with selection_value=3 to exclude the two low-CPU clients (CPU=3), retaining three high-CPU clients (CPU=5). This mitigates the straggler effect, contributing to the 152s reduction in Total Round Time from the prior round. Message Compressor is turned OFF to avoid compression overhead (MLP model size is moderate, and Communication Time delta is manageable at +3.087s). Heterogeneous Data Handler remains ON to address the 3 non-IID clients (JSD=0.2200) and improve Val F1. Recent Val F1 trends show marginal improvements, supporting continued use. CS=ON; MC=OFF; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+CPU distribution shows 3 low-spec clients (CPU=3) that may cause straggling. Activating CS with selection_value=3 excludes them while keeping 3 high-CPU clients (CPU=5), reducing training time variance. MC is turned OFF as communication time increased despite compression, likely due to MLP's small model size. HDH remains ON to address non-IID data (3 clients) and rising JSD (0.2200), which could improve Val F1 stability. Recent Val F1 shows marginal gains (+0.0022) but communication overhead from MC suggests deactivation. CS=ON; MC=OFF; HDH=ON.
+

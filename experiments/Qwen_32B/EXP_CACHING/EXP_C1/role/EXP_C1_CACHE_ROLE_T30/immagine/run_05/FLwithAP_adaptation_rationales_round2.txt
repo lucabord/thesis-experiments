@@ -1,0 +1,14 @@
+Round: 2
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate Client Selector to exclude the two low-CPU clients (CPU=3) while retaining three high-CPU clients (CPU=5), reducing straggler impact on Total Round Time. The selection_value=3 is the smallest safe threshold that ensures at least two active clients (CPU>3). This aligns with the observed -16.423s Training Time delta and -56.640s Total Round Time improvement from prior rounds, indicating potential for further optimization by removing slower clients. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Current communication time (26.797 s) remains significant (28.7% of total round time). Model size (CNN 16k) is moderate enough to benefit from compression overhead tradeoff. CSV data shows communication time dropped from 37.52 s in round 1 to 26.8 s now, but further optimization is warranted given 3/5 clients have 'New Data' potentially increasing transmission volume in future rounds. Enabling MC now tests whether communication time can be reduced further without compromising training time.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with data persistence set to 'New Data' for 3 clients. The Val F1 (0.4205) is significantly lower than typical expectations for FashionMNIST, and JSD (0.1467) indicates persistent distribution divergence. Activating HDH is critical to address non-IIDness via augmentation/distillation, which can stabilize convergence and improve F1. Previous patterns (CS/MC) remain unchanged as per the guardrails focusing on HDH analysis. HDH has been OFF in all prior rounds, and non-IID conditions are active; the overhead of HDH is acceptable given the low current F1 and high non-IID client count.
+CS=OFF; MC=OFF; HDH=ON
+

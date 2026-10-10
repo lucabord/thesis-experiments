@@ -1,0 +1,14 @@
+Round: 5
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate client_selector with selection_value=3 to exclude two low-CPU clients (CPU=3) while keeping three 5-CPU clients active. This maintains minimal client diversity (at least two active clients) and mitigates straggler effects, as lower-CPU clients are likely slowing training despite recent training time increases. CPU configuration supports this threshold as it ensures ≥2 clients remain active. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time remains a significant bottleneck (33.47s/78.59s total), with a rising trend slope (+2.38). Enabling Message Compressor maintains its activation to counteract growing communication overhead, leveraging potential compression benefits despite marginal training time trade-offs. Last-round communication share (0.425) justifies its continued use.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Non-IID clients (3 of 5) and data heterogeneity (JSD=0.22) justify keeping HDH ON to mitigate class imbalance and improve convergence. New data in 3 clients (data_persistence_per_client) indicates ongoing need for data augmentation and reweighting to address evolving non-IID patterns. HDH remains active per guardrail requirements for non-IID systems.
+CS=ON; MC=ON; HDH=ON
+

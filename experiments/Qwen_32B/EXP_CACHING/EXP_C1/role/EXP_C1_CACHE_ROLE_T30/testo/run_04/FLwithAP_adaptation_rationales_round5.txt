@@ -1,0 +1,12 @@
+Round: 5
+Policy: caching
+
+[Rationale CS] | role=CS
+Low-CPU clients (3) may cause the Straggler effect. Activate Client Selector with selection_value=3 to exclude them, retaining three 5-CPU clients. This reduces Training Time and stabilizes Val F1 while maintaining at least two active clients. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time remains below training time (18.413s vs 35.447s), and its mean shows a -2.867s improvement from prior rounds. Compressing would add computational overhead without clear benefit for this model size and communication volume. Retain current strategy until communication time becomes a dominant bottleneck. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale HDH] | role=HDH
+Heterogeneous Data Handler (HDH) is kept ON to address the 3 non-IID clients in the system (clients 1, 2, 4) and the current JSD of 0.2200. The last-round Val F1 (0.7277) shows a marginal decline (-0.0194 delta), but the JSD increase (+0.0100) suggests persistent data heterogeneity. HDH was active in the previous round and remains necessary to balance non-IID distributions, especially with 3/5 clients having New Data arriving per round. Disabling HDH could exacerbate performance gaps between non-IID and IID clients. CS=ON; MC=OFF; HDH=ON.
+

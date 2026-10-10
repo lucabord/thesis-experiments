@@ -1,0 +1,13 @@
+Round: 5
+Policy: caching
+
+[Rationale A2] | agent=2
+Val F1 is declining (-0.0286) with rising Training Time (+29.701s) and Communication Time (+10.401s). Message Compressor likely adds overhead to small models (MLP) without benefits. Heterogeneous Data Handler increases training time without improving F1. Disable MC and HDH to reduce overhead. Client Selector remains ON at selection_value=3 (smallest safe threshold) to maintain 3 active clients (CPU>3) while preserving computational efficiency. Recent F1 trend (0.723→0.6946) suggests non-IID mitigation may need retesting later. CS=<ON>; MC=<OFF>; HDH=<OFF>
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale A3] | agent=3
+Val F1 dropped (-0.0286) despite prior HDH and MC usage. Client Selector ON (selection_value=4) excludes 2 low-CPU clients (3s) to mitigate stragglers, while keeping 3 high-CPU clients (5s). Message Compressor OFF avoids compression overhead for small MLP models (last 3 rounds’ communication time reduced with MC off). Heterogeneous Data Handler ON addresses non-IID data (3 clients) and new data arrivals (3 New Data), which likely degrade F1. Training Time increased (+29.7s), but excluding stragglers may improve convergence. Communication Time rose (+10.4s), suggesting MC overhead outweighs benefits for this model. CS=ON; MC=OFF; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+"client_selector":"ON","message_compressor":"OFF","heterogeneous_data_handler":"OFF","selection_value":3 "rationale":"Activate Client Selector with selection_value=3 to exclude low-CPU clients (CPU=3) and retain three high-CPU clients (CPU=5), reducing training time and total round time. Disable Message Compressor as communication time increased despite compression (mean +10.4s) and model size remains moderate. Disable Heterogeneous Data Handler to avoid local computation overhead, as Val F1 (0.6946) remains below previous peaks (0.726) but round time improvements are significant. CS=ON; MC=OFF; HDH=OFF."
+

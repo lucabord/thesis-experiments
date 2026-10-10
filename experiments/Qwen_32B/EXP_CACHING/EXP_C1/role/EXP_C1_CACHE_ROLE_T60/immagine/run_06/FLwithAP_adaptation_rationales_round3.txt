@@ -1,0 +1,14 @@
+Round: 3
+Policy: caching
+
+[Rationale CS] | role=CS
+The current Val F1 improved by +0.0769 despite increased Training Time (mean +19.56s), suggesting the Straggler effect from low-CPU clients is still problematic. Setting client_selector=ON with selection_value=4 excludes two clients (CPU=3) while retaining three high-CPU clients (CPU=5). This reduces the risk of stragglers, aligns with the observed reduction in Total Round Time (-17.71s), and avoids crashing the system (three clients remain active). CS=<ON>; MC=<OFF>; HDH=<ON>.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale MC] | role=MC
+Communication time shows an upward trend (slope +7.53 s/round) and contributes 28% of total round time, suggesting it is becoming a bottleneck. Enabling Message Compressor would reduce data transfer overhead for model updates, offsetting the computational cost of compression given the rising communication time costs. Recent communication time (mean=43.6 s) exceeds training time (mean=33.2 s) in the last round, further justifying this optimization.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Non-IID clients (3/5) and rising JSD (0.2733) indicate ongoing data heterogeneity. HDH must remain ON to counteract class imbalance from 'New Data' arrivals (3 clients) and maintain F1 gains (0.6135, +0.0769 delta). Disabling HDH would risk stagnating F1 as new non-IID data batches continue to challenge convergence. HDH was previously active with marginal F1 improvement, warranting continuation. CS=ON; MC=OFF; HDH=ON.
+

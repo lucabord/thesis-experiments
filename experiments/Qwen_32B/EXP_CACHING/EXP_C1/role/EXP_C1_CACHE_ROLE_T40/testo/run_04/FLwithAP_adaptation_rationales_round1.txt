@@ -1,0 +1,14 @@
+Round: 1
+Policy: caching
+
+[Rationale CS] | role=CS
+The two lowest-CPU clients (CPU=3) are likely causing the Straggler effect, as evidenced by their high Training Time (max 52.49s) and Communication Time (max 37.05s). Activating the Client Selector with selection_value=3 excludes these clients while retaining three 5-CPU clients, ensuring at least two active clients and reducing total round time by avoiding slow devices. This decision adheres to the guardrail requiring at least two clients with CPU > selection_value (three clients qualify at CPU=5). CS is turned ON to test its impact on Val F1 (currently 0.3242) and round efficiency. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Current communication time (mean 19.17s) is not a dominant bottleneck, and model compression overhead may outweigh benefits for the MLP architecture on AGNEWS dataset. Disabling MC preserves computational efficiency when communication time reduction is not critical. MC=OFF.
+CS=OFF; MC=OFF; HDH=OFF
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with a Val F1 of 0.3242, significantly lower than typical performance in comparable IID runs. Activating the Heterogeneous Data Handler is necessary to address non-IID data imbalances and improve global model accuracy through data augmentation or reweighting strategies. This is a critical early intervention given the poor baseline performance and presence of non-IID clients.
+CS=OFF; MC=OFF; HDH=ON
+

@@ -1,0 +1,14 @@
+Round: 5
+Policy: caching
+
+[Rationale CS] | role=CS
+Current configuration has 3 high-CPU clients (CPU=5) and 2 low-CPU clients (CPU=3). Setting client_selector=ON with selection_value=3 excludes the low-CPU clients while keeping at least 3 active clients, reducing straggler effects observed in Training Time (mean +6.617s) and Total Round Time (delta -30.180s). This maintains model diversity with only 3 clients excluded, aligning with historical improvements in Val F1 (+0.0626) despite increased training overhead. CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+The Message Compressor reduces communication time for large models or high-bandwidth scenarios. With communication time increasing (trend slope +3.95 s/round) and comprising 19.2% of total round time, enabling MC helps offset bottlenecks. The current model size (CNN 16k) justifies compression benefits despite potential decompression overhead. CS and HDH are retained as in previous configurations. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Activate HDH to mitigate non-IID data effects (3 of 5 clients are non-IID). The previous ON state (round 4) correlates with Val F1 improvement (+0.0626) despite HDH's local computation overhead. Given ongoing non-IID data (3 clients) and New Data persistence (3 clients), HDH remains critical to counteract data heterogeneity and maintain convergence. Prioritize HDH for the current non-IID-dominated configuration even with marginal computation cost. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+

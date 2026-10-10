@@ -1,0 +1,14 @@
+Round: 2
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate Client Selector to exclude lower-CPU clients (CPU=3) and retain 3 high-spec clients (CPU=5). Training Time mean increased significantly last round (+14.414s), indicating straggler impact. Threshold 3 ensures at least two active clients while removing the two slowest, aligning with the guardrail preference for the smallest safe value. Total Round Time and Training Time are expected to decrease by excluding clients contributing to prolonged execution (max training time was 79.85s). CS=<ON>; MC=<OFF>; HDH=<OFF>
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Communication Time increased by 5.17s in the last round (mean: 24.91s). Model size (AGNEWS + MLP) and CPU-per-client capacity (up to 5) justify MC activation to reduce communication overhead. MC introduces minor computational costs but prioritizes bandwidth savings where communication is a bottleneck. Last 3 rounds show communication time slope of +0.3675s, reinforcing the need to test compression. MC=ON; CS=OFF; HDH=OFF.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Activate HDH to address non-IID clients (3/5 clients are non-IID) and mitigate class imbalance despite higher local computation overhead. Current Val F1 (0.7259) lags behind ideal iid convergence, and JSD (0.09) indicates persistent data heterogeneity. With 3 clients receiving 'New Data' in future rounds, early HDH activation is prudent to test its effect on convergence. HDH was previously OFF in 2/2 rounds; enabling it now follows guardrail rules for non-IID mitigation. CS=OFF; MC=OFF; HDH=ON.
+

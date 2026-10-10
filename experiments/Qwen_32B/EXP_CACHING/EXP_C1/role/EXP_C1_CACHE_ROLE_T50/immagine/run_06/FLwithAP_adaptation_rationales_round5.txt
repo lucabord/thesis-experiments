@@ -1,0 +1,13 @@
+Round: 5
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate client_selector with selection_value=3 to exclude clients with CPU=3 while retaining three clients with CPU=5. This maintains at least two active clients, mitigates the Straggler effect from lower-CPU devices, and aligns with prior activation since the previous round. The slight Val F1 dip (-0.0063) is within acceptable noise given the 2.3s reduction in Total Round Time. The threshold is minimal (3) and valid as it leaves three clients active (CPU>3). CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Current communication time (53.968s mean) is a bottleneck (26% of total round time). However, model size (CNN 16k) is small, and enabling MC risks increasing overhead without proportional gains. Recent 3-round CommunicationTime_s trend shows a positive slope (+2.73s) while MC was active, suggesting marginal benefit. Disable MC to avoid compression overhead on small model parameters. Last3_mean=36.09s indicates communication time is improving without compression, prioritizing computational efficiency over marginal latency reduction. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale HDH] | role=HDH
+The presence of 3 non-IID clients and a recent Val F1 dip (-0.0063) suggest HDH may improve generalization. Data persistence includes 3 'New Data' clients, warranting HDH to handle evolving non-IID data. HDH was previously ON and should be re-tested despite the small F1 decline to verify its mitigating effect on non-IIDness. HDH=ON;
+CS=ON; MC=ON; HDH=ON
+

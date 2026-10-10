@@ -1,0 +1,14 @@
+Round: 4
+Policy: caching
+
+[Rationale CS] | role=CS
+Client_selector is turned ON with selection_value=3 to exclude the two 3-CPU clients while retaining the three 5-CPU clients. This threshold adheres to guardrails (at least two active clients) and aligns with the CPU distribution [5,5,5,3,3]. Excluding lower-CPU clients reduces the risk of stragglers impacting Total Round Time (which decreased by 47.76s vs previous round), despite a minor Val F1 dip (-0.0003). The training time mean increased slightly (+6.03s), but prioritizing speed over marginal accuracy loss aligns with the current optimization focus. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Recent communication time mean (17.6s) has decreased sufficiently (-4.99s delta) and constitutes ~25% of total round time (70.3s). Disabling MC avoids the compression overhead which may offset training time gains. Prior MC usage (now OFF) maintained low communication time without necessitating continued activation. Communication share (0.191) remains moderate enough to justify MC deactivation in favor of reduced computational overhead. MC=OFF
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+Enable Heterogeneous Data Handler to address 3 non-IID clients (IDs 1,2,4) with increasing JSD (delta +0.01). While Val F1 marginally declined (-0.0003), HDH remains necessary to mitigate non-IID data distribution. The 3 New Data clients suggest evolving class imbalances require distillation/augmentation strategies. Keeping HDH active maintains convergence stability despite local computation overhead. CS=ON; MC=ON; HDH=ON.
+

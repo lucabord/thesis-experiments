@@ -1,0 +1,13 @@
+Round: 5
+Policy: role
+
+[Rationale CS] | role=CS
+CPU distribution [5,5,5,3,3] allows selection_value=3 to activate 3 high-CPU clients (CPU>3). This mitigates the straggler effect by excluding lower-CPU clients while ensuring at least two active clients, reducing Training Time and Total Round Time. Selection_value=3 is the smallest safe threshold meeting guardrails (excludes 2 clients). CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+The current model size (CNN 16k) is relatively small, making message compression overhead potentially counterproductive for communication time optimization. While communication time mean is 35.763s, the trend slope is rising (+3.79s/round), suggesting compression adds overhead without proportional benefits. For small models, disabling message compressor avoids unnecessary computational costs while relying on natural communication efficiency. CS=ON with selection_value=3 excludes low-CPU clients (3→5) while keeping 3 clients active; MC=OFF avoids overhead for small model; HDH=ON remains enabled for non-IID mitigation. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients (IDs 1,2,4) and a JSD of 0.33, indicating significant data heterogeneity. Enabling HDH addresses non-IID effects via augmentation/class reweighting, which is critical given the 3 'New Data' clients in data_persistence_per_client. This setup improves generalization without requiring consecutive activations, aligning with the observed stagnation in Val F1 (0.5762). HDH's computational overhead is acceptable as Training Time trends show declining per-client durations (-3.31 s slope). CS=ON; MC=ON; HDH=ON.
+

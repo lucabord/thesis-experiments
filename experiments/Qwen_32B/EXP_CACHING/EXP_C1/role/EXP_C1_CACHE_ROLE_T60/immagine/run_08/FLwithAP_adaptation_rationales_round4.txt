@@ -1,0 +1,13 @@
+Round: 4
+Policy: caching
+
+[Rationale CS] | role=CS
+The client_selector is activated to mitigate the Straggler effect by excluding low-CPU clients (3) while retaining at least two 5-CPU clients. CPUs [5,5,5,3,3] validate selection_value=3 as the smallest safe threshold (ensures 3 clients remain active). This reduces Training Time variability (min=24.920, max=55.800) and accelerates Total Round Time. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+The Message Compressor was ON in previous rounds, but the Communication Time trend has a positive slope (6.281), indicating gradual increases despite recent improvements. Disabling MC temporarily allows testing whether the computational overhead outweighs the compression benefits for this CNN model. The communication share (20.9% in r3) remains non-negligible but not extreme enough to mandate continuous compression. Turning MC OFF for one round balances overhead risks while preserving the option to re-enable later if needed.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+Activate Heterogeneous Data Handler to address non-IID clients (3/5 clients) and data heterogeneity (JSD=0.2833). HDH mitigates class imbalance and improves global model accuracy, especially relevant with 3 'New Data' clients potentially introducing fresh non-IID distributions. The current Val F1 (0.5841) shows moderate progress but remains below optimal, warranting HDH's augmentation/class reweighting to accelerate convergence on heterogeneous data. CS=ON (selection_value=3) retains 3 high-CPU clients (CPU=5) while excluding 2 low-CPU clients (CPU=3), balancing performance and diversity. MC=ON maintains communication time optimization from previous rounds. CS=ON; MC=ON; HDH=ON.
+

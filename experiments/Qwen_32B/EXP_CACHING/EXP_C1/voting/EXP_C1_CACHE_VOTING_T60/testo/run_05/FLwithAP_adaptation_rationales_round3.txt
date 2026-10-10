@@ -1,0 +1,12 @@
+Round: 3
+Policy: caching
+
+[Rationale A1] | agent=1
+Val F1 decreased slightly (-0.0044) and JSD increased (+0.11), indicating worsening non-IID effects. Activate CS with selection_value=3 to retain 3 high-CPU clients (5,5,5) and exclude 3-CPU clients, balancing round time improvements while preserving model diversity. Disable MC since communication time increased despite smaller model (MLP), where compression overhead likely outweighs benefits. Keep HDH ON to address non-IID data (3 clients) and rising JSD, as its local overhead is justified by the need to stabilize F1. Last 3 rounds show communication time increased (last3_mean=18.59s), suggesting MC is no longer beneficial. ClientSelector=ON with selection_value=3 ensures at least two active clients (three in this case), satisfying guardrails. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A3] | agent=3
+Activate Client Selector (selection_value=3) to exclude low-CPU (3) clients, reducing Straggler effect and leveraging 3 high-CPU (5) clients for faster training. Message Compressor is turned OFF as recent communication time increased despite previous activation (delta +3.197s), suggesting compression overhead outweighs benefits in this round. Heterogeneous Data Handler remains ON to counteract rising JSD (delta +0.1100) from non-IID clients (3 out of 5) and mitigate F1 stagnation (delta -0.0044). Client selector threshold=3 ensures at least 3 clients (5-CPU) remain active, complying with guardrails. CS=ON; MC=OFF; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+"client_selector":"ON", "message_compressor":"OFF", "heterogeneous_data_handler":"ON", "selection_value":3 "rationale":"Activate Client Selector (selection_value=3) to exclude low-CPU clients (CPU=3) and reduce straggler impact, leveraging 3 high-CPU clients (CPU=5) for faster training. Deactivate Message Compressor due to marginal communication time gains (mean=21.78s, +3.197s delta) and potential overhead on small models. Keep Heterogeneous Data Handler ON to address 3 non-IID clients with rising JSD (0.2000) and stabilize Val F1 despite its 0.0044 drop. CS=ON; MC=OFF; HDH=ON."
+

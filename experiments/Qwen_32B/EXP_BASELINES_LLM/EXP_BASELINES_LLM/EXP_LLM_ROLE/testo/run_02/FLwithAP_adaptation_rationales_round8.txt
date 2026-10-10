@@ -1,0 +1,13 @@
+Round: 8
+Policy: role
+
+[Rationale CS] | role=CS
+CPU distribution [5,5,5,3,3] includes two lower-CPU clients (3). Setting client_selector=ON with selection_value=3 excludes the two 3-CPU clients while retaining three 5-CPU clients, satisfying the guardrail requirement of at least two active clients. This mitigates Straggler effects and may improve Total Round Time and Training Time. The smallest safe threshold (3) is used to minimize client exclusion while ensuring stability. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+The last round's communication time (34.76s) was elevated but inconsistent with the 3-round average (16.61s). Given the MLP model size and the trade-off between compression overhead and communication gains, temporarily disabling MC avoids computational waste when communication bottlenecks are not consistently critical. This decision tests whether reducing compression overhead improves overall efficiency. CS=<ON>; MC=<OFF>; HDH=<ON>
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+Non-IID clients (clients 1,2,4) persist with JSD=0.2700 and Val F1 stagnation at 0.7455. HDH remains ON to mitigate non-IID effects via class reweighting/augmentation, despite marginal gains; data_persistence_per_client shows 3/5 clients with 'New Data', suggesting ongoing non-IID introduction. Previous AP included HDH=ON with no clear degradation. CS=ON with selection_value=3 excludes CPUs<=3 (2 clients) while retaining 3/5 high-CPU clients (CPUs=5). MC=ON retains to offset communication overhead. HDH=ON is maintained for non-IID mitigation per system configuration requirements. CS=ON; MC=ON; HDH=ON.
+

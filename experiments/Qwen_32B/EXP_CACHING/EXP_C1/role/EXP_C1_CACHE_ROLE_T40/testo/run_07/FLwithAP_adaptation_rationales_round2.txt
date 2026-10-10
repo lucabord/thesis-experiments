@@ -1,0 +1,13 @@
+Round: 2
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate client_selector with selection_value=3 to exclude clients with CPU=3 (lowest CPUs). This preserves 3 active clients (CPUs=5), reducing Training Time variability (last-round max 93.68s) and mitigating the Straggler effect. Training Time mean increased by 18.67s last round, suggesting slower clients contributed to delays. Selection_value=3 is the smallest safe threshold that excludes the 2 lowest-CPU clients while keeping 3 active, optimizing round efficiency. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Communication Time mean (29.373s) increased by +8.49s in the last round and represents a growing bottleneck (last3_mean=28.39s). Message compression can reduce communication overhead, which is critical here given the 3 non-IID clients and rising JSD (0.09, down from previous but still non-zero). While compression adds CPU overhead, the significant communication time growth (last5_mean=20.884s → 29.373s) justifies enabling MC to offset delays caused by non-IID data heterogeneity and larger round durations. CS=OFF; MC=ON; HDH=OFF.
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with 'New Data' persistence, indicating potential emerging heterogeneity. Despite JSD decreasing, activating HDH now ensures proactive mitigation of non-IID effects before they degrade global F1. The pattern was previously OFF but is necessary for stabilizing performance on non-IID data. HDH=ON; MC=OFF; CS=OFF.
+CS=OFF; MC=OFF; HDH=ON
+

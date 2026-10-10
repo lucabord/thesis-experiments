@@ -1,0 +1,15 @@
+Round: 5
+Policy: caching
+
+[Rationale CS] | role=CS
+Clients with CPU=3 (2 clients) may cause straggling, increasing Training Time (mean +6.88s vs previous round) despite MC/HDH being active. Activate Client Selector with selection_value=3 (lowest safe threshold excluding 3-CPU clients) to retain 3 high-CPU clients (CPU=5), reducing Straggler impact while preserving at least 2 active clients (CPU>3). Training Time tail shows 85.12s for low-CPU clients, suggesting exclusion could lower round time without risking crashes. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Message Compressor is activated to reduce communication overhead, which remains a significant portion of round time (mean=22.52s, comm share=0.179). While the trend slope for communication time shows a recent increase, compression can mitigate this by reducing payload size—critical for non-IID clients with more diverse updates. The MLP model's moderate complexity balances compression overhead, making MC a net positive here. CS and HDH remain as in previous AP. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Non-IID clients (3/5) with data persistence=New Data suggest ongoing data heterogeneity. HDH was previously active but Val F1 decreased; however, JSD increased (delta=+0.0100) indicating higher non-IIDness in new data batches. The dataset (AGNEWS) and presence of non-IID clients necessitate HDH to address distribution shifts from newly arriving non-IID data, even with marginal F1 fluctuations. HDH must be tested on new data regimes to mitigate worsening non-IID effects. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+

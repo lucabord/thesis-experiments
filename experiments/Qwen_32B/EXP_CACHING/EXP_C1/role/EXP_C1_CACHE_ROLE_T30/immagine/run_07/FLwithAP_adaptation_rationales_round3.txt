@@ -1,0 +1,14 @@
+Round: 3
+Policy: caching
+
+[Rationale CS] | role=CS
+CPU values {5,5,5,3,3} allow selection_value=3 (smallest safe threshold) to exclude the two 3-CPU clients while keeping three 5-CPU clients active. This mitigates the straggler effect, aligns with observed Total Round Time improvement (-41.39s), and preserves model diversity. At least two clients (CPU>3) will remain in the round. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+The model (CNN 16k) is small, so compression overhead may outweigh benefits for communication time. Current communication time (mean 28.56s) is high but not extreme for small models. Disabling MC avoids unnecessary CPU cycles for compression/decompression while monitoring its impact on communication metrics. MC was ON previously but can be cycled off per the 'apply sparingly' guardrail. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale HDH] | role=HDH
+Activate HDH to address non-IID data imbalance in 3 of 5 clients, where Val F1 remains suboptimal at 0.5128 despite HDH being ON in previous rounds. High JSD (0.2733) and 'New Data' persistence in 3 clients indicate persistent data heterogeneity requiring mitigation. HDH's class reweighting/augmentation is critical here, even with computational overhead, to improve generalization before stabilizing metrics. HDH=ON; CS=ON; MC=ON. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+

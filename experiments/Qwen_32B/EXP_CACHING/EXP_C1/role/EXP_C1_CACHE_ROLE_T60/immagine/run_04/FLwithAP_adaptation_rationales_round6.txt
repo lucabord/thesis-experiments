@@ -1,0 +1,13 @@
+Round: 6
+Policy: caching
+
+[Rationale CS] | role=CS
+The CPU distribution [5,5,5,3,3] allows a safe threshold at 3 (excluding the two 3-CPU clients) while retaining three 5-CPU clients. This reduces straggler risk and aligns with the observed +54.660s reduction in Total Round Time since enabling the Client Selector in previous rounds. At least two clients (CPU > 3) remain active, meeting guardrail requirements. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+The model size (CNN 16k) is moderate, and the last round's communication time increased despite compression being active. The computational overhead of compression outweighs its benefits for this model size. Disabling Message Compressor removes the decompression overhead and may reduce communication time in future rounds. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale HDH] | role=HDH
+Heterogeneous Data Handler is kept ON to address data heterogeneity from 3 non-IID clients (JSD=0.2900), especially with New Data arriving for 3 clients. Non-IID clients [1,2,4] benefit from local augmentation to balance class distributions and improve global F1 (0.6227), which remains below ideal levels despite previous HDH activation. Continuing HDH is critical to mitigate non-IID divergence while computational resources (RAM=2GB per client) can still absorb its overhead.
+CS=ON; MC=ON; HDH=ON
+

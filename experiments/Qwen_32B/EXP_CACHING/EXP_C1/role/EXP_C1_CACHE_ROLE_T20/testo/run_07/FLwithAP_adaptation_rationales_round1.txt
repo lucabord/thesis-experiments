@@ -1,0 +1,15 @@
+Round: 1
+Policy: caching
+
+[Rationale CS] | role=CS
+Clients show varying CPU capacities (5,5,5,3,3). Activate Client Selector with selection_value=3 to exclude lower-CPU clients (CPU=3) while maintaining at least two active clients (three with CPU=5). This reduces training and total round time by prioritizing higher-capacity devices. The threshold is the smallest safe value that preserves diversity without crashing the system.
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Activate Message Compressor to reduce communication time variability (min 2.92s vs max 38.08s) which constitutes ~33% of total round time (53.84s). For MLP models with moderate size and bandwidth constraints, compression benefits outweigh computational overhead. Recent communication time trends (slope +0.54s/round) indicate worsening bottleneck that compression can mitigate. Since previous MC was OFF and conditions align with recommended activation criteria (comm time >20% of round time), test MC impact in this round.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Enable Heterogeneous Data Handler to address 3 non-IID clients (IDs 1,2,4) with low Val F1=0.3384 and JSD=0.2920. HDH mitigates non-IID effects via class reweighting/augmentation, critical for improving model generalization. This is the first round with non-IID clients active; HDH should be tested early to assess its impact on convergence. Data_persistence_per_client includes 'New Data' for 3 clients, suggesting ongoing data heterogeneity requires HDH intervention.
+CS=OFF; MC=OFF; HDH=ON
+

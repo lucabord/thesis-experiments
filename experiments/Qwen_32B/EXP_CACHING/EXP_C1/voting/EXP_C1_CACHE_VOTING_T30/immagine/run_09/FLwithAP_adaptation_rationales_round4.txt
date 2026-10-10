@@ -1,0 +1,15 @@
+Round: 4
+Policy: caching
+
+[Rationale A1] | agent=1
+Client Selector is kept ON with selection_value=4 to exclude 3-CPU clients, reducing Training Time while maintaining at least two active clients. Message Compressor remains OFF due to small model size and potential overhead. Heterogeneous Data Handler stays ON to address non-IID data and improve Val F1, despite minimal recent gains. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A2] | agent=2
+The Client Selector is kept active with selection_value=3 (the smallest safe threshold) to exclude low-CPU clients (CPU=3) and retain three 5-CPU clients, reducing straggler effects. Message Compressor remains OFF as communication time (mean 31.37s) is not a major bottleneck for the small CNN 16k model. Heterogeneous Data Handler is retained to address non-IID data (3 clients) and improve Val F1 (0.5277), which lags behind comparable IID runs. The Total Round Time (-126.67s) and Training Time (mean 34.65s) improvements justify these decisions. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A3] | agent=3
+Activate Client Selector with selection_value=4 to retain only high-CPU clients (CPU=5), maximizing parallelization and reducing straggler impact. Enable Message Compressor to address rising communication time trend (+4.647/slope) despite model size (16k CNN), as benefits outweigh overhead for this round. Keep Heterogeneous Data Handler ON to mitigate non-IID data (JSD=0.2833) and support new data arrivals (3/5 clients). Training Time increased (+7.88s) but Total Round Time improved (-126.67s), justifying continued CS. Communication share declined (0.129) but trend remains upward, warranting MC test. Val F1 trend (0.312→0.5277) and non-IID prevalence (3/5) justify HDH retention. CS=ON; MC=ON; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector with selection_value=3 to exclude low-CPU clients (CPU=3) while retaining three high-CPU clients (CPU=5), balancing diversity and performance. Keep Message Compressor OFF as communication time remains manageable (mean=31.37s) and model size (16k) is moderate. Maintain Heterogeneous Data Handler ON to address non-IID data (3 clients) and improve Val F1 (0.5277), especially with New Data persistence. CS=ON; MC=OFF; HDH=ON.
+

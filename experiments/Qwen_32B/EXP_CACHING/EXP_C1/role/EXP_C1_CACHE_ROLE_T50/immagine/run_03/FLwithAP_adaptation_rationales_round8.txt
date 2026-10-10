@@ -1,0 +1,12 @@
+Round: 8
+Policy: caching
+
+[Rationale CS] | role=CS
+Val F1 decreased in the last round (-0.0402), suggesting the current client selection (excluding 3-CPU non-IID clients) may harm model accuracy. Deactivating the Client Selector includes all clients (5,5,5,3,3 CPUs), preserving three high-spec clients while reintroducing the two 3-CPU non-IID clients to enhance model diversity. This balances accuracy trade-offs against the rising Training/Communication Time costs of including slower devices. CS=OFF; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+The Message Compressor was active in the previous round, but communication time increased by +2.730 s (now 54.457 s mean), while model size (CNN 16k) is relatively small. For small models, compression overhead often outweighs benefits. Disabling MC avoids this trade-off. Communication time remains a significant portion of total round time (54.457 s vs. 65.147 s training), but the small model and increased communication delta suggest MC overhead may now dominate. CS=ON (selection_value=3) ensures at least two 5-CPU clients remain active (excluding 3-CPU ones) while preserving model diversity. HDH=ON is kept for 3 non-IID clients and the 0.2900 JSD. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale HDH] | role=HDH
+Activate HDH to mitigate non-IID effects (3/5 clients have non-IID data) and improve Val F1 performance. The Val F1 has decreased in the last round (-0.0402) and JSD increased (+0.0033), indicating growing heterogeneity. HDH is necessary to address class imbalances in non-IID clients (1,2,4) and improve global model generalization despite computational overhead. CS=ON; MC=ON; HDH=ON.
+

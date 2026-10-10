@@ -1,0 +1,15 @@
+Round: 5
+Policy: caching
+
+[Rationale CS] | role=CS
+Val F1 decreased by -0.0211 in the last round, suggesting overfitting to higher-CPU clients due to active Client Selector. Deactivating CS will include all clients (5 clients with CPU=5/3), increasing model diversity and potentially improving F1 by incorporating lower-CPU client data despite possible straggler effects. The Total Round Time decreased significantly (-61.27 s) with CS ON, but prioritizing F1 recovery requires balancing diversity over speed. CS=OFF preserves system stability while addressing performance stagnation.
+CS=OFF; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+The Message Compressor's compression/decompression overhead is likely negatively impacting Training Time (mean increased by +5.743s last round) while communication time remains moderate (mean=22.57s). For small/medium models like MLP, MC overhead outweighs benefits when communication isn't extreme. Disabling MC reduces computational overhead to improve Training Time, aligning with the observed training time trend (+slope of -1.627 per round). Last-round communication time (22.57s) is not high enough to justify compression. Communication share (12.6% of total round time) further supports deactivating MC. CS and HDH are maintained at previous ON states per guardrails.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with New Data, and the global JSD increased from 0.2100 to 0.2200, indicating growing data heterogeneity. Activating HDH addresses non-IID data through class reweighting/augmentation, which is critical for mitigating performance degradation in heterogeneous environments. The Val F1 drop (-0.0211) aligns with the risk of unaddressed non-IID data, warranting HDH to stabilize convergence. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+

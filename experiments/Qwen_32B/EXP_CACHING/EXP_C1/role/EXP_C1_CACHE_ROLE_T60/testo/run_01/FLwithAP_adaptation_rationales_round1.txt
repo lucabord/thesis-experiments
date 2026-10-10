@@ -1,0 +1,12 @@
+Round: 1
+Policy: caching
+
+[Rationale CS] | role=CS
+The current system has 3 clients with low CPU (3) and 2 clients with high CPU (5). Low-CPU clients likely contribute to the Straggler effect, as evidenced by the wide training time range (7.67–49.12 s). Activating the Client Selector with selection_value=3 excludes the 2 low-CPU clients while retaining 3 high-CPU clients (CPU>3), reducing training time variance and Total Round Time. This aligns with the guardrail to prefer the smallest safe threshold that excludes at least one lower-CPU client while preserving at least two active clients. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Communication time in the last round (mean=16.48s, max=33.19s) suggests a potential bottleneck. Activating Message Compressor could reduce communication overhead without immediate evidence of compression overhead outweighing benefits, especially with AGNEWS dataset's potential model size and observed communication delays. This is a controlled test to evaluate its impact on communication efficiency. CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+System has 3 non-IID clients with data_persistence_per_client='New Data' for 3 clients, indicating batched data arrivals. Low Val F1 (0.3197) suggests non-IID effects significantly impair convergence. HDH should be activated to test its impact on mitigating data heterogeneity through class reweighting/augmentation, despite local computation overhead, as per guardrail requirements to address non-IID early in training. CS=OFF; MC=OFF; HDH=ON.
+

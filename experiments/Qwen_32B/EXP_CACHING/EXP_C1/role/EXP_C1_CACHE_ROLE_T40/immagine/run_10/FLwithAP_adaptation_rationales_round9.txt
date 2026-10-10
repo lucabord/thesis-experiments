@@ -1,0 +1,14 @@
+Round: 9
+Policy: caching
+
+[Rationale CS] | role=CS
+Current CPU distribution [5,5,5,3,3] allows excluding low-CPU clients (3) via selection_value=3. This threshold keeps three 5-CPU clients active (validating guardrails) while removing two 3-CPU clients. The recent Total Round Time (+20.64s) and Training Time (+5.62s) increases suggest the Straggler effect impacts performance; excluding weaker clients should reduce round time without crashing the system. Simulated CPU filter yields 3 clients active (valid), preserving at least two required for operation. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Communication Time mean/min/max increased by +6.143 s in last round with a steep upward trend (slope=+2.54 s). Message Compressor mitigates this bottleneck for medium-sized models (CNN 16k) by reducing payload size, despite minor computational overhead. Recent rounds show communication contributes ~30% of Total Round Time, making compression beneficial here.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Non-IID clients (3/5 total) and rising JSD (0.2933) confirm persistent data heterogeneity. HDH was active in previous rounds but Val F1 (0.6787) remains suboptimal compared to IID clients. Since 3 non-IID clients are using 'New Data' and round times (mean 220s) are stable, retaining HDH will continue addressing class imbalance and improve generalization. JSD trend shows increased divergence, making HDH essential for convergence. CS=ON; MC=ON; HDH=ON.
+

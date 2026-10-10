@@ -1,0 +1,14 @@
+Round: 1
+Policy: caching
+
+[Rationale CS] | role=CS
+The system has 5 clients with CPU [5,5,5,3,3], showing heterogeneous hardware. Activating Client Selector with selection_value=3 excludes the two clients with CPU=3 while keeping three clients (CPUs=5) active. This addresses the straggler effect by removing lower-capacity clients, which likely contributed to high Training Time max (37.89s) and Communication Time max (35.11s) in the first round. Early exclusion of slower clients may improve Total Round Time stability and allow stronger clients to accelerate convergence, especially with the current low Val F1 (0.3314). Simulation confirms three active clients remain. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Communication time has a recent spike (32.23s) and upward trend (slope=+6.01s/round), suggesting bandwidth or model size bottlenecks. Enabling Message Compressor may reduce this bottleneck despite potential compression overhead, given the high variability in client communication times (min 2.62s vs max 35.11s). The MLP model's parameters are likely moderate-sized, making compression worthwhile to stabilize communication durations. MC=ON; CS=OFF; HDH=OFF. MC=<ON>
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients (IDs 1, 2, 4) with low initial Val F1 (0.3314). Heterogeneous Data Handler (HDH) is essential to address non-IID data heterogeneity, which significantly impacts model generalization. Activating HDH in the first round will help mitigate class imbalance and improve convergence on non-IID clients, as 3 of 5 clients exhibit non-IID data persistence (New Data) and JSD indicates moderate heterogeneity (0.2920). Even though HDH adds local computation overhead, its early activation is critical to evaluate its impact on Val F1 before the round time stabilizes. CS=<OFF>; MC=<OFF>; HDH=<ON>.
+CS=OFF; MC=OFF; HDH=ON
+

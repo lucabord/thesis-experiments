@@ -1,0 +1,16 @@
+Round: 2
+Policy: caching
+
+[Rationale A1] | agent=1
+Activate Client Selector (CS) with selection_value=3 to exclude the two 3-CPU clients, reducing training time variability from stragglers (max Training Time dropped from 43.44s to 31.04s in prior rounds). Enable Heterogeneous Data Handler (HDH) to address 3 non-IID clients (IDs 1,2,4) and their class imbalance, as Val F1 improved +0.4036 but remains 0.7278 (lower than comparable IID runs). Avoid Message Compressor (MC) as communication time mean (16.2s) is not a bottleneck and model size (MLP) is small. CS=ON preserves 3 active clients (CPU=5), meeting guardrail requirements. HDH is activated for non-IID mitigation despite round time overhead, as data_persistence_per_client includes 'New Data' arrivals. CS=<ON>; MC=<OFF>; HDH=<ON>.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale A2] | agent=2
+Activate Client Selector (CS) to exclude 3-CPU clients (selection_value=3), reducing straggler impact on Training Time (mean=25.917s, +5.675s delta) and Total Round Time (56.400s). Enable Heterogeneous Data Handler (HDH) to address 3 non-IID clients with JSD=0.09 and 3 New Data clients, improving F1 from 0.7278 while testing early mitigation. Deactivate Message Compressor (MC) as communication time (mean=16.203s) shows minor improvement (-0.431s delta) without clear need for compression. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A3] | agent=3
+Activate Client Selector to exclude low-CPU clients (CPU=3) and reduce Total Round Time. Enable Message Compressor to reduce communication time, especially for clients with high max Comm Time. Turn on Heterogeneous Data Handler to address non-IID clients (3 of 5) and improve Val F1. CS=ON; MC=ON; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector (selection_value=3) to exclude low-CPU clients (CPU=3), reducing Training Time and Total Round Time by leveraging high-CPU clients (3 clients remain). Enable Heterogeneous Data Handler to address 3 non-IID clients and improve Val F1 (0.7278) which lags behind comparable IID runs. Message Compressor remains OFF as Communication Time (mean=16.2s) isn't a critical bottleneck and model size (MLP) is moderate. CS=ON; MC=OFF; HDH=ON.
+

@@ -1,0 +1,13 @@
+Round: 5
+Policy: caching
+
+[Rationale CS] | role=CS
+CPU distribution shows 3 high-spec clients (CPU=5) and 2 low-spec (CPU=3). Selecting CPU>3 excludes only the low-spec clients while preserving 3 active clients. This aligns with the goal to mitigate the straggler effect, as evidenced by the 21.4s reduction in Total Round Time in the last round when clients with 3 CPUs were excluded. The Val F1 continues to improve (+0.0242 delta), suggesting that retaining higher-capacity clients enhances global model performance. Using the smallest safe threshold (3) ensures maximum client inclusion without risking system stability. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time has increased by +6.15s in the last round (43.757s mean) with a rising trend slope of +3.18s/round. The model size (CNN 16k) is small, where compression overhead outweighs benefits. Disabling Message Compressor avoids the additional computational cost of compression/decompression, which likely exacerbated communication bottlenecks despite previous activation. This decision aligns with the guardrail that MC should be applied sparingly for small models. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale HDH] | role=HDH
+Activate HDH to address 3 non-IID clients (IDs 1,2,4) and mitigate class imbalance effects. Despite marginal Val F1 improvement (+0.0242), HDH is critical for non-IID data handling; reactivating it maintains mitigation of distribution skew and supports long-term generalization, especially with 3/5 clients having 'New Data' arrivals. JSD remains elevated at 0.2767, warranting HDH continuation.
+CS=ON; MC=ON; HDH=ON
+

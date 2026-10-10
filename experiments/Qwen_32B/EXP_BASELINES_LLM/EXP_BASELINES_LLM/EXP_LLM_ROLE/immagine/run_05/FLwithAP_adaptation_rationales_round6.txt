@@ -1,0 +1,14 @@
+Round: 6
+Policy: role
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=3 to exclude 3-CPU clients (CPU=3) and retain 3 high-CPU clients (CPU=5). This addresses Straggler effects by reducing Training Time (min 35.79s vs. max 68.16s) and stabilizes Val F1 stagnation at 0.616. At least two clients (three) remain active, meeting the guardrail requirement. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time (mean 43.94s, max 80.49s) remains a significant bottleneck. Activating MC introduces compression overhead but reduces message sizes, potentially lowering communication time and total round time. The 16k CNN parameter size suggests compression benefits outweigh decompression costs. MC was previously OFF despite persistent communication pressure, warranting re-evaluation.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Activate HDH to address the 3 non-IID clients with JSD=0.3200, which hampers model convergence. Although Val F1 stagnated in the last round, HDH remains critical for balancing non-IID class distributions given the ongoing data heterogeneity. The presence of 'New Data' in 3 clients suggests evolving data distributions that require persistent mitigation via HDH. CS=ON with selection_value=4 keeps 3 high-CPU clients (CPU=5) active while excluding the 2 lower-CPU clients (CPU=3), maintaining sufficient diversity without triggering the straggler effect. MC=OFF as communication time (mean=43.94s) isn’t a clear bottleneck. CS=<ON>; MC=<OFF>; HDH=<ON>
+CS=ON; MC=OFF; HDH=ON
+

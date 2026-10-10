@@ -1,0 +1,12 @@
+Round: 9
+Policy: caching
+
+[Rationale CS] | role=CS
+Val F1 improved slightly (+0.0075) in last round despite higher Training/Communication Time. CPU distribution shows 3 clients with 5 CPUs vs 2 with 3. Setting selection_value=3 excludes the two 3-CPU clients while retaining three active clients. This maintains Straggler mitigation while preserving model diversity. The threshold satisfies the guardrail of at least two clients with CPU > selection_value (5,5,5 >3). Previous CS=ON was effective in improving F1, so it is kept active. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time has increased by +6.637s in the last round with a rising trend (slope +1.83s/round) and constitutes 22.5% of total round time. Enable Message Compressor to reduce communication overhead given the MLP model's moderate size and observed communication bottleneck. CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+The Heterogeneous Data Handler (HDH) is activated to address the 3 non-IID clients in the system. With 3 clients using 'New Data' per round, data heterogeneity remains a persistent challenge. HDH was previously enabled, and maintaining its activation helps stabilize non-IID client performance by applying class reweighting/augmentation. This supports the observed Val F1 improvement (+0.0075) despite increased training and communication times. The threshold for CS is set to 3 to retain 3 clients (CPUs>3) while excluding 2 low-CPU clients (CPUs=3), balancing computational efficiency with diversity. Message Compressor remains ON to manage communication time for the single MLP model. CS=ON; MC=ON; HDH=ON.
+

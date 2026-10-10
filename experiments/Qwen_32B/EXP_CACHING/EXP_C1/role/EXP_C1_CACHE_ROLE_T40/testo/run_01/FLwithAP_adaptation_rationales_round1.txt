@@ -1,0 +1,12 @@
+Round: 1
+Policy: caching
+
+[Rationale CS] | role=CS
+CPU values [5,5,5,3,3] show 3 clients with 5 CPUs and 2 with 3 CPUs. Set client_selector=ON with selection_value=3 to exclude the two 3-CPU clients while keeping three 5-CPU clients active. This reduces Training Time variability (current max 38.16s) and mitigates Straggler effect from lower-CPU clients, which could improve Total Round Time without killing the round. CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Current communication time (mean 15.27s, min 2.49s) is not a dominant bottleneck despite max 32s in prior rounds. Model type is MLP (small size), where compression overhead outweighs benefits for non-large models per architectural patterns' guidance. Trend slope shows communication time decreasing (-6.81s/round), reducing urgency for MC activation. Relying on existing low communication time while avoiding additional computational overhead from compression is optimal for current phase. CS=OFF; MC=OFF; HDH=OFF
+
+[Rationale HDH] | role=HDH
+The presence of 3 non-IID clients (clients 1,2,4) and a low Val F1 (0.3197) indicates data heterogeneity is degrading model performance. Activating HDH will mitigate non-IID effects through class reweighting/augmentation, improving global model generalization. New Data persistence in 3 clients suggests potential for future non-IID data arrivals requiring HDH mitigation. HDH is enabled to test its impact on stabilizing F1 while round times remain within acceptable bounds. CS=OFF; MC=OFF; HDH=ON.
+

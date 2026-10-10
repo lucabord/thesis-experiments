@@ -1,0 +1,14 @@
+Round: 8
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate client_selector with selection_value=3 to exclude lower-CPU clients (CPU=3), leaving 3 clients with CPU=5. This mitigates the straggler effect while preserving at least two active clients. Current CPUs [5,5,5,3,3] validate this threshold: exactly three clients meet CPU>3. Excluding clients with CPU=3 aligns with their underperformance in Training Time (last3_mean=62.01s vs max CPU clients' potential), and the last round's +4.657s Training Time delta suggests slower clients are negatively impacting progress. The minimum safe threshold (3) balances exclusion of stragglers while maintaining a viable client pool for aggregation. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time is increasing with a positive slope (3.696s/round) and recent max communication time reached 90.09s, indicating growing communication bottlenecks. For a CNN 16k model with 3 NON-IID clients (JSD 0.29) and client CPUs including lower-spec 3s, compression reduces data size and offsets rising communication costs despite CPU overhead. Last3 communication time mean (57.92s) justifies compression despite client_selector=ON (excludes CPUs<=3) keeping 3 high-CPU clients capable of handling compression overhead. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Heterogeneous Data Handler is kept active to address 3 non-IID clients (clients 1,2,4) and increasing JSD (0.2900). New Data clients (3/5) indicate evolving data distributions requiring mitigation strategies. HDH helps stabilize performance in non-IID environments despite small F1 improvements; its local computation overhead is justified by the persistent non-IID conditions. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+

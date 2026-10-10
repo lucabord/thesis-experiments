@@ -1,0 +1,15 @@
+Round: 1
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=3 to exclude clients with CPU=3 (two clients), retaining three clients with CPU=5. This reduces straggler impact on Training Time (last round: max 60.87s) and Communication Time (max 68.22s). At least two clients (three actually) remain active, satisfying guardrails. Previous_val=OFF but slow clients (CPU=3) justify activation to optimize round efficiency.
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Communication time dominates the total round time (mean 35.65s of 104.43s total) with increasing trend (slope +14.23s) and high max (68.22s). The CNN 16k model benefits from message compression to reduce data transfer overhead. Compression's computational cost (modest for mid-sized models) is justified by potential communication time reduction, especially with varying client capabilities (CPU 3-5) and no prior MC usage. Enabling MC now tests its impact on communication bottleneck.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Three non-IID clients are present, and the current Val F1 (0.3120) is critically low compared to typical convergence thresholds. Enabling HDH will address non-IIDness via class balancing techniques, despite the local computation overhead, to improve global model accuracy. HDH has been OFF previously, and its impact should be assessed now.
+CS=OFF; MC=OFF; HDH=ON
+

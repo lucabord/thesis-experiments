@@ -1,0 +1,13 @@
+Round: 5
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=3 to exclude low-CPU clients (3) and prioritize 5-CPU clients (3 clients). This reduces Straggler effect impact, leverages higher computational capacity for faster training, and aligns with Total Round Time (-22.49s) improvement observed in prior rounds. The threshold 3 is the smallest safe value (excluding 3/5 clients) while preserving 3 active clients. CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+{"client_selector": "ON", "selection_value": 3, "message_compressor": "OFF", "heterogeneous_data_handler": "ON", "rationale": "The message_compressor is turned OFF for this round because communication time (mean 26.487s) has increased by +5.96s since last round, and its trend slope is +2.61 (rising). Despite being ON previously, the overhead of compression/decompression appears to outweigh benefits for this model (MLP on AGNEWS), where communication time has not improved. Disabling MC eliminates this overhead, reducing potential CPU contention with local training. This aligns with guardrail guidance that MC should be applied sparingly when communication is clearly the bottleneck. CS and HDH remain as in previous_ap. CS=<ON>; MC=<OFF>; HDH=<ON>.
+CS=OFF; MC=OFF; HDH=OFF
+
+[Rationale HDH] | role=HDH
+The presence of 3 non-IID clients and an increasing JSD (delta +0.0100) suggests growing data heterogeneity that needs mitigation. Heterogeneous Data Handler (HDH) was previously active but Val F1 slightly declined (delta -0.0022). However, with new data batches arriving for 3 clients (data_persistence_per_client=New Data), non-IID effects may be compounding over time. Enabling HDH again tests its ability to counteract data skew via augmentation or reweighting, preserving global model accuracy despite rising JSD. This aligns with guardrails requiring HDH activation when non-IID clients are present and F1 lags. CS=ON; MC=ON; HDH=ON.
+

@@ -1,0 +1,15 @@
+Round: 7
+Policy: caching
+
+[Rationale A1] | agent=1
+Client Selector is kept active with selection_value=3 to retain high-CPU clients (CPU=5) and mitigate the straggler effect, which significantly reduced Total Round Time (-153s) in the last round. Val F1 slightly decreased (-0.003), but the trade-off for faster rounds is acceptable. Message Compressor remains OFF because communication time (mean 21.16s) is not a critical bottleneck given the low communication share (0.073), and activation would add computational overhead. Heterogeneous Data Handler is kept active to address non-IID data (3 clients) and maintain F1 stability, as new data arrivals (3 New Data) could reintroduce heterogeneity. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A2] | agent=2
+Val F1 stagnated (-0.003 delta) while Client Selector ON (selection_value=4) excluded 3-CPU clients (client 4 is non-IID). Re-include all clients to restore model diversity and address non-IID effects via HDH. Communication Time (mean=21.16s) is not a critical bottleneck to justify Message Compressor. HDH remains ON to handle 3 non-IID clients, especially with 3 clients having New Data. CS=OFF; MC=OFF; HDH=ON
+
+[Rationale A3] | agent=3
+Client Selector is kept ON with selection_value=3 to exclude 3-CPU clients (lowest spec) while maintaining 3 active 5-CPU clients. This mitigates Straggler effect, aligning with Total Round Time improvement (-153.840s). Message Compressor remains OFF as communication time (21.163s mean) is not a dominant bottleneck. Heterogeneous Data Handler stays ON to address 3 non-IID clients and adapt to New Data arrivals, despite marginal Val F1 decrease (-0.003), since JSD=0.22 remains elevated. CS=ON; MC=OFF; HDH=ON
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector with selection_value=3 to retain high-CPU clients (CPU=5) and exclude lower-CPU clients (CPU=3), reducing Straggler effect and improving Total Round Time (-153.840s delta). Keep Heterogeneous Data Handler ON to address 3 non-IID clients and maintain F1 stability despite marginal -0.0030 delta. Avoid Message Compressor due to small communication time increase (+2.833s) and potential overhead for MLP model. CS=ON; MC=OFF; HDH=ON.
+

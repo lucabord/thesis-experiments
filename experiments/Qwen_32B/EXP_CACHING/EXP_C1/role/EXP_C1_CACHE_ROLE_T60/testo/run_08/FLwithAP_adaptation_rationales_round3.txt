@@ -1,0 +1,13 @@
+Round: 3
+Policy: caching
+
+[Rationale CS] | role=CS
+Client Selector is kept active to exclude lower-CPU clients (CPU=3) by setting selection_value=3, ensuring three 5-CPU clients remain active. This maintains a safe client count while reducing Training Time (mean delta -7.7s) and Total Round Time (delta -68.35s). The slight Val F1 decline (-0.0079) is outweighed by efficiency gains, and round-time improvements suggest continued mitigation of the Straggler effect. CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Recent communication time increased (mean +5.42s), but the trend slope (4.997) suggests persistent overhead. Turning OFF Message Compressor to eliminate compression/decompression costs when communication time benefits are unclear for current model size (MLP). Maintain previous ON states for other patterns. Communication time remains a moderate share (24.3s/89.3s round time). CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients and a rising JSD (0.2000, +0.1100 delta), indicating persistent data heterogeneity. HDH remains ON to apply class reweighting and augmentation strategies, which are critical for stabilizing Val F1 in non-IID settings. The slight Val F1 dip (-0.0079) is not conclusive enough to disable HDH, as mitigation efforts may require multiple rounds to improve global accuracy. CS and MC are kept as in previous AP.
+CS=ON; MC=ON; HDH=ON
+

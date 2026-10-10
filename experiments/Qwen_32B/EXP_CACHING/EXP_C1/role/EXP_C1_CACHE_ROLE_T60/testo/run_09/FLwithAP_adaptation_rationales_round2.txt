@@ -1,0 +1,13 @@
+Round: 2
+Policy: caching
+
+[Rationale CS] | role=CS
+Client Selector is activated with selection_value=3 to exclude clients with CPU=3 (lowest two clients) while retaining three clients with CPU=5. This mitigates the Straggler effect by focusing on higher-capacity devices, reducing Training Time and Total Round Time. Simulated CPU exclusion meets the guardrail of keeping ≥2 active clients (3 clients remain active at CPU>3). CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Communication time mean is rising (trend slope +0.745) despite reduced round time. With 3 non-IID clients and a model of moderate size (MLP), enabling Message Compressor could offset increasing communication costs without overwhelming CPU-limited clients. The current communication time mean (22.153s) remains manageable, but proactive compression is warranted to prevent potential bottlenecks in later rounds. CS/HDH decisions retained from previous state as they fall outside the current focus. MC=ON;
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Activate Heterogeneous Data Handler (HDH) to mitigate non-IID effects in 3 out of 5 clients. The current Val F1 (0.732) lags behind potential for non-IID datasets, and 3/5 clients have 'New Data' persistence (batched arrivals), increasing risk of emerging heterogeneity. Enabling HDH once early in training aligns with recommendations for non-IID systems to test its impact on convergence stability and F1 improvement, despite the computational overhead. HDH has been OFF in all previous rounds, and the JSD (0.09) still indicates moderate heterogeneity. CS=OFF; MC=OFF; HDH=ON.
+

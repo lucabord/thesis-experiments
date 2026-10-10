@@ -1,0 +1,12 @@
+Round: 9
+Policy: caching
+
+[Rationale CS] | role=CS
+Current CPUs are [5,5,5,3,3]. Activating Client Selector with selection_value=3 to exclude 3-CPU clients while keeping 3 5-CPU clients active. This minimizes round time from stragglers while ensuring at least two active clients. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time (66.92s) and its increasing trend (slope +2.268) indicate it's a bottleneck despite recent round time reductions. Enabling MC could mitigate this by compressing model updates, especially with CNN 16k model size. The marginal training time increase (-8.023s) is outweighed by potential communication gains; last3_mean communication time (44.77s) shows MC was absent but needed. CS=ON; MC=ON; HDH=ON.
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with data persistence='New Data', indicating evolving non-IID patterns. While Val F1 decreased slightly (-0.0098) despite HDH being ON in the previous round, the presence of 3 non-IID clients and JSD=0.2933 confirms ongoing heterogeneity. HDH must be reactivated to address this, especially with new data batches arriving, to improve global model accuracy before F1 stagnation becomes irreversible. HDH remains necessary despite computational overhead to mitigate non-IID effects in this scenario. CS=ON; MC=OFF; HDH=ON.
+

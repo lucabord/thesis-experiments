@@ -1,0 +1,12 @@
+Round: 2
+Policy: caching
+
+[Rationale CS] | role=CS
+Client Selector is activated to exclude clients with CPU=3 (slowest) and retain the 3 high-CPU clients (CPU=5). This reduces straggler impact and aligns with the 108.3s Total Round Time improvement from prior round. Threshold t=3 is valid since 3 clients have CPU>3 and 2 clients have CPU<=3. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Message Compressor remains OFF as communication time (mean 24.807s, delta -2.063s) shows natural improvement without compression. Model compression overhead risks outweigh benefits for MLP (smaller model) and current communication durations remain low. Prioritize CPU-driven optimizations (Client Selector) if communication bottlenecks later emerge. CS=OFF; MC=OFF; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Enable Heterogeneous Data Handler (HDH) to address 3 non-IID clients (IDs 1,2,4) and mitigate their class imbalance, particularly important given 3 clients with 'New Data' batches that may introduce fresh non-IID patterns. Val F1 of 0.7295 shows improvement but remains suboptimal for non-IID scenarios; HDH's data augmentation/reweighting will help stabilize convergence despite the 14s increase in training time it might entail. This is a critical early intervention while JSD remains low (0.09) and data_persistence is dynamic. HDH=ON; CS=OFF; MC=OFF. CS=OFF; MC=OFF; HDH=ON.
+

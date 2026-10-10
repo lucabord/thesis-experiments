@@ -1,0 +1,14 @@
+Round: 3
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate client_selector with selection_value=3 to exclude clients with CPU=3 (lowest-CPU group) while keeping the three 5-CPU clients active. This preserves at least two clients and addresses the straggler effect, aligning with the observed improvement in Total Round Time and Training Time efficiency. CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+{"message_compressor":"OFF","client_selector":"ON","selection_value":3,"heterogeneous_data_handler":"ON","rationale":"Current communication time (mean 21.33 s, +2.373 s delta) shows inconsistent improvement despite MC being ON. The trend slope is positive (6.0257), indicating communication time increases over rounds. Given the MLP model (likely smaller), compression overhead may outweigh benefits. Temporarily disabling MC to avoid excessive computational costs while evaluating whether communication time can be managed without it. Last-round metrics indicate no clear net benefit from MC activation. CS=<ON>; MC=<OFF>; HDH=<ON>.
+CS=OFF; MC=OFF; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Enable HDH to address rising non-IID effects indicated by increasing JSD (0.20) and 3/5 non-IID clients. HDH mitigates data heterogeneity through class reweighting and augmentation, which is critical for stabilizing convergence as data distribution becomes more fragmented. With 3 clients using 'New Data' and non-IID data increasing, HDH is necessary to prevent performance degradation. Previous activation showed marginal F1 improvement, but JSD progression requires sustained HDH engagement to counteract growing data heterogeneity.
+CS=ON; MC=ON; HDH=ON
+

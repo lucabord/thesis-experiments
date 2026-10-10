@@ -1,0 +1,16 @@
+Round: 3
+Policy: voting
+
+[Rationale A1] | agent=1
+Val F1 stagnated at 0.7295 with no improvement in last 3 rounds. Client Selector is kept ON with selection_value=4 to exclude 3-CPU clients (leaving 3 high-CPU clients active), reducing Training Time variance (min 14.18s vs max 65.69s). HDH remains ON to address 3 non-IID clients with JSD=0.2700. MC stays OFF as communication time (mean 21.557s) is not a bottleneck (<13% of total round time).
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale A2] | agent=2
+Client Selector is kept ON with selection_value=3 to exclude lower-CPU clients (CPU=3) and reduce Training Time variability (min 14.18s vs max 65.69s). Heterogeneous Data Handler remains ON to address 3 non-IID clients and maintain F1 stability (last round F1=0.7295). Message Compressor stays OFF as communication time (mean 21.56s) is not a dominant bottleneck (13% of Total Round Time). At least 3 clients (CPUs=5) remain active to satisfy guardrails. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A3] | agent=3
+Activate Client Selector (selection_value=4) to exclude lower-CPU clients (3) and reduce Total Round Time and Training Time by leveraging high-spec clients (CPUs>4). Enable Message Compressor to address rising communication time (mean=21.557s, max=45.64s) despite potential overhead, as model size may justify compression. Maintain Heterogeneous Data Handler ON for non-IID mitigation (3 clients) and adapt to new data batches (3 New Data clients). CS=ON; MC=ON; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector with selection_value=4 to exclude 3-CPU clients (stragglers), reducing Total Round Time and Training Time while maintaining at least 3 active clients. Keep Message Compressor OFF as communication time (mean 21.56s) isn't a critical bottleneck for MLP models. Retain Heterogeneous Data Handler ON to address non-IID data (3 clients) and JSD=0.27, despite stagnant Val F1, as data persistence includes New Data arrivals requiring ongoing mitigation. CS=ON; MC=OFF; HDH=ON.
+

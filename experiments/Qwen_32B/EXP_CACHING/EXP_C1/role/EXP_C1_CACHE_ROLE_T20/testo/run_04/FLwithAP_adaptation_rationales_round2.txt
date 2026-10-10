@@ -1,0 +1,14 @@
+Round: 2
+Policy: caching
+
+[Rationale CS] | role=CS
+The current system has 3 high-CPU (5) clients and 2 low-CPU (3) clients. Setting client_selector=ON with selection_value=3 excludes the 2 low-CPU clients (CPU=3) while retaining the 3 high-CPU clients (CPU=5), satisfying the requirement to keep at least two clients active. This reduces the Straggler effect from low-CPU clients, which likely contributed to the recent +8.7s increase in mean Training Time. Previous AP had client_selector OFF, but activating it here targets the observed Training Time increase while leveraging available computational resources more efficiently. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Current communication time (mean 16.713s) shows marginal improvement (-0.045s delta) without compression overhead. No strong evidence of communication bottleneck to justify MC activation with computational cost; keep it OFF to preserve resource allocation for MLP model on AGNEWS dataset.
+CS=OFF; MC=OFF; HDH=OFF
+
+[Rationale HDH] | role=HDH
+System has 3 non-IID clients (IDs 1, 2, 4) and Val F1 (0.7278) lags behind potential on non-IID data. Activating HDH early to address class imbalance and improve global model generalization. JSD=0.09 indicates measurable distribution divergence that HDH can mitigate through augmentation/reweighting. Even with reduced JSD (-0.2020 delta), non-IID clients remain a persistent source of model degradation that requires active mitigation. HDH=ON will add local computation overhead but is necessary for convergence improvement on heterogeneous data.
+CS=OFF; MC=OFF; HDH=ON
+

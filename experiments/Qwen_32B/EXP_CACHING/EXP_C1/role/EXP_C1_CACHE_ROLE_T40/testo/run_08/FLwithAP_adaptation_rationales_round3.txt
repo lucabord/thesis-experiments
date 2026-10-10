@@ -1,0 +1,13 @@
+Round: 3
+Policy: caching
+
+[Rationale CS] | role=CS
+Val F1 decreased (-0.79%) despite improved Total Round Time (-54.7s), suggesting exclusion of 3-CPU clients (non-IID) harms model diversity. Deactivate Client Selector to re-include lower-CPU clients (3-CPU) which contribute non-IID data (client 4) and improve generalization. Guardrail compliance: With selector OFF, 5 clients remain active (>2 required). CS=OFF; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication Time mean increased by +2.883s with a positive trend slope (+4.734), indicating it's becoming a bottleneck. Enabling Message Compressor (MC) will reduce communication overhead for large model updates (MLP on AGNEWS dataset) at the cost of minimal computational overhead, directly addressing the communication time issue while leveraging available CPU resources (max_cpu=5). This decision is consistent with the observed increase in communication time variability (min–max 6.71–60.91s) and aligns with the pattern’s documented benefit for bandwidth-constrained scenarios. MC is activated despite being OFF in the previous round due to the clear communication bottleneck. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients, and JSD increased by 0.11 in the last round, indicating rising data heterogeneity. The 'New Data' persistence mode for 3 clients suggests incoming non-IID data batches that could further strain model convergence. Activating HDH is critical to apply class reweighting/augmentation for these non-IID clients, especially as Val F1 slightly declined (-0.0079) despite prior HDH use. HDH remains ON to maintain mitigation of non-IID effects and stabilize Val F1 before new data arrives. CS=ON; MC=OFF; HDH=ON.
+

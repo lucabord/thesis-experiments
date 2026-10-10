@@ -1,0 +1,12 @@
+Round: 4
+Policy: caching
+
+[Rationale CS] | role=CS
+The Client Selector is kept active to exclude lower-CPU clients (3 CPUs) and retain the three 5-CPU clients, mitigating the Straggler effect. Selection_value=3 is the smallest safe threshold (per guardrails) that excludes the two 3-CPU clients while keeping ≥2 clients active. This preserves computational diversity while leveraging faster clients to reduce Training Time (mean: +6.88 s in last round) and improve Total Round Time (-85.53 s delta) and Val F1 (+0.035 delta). CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Current communication time mean (32.8s) is lower than last 3 rounds' average (37.4s), but trend slope remains positive. The CNN 16k model is relatively small, where compression overhead likely outweighs benefits for minor communication gains. Deactivating MC avoids unnecessary computational overhead without significant impact on communication efficiency. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale HDH] | role=HDH
+Activate HDH to address increasing data heterogeneity (JSD=0.2833 ↑0.01) and 3 non-IID clients with New Data batches. Mitigating non-IIDness through class reweighting/distillation is critical to lift Val F1 from 0.582 (still below optimal for FashionMNIST). HDH's computational overhead is justified here since Total Round Time improved (-85.53s) despite HDH being active in prior rounds. CS=ON; MC=ON; HDH=ON
+

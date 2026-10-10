@@ -1,0 +1,14 @@
+Round: 1
+Policy: caching
+
+[Rationale CS] | role=CS
+Low-spec clients (CPU=3) are likely contributing to the straggler effect, evidenced by high Training Time range (6.36–62.14 s) and Total Round Time (102.81 s). Activating the Client Selector with selection_value=3 excludes the two 3-CPU clients while retaining three 5-CPU clients (CPU >3), ensuring at least two active clients. This should reduce Training Time variability and Total Round Time by eliminating slower devices, while maintaining model diversity from three high-CPU clients. CS=<ON>; MC=<OFF>; HDH=<OFF>
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+The model size (CNN 16k) is relatively small, and communication time (mean 33.528s, range 9.2–61.81s) does not yet justify the computational overhead of compression. Disabling MC avoids unnecessary overhead while maintaining flexibility for future rounds if communication time becomes a stronger bottleneck. The current total round time (102.81s) is stable but not dominated by communication. Last3 communication time trend slope is +6.29s, but this is offset by training time reductions (-12.45s slope). No strong evidence to activate MC in this round. MC=OFF
+CS=OFF; MC=OFF; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Activate HDH to address non-IID data (3/5 clients). Current Val F1 (0.3129) is significantly lower than typical baselines, indicating severe non-IID challenges. With 3 'New Data' clients and 3 non-IID clients in the system, enabling HDH early can mitigate class imbalance via augmentation/reweighting. The low JSD (0.3480) confirms non-IID presence, and HDH is required to improve convergence on heterogeneous distributions. CS=OFF; MC=OFF; HDH=ON.
+

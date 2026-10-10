@@ -1,0 +1,13 @@
+Round: 5
+Policy: caching
+
+[Rationale CS] | role=CS
+CPU values [5,5,5,3,3] show three high-spec (5) and two low-spec (3) clients. The smallest safe threshold is 3 to exclude low-spec clients while ensuring at least two active (three remain). This reduces Training Time by mitigating the Straggler effect and preserves model diversity. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication Time mean/min/max (22.523 / 8.630 / 45.610 s) shows high variability and last round's 55.42s max indicates communication as a bottleneck. With 3 non-IID clients and MLP model likely generating large updates, enabling Message Compressor can reduce communication overhead. The increasing communication time trend (slope +3.64s/round) further justifies MC activation to prevent further degradation. CS=ON (selection_value=4) retains 3 high-CPU clients while excluding lower ones as per previous config. MC=ON; HDH=ON.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Non-IID clients (3/5) persist with increasing JSD (0.22) and recent Val F1 degradation (-0.0195). HDH remains ON to mitigate non-IID data heterogeneity, despite marginal F1 decline, as its proactive use is critical for balancing class distributions in dynamic 'New Data' (3/5 clients) environments. Disabling HDH risks further F1 degradation given elevated data heterogeneity. CS=ON; MC=OFF; HDH=ON.
+

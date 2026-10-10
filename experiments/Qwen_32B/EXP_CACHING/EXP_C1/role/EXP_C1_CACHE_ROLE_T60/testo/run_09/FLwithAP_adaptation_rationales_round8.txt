@@ -1,0 +1,14 @@
+Round: 8
+Policy: caching
+
+[Rationale CS] | role=CS
+The Client Selector was previously activated to exclude low-CPU clients (3) and maintain three high-CPU clients (5). Keeping this configuration ensures continued exclusion of weaker clients, mitigating the Straggler effect. The last 3 rounds show improved Val F1 (+0.0029) and reduced Total Round Time (-48.860 s), supporting this strategy. Training Time remains within a manageable range (60–73.81 s) despite a slight increase. Simulating selection_value=3 retains three active clients (CPUs >3), meeting the two-client minimum and optimizing computational efficiency. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Enable Message Compressor to address rising communication time proportion (current share 0.163, rising from 0.097 in r4) despite stable mean communication time. The 63.44s max client communication time indicates potential compression benefit for long-tail clients. Since model=MLP and previous MC was OFF, this is a safe test to assess compression impact on variable communication loads without prior overhead risks. Message compression may help stabilize communication bottlenecks without requiring CPU threshold changes. MC=<ON>; HDH=<OFF>
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Enable Heterogeneous Data Handler to address the 3 non-IID clients in the system (IDs 1,2,4), as indicated by data_distribution_counts and the observed JSD=0.21. While Val F1 improved marginally (+0.0029), the presence of non-IID clients with batched data arrivals (3/5 clients have 'New Data') suggests HDH could improve convergence stability through data augmentation and class reweighting. The current Training Time increase (+6.537s) is acceptable given the potential gains in F1 score. HDH is now activated to handle non-IID effects proactively before they compound in later rounds. CS is kept ON with selection_value=3 as in previous round to maintain 3 active high-CPU clients. MC remains OFF as communication time improvements are negligible in this round. CS=<ON>; MC=<OFF>; HDH=<ON>
+CS=ON; MC=OFF; HDH=ON
+

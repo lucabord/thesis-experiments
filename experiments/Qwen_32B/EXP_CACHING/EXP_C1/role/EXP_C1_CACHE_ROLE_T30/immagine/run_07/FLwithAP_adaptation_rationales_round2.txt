@@ -1,0 +1,13 @@
+Round: 2
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate Client Selector to exclude clients with CPU=3 (2 clients) while retaining 3 clients with CPU=5. Training Time min–max (2.45–17.25 s) indicates slow clients; excluding them mitigates Straggler effects and accelerates round time. The threshold 3 is the smallest safe value that ensures ≥2 active clients (5-CPU clients) and excludes lower-CPU devices. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+The current communication time (mean 32.78s, range 4.98–75.61s) is decreasing slightly but remains manageable. Message compression introduces computational overhead, which may not offset benefits for the CNN 16k model unless communication time is significantly higher. Since the model size is moderate and communication time is not a critical bottleneck, retaining 'message_compressor' OFF avoids unnecessary overhead. CS=OFF; MC=OFF; HDH=OFF.
+
+[Rationale HDH] | role=HDH
+Activate HDH to mitigate non-IID data effects (3 non-IID clients present) and improve Val F1 (current 0.4329, historically low for non-IID settings). Despite computational overhead, the presence of non-IID clients and low baseline F1 justifies testing HDH to address class imbalance and data heterogeneity. HDH was previously OFF in 2 rounds, violating the guideline to activate it early in non-IID scenarios. Enabling now aligns with the system's need to stabilize convergence on heterogeneous data.
+CS=OFF; MC=OFF; HDH=ON
+

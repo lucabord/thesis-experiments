@@ -1,0 +1,14 @@
+Round: 8
+Policy: caching
+
+[Rationale CS] | role=CS
+CPU distribution shows 3 low-spec clients (CPU=3) that could cause Straggler effect. Setting selection_value=3 excludes them, activating 3 high-CPU (5) clients to reduce Training Time (-1.260s last round) and stabilize Val F1 (-0.0439 delta). This maintains at least two active clients (three meet CPU>3 threshold) while mitigating slowdowns. CS=<ON>; MC=<OFF>; HDH=<ON>
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale MC] | role=MC
+Communication time remains significant (29.4% of total round time) and shows increasing trend (slope 3.39 s/round). The CNN 16k model size suggests moderate compression benefits will outweigh decompression overhead. Enable Message Compressor to test its impact on reducing communication time variability and total round duration while keeping existing patterns active for round continuity. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Val F1 declined (-4.4%) despite HDH being active in the prior round. The system has 3/5 non-IID clients with persistent heterogeneity (JSD=0.29), but the recent drop in accuracy suggests HDH's computational overhead (local data augmentation) may be outweighing its benefits for non-IID mitigation. Deactivate HDH to evaluate model performance without the overhead while maintaining client selector (selection_value=3 to keep 3 high-CPU clients active) and message compressor as previous baseline. HDH will be re-evaluated in subsequent rounds if F1 remains suboptimal. CS=ON; MC=OFF; HDH=OFF
+

@@ -1,0 +1,16 @@
+Round: 1
+Policy: caching
+
+[Rationale A1] | agent=1
+Activate Client Selector with selection_value=4 to retain 3 high-CPU clients (CPU=5) and exclude 2 low-CPU clients (CPU=3), reducing straggler impact. Enable Message Compressor to mitigate communication time (mean=16.63s, max=35.5s) for large model updates. Activate Heterogeneous Data Handler to address non-IID data (3 clients) and low Val F1 (0.3242), which lags behind typical non-IID performance. Balancing overhead from HDH with potential F1 gains is critical given 3 New Data clients may introduce fresh non-IID challenges. CS=ON; MC=ON; HDH=ON.
+
+[Rationale A2] | agent=2
+Activate Client Selector (CS) with selection_value=3 to exclude lower-CPU clients (CPU=3) and retain three high-CPU clients (CPU=5), reducing straggler impact on Training Time (mean=20.24s, max=37.93s) and Total Round Time (51.54s). Enable Heterogeneous Data Handler (HDH) to address non-IID data (3 clients, JSD=0.2920) and improve Val F1 (0.3242). Message Compressor (MC) is deferred as communication time (mean=16.63s, max=35.5s) shows mixed gains for small models, and current metrics prioritize F1 optimization over communication reduction. CS=<ON>; MC=<OFF>; HDH=<ON>
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale A3] | agent=3
+Activate Client Selector (CS) with selection_value=3 to exclude 3-CPU clients (indices 3-4), leveraging 5-CPU clients for reduced Training Time (mean=20.24s → likely lower) and Total Round Time (51.54s → likely lower). Enable Heterogeneous Data Handler (HDH) to address 3 non-IID clients and low Val F1 (0.3242), mitigating class imbalance through augmentation. Deactivate Message Compressor (MC) as MLP model size is small (no explicit evidence of large parameters) and communication time (mean=16.63s) is not dominant over training time. CS=ON; MC=OFF; HDH=ON
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector (CS=ON, selection_value=3) to exclude low-CPU clients (CPU=3) and reduce straggler effects, improving Total Round Time. Enable Heterogeneous Data Handler (HDH=ON) to address non-IID data (3 clients) and low Val F1 (0.3242). Message Compressor (MC=OFF) is deferred due to small model size (MLP) and uncertain communication overhead trade-offs. Training Time (mean=20.24s) and Communication Time (mean=16.63s) suggest moderate gains from MC may not outweigh computational costs. CS=ON; MC=OFF; HDH=ON.
+

@@ -1,0 +1,12 @@
+Round: 5
+Policy: caching
+
+[Rationale CS] | role=CS
+The last round showed a significant increase in Training Time (+8.18s) and a small drop in Val F1 (-1.94%). Excluding clients with CPU=3 (the lowest tier) via Client Selector with selection_value=3 will prioritize the 3 high-CPU (5) clients, addressing the Straggler effect while keeping ≥2 active clients. This aligns with the observed Total Round Time improvement (−70s) and mitigates the Training Time bottleneck. CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Recent metrics show Communication Time mean is 18.56s with MC=ON, but Training Time increased by +8.18s. For an MLP model (smaller size), compression overhead likely outweighs benefits. Disable MC to reduce Training Time overhead and stabilize round performance. Prioritize resource efficiency over marginal communication gains. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale HDH] | role=HDH
+Heterogeneous Data Handler is kept active to address non-IID clients [1,2,4] and the increasing JSD (delta +0.01). With 3/5 clients being non-IID and Val F1 declining (-0.0194), HDH is critical to mitigate data heterogeneity through augmentation and class reweighting. Activation aligns with guardrail requirements for non-IID environments. CS=ON; MC=ON; HDH=ON.
+

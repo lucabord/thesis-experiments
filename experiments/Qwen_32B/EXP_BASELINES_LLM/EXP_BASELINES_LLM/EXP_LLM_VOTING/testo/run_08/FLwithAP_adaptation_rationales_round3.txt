@@ -1,0 +1,15 @@
+Round: 3
+Policy: voting
+
+[Rationale A1] | agent=1
+Val F1 has plateaued at 0.7422 with no improvement in last 3 rounds, suggesting current client subset may not enhance model diversity. Activate Client Selector with selection_value=4 to exclude all 3-CPU clients (keeping 2 clients with 5-CPU) and test if reduced client count improves convergence. Message Compressor is turned ON to address 11.3% communication time share (19.133s mean) and reduce round time overhead. Heterogeneous Data Handler is kept ON to address 3 non-IID clients and JSD=0.27, despite stagnant F1, as data heterogeneity persists with New Data arriving for 3/5 clients. CS=ON; MC=ON; HDH=ON.
+
+[Rationale A2] | agent=2
+Val F1 has stagnated (0.7422) and JSD=0.27 indicates moderate non-IIDness. Turning OFF Client Selector preserves all 5 clients (including 3-CPU clients with New Data) to maintain model diversity. Enabling Message Compressor reduces rising Communication Time (mean=19.13s, trend slope +5.11) without significant overhead for small MLP models. Heterogeneous Data Handler remains ON to address non-IID clients (3 of 5) and 3 New Data clients introducing batched heterogeneity. CS=OFF; MC=ON; HDH=ON.
+
+[Rationale A3] | agent=3
+Activate Client Selector to exclude clients with CPU=3 (low-spec) by setting selection_value=3, keeping 3 high-CPU clients to reduce Straggler effect and total round time. Disable Message Compressor as communication time (mean=19.13s) is not a dominant bottleneck with current training time trend decreasing (-4.8s/round). Maintain Heterogeneous Data Handler ON to address non-IID clients (3/5) and new data persistence (3/5 New Data) despite stagnant F1, as JSD=0.27 indicates ongoing heterogeneity. CS=ON; MC=OFF; HDH=ON
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector with selection_value=3 to exclude low-CPU clients (CPU=3) while retaining three high-CPU clients (CPU=5), mitigating the Straggler effect. Enable Message Compressor to reduce communication time (mean=19.13s, max=39.33s), which is a notable bottleneck. Keep Heterogeneous Data Handler ON to address non-IID data (3 clients) and improve model generalization. Val F1 stagnation suggests testing MC/HDH combinations for potential improvements. CS=ON; MC=ON; HDH=ON.
+

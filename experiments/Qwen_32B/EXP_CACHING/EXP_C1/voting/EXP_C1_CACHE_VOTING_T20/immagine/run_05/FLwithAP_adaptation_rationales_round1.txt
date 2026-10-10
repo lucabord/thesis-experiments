@@ -1,0 +1,15 @@
+Round: 1
+Policy: caching
+
+[Rationale A1] | agent=1
+Activate Client Selector with selection_value=3 to exclude 3-CPU clients (stragglers) and reduce Training/Communication Time by retaining 3 high-CPU clients. Enable Message Compressor to mitigate high communication time (mean=37.46s, max=72.82s) despite model size (CNN 16k). Activate Heterogeneous Data Handler to address 3 non-IID clients and improve Val F1 (current=0.3316), especially with New Data clients. CS=ON; MC=ON; HDH=ON.
+
+[Rationale A2] | agent=2
+Activate Client Selector (CS) with selection_value=3 to exclude low-CPU clients (CPU=3), retaining three 5-CPU clients and mitigating the Straggler effect. This reduces Training Time (mean=27.47s, range 6.11–62.78s) and Total Round Time (108.97s) by prioritizing high-performance clients. Enable Heterogeneous Data Handler (HDH) to address non-IID data (3/5 clients, JSD=0.3480) and low Val F1 (0.3316), which indicates severe data heterogeneity. Message Compressor (MC) remains OFF because the model size (CNN 16k) is small, and compression overhead may outweigh communication time savings (mean=37.46s, max=72.82s). Prioritize HDH to stabilize accuracy and CS to optimize round time. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A3] | agent=3
+Activate Client Selector with selection_value=3 to exclude two low-CPU (3) clients (clients 3,4) and reduce straggler effect, given three 5-CPU clients remain (client 0,1,2). This reduces Training Time max from 62.78 to ~43.71s (based on TrainingTime_s tail) and Communication Time max from 72.82 to ~33.41s. Enable Heterogeneous Data Handler (HDH=ON) to address non-IID data (3/5 clients are non-IID) and improve Val F1 (0.3316 is critically low compared to typical IID baselines). Message Compressor remains OFF since model size is small (CNN 16k) and communication time (37.46s mean) is not dominant compared to training time (27.47s mean). Last-round metrics indicate high variability in client performance (TrainingTime_s min 6.11 vs. max 62.78), making CS=ON critical. CS=ON; MC=OFF; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector (selection_value=3) to exclude low-CPU clients (CPU=3) and reduce straggler impact on Total Round Time (mean Training Time=27.47s, max=62.78s). Enable Heterogeneous Data Handler to address 3 non-IID clients (Val F1=0.3316 is poor for non-IID FashionMNIST). Keep Message Compressor OFF since Communication Time (mean=37.46s) is not extreme and model size (CNN 16k) is moderate. Prioritize HDH to mitigate non-IID effects and CS to optimize round time. CS=ON; MC=OFF; HDH=ON.
+

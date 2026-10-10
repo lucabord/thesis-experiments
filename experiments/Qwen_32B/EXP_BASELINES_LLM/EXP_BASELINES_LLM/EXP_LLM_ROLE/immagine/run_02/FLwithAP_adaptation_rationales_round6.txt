@@ -1,0 +1,13 @@
+Round: 6
+Policy: role
+
+[Rationale CS] | role=CS
+Activate client_selector with selection_value=3 (smallest safe threshold) to exclude two 3-CPU clients while keeping three 5-CPU clients active. This addresses the straggler effect by reducing the number of slower devices, potentially lowering Total Round Time and Training Time without crashing the system. At least two clients remain active (three 5-CPU), satisfying guardrails. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time (mean 45.444s, max 74.700s) remains high despite current MC being OFF. Model size (CNN 16k) is moderate but compression benefits outweigh computational overhead here. Activating MC will reduce bandwidth usage and stabilize communication time trends (slope +1.3867), improving total round time efficiency without risking excessive CPU strain since client CPUs (5/3) are sufficient for decoding. Last 5 communication shares (0.153–0.198) suggest compression is now necessary to avoid future bottlenecks. MC is turned ON for the first time after 6 rounds to test its impact on communication metrics.
+CS=OFF; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Heterogeneous Data Handler (HDH) is kept active to address the 3 non-IID clients in the system. Despite stagnant Val F1 (0.5682), the presence of non-IID data and New Data clients (3/5) justifies continued HDH use to mitigate class imbalance effects. Disabling HDH now could worsen generalization given the persistent non-IID nature of 60% of clients. CS=OFF; MC=OFF; HDH=ON.
+

@@ -1,0 +1,13 @@
+Round: 2
+Policy: role
+
+[Rationale CS] | role=CS
+Client Selector is activated to exclude clients with CPU ≤ 4 (the two 3-CPU clients), leaving three 5-CPU clients active (IDs 0-2). This reduces straggler effects by removing slower clients while maintaining ≥2 active clients. The threshold 4 is the smallest safe value that excludes 3-CPU clients, optimizing Total Round Time and Training Time for the current CPU distribution {5,5,5,3,3}. CS=<ON>; MC=<OFF>; HDH=<OFF>
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Current communication time shows high variability (mean=18.69s, max=41.45s). Enabling Message Compressor (MC) reduces communication overhead, which is critical for this round's 5 clients with mixed CPU capabilities (5,5,5,3,3). MC is now ON to mitigate communication bottlenecks while maintaining compatibility with the current model (MLP), whose size isn't explicitly small to make compression counterproductive. Last round's communication time trend slope is 0.395 (increasing), making compression a necessary intervention. CS=OFF; MC=ON; HDH=OFF.
+
+[Rationale HDH] | role=HDH
+Activate HDH to address non-IID data from 3/5 clients and mitigate class imbalance. The Val F1 (0.3251) stagnates despite New Data arriving for 3 clients, suggesting data heterogeneity hinders convergence. Enabling HDH introduces local computation overhead but is necessary to test its effect on non-IID mitigation in early rounds. CS and MC remain OFF as per previous configuration; CS is inactive due to CPU threshold constraints requiring ≥2 clients active. CS=OFF; MC=OFF; HDH=ON.
+

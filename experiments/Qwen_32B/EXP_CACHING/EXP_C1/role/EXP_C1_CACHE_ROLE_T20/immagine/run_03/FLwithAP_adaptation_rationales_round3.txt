@@ -1,0 +1,13 @@
+Round: 3
+Policy: caching
+
+[Rationale CS] | role=CS
+The Client Selector is activated to exclude the two low-CPU (3) clients and retain three high-CPU (5) clients. This reduces straggler impact on Training Time (minimized from 47.28s to 28.20s in last round) and Communication Time (high variability suggests delays). CPU threshold=3 is the smallest safe value to exclude only low-spec clients while ensuring ≥2 active clients. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication Time mean increased to 32.96s with a positive trend slope of +6.89 despite MC being active. For the CNN 16k model (small-to-moderate size), compression overhead likely outweighs communication savings. Disable MC to eliminate the computational overhead that may be contributing to the rising communication times; prioritize reducing CPU-bound costs over bandwidth trade-offs here. MC=<OFF>.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+The heterogeneous_data_handler is kept active to address the 3 non-IID clients present in the system. Despite the last-round Val F1 of 0.5214, the JSD of 0.2733 indicates persistent data heterogeneity. With data_persistence_per_client including 'New Data' for 3 clients, continued HDH activation mitigates non-IID effects through class reweighting or augmentation. This aligns with the directive to enable HDH early in training for non-IID clients. CS=ON; MC=ON; HDH=ON.
+

@@ -1,0 +1,15 @@
+Round: 1
+Policy: caching
+
+[Rationale A1] | agent=1
+1) Client Selector (CS=ON, selection_value=3) excludes 2 low-CPU clients (CPU=3) to mitigate straggler effects, reducing training time (mean 32.9s → expected lower) and preserving 3 active clients (CPU=5). 2) Message Compressor (MC=ON) targets high communication time (mean 45.7s, max 85.1s) to reduce overhead despite small model size. 3) Heterogeneous Data Handler (HDH=ON) addresses non-IID data (3 clients, JSD=0.348) to improve Val F1 (0.3013). Early testing of all patterns is justified to probe their combined impact on accuracy and efficiency. CS=ON; MC=ON; HDH=ON
+
+[Rationale A2] | agent=2
+Activate Client Selector (ON) with selection_value=3 to exclude low-CPU clients (CPU=3), reducing straggler effect and improving Total Round Time. Enable Message Compressor (ON) to cut high communication time (mean=45.74s, max=85.1s) despite overhead. Turn ON Heterogeneous Data Handler to address 3 NON-IID clients and low Val F1 (0.3013) via data augmentation. Training/Communication Time aggregates: TrainingTime mean=32.9s (min=9.04–73.6s), CommunicationTime mean=45.74s (min=14.5–85.1s). CS=ON; MC=ON; HDH=ON.
+
+[Rationale A3] | agent=3
+Val F1 (0.3013) is suboptimal with 3 non-IID clients (IDs 1,2,4) and high data heterogeneity (JSD=0.3480). Heterogeneous Data Handler (HDH) is activated to mitigate non-IID effects via class reweighting and augmentation. Communication Time (45.74s mean) exceeds Training Time (32.9s mean), so Message Compressor (MC) is enabled to reduce overhead. Client Selector (CS) is activated at selection_value=4 to retain 3 high-CPU clients (CPU>4), reducing straggler impact (3 clients excluded). Training Time min-max (9.04-73.6s) justifies CPU-based filtering. CS=ON; MC=ON; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+Val F1 (0.3013) is critically low despite 3 non-IID clients (JSD=0.3480). Activate HDH to mitigate non-IID effects and improve generalization. Enable MC to reduce communication time (mean 45.74s, max 85.1s) despite small model size. Activate CS with selection_value=3 to exclude 2 low-CPU clients (CPU=3) and reduce straggler impact on training time (mean 32.9s, max 73.6s). At least 3 clients remain active (CPU>3). CS=ON; MC=ON; HDH=ON.
+

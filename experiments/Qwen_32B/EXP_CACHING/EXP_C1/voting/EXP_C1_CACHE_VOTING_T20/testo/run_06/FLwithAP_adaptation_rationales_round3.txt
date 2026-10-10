@@ -1,0 +1,15 @@
+Round: 3
+Policy: caching
+
+[Rationale A1] | agent=1
+Val F1 improves slightly (+0.0045) while Communication Time increases (+2.210s) despite Client Selector excluding lower-CPU clients. Keep Client Selector ON (selection_value=4) to maintain 3 high-CPU clients and avoid straggler effects. Enable Message Compressor to counteract rising communication overhead (trend slope +6.08s) and reduce large model update sizes. Retain Heterogeneous Data Handler to address non-IID data (3 clients) and JSD increase (+0.11), which risks model divergence. Recent data persistence (3 'New Data' clients) justifies HDH retention to adapt to evolving non-IID patterns. CS=ON; MC=ON; HDH=ON
+
+[Rationale A2] | agent=2
+Client Selector remains ON with selection_value=3 to exclude 3-CPU clients, reducing Training Time (mean 21.637s) and Total Round Time (76.590s). Message Compressor is turned OFF due to rising Communication Time (mean 21.63375s, +6.084s trend slope), indicating compression overhead outweighs benefits. Heterogeneous Data Handler stays ON to mitigate non-IID data (3 clients) and support Val F1 improvement (0.7340). CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A3] | agent=3
+Activate Client Selector (selection_value=3) to exclude 3-CPU clients and retain 3 high-CPU clients, reducing straggler effects and improving Total Round Time (-89.04s delta). Keep Message Compressor ON to counteract rising Communication Time (mean=20.977s, +2.21s delta), despite potential overhead, as large model size (MLP) justifies compression. Maintain Heterogeneous Data Handler ON to address non-IID data (3 clients) and rising JSD (0.2000), ensuring class balance despite computational cost. Prioritize diversity retention with minimal client exclusion (safe threshold=3). CS=ON; MC=ON; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+CPU distribution shows 3 high-spec clients (CPU=5) and 2 low-spec (CPU=3). Selection_value=3 excludes low-spec clients while keeping 3 active clients, reducing straggler effects. Communication time increased slightly (+2.21s) with a rising trend (slope +6.08), so Message Compressor remains ON to counteract this. 3 non-IID clients with rising JSD (delta +0.11) justify keeping Heterogeneous Data Handler ON to mitigate non-IID effects. Val F1 improved marginally (+0.0045) but remains below optimal, requiring continued HDH support. CS=ON; MC=ON; HDH=ON.
+

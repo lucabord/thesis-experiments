@@ -1,0 +1,14 @@
+Round: 4
+Policy: caching
+
+[Rationale CS] | role=CS
+Val F1 shows marginal decline (-0.0003), indicating potential model diversity loss from excluding low-CPU clients. Turning OFF Client Selector includes all clients (5 active), enhancing data diversity for non-IID subset (3 clients). Training Time increased slightly (+5.45s) but Total Round Time decreased (-81s), suggesting lower-CPU clients are not major bottlenecks. Guardrails satisfied with 5 clients ≥ threshold. CS=OFF; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time mean (19.257s) remains a significant portion of total round time (15.6% in last round). Enable message_compressor to reduce communication overhead despite small model size, as fluctuating communication times (min 3.31s to max 43.29s) indicate potential bottleneck risks. MC was previously active and recent communication time trends show decreasing values (-5.473s delta), suggesting compression benefits outweigh overhead costs. For client_selector, CPU threshold=3 safely excludes 2 low-spec clients (CPU=3) while keeping 3 high-CPU (5) clients active per guardrail requirements. HDH remains ON as 3 non-IID clients exist and F1 stagnation (0.734 last round vs 0.742 r2) suggests need for continued non-IID mitigation. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients (clients 1,2,4) with 'New Data' persistence, requiring mitigation of data heterogeneity. Heterogeneous Data Handler improves global model accuracy by balancing class distributions through augmentation/rewriting, which is critical with JSD=0.21 and non-IID F1 lagging at 0.734. Previous activation showed marginal F1 stability (-0.0003 delta), but HDH remains necessary to prevent divergence from non-IID data arriving in batches. HDH is kept active to maintain convergence on heterogeneous distributions.
+CS=ON; MC=ON; HDH=ON
+

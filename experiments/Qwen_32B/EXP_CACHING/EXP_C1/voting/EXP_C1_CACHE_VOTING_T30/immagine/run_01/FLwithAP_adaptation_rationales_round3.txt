@@ -1,0 +1,15 @@
+Round: 3
+Policy: caching
+
+[Rationale A1] | agent=1
+Activate Client Selector with selection_value=3 to exclude low-CPU clients (3s) while keeping three 5-CPU clients active, reducing straggler effects. Disable Message Compressor as communication time increased (+6.663s) despite its overhead, and model size (CNN 16k) may not justify compression benefits. Keep Heterogeneous Data Handler ON to address non-IID data (3 clients) and rising JSD (0.2733), supporting Val F1 improvement (0.5407). CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A2] | agent=2
+The last round saw increased JSD (0.2733) and non-IID clients (3/5) driving performance stagnation. Activating HDH is critical to address non-IID data and improve Val F1 (currently 0.5407). Excluding 3-CPU clients via Client Selector (selection_value=4) retains 3 clients (CPUs=5) to reduce Straggler effects, as Total Round Time decreased significantly (-65.41s) in prior rounds. Message Compressor is OFF because the model (CNN 16k) is small, and compression overhead likely outweighs benefits given the rising communication time (mean +6.663s). CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A3] | agent=3
+Activate Client Selector with selection_value=3 to exclude 3-CPU clients (2 clients) while keeping 3 clients with 5-CPU to reduce Straggler effects, as training time mean increased by 17.87s and communication time remains a bottleneck. Retain Message Compressor despite marginal communication time gains (mean=35.3s) to offset rising trends (+6.66s delta) in large CNN models. Keep Heterogeneous Data Handler ON to address 3 non-IID clients and high JSD=0.2733, though Val F1=0.5407 shows only minor improvement (+0.0149) over baseline. CS=ON; MC=ON; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector with selection_value=3 to exclude low-CPU clients (CPU=3) and retain three high-CPU clients (CPU=5), reducing Straggler effect while preserving at least two active clients. Deactivate Message Compressor as communication time increased despite compression, suggesting overhead outweighs benefits for this model size. Enable Heterogeneous Data Handler to address non-IID data (3 clients) and high JSD (0.2733), which likely hinder convergence. Recent Val F1 (0.5407) remains below optimal for non-IID settings, warranting HDH intervention. CS=ON; MC=OFF; HDH=ON.
+

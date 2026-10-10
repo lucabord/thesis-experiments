@@ -1,0 +1,14 @@
+Round: 4
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate the Client Selector with selection_value=3 to exclude the two lowest-CPU clients (CPU=3) while retaining the three 5-CPU clients. This reduces the risk of straggler effects from the slower clients (CPU=3), which aligns with the observed +10.407 s Training Time mean increase in the last round. The threshold of 3 is the smallest safe value that ensures at least two clients remain active (three 5-CPU clients meet CPU>3) while excluding at least one lower-CPU client. This decision leverages the current CPU distribution to optimize Total Round Time without crashing the system. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+The CNN model (16k) is small, and communication time (40.300 s mean) is not a dominant bottleneck despite an increasing trend (slope +5.383). Enabling MC adds compression/decompression overhead without clear benefit for small models. Turn OFF MC to eliminate unnecessary computational overhead. Communication time delta is marginal (-0.660 s last round), suggesting minimal improvement from compression. MC=OFF aligns with 'apply sparingly' guidance for non-large models. CS=ON (prev) and HDH=ON (prev) are retained as per instructions. CS=<ON>; MC=<OFF>; HDH=<ON>.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients (1,2,4) with rising JSD (0.2833, +0.01 delta) and 'New Data' for 3 clients, suggesting ongoing data heterogeneity. HDH mitigates non-IID effects via augmentation and reweighting, which is critical here. Prior HDH activation (previous round) aligns with the need for early mitigation of non-IIDness, and Val F1 (0.6008) remains improving despite increasing JSD. Given 3/5 non-IID clients and the system's tolerance for local computation overhead, HDH should remain active to maintain convergence on heterogeneous data.
+CS=ON; MC=ON; HDH=ON
+

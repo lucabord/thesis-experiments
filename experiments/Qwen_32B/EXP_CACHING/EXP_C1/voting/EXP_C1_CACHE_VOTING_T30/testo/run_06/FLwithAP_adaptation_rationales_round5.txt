@@ -1,0 +1,15 @@
+Round: 5
+Policy: caching
+
+[Rationale A1] | agent=1
+Activate Client Selector with selection_value=4 to exclude low-CPU clients (CPU=3) and retain three high-CPU clients (CPU=5), mitigating Straggler effect and reducing Training Time. Enable Message Compressor to counteract rising Communication Time (last=30.94s, +5.08s delta), leveraging compression benefits for moderate MLP model sizes. Keep Heterogeneous Data Handler ON to address increasing JSD (0.2200) and non-IID data from 3 clients with New Data persistence, ensuring robustness against data heterogeneity. CS=ON; MC=ON; HDH=ON.
+
+[Rationale A2] | agent=2
+Activate Client Selector with selection_value=4 to exclude low-CPU clients (CPU=3), preserving 3 clients (CPU=5) to mitigate Straggler effect and improve Total Round Time. Enable Message Compressor due to rising Communication Time (mean=19.88s, slope=+2.18) and large model (AGNEWS text dataset). Keep Heterogeneous Data Handler ON to address non-IID clients (3/5) and elevated JSD (0.2200). Recent Val F1 improves (+0.0136) despite Training Time increase, suggesting HDH remains beneficial. Testing MC may offset communication overhead from larger models. CS=ON; MC=ON; HDH=ON.
+
+[Rationale A3] | agent=3
+Activate Client Selector (selection_value=3) to exclude 3-CPU clients and retain three 5-CPU clients, reducing Training Time and Total Round Time. Keep HDH ON to address 3 non-IID clients and maintain improving Val F1 (0.7413, +0.0136 delta). Communication Time (19.087s) is not yet a critical bottleneck, so MC remains OFF to avoid compression overhead. CS=ON; MC=OFF; HDH=ON
+
+[Coordinator Rationale] | role=Coordinator
+Activate Message Compressor to address rising communication time (mean 19.087s → last 30.94s) despite computational overhead, as communication now dominates round time. Keep Client Selector ON with selection_value=4 to retain 3 high-CPU clients (CPU=5) and mitigate stragglers, while excluding 2 low-CPU clients (CPU=3). Maintain Heterogeneous Data Handler ON to counter non-IID data (3 clients) and rising JSD (0.2200), which harms convergence. Recent Val F1 improved (+0.0136) but remains suboptimal; HDH is critical for non-IID stability. CS=ON; MC=ON; HDH=ON
+

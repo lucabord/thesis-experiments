@@ -1,0 +1,15 @@
+Round: 2
+Policy: caching
+
+[Rationale A1] | agent=1
+Activate Client Selector (CS) with selection_value=3 to exclude two low-CPU clients (CPU=3) and retain three high-CPU clients (CPU=5), reducing Training Time variability (last round max=42.62s) and mitigating the Straggler effect. Enable Heterogeneous Data Handler (HDH) to address non-IID data (3 clients) and improve Val F1 (0.7351), which lags behind comparable IID runs. Deactivate Message Compressor (MC) as the MLP model is small (no clear communication bottleneck) and compression overhead risks offsetting benefits. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A2] | agent=2
+Activate Client Selector with selection_value=3 to exclude low-CPU clients (CPU=3), reducing Training Time and Total Round Time while keeping 3 high-CPU clients active. Enable Heterogeneous Data Handler to address non-IID data (3 clients) despite reduced JSD (0.0900), as HDH may further stabilize F1 (current 0.7351). Avoid Message Compressor since Communication Time mean (21.700s) is already decreasing, and model size isn't specified to justify overhead. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A3] | agent=3
+Activate Client Selector (selection_value=3) to exclude low-CPU clients (CPU=3) and reduce Training Time variability (mean=25.137s, max=42.620s). Enable Heterogeneous Data Handler to address non-IID clients (3/5) and mitigate class imbalance, as Val F1 (0.7351) remains below potential. Communication Time is already low (mean=21.7s), so Message Compressor is kept OFF to avoid compression overhead. At least three clients (CPUs=5) remain active with selection_value=3, satisfying the guardrail of ≥2 clients. CS=ON; MC=OFF; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector (CS=ON) with selection_value=3 to exclude low-CPU clients (CPU=3) and retain three high-CPU clients (CPU=5), reducing Training Time and Total Round Time while maintaining at least two active clients. Keep Message Compressor (MC=OFF) as communication time improvements are marginal and model size (MLP) is moderate. Enable Heterogeneous Data Handler (HDH=ON) to address 3 non-IID clients and improve Val F1 (0.7351), leveraging data augmentation to mitigate class imbalance. Recent Val F1 shows a strong +0.3955 delta, but HDH remains critical for non-IID mitigation. CS=ON; MC=OFF; HDH=ON.
+

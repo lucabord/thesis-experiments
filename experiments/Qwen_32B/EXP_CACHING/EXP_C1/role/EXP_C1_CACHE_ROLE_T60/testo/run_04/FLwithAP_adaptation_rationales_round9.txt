@@ -1,0 +1,13 @@
+Round: 9
+Policy: caching
+
+[Rationale CS] | role=CS
+The three 3-CPU clients are potential stragglers that may slow down training. Activating CS with selection_value=3 excludes them while keeping three 5-CPU clients active, which satisfies the two-client minimum. This addresses the observed increase in Training Time mean (+5.413s) and Communication Time mean (+4.233s) from the last round by prioritizing higher-capacity clients for training. The slight Val F1 drop (-0.0023) is within acceptable range given the significant reduction in Total Round Time (-108.740s). CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time has increased by 4.233s in the last round with a rising trend slope (1.33s) across history. The MLP model size remains unstated but compression can still reduce bandwidth pressure for moderate models. Enabling MC to test whether it offsets rising communication overhead despite potential CPU costs; recent rounds show communication constitutes ~9-20% of total time, warranting mitigation. CS and HDH retained from prior configuration as their last-round metrics did not trigger reconfiguration. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with data heterogeneity (JSD=0.21) and 3 clients receiving New Data. Heterogeneous Data Handler (HDH) remains ON to address non-IID effects and balance class distributions, despite a marginal Val F1 drop (-0.0023). HDH was previously active when F1 was improving (0.728→0.750), and its benefits outweigh local computation overhead given the presence of batched data arrivals. CS=ON; MC=OFF; HDH=ON.
+

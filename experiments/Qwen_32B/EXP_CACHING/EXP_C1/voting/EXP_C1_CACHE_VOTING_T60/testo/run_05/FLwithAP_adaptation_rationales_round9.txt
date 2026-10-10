@@ -1,0 +1,12 @@
+Round: 9
+Policy: caching
+
+[Rationale A1] | agent=1
+Activate Client Selector with selection_value=4 to exclude 3-CPU clients (CPU<=4), retaining three 5-CPU clients to reduce Straggler effects and leverage faster training/communication. Enable Message Compressor (MC) to address increasing communication time (mean=31.06s, trend slope +2.38s/round) despite MLP model size, as communication overhead remains a bottleneck. Keep Heterogeneous Data Handler (HDH) ON to mitigate non-IID data (3/5 clients) and New Data arrivals (3/5 clients), despite minor F1 drop (-0.0079), as HDH is critical for non-IID convergence. CS=ON; MC=ON; HDH=ON.
+
+[Rationale A3] | agent=3
+Val F1 decreased (-0.0079) despite Client Selector (CS) being active, suggesting reduced model diversity from excluding lower-CPU clients. Turn CS OFF to include all 5 clients (3-CPU and 5-CPU) and restore diversity. Heterogeneous Data Handler (HDH) remains ON to address 3 non-IID clients (critical for mitigation). Message Compressor (MC) stays OFF as communication time (mean 31.06s) is not a dominant bottleneck (10–12% of round time), and overhead from compression would outweigh benefits. Recent Training Time trends (+4.76s) and Val F1 decline indicate the need for improved diversity over aggressive client selection. CS=OFF; MC=OFF; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+Val F1 decreased slightly (-0.79%) despite reduced Total Round Time (-139.8s), suggesting client diversity may be beneficial. Client Selector is turned OFF to retain all clients (CPU=3 and 5) for model diversity, as excluding lower-CPU clients hasn't improved F1 consistently. Message Compressor remains OFF due to marginal communication time increase (mean +2.24s) and no clear bottleneck. Heterogeneous Data Handler stays ON to address 3 non-IID clients and maintain F1 stability. CS=OFF; MC=OFF; HDH=ON
+

@@ -1,0 +1,13 @@
+Round: 5
+Policy: caching
+
+[Rationale CS] | role=CS
+Client Selector is kept active to mitigate Straggler effects caused by low-CPU clients (3) while maintaining at least three active clients (CPU=5). Selection_value=3 ensures exclusion of two low-CPU clients, aligning with the smallest safe threshold to optimize Total Round Time without compromising client diversity. CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Communication time remains a notable bottleneck (mean=44.467s, +5.497s delta), and the trend slope indicates a rising trend (+4.238s/round). The CNN 16k model size benefits moderately from compression, especially given the observed communication time deltas in recent rounds. Keeping MC ON balances overhead gains against communication time reduction.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+The Heterogeneous Data Handler (HDH) must remain ON due to the presence of 3 non-IID clients, which inherently causes data distribution disparities. The current Val F1 (0.6093) shows improvement but remains below typical convergence levels for FashionMNIST. HDH mitigates class imbalance and data heterogeneity through augmentation, which is critical for non-IID subsets. While HDH increases local computation, the system’s training time mean (50.16s) remains stable, and the JSD (0.2767) indicates residual heterogeneity. Repeated disabling of HDH risks stagnation in F1 gains, especially with 3 clients using 'New Data' (batched arrivals). HDH’s overhead is justified here to maintain F1 improvement trends and counter non-IID challenges in ongoing rounds. CS=ON; MC=ON; HDH=ON.
+

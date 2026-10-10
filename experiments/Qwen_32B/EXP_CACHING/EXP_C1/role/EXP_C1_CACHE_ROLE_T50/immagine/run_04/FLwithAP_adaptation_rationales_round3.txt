@@ -1,0 +1,15 @@
+Round: 3
+Policy: caching
+
+[Rationale CS] | role=CS
+The slowest clients (CPU=3) are likely contributing to stragglers, as evidenced by the +23.53s increase in Training Time mean. Activating the Client Selector with selection_value=3 (minimum safe threshold) excludes these two clients while retaining three 5-CPU clients. This reduces straggler impact on Total Round Time (which decreased by -17.79s in the last delta). At least two clients remain active (three 5-CPU clients), satisfying the guardrail. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Communication Time mean has increased by +2.35s and shows an upward trend (slope +6.98). For medium-sized models like CNN 16k, compression can offset communication bottlenecks if benefits outweigh compression overhead. Recent communication time (61.85s) suggests compression is still valuable despite marginal model size. Enable MC to counter rising communication costs.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Activate HDH due to 3 non-IID clients with increasing data divergence (JSD=0.2733, +0.1267 delta) and stagnant Val F1 (0.4925, +0.0038 delta). HDH mitigates class imbalance via augmentation/reweighting, which is critical for non-IID scenarios with New Data arrivals (3 clients). Despite computational overhead, acceptable round time (130.66s) supports enabling HDH to improve convergence. HDH=<ON>. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+

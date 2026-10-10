@@ -1,0 +1,15 @@
+Round: 1
+Policy: caching
+
+[Rationale A1] | agent=1
+Activate Client Selector (CS=ON, selection_value=3) to exclude 3-CPU clients and reduce Straggler effect; activate Heterogeneous Data Handler (HDH=ON) to address non-IID data (3/5 clients) and low Val F1 (0.3316). Message Compressor (MC=OFF) is not yet needed: model is small (CNN 16k), and communication time (mean 35.09s) is not yet a dominant bottleneck compared to training time (mean 22.92s). HDH is critical for non-IID mitigation despite local overhead; current Val F1 is below acceptable levels. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A2] | agent=2
+Activate Client Selector (selection_value=3) to exclude low-CPU clients (CPU=3) and reduce Training/Communication Time via faster clients. Enable Message Compressor to mitigate communication bottleneck (current mean 35.09s) given model size (CNN 16k). Turn on Heterogeneous Data Handler to address 3 non-IID clients and low Val F1 (0.3316). CS ensures ≥2 clients (3 active); MC offsets rising communication time trend (slope +4.76); HDH directly targets non-IID performance. CS=ON; MC=ON; HDH=ON.
+
+[Rationale A3] | agent=3
+The Val F1 is critically low (0.3316) with 3 non-IID clients and data heterogeneity (JSD=0.3480). Heterogeneous Data Handler (HDH) must be activated to mitigate non-IID effects and improve model accuracy. Client Selector is enabled with selection_value=3 to exclude 3-CPU clients (lowest 2 clients), leveraging the 3 high-CPU clients (CPU=5) to reduce Straggler effect and training time. Message Compressor is kept OFF due to the small model size (CNN 16k), where compression overhead would outweigh communication time benefits. Training time (mean 22.92s) and communication time (mean 35.09s) suggest HDH's local computation is justified for accuracy gains. CS=ON; MC=OFF; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector (selection_value=3) to exclude low-CPU clients (CPU=3) and reduce Straggler effect, improving Training Time (mean=22.92s) and Total Round Time (102.01s). Enable Heterogeneous Data Handler to address non-IID data (3 clients, JSD=0.3480) and low Val F1 (0.3316). Message Compressor remains OFF as Communication Time (mean=35.09s) is not a critical bottleneck for this model size. CS=ON; MC=OFF; HDH=ON.
+

@@ -1,0 +1,12 @@
+Round: 9
+Policy: caching
+
+[Rationale A1] | agent=1
+Val F1 dropped by 0.0448 in the last round, while Training Time increased by 27.1s and Communication Time rose by 2.3s. Client Selector (CS) is activated with selection_value=3 to exclude the two low-CPU clients (CPU=3), leaving three high-CPU clients (CPU=5) to reduce training time and mitigate the Straggler effect. Message Compressor (MC) is turned OFF due to marginal communication time improvements (mean 52.72s) and potential overhead, given the model size (CNN 16k). Heterogeneous Data Handler (HDH) is turned OFF to avoid computational overhead, as Val F1 stagnation suggests diminishing returns despite non-IID clients (3/5). Prioritizing client selection to optimize round time while testing MC/HDH deactivation for overhead reduction. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale A2] | agent=2
+Val F1 decreased (-0.0448) and JSD improved (-0.04), but Training Time increased (+27s). Enable CS to exclude 3-CPU clients (selection_value=3, keeping 3 clients) to mitigate stragglers, which may stabilize Training Time. Disable MC as communication time increased slightly (+2.29s) and model is small (CNN 16k), where compression overhead may outweigh benefits. Re-enable HDH for 3 non-IID clients and 'New Data' persistence to address emerging data heterogeneity, as F1 remains low (0.5656). CS=ON; MC=OFF; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+"client_selector":"ON","message_compressor":"OFF","heterogeneous_data_handler":"OFF","selection_value":3 "rationale":"Activate Client Selector with selection_value=3 to retain 3 high-CPU clients (CPU=5) and exclude 2 low-CPU clients (CPU=3), reducing Training Time variability while maintaining at least two active clients. Disable Message Compressor as the model (CNN 16k) is small, and compression overhead likely offsets communication gains (Communication Time increased by +2.3s). Disable Heterogeneous Data Handler due to Val F1 decline (-0.0448) and rising Training Time (+27.1s), suggesting its computational overhead outweighs benefits for current non-IID data handling. JSD reduction (-0.04) indicates improving data homogeneity, reducing HDH urgency. CS=ON; MC=OFF; HDH=OFF."
+

@@ -1,0 +1,15 @@
+Round: 3
+Policy: caching
+
+[Rationale A1] | agent=1
+Val F1 decreased (-0.0079) while Client Selector was active, suggesting reduced model diversity from excluding 3-CPU clients. Turn OFF Client Selector to include all clients and restore diversity. Message Compressor caused +5.56s communication time increase; disable it to eliminate compression overhead. Heterogeneous Data Handler remains ON to address 3 non-IID clients and rising JSD (0.2000), which requires mitigation. HDH is critical for non-IID data persistence (3/5 clients with New Data). Recent 3-round Val F1 trend shows marginal improvement (r1:0.333 → r2:0.742 → r3:0.7343), but HDH is essential for long-term stability. Training Time mean improved (-4.027s), but communication overhead dominates now (mean 22.43s vs 22.11s training). CS=OFF; MC=OFF; HDH=ON.
+
+[Rationale A2] | agent=2
+Activate Client Selector with selection_value=3 to include all high-CPU clients (3 clients with CPU=5) while excluding lower-CPU clients (CPU=3). This maintains sufficient client diversity while reducing Training Time and Total Round Time. Disable Message Compressor due to increasing Communication Time and potential compression overhead for small models. Keep Heterogeneous Data Handler ON to address non-IID data (3 clients) and rising JSD (0.2000). Last3_mean Training Time trend shows -3.488571 s improvement, but Val F1 (-0.0079) indicates marginal accuracy tradeoff acceptable for round efficiency. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A3] | agent=3
+CPU=3 clients likely cause straggler effect despite 3 High-Spec (CPU=5) clients. Enable Client Selector with selection_value=4 (lowest safe threshold) to retain 3 clients while excluding 2x CPU=3. Communication Time increased (+5.56s) with MC active, suggesting compression overhead outweighs benefits for small MLP model. Heterogeneous Data Handler is ON to address rising JSD (0.20) from non-IID clients (3/5), even though Val F1 slightly declined: HDH remains critical for non-IID mitigation. CS=ON; MC=OFF; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector with selection_value=3 to exclude low-CPU clients (CPU=3) and reduce Training/Total Round Time by leveraging high-CPU clients (CPU=5). Disable Message Compressor due to increased Communication Time (+5.56s) despite smaller model size (MLP), where compression overhead outweighs benefits. Keep Heterogeneous Data Handler ON to address non-IID data (3 clients) and rising JSD (0.2000), which may stabilize Val F1 despite recent -0.0079 delta. CS=ON; MC=OFF; HDH=ON.
+

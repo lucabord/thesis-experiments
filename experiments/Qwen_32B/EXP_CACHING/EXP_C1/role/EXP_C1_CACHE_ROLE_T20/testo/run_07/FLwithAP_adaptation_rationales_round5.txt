@@ -1,0 +1,13 @@
+Round: 5
+Policy: caching
+
+[Rationale CS] | role=CS
+System has 3 low-CPU clients (CPU=3) and 2 high-CPU clients (CPU=5). Activate Client Selector with selection_value=3 to exclude the two low-CPU clients while keeping 3 high-CPU clients (minimum 2 required). This reduces Straggler effect impact by focusing training on higher-performance devices, which is critical with has_delay_clients=True. CPU threshold selection_value=3 is the smallest safe value that excludes the 3-CPU clients without violating the two-active-clients guardrail. Recent Val F1 decline (-0.0211) suggests potential over-pruning, but CPU distribution remains heterogeneous (5 vs 3), justifying continued CS activation to balance performance and diversity.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Message compressor is kept active because communication time remains a bottleneck (last 41.31s with upward trend) despite previous activation. Enabling MC reduces data size in transit, counteracting rising communication durations. The MLP model’s moderate size justifies sustained compression use. While training time increased slightly with MC ON, total round time improved significantly (-50.99s delta). Communication time’s positive slope (2.95s/round) and high absolute value (41.31s) warrant maintaining MC to mitigate bandwidth pressure. CS and HDH configurations follow prior decisions as non-IID data and CPU heterogeneity persist. CS=ON; MC=ON; HDH=ON.
+
+[Rationale HDH] | role=HDH
+Heterogeneous Data Handler is kept ON to address the 3 non-IID clients (clients 1,2,4), which coincide with the observed Val F1 decline (-0.0211) and JSD increase (0.220). Non-IID data persists despite prior HDH usage, and F1 remains suboptimal compared to early rounds (0.338→0.746). HDH mitigates class imbalance effects in non-IID clients via augmentation/reweighting, essential to stabilize convergence. CS=ON; MC=ON; HDH=ON.
+

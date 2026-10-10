@@ -1,0 +1,13 @@
+Round: 4
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate client_selector=ON with selection_value=3, the smallest safe threshold to exclude lower-CPU clients (CPU=3) while retaining three 5-CPU clients active. This balances round time reduction (benefitting from 3 high-CPU clients) and preserves model diversity. Recent Val F1 stagnation suggests potential over-exclusion; retaining three clients mitigates this risk. Total Round Time improved (-77.07s) and Training Time mean increased slightly (+8.947s), indicating capacity to tolerate higher-CPU clients. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Activate Message Compressor to reduce communication time (mean=29.89s) which remains a significant component of total round time despite recent improvements. Given the CNN 16k model size, compression overhead is acceptable for the potential communication gains, especially with observed high variance (min 9.44s/max 51.27s) suggesting bandwidth variability benefits from optimization. MC was previously OFF but is now needed to address persistent communication bottlenecks.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Re-activate HDH to address rising data heterogeneity (increased JSD 0.01 delta) and persistent non-IID clients with New Data batch arrivals. Three non-IID clients plus batched New Data (3/5 clients) justify HDH for class reweighting/augmentation to improve F1 stability despite potential computational costs. HDH was previously active when similar conditions existed (non-IID clients > half), so re-enabling aligns with mitigation strategy for non-IID data effects. CS=ON; MC=OFF; HDH=ON.
+

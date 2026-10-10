@@ -1,0 +1,13 @@
+Round: 2
+Policy: caching
+
+[Rationale CS] | role=CS
+The system has three 5-CPU clients and two 3-CPU clients. A threshold of 3 excludes lower-CPU clients while keeping three active (minimum two required). Training Time increased in last round (37.94 s mean), suggesting 3-CPU clients may be causing slowdowns. Activating CS with selection_value=3 reduces Training Time and mitigates Straggler effect without crashing the system. No immediate need for MC/HDH as Val F1 improves (+0.3956) and communication time remains moderate (26.47 s mean). CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Communication time has increased in recent rounds (mean=26.47s, +7.07s delta) with a positive trend slope (0.8325). Enabling Message Compressor to reduce communication overhead despite potential compression/decompression costs, as rising communication time may now outweigh model size overhead. MC is activated for this round to test its impact on communication bottlenecks.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Activate HDH to address non-IID data distributions (3 non-IID clients). With JSD=0.09 and Val F1=0.734, HDH will help mitigate data heterogeneity via reweighting/augmentation, improving global model accuracy while managing local computation overhead. HDH was previously OFF in rounds with non-IID clients, requiring proactive testing to validate its impact. CS=OFF; MC=OFF; HDH=ON.
+

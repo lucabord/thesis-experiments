@@ -1,0 +1,14 @@
+Round: 9
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate client_selector=ON with selection_value=4 to exclude the two 3-CPU clients while keeping three 5-CPU clients active. The selection_value=4 is the smallest threshold meeting the guardrail requirement of at least two clients with CPU > selection_value (three clients) and at least one with CPU <= (two clients). This mitigates the straggler effect by removing slower clients, reducing total round time and training time while preserving model diversity from non-IID clients (3 of 5 clients are non-IID). CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Communication time mean (59.71s) increased by +4.033s despite MC=ON in previous rounds. The rising trend slope (2.066) indicates MC overhead may outweigh its benefits for this CNN 16k model. Temporarily disable MC to investigate if eliminating compression reduces total overhead without worsening communication time excessively. Keep CS=ON with selection_value=3 (excludes 2 slowest clients, preserves 3 high-CPU clients) and HDH=ON for non-IID mitigation as previously configured.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+Non-IID clients (3/5) with New Data persistence and rising JSD (0.2933, +0.0033) suggest increased data heterogeneity. HDH mitigates this by balancing non-IID subsets via augmentation/reweighting, which is critical for stabilizing Val F1 (current 0.5913). Despite computational overhead, the 3 New Data clients indicate evolving non-IID patterns that require HDH intervention. Re-enabling HDH aligns with the system's need to address class imbalance in dynamic data distributions. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+

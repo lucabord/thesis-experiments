@@ -1,0 +1,12 @@
+Round: 2
+Policy: caching
+
+[Rationale CS] | role=CS
+Current CPU values are [5,5,5,3,3]. The smallest safe threshold that excludes lower-CPU clients (3s) while keeping three 5-CPU clients active is selection_value=3. This mitigates the Straggler effect by prioritizing high-spec clients, aligning with observed improvements in Training/Communication Time deltas and Val F1 trends. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Communication time (27.33 s mean) remains a significant portion of Total Round Time (93.51 s). With a CNN 16k model (moderate size), enabling MC may reduce communication overhead without overwhelming training time, which is currently low (mean 10.21 s). Testing MC aligns with optimizing communication bottlenecks while leveraging potential size reduction for this model class. CS=OFF; MC=ON; HDH=OFF.
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with JSD=0.1467, and 3 clients with 'New Data' persistence indicating evolving data heterogeneity. Previous rounds show Val F1 (0.5435) improved from baseline (0.313) but remains suboptimal given the non-IID distribution. Activating HDH is critical to mitigate data heterogeneity through class reweighting/augmentation, as required by the non-IID clients in the configuration. This aligns with the guidance to enable HDH early when non-IID clients are present (3/5), even with acceptable round times (Total Round Time=93.510s). CS=OFF; MC=OFF; HDH=ON.
+

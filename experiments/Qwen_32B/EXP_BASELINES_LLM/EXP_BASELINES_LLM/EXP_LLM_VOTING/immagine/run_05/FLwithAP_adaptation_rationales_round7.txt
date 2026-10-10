@@ -1,0 +1,13 @@
+Round: 7
+Policy: voting
+
+[Rationale A2] | agent=2
+Current Val F1 (0.6281) shows no improvement from previous rounds. Three non-IID clients exist with new data arrivals (3/5 clients have 'New Data'), necessitating HDH to mitigate non-IID effects. Client Selector is kept ON with selection_value=3 (smallest safe threshold) to retain 3 high-CPU clients (CPU=5) while excluding slower clients (CPU=3), reducing Training Time (51.84s mean) and Total Round Time (300s). Message Compressor remains OFF as communication time (47.3s mean) is not a dominant bottleneck compared to training time for a small model (CNN 16k). HDH is re-enabled to address non-IID data heterogeneity (JSD=0.32) and potential new data impacts. CS=<ON>; MC=<OFF>; HDH=<ON>
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale A3] | agent=3
+Val F1 has plateaued at 0.6281 over two consecutive rounds, suggesting the model is struggling to improve despite active HDH. Deactivating Client Selector (CS=OFF) reintroduces all clients (including 3-CPU devices) to increase data diversity, which may help break the stagnation. Communication Time (mean=47.287s) is non-trivial, especially with large CNN 16k model updates; enabling Message Compressor (MC=ON) reduces this bottleneck. Heterogeneous Data Handler (HDH=ON) remains active to address non-IID data (3 of 5 clients) and adapt to New Data arrivals in non-IID clients. CS=OFF; MC=ON; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+Val F1 has stagnated at 0.6281 with no improvement in the last round despite Client Selector being active. Disabling CS preserves model diversity from lower-CPU clients (CPU=3) while mitigating straggler risks via their inclusion. Message Compressor remains OFF as communication time (mean 47.29s) is not a dominant bottleneck relative to training time (mean 51.84s), and the CNN 16k model size does not justify compression overhead. Heterogeneous Data Handler stays ON to address non-IID data (3 clients) and new data arrivals (3/5 clients), aligning with the need to mitigate class imbalance in dynamic data scenarios. CS=OFF; MC=OFF; HDH=ON
+

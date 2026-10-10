@@ -1,0 +1,13 @@
+Round: 5
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate client_selector with selection_value=3 to exclude low-CPU clients (CPU=3) while keeping three 5-CPU clients active. This maintains at least two clients and reduces total round time and training time, addressing the observed increase in training time mean (+6.847 s) and excluding potential stragglers. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication Time mean is increasing (slope +4.90s/round) despite Message Compressor being active in previous rounds. Given the CNN 16k model size and 39.5s average communication time in the last round (min–max 12.5–74.9s), maintaining MC=ON balances compression benefits against computational overhead to mitigate rising communication bottlenecks. Enabling MC has historically reduced communication time in larger models and aligns with observed trends where compression remains net-positive. Last-round communication share (0.216) reinforces that communication remains a bottleneck to address. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Heterogeneous Data Handler (HDH) is re-enabled to address non-IID clients (3 out of 5) and mitigate class imbalance effects. Despite computational overhead, HDH improves global model generalization on non-IID FashionMNIST data, which is critical as data_persistence_per_client='New Data' indicates ongoing arrival of non-IID batches. Recent Val F1 (0.6059) remains suboptimal relative to IID baselines (0.84+ in similar setups), warranting continued HDH use to accelerate convergence on heterogeneous data. CS=ON; MC=ON; HDH=ON.
+

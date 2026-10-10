@@ -1,0 +1,14 @@
+Round: 9
+Policy: caching
+
+[Rationale CS] | role=CS
+The three 3-CPU clients may exacerbate the Straggler effect, contributing to the +5.17s training time increase and +21.6s total round time spike. Activating Client Selector with selection_value=3 excludes these clients while retaining three 5-CPU clients (CPU>3). This aligns with the threshold rule (requires at least two clients above threshold), prioritizes faster devices, and directly addresses the system's performance degradation in the last round. Simulated exclusion of two 3-CPU clients meets the guardrail requirements for client count and CPU thresholds. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Recent communication times (mean 31.944s) show a declining trend despite MC being ON. Turning MC OFF reduces computational overhead from compression/decompression, which likely contributes to the rising Training Time (mean +5.170s delta) and Total Round Time (+21.600s delta). With non-IID clients (3/5) and data_persistence=New Data for 3 clients, communication efficiency gains from MC are marginal compared to the CPU-bound training overhead. MC=OFF allows reallocating resources to stabilize training convergence. CS and HDH retained from previous AP. CS=<OFF>; MC=<OFF>; HDH=<ON>.
+CS=OFF; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+Non-IID data persists in 3 clients with Val F1 stagnation (0.7039) and rising JSD (0.2620). HDH was previously ON but should be reactivated to address non-IID data heterogeneity and stabilize convergence, especially with 'New Data' persistence in 3 clients indicating dynamic data arrivals. HDH remains off in 3 of 5 rounds; its reactivation is critical to mitigate class imbalance in non-IID subsets (clients 1, 2, 4) without compromising round time.
+CS=OFF; MC=ON; HDH=ON
+

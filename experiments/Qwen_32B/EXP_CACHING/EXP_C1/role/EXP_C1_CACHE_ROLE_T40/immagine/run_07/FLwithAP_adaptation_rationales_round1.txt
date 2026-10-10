@@ -1,0 +1,15 @@
+Round: 1
+Policy: caching
+
+[Rationale CS] | role=CS
+Current CPU values [5,5,5,3,3] allow selection_value=3 to exclude low-CPU clients (CPU=3) while retaining three 5-CPU clients. This mitigates straggler effects by eliminating the two 3-CPU clients that likely contributed to the high training time range (8.72–78.18s). The threshold ensures ≥2 active clients (three 5-CPU clients) as required. Prior metrics show Total Round Time is fixed at 151.49s, but reducing stragglers may improve Val F1 over time. CS=<ON>; MC=<OFF>; HDH=<OFF>
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+The CNN 16k model has a relatively small parameter size (≈64KB), making communication time less critical. Enabling Message Compressor would add unnecessary computational overhead without significant bandwidth savings. Observed communication time (mean 42.018s, range 17.71–73.49s) is manageable without compression. No clear bottleneck to justify activation. MC=OFF preserves computational efficiency. MC=OFF.
+CS=OFF; MC=OFF; HDH=OFF
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients (clients 1,2,4) with JSD=0.3480 and Val F1=0.3186, which is significantly below typical IID baselines. Enabling HDH early will mitigate class imbalance through data augmentation and class reweighting, which is critical for non-IID settings where standard training fails to converge. The low Val F1 directly indicates poor generalization that requires HDH's interventions.
+CS=OFF; MC=OFF; HDH=ON
+

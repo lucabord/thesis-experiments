@@ -1,0 +1,16 @@
+Round: 3
+Policy: caching
+
+[Rationale A1] | agent=1
+Activate Message Compressor to reduce rising communication time (mean 35.947s +6.117s delta). Keep Client Selector ON with selection_value=3 (smallest safe threshold) to maintain three high-CPU clients (5s) and mitigate Straggler effect. Retain Heterogeneous Data Handler to address non-IID data (3/5 clients) and rising JSD (0.2733 +0.1267 delta), despite training time overhead, as Val F1 improved by +0.0123. CS=ON; MC=ON; HDH=ON. CS=<ON>; MC=<ON>; HDH=<ON>
+
+[Rationale A2] | agent=2
+Val F1 shows marginal improvement but JSD increased by 0.1267, indicating persistent non-IID challenges. Keeping HDH ON maintains mitigation of class imbalance. Training Time mean rose by +18.5 s due to 3-CPU clients (clients 4-5), so increasing CS threshold to 4 excludes them, reducing straggler impact while retaining 3 clients. Communication Time mean increased slightly (+6.1 s), but MC overhead for small CNN 16k model may outweigh benefits. CS=ON with selection_value=4 ensures at least two active clients (three 5-CPU clients) and aligns with previous active CS configuration. CS=<ON>; MC=<OFF>; HDH=<ON>
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale A3] | agent=3
+Activate Client Selector (selection_value=3) to exclude 2 low-CPU clients (CPU=3) and prioritize 3 high-CPU clients (CPU=5), reducing training time variability. Enable Message Compressor to counteract rising communication time (mean +6.117s, max 73.18s) despite the model's moderate size, as communication remains a bottleneck. Retain Heterogeneous Data Handler to address non-IID data (3 clients) and high JSD (0.2733), as early activation improved Val F1. Client Selector ON avoids straggler effects; Message Compressor ON tests communication optimization; Heterogeneous Data Handler ON persists for ongoing non-IID mitigation. CS=ON; MC=ON; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector with selection_value=3 to retain 3 high-CPU clients (CPU=5) and exclude 2 low-CPU clients (CPU=3), mitigating stragglers while maintaining sufficient client diversity. Enable Message Compressor to address rising communication time (mean=35.9s, +6.1s delta) despite small model size, as communication proportion remains high (15.8% of total round time). Keep Heterogeneous Data Handler ON to counteract increasing JSD (0.2733, +0.1267 delta) and non-IID data (3 clients), despite computational overhead, as Val F1 (0.5398) remains below comparable IID baselines. CS=ON; MC=ON; HDH=ON
+

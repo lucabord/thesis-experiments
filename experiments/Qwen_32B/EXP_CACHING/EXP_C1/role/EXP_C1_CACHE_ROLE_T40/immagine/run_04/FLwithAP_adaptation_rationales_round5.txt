@@ -1,0 +1,13 @@
+Round: 5
+Policy: caching
+
+[Rationale CS] | role=CS
+Client Selector is kept active to exclude lower-CPU clients (3) while retaining three high-CPU (5) clients, aligning with the smallest safe threshold (3) to balance performance and client diversity. This maintains round efficiency despite marginal training time increases, leveraging reduced total round time from excluding stragglers. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication Time mean is 44.763 s with a rising trend (last 5 mean: 46.678 s, slope +4.76 s/round). For a CNN 16k model, compression overhead is acceptable given the communication bottleneck. Enable MC to target high 81.88 s max observed in last round; the benefit of reduced data transfer outweighs decompression cost for moderate model sizes like this. CS=ON; MC=ON; HDH=ON.
+
+[Rationale HDH] | role=HDH
+Heterogeneous Data Handler remains active to address the 3 non-IID clients, supporting observed Val F1 improvement (+0.0450) and mitigating class imbalance. Its continued activation ensures adaptation to 'New Data' clients receiving batched data, which may exacerbate non-IID effects over time. HDH's local computation overhead is justified by the global F1 trend and presence of non-IID clients in the system. CS=<ON>; MC=<OFF>; HDH=<ON>.
+CS=ON; MC=OFF; HDH=ON
+

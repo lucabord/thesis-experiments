@@ -1,0 +1,14 @@
+Round: 2
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate Client Selector to exclude the two low-CPU clients (CPU=3), retaining three high-CPU clients (CPU=5). This reduces straggler effects given the high Training Time max (64.97s) and positive Val F1 delta (+0.4016) despite increased Training Time mean. The threshold t=3 ensures at least two clients (CPU>3) remain active, aligning with guardrails. Previous AP for MC/HDH is kept as-is. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Communication Time mean (21.83s) and max (46.58s) indicate potential bottleneck. Enabling Message Compressor reduces data size for transfer, targeting high-variability clients (max CPU=5 vs min=3). The MLP model size is unknown but compression benefits outweigh overhead in this scenario. MC is OFF in previous AP; testing it now to probe effect. MC=ON
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients (clients 1, 2, 4) and a JSD of 0.09 indicates moderate data heterogeneity. Enabling HDH mitigates non-IID effects via class balancing/augmentation, improving global model accuracy (Val F1) despite increased local computation costs. This aligns with the observed need to address data diversity in the current configuration.
+CS=OFF; MC=OFF; HDH=ON
+

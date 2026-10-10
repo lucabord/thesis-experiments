@@ -1,0 +1,15 @@
+Round: 1
+Policy: caching
+
+[Rationale A1] | agent=1
+Activate Client Selector (selection_value=3) to exclude 2 low-CPU (3) clients and reduce Training Time (mean=18.2s, min=6.49s, max=34.16s) and Communication Time (mean=20.91s, max=46.79s) by prioritizing 3 high-CPU clients. Enable Message Compressor to reduce communication overhead given high variability in communication times (max=46.79s). Activate Heterogeneous Data Handler to address non-IID clients (3/5) and low Val F1 (0.336), which is suboptimal for AGNEWS. All decisions are based on last-round metrics and system configuration. CS=ON; MC=ON; HDH=ON.
+
+[Rationale A2] | agent=2
+1) **Client Selector (ON)**: CPU=3 clients (34.16s max training time) cause straggler effects. Selection_value=4 excludes them while keeping 3×5-CPU clients active (≥2 required), reducing total round time. 2) **Message Compressor (OFF)**: Communication time mean=20.91s (max=46.79s) is not yet critical for MLP model; compression overhead outweighs benefits in early rounds. 3) **Heterogeneous Data Handler (ON)**: 3/5 non-IID clients with JSD=0.2920 and Val F1=0.3360 (far below baseline for AGNEWS) require mitigation of data heterogeneity to improve convergence. New Data clients (3/5) may benefit from dynamic handling. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A3] | agent=3
+Activate Client Selector with selection_value=3 to exclude low-CPU clients (3 CPUs), reducing training/total round time variability from large CPU disparities. Enable Message Compressor to address communication time bottleneck (max 46.79s) and high JSD (0.2920) indicates significant non-IIDness; activate Heterogeneous Data Handler to mitigate class imbalance effects. Current Val F1 (0.3360) is critically low for AGNEWS dataset, requiring immediate intervention on both stragglers and data heterogeneity. CS=ON; MC=ON; HDH=ON
+
+[Coordinator Rationale] | role=Coordinator
+The low Val F1 (0.3360) and high JSD (0.2920) indicate severe non-IID challenges, necessitating HDH to mitigate data heterogeneity. Communication Time (mean 20.91s, max 46.79s) is a bottleneck, so MC is activated to reduce overhead. Client Selector is enabled with selection_value=3 (smallest safe threshold) to exclude low-CPU clients (CPU=3) and retain three high-CPU clients (CPU=5), addressing the Straggler effect and reducing Training Time (mean 18.216s). This balances performance gains against client diversity. CS=ON; MC=ON; HDH=ON.
+

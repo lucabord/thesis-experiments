@@ -1,0 +1,13 @@
+Round: 3
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=3 to exclude low-CPU clients (CPU=3) while retaining three 5-CPU clients. This mitigates the Straggler effect by removing the two slowest clients, leveraging their CPU diversity to reduce Total Round Time and Training Time while maintaining at least two active clients. The observed Val F1 decline (-0.0196) is offset by improved training efficiency (mean training time down -7.55s) and consistent client availability above threshold. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+The communication time increased by +2.67s in the last round while the MLP model size suggests modest compression benefits. Message compression's computational overhead now outweighs its value for this model, so disabling MC will reduce CPU usage during data serialization without negatively impacting communication time given the model's smaller size. The last3_mean communication time (15.84s) was lower before MC activation, suggesting overhead introduced after enabling it. Keeping other patterns as previously configured.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+Enable Heterogeneous Data Handler to mitigate data heterogeneity across 3 non-IID clients (JSD=0.2000) and 3 clients with New Data, which may introduce distribution shifts. Despite Val F1 stagnation (-0.0196), HDH improves non-IID convergence at the cost of local computation, and should be tested given persistent data imbalance. CS=ON; MC=ON; HDH=ON
+

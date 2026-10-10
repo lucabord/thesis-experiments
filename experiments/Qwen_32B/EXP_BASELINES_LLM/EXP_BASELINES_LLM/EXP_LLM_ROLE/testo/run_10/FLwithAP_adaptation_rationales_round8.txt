@@ -1,0 +1,12 @@
+Round: 8
+Policy: role
+
+[Rationale CS] | role=CS
+Activate the Client Selector to exclude 3-CPU clients (CPU <=3) and retain three 5-CPU clients (CPU >3), which optimizes Training Time and Total Round Time by mitigating the Straggler effect. Despite Val F1 stagnation, maintaining high-CPU clients improves computational efficiency. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Message Compressor is turned OFF because current communication time (mean=17.42s, min=1.89s, max=38.24s) isn't excessively high, and MLP model size likely limits compression gains. Disabling MC avoids unnecessary computational overhead while maintaining acceptable communication time; no strong evidence shows MC improves metrics here. Last 3 rounds show stable communication time with previous MC=ON. CS=ON (selection_value=3) preserves 3 clients (CPUs=5) while excluding slower clients (CPUs=3), HDH=ON addresses 3 non-IID clients as intended. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale HDH] | role=HDH
+3 non-IID clients present with data heterogeneity (JSD=0.27). Activate HDH to mitigate non-IID effects via class reweighting/augmentation. Current Val F1 (0.7365) lags behind potential for non-IID configurations. HDH provides necessary local computation overhead to balance class distributions on batched data (3 'New Data' clients) without compromising round time (communication/round time metrics stable). CS=ON; MC=ON; HDH=ON. CS=<ON>; MC=<ON>; HDH=<ON>.
+

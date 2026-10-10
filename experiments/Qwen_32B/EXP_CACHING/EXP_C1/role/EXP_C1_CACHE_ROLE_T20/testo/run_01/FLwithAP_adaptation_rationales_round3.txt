@@ -1,0 +1,14 @@
+Round: 3
+Policy: caching
+
+[Rationale CS] | role=CS
+Client Selector is kept ON to leverage higher-CPU clients (CPU=5) for reduced Total Round Time and Training Time. The threshold selection_value=3 excludes the two low-CPU clients (CPU=3) while retaining three high-CPU clients (CPU=5), satisfying the minimum two-client requirement. This balances performance gains against maintaining sufficient client diversity. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Recent Communication Time (mean=17.24s) shows a sharp upward trend (+6.02/s slope) with outliers up to 45.14s. The previous round had MC=ON but still saw a +2.21s communication delta, suggesting diminishing returns. Disabling MC removes compression overhead to prioritize reducing communication time without compounding computational costs, especially as non-IID data (3/5 clients) and New Data arrivals (3/5 clients) suggest potential for data augmentation (HDH) to mitigate heterogeneity without requiring frequent communication. CS=ON with selection_value=3 keeps 3 high-CPU (CPU=5) clients active while excluding lower-CPU clients to maintain round efficiency. MC=<OFF>.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+Enable Heterogeneous Data Handler to address rising JSD (delta +0.1100) and non-IID data imbalance from 3 non-IID clients, which likely contributed to Val F1 stagnation (delta -0.0162). The presence of New Data in 3/5 clients suggests ongoing heterogeneity requiring mitigation. HDH improves global model accuracy by balancing non-IID class distributions through data augmentation/distillation, despite adding local computation overhead. This aligns with the directive to activate HDH when non-IID clients exist and F1 degrades.
+CS=ON; MC=ON; HDH=ON
+

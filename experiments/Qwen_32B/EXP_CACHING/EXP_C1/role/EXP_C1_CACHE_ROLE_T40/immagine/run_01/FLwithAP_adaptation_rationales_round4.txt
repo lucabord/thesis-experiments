@@ -1,0 +1,14 @@
+Round: 4
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=3 to exclude 2 low-CPU clients (CPU=3) while keeping 3 high-CPU clients (CPU=5) active. This reduces Training Time and mitigates Straggler effects, aligning with the observed 18.1s mean Training Time reduction in last 3 rounds. At least two clients remain eligible (CPU=5 > 3), satisfying the guardrail requirement. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Current communication time (mean 46.510s) shows marginal improvement (-8.784s delta) but no clear bottleneck to justify compression overhead. With model size (CNN 16k) and client RAM (2GB each), computational savings from avoiding decompression outweigh potential communication gains. Leave MC OFF to preserve training efficiency while maintaining acceptable communication metrics. CS and HDH retain previous states per system guardrails. MC=OFF.
+CS=OFF; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+Non-IID clients (3 clients) are present with increasing JSD (0.2833, +0.0453 delta) and 3 'New Data' clients receiving batched data. HDH was previously ON and remains necessary to address growing non-IID effects despite recent F1 improvement. Disabling HDH would risk degrading performance on non-IID data given the dynamic data arrivals and elevated heterogeneity. HDH=<ON> is critical for maintaining model generalization under these conditions.
+CS=OFF; MC=OFF; HDH=ON
+

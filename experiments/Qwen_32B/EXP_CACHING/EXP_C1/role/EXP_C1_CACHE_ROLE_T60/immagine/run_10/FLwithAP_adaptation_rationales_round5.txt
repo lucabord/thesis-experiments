@@ -1,0 +1,13 @@
+Round: 5
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate client_selector with selection_value=3 to exclude 3-CPU clients (lowest-capacity) and retain 3 clients with 5-CPU. This reduces straggler impact on Total Round Time and Training Time while maintaining at least two active clients. The previous round's Total Round Time decreased by 44.87s despite a +7.78s Training Time mean increase, suggesting CPU-limited clients were primary bottlenecks. Excluding them preserves system stability and aligns with observed CPU distribution (5,5,5,3,3). CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Enable Message Compressor to address rising communication time (trend slope +4.25s/round). Current mean communication time is 38.38s with a +4.34s delta vs prior round, indicating a clear bottleneck. FashionMNIST model size is moderate (CNN 16k), so compression benefits likely outweigh overhead from decompression. MC was previously OFF; testing it now to verify its impact on communication time without overfitting to prior configurations. MessageCompressor=ON
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Heterogeneous Data Handler remains ON to address non-IID clients (3 clients with NON-IID data). Despite marginal JSD improvement (-0.0067), Val F1 continues rising (+0.0672). HDH was previously active, and ongoing mitigation of data heterogeneity is critical for improving model convergence on non-IID distributions. Keeping HDH active maintains class balance for non-IID clients while system round time improvements suggest Client Selector is effectively excluding slow clients (selection_value=4). HDH is kept active. CS=ON; MC=OFF; HDH=ON.
+

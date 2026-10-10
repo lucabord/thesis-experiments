@@ -1,0 +1,14 @@
+Round: 1
+Policy: caching
+
+[Rationale CS] | role=CS
+Current CPU distribution shows three high-CPU clients (5) and two low-CPU clients (3). Activating Client Selector with selection_value=3 ensures only high-CPU clients participate, reducing straggler impact. This threshold is safe (excludes 2 clients, preserves 3 active clients). Training Time max of 42.65s and Total Round Time of 70.02s suggest significant potential improvement by removing low-capacity clients. The smallest safe threshold that maintains ≥2 active clients is 3. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Communication Time mean (23.96s) is a significant portion of Total Round Time (70s). Enable MC to test if compression reduces communication overhead without excessive CPU cost; MC was previously OFF despite communication time being a non-negligible bottleneck (34% of total time). MC=ON
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients and a moderate JSD of 0.2920, indicating significant data heterogeneity. Val F1 (0.3279) is suboptimal compared to typical baseline performance for similar datasets. Enabling HDH is critical early in training to address non-IIDness through class reweighting/augmentation, especially with 3/5 clients having New Data arrivals that may compound heterogeneity. Previous rounds had HDH=OFF, so testing its impact on improving convergence for non-IID clients is necessary despite computational overhead.
+CS=OFF; MC=OFF; HDH=ON
+

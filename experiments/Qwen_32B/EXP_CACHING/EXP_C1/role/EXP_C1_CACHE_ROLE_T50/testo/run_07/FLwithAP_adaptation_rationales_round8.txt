@@ -1,0 +1,12 @@
+Round: 8
+Policy: caching
+
+[Rationale CS] | role=CS
+The three 5-CPU clients dominate the fleet. Setting selection_value=3 excludes the two 3-CPU clients while keeping three 5-CPU clients active, reducing straggler impact and improving Total Round Time (last delta -28.42s). The threshold balances client diversity with computational efficiency by maintaining at least two active clients. Excluding low-CPU clients has sustained Val F1 growth (delta +0.0169) despite increased Training Time (+7.97s), suggesting the trade-off remains beneficial. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Recent communication time (mean 29.67s, delta +10.597s) shows increasing bottleneck. Enable message_compressor to reduce communication overhead, which has historically improved large-model scenarios. Despite potential computational cost, rising communication time justifies activation; last3_mean communication time (19.07s) suggests room for improvement through compression. CS remains ON with selection_value=3 to retain 3 high-CPU clients (CPU>3), HDH remains ON due to 3 non-IID clients. CS=ON; MC=ON; HDH=ON.
+
+[Rationale HDH] | role=HDH
+Activate HDH to address non-IID data from 3 clients (IDs 1,2,4) and 3 clients with 'New Data' arrivals, which increase data heterogeneity over time. HDH mitigates class imbalance via reweighting/augmentation, improving global F1 despite higher local computation costs. Recent Val F1 (0.7549) is improving but remains lower than typical for similar setups. Keeping HDH ON aligns with guardrails requiring its use when non-IID clients exist. CS=ON; MC=OFF; HDH=ON.
+

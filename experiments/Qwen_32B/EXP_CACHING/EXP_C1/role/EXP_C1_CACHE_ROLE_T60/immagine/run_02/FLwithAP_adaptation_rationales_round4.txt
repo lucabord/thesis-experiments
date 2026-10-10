@@ -1,0 +1,14 @@
+Round: 4
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=3 to exclude low-CPU clients (CPU=3), retaining three 5-CPU clients. This reduces Training Time variance and mitigates straggler effects while maintaining at least two active clients. Last round showed +7.7s training mean increase, suggesting slower clients contributed to delays. CPU-per-client distribution allows safe exclusion without crashing the round (3 clients remain >3). CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Communication time (mean=38.40s, max=76.26s) remains a bottleneck with an upward trend (slope=+6.47s/round). Enabling MC mitigates communication overhead despite marginal compression/decompression costs, especially as model size (CNN 16k) is sufficient to benefit from compression. Recent delta in communication time (+1.78s) confirms ongoing pressure, justifying MC retention to offset increasing trends.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Enable Heterogeneous Data Handler (HDH) to address non-IID clients (3/5) and high JSD (0.2833). HDH improves global model generalization by balancing class distributions through reweighting/augmentation, critical for maintaining Val F1 improvements (+0.0972 delta). Previous HDH=ON aligns with sustained F1 gains despite non-IID dominance. JSD trend suggests ongoing heterogeneity requires HDH to stabilize convergence. HDH=ON is necessary to prevent F1 stagnation in later rounds with dynamic New Data arrivals (3/5 clients).
+CS=ON; MC=ON; HDH=ON
+

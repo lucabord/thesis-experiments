@@ -1,0 +1,15 @@
+Round: 1
+Policy: caching
+
+[Rationale CS] | role=CS
+The three 3-CPU clients (IDs 4,5) are slower, as seen from training/communication time range (7.33–42.83 s / 3.13–47.16 s). Activating CS with selection_value=3 excludes these to reduce Total Round Time by mitigating stragglers, while keeping three 5-CPU clients active. This is the smallest safe threshold to exclude lower-CPU clients while satisfying the 'at least two active clients' rule.
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Communication Time mean (21.518s) with a maximum of 47.16s in the last round indicates communication as a bottleneck. Enabling Message Compressor could reduce communication time despite added computational overhead. Current model (MLP) size is unspecified, but the communication time's high range justifies testing compression to assess its impact on this critical metric. CS/HDH remain at previous OFF states per guardrail constraints. MC=<ON>
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with a Val F1 of 0.3360, which is significantly lower than typical baseline performance. Activating HDH is critical to address data heterogeneity via class reweighting or augmentation, as non-IID clients are known to hinder convergence. Since HDH has been OFF in the first round and the data_persistence includes 'New Data' for 3 clients, this is an optimal point to test its impact on balancing class distributions and improving F1 score.
+CS=OFF; MC=OFF; HDH=ON
+

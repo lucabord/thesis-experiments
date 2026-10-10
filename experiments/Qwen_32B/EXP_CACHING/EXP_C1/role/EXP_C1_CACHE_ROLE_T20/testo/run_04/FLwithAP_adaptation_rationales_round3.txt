@@ -1,0 +1,15 @@
+Round: 3
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=3 to exclude clients with CPU=3 (lowest 2/5 clients) while keeping 3 clients (CPU=5) active. This maintains at least two active clients, reduces Straggler effect impact on Training Time (-6.48s mean delta) and Total Round Time (-59s delta), despite Val F1 stagnation. JSD increase (0.20) suggests non-IID data challenges, but CPU-based client reduction remains justified for performance gains in this round.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Communication time shows an upward trend (slope +4.83 s/round) with last-round peak at 36.37 s, exceeding mean (16.74 s). AGNEWS models with non-IID data often benefit from compression to mitigate large gradient exchanges. Enable MC to counteract rising communication overhead while maintaining compressed model transfers. MC was previously active, and disabling it could risk uncontrolled communication time growth. Compression's decompression overhead is justified here due to increasing JSD (0.2000) and non-IID clients (3/5), which likely inflate transmitted data diversity. MC remains ON to align with communication-centric optimization needs.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Heterogeneous Data Handler must remain ON to address 3 non-IID clients and rising JSD (+0.1100). Data_persistence_per_client includes 3 'New Data' clients receiving batched updates, which amplifies non-IID effects requiring HDH's data balancing. Previous ON state shows intent to mitigate non-IIDness despite marginal F1 (-0.0091) degradation. System retains 3 non-IID clients and 3 'New Data' clients necessitating persistent HDH for class reweighting. HDH=ON; MC=OFF; CS=OFF
+CS=OFF; MC=OFF; HDH=ON
+

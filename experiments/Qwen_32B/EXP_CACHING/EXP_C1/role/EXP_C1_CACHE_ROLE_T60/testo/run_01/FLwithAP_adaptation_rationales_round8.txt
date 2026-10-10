@@ -1,0 +1,15 @@
+Round: 8
+Policy: caching
+
+[Rationale CS] | role=CS
+CPU=3 clients are slow and exacerbate the Straggler effect. Activate client_selector with selection_value=4 to exclude them while keeping three 5-CPU clients active, preserving round stability and reducing Total Round Time (which dropped -75s in the last round despite +5.67s Training Time mean due to client homogeneity). The threshold ensures ≥2 active clients and aligns with max_cpu=5 guardrails.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale MC] | role=MC
+Communication time has shown an increasing trend (slope=+1.86s/round) with last3_mean=20.90s. Enabling MC can reduce communication overhead despite the computational cost, as large communication times (max 40.33s) may benefit from compression. The current 3 active clients (CPU>3) can tolerate the additional compression/decompression load. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Heterogeneous Data Handler remains ON to address 3 non-IID clients (ID 1,2,4) and mitigate class imbalance risks. The presence of 'New Data' in 3 clients necessitates periodic HDH activation to handle dynamic non-IID patterns. Val F1 improvement (+0.0125) validates HDH's continued benefit for non-IID generalization.
+CS=ON; MC=OFF; HDH=ON
+

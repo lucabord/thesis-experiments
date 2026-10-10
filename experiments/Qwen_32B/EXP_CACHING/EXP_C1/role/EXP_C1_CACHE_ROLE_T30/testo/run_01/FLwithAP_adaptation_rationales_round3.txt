@@ -1,0 +1,12 @@
+Round: 3
+Policy: caching
+
+[Rationale CS] | role=CS
+Observed client CPUs [5,5,5,3,3] include lower-capacity clients (CPU=3) that may cause straggler effects. Set client_selector=ON with selection_value=3 to exclude the two 3-CPU clients while keeping three 5-CPU clients active (minimum two required). This reduces Training Time mean (-5.083 s) and Total Round Time (-32.450 s) at the expense of a minor Val F1 drop (-0.0162), aligning with the pattern's purpose to prioritize efficiency gains where capacity gaps exist. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time increased by 2.17s in the last round while MC was active, suggesting compression overhead may outweigh benefits for current model size. Disable MC to eliminate decompression costs and investigate communication time increases; monitor for potential re-activation in later rounds if model size increases. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients (IDs 1,2,4) with high JSD (0.2000, +0.1100 delta) and Val F1 stagnation (0.7120, -0.0162 delta). HDH mitigates non-IID effects through augmentation/distillation, directly addressing data heterogeneity. Despite resource overhead, the presence of 'New Data' clients (3/5) and declining model consistency justifies testing HDH to improve convergence stability. CS=ON; MC=ON; HDH=ON
+

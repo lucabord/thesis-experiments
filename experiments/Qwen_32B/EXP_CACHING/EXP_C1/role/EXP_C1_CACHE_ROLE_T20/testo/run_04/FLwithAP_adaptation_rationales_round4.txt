@@ -1,0 +1,14 @@
+Round: 4
+Policy: caching
+
+[Rationale CS] | role=CS
+Current system has 3 high-CPU clients (5) and 2 low-CPU clients (3). Setting client_selector=ON with selection_value=3 excludes the two 3-CPU clients while maintaining three active clients, reducing Training Time impact from stragglers. Last round showed increased Training Time (delta +6.03s) likely due to low-CPU clients. This threshold is safe as it keeps three clients active and excludes at least one lower-CPU client. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time mean increased to 21.343s with max 52.460s, indicating a significant bottleneck. Enabling Message Compressor (MC) reduces data size during transmission, which is critical for large models and high communication overhead. The MLP model isn't specified as extremely small, so the compression benefits outweigh the marginal computational overhead. This addresses the rising communication proportion of total round time (26.2%), especially for clients with higher delays. MC should improve scalability without collapsing training time, given the current CPU heterogeneity (5-CPU clients remain active). CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Three clients have non-IID data and the system shows increased JSD (0.2100), indicating persistent data heterogeneity. The Heterogeneous Data Handler (HDH) was previously activated and aligns with the presence of non-IID clients. Given the recent increase in JSD and the need to address non-IID effects, HDH is kept ON to maintain mitigation of class imbalances and accelerate convergence. CS=<ON>; MC=<OFF>; HDH=<ON>
+CS=ON; MC=OFF; HDH=ON
+

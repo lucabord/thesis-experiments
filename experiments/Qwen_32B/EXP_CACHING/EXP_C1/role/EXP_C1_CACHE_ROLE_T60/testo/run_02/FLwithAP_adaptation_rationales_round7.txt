@@ -1,0 +1,14 @@
+Round: 7
+Policy: caching
+
+[Rationale CS] | role=CS
+Current CPU distribution {5,5,5,3,3} allows selection_value=3 to exclude two low-CPU clients while keeping three 5-CPU clients active, minimizing straggler effects. Recent Val F1 shows minimal decline (-0.0015) but Total Round Time improved (-36.69s). Maintaining CS=ON preserves performance gains despite slight F1 fluctuation. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time has shown a steady upward trend (slope +1.66) and now accounts for ~20% of total round time. Enabling Message Compressor would reduce payload sizes and counteract rising communication costs, despite the marginal CPU overhead from compression/decompression. The MLP model's moderate size (implied by communication time of ~19.3s) makes compression beneficial without excessive CPU penalty. This aligns with guardrails recommending MC activation when communication time is a bottleneck. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Keep heterogeneous_data_handler ON to address data heterogeneity from 3 non-IID clients and 3 'New Data' clients. Non-IID data requires active mitigation via augmentation/reweighting to improve model generalization. Recent Val F1 (-0.0015) suggests marginal degradation without HDH, and data persistence (3x 'New Data') increases the need for continued mitigation. JSD of 0.2200 confirms moderate data distribution divergence. HDH has been active in previous rounds and should remain engaged to ensure stability on non-IID data persistence patterns. CS=<ON>; MC=<OFF>; HDH=<ON>
+CS=ON; MC=OFF; HDH=ON
+

@@ -1,0 +1,13 @@
+Round: 3
+Policy: caching
+
+[Rationale CS] | role=CS
+The Val F1 dropped and JSD increased, indicating reduced model diversity from excluding 3-CPU clients. Activate the Client Selector with the smallest safe threshold (selection_value=2) to include all clients (CPU > 2) and restore diversity while maintaining at least two active clients. This balances computational resources with model generalization potential. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Message Compressor is turned OFF to reduce computational overhead, as the model size (CNN 16k) likely makes the compression/decompression cost outweigh communication time benefits. The communication time remains a bottleneck, but avoiding the overhead is prioritized for overall efficiency. MC=OFF;
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+Non-IID clients (3/5) with increasing JSD (delta +0.1267) indicate persistent data heterogeneity. HDH mitigates non-IID effects through class reweighting/augmentation, which is critical when Val F1 is declining and new data batches are arriving (3 clients with 'New Data'). Activation required to stabilize convergence on heterogeneous distributions. CS=ON; MC=ON; HDH=ON.
+

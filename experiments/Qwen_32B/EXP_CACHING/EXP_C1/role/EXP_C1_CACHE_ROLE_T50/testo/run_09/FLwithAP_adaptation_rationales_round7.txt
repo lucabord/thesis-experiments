@@ -1,0 +1,15 @@
+Round: 7
+Policy: caching
+
+[Rationale CS] | role=CS
+Current round shows increased Total Round Time (+32.05 s) and Training Time (+8.33 s) compared to previous rounds. Three clients have CPU=5 (high-performance) while two have CPU=3 (lower-performance). Setting client_selector=ON with selection_value=3 excludes the two 3-CPU clients without violating the minimum 2-client requirement, mitigating Straggler effects. This aligns with prior CS usage in similar CPU distributions (e.g., 5,5,5,3,3) where t=3 is the smallest safe threshold to exclude 3-CPU clients while preserving three active clients. The marginal Val F1 improvement (+0.0009) suggests excluding weaker clients may help stabilize performance gains. CS=<ON>; MC=<OFF>; HDH=<ON>
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale MC] | role=MC
+Communication Time mean increased by +8.337s and represents 22.7% of Total Round Time. Enable Message Compressor to reduce communication overhead despite potential decompression cost; recent trend (slope=+1.85) shows rising communication bottleneck. CS=ON (selection_value=4) excludes 2 clients with CPU=3 (minimum required threshold) and retains 3 clients with CPU=5. HDH=ON as previously active. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+3/5 clients are non-IID with data_persistence_per_client='New Data' introducing recurring heterogeneity. Enabling HDH is critical to maintain model generalization by applying class reweighting/augmentation, especially with New Data clients. Last-round Val F1 (0.7434) remains suboptimal compared to IID benchmarks, and JSD=0.22 confirms persistent data divergence. HDH's benefits outweigh its local computation overhead in this non-IID context.
+CS=ON; MC=OFF; HDH=ON
+

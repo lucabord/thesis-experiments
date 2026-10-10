@@ -1,0 +1,14 @@
+Round: 3
+Policy: caching
+
+[Rationale CS] | role=CS
+The CPU distribution includes three clients with 5 CPUs and two with 3 CPUs. Setting selection_value=3 ensures only the three high-spec clients (CPU=5) remain active, preserving at least two active clients while excluding lower-capacity devices. This mitigates the Straggler effect by prioritizing faster training hardware, aligning with the observed 4.43s reduction in training time mean compared to prior rounds. The slight Val F1 dip (-0.0044) suggests minimal diversity loss from exclusion, and round time remains favorable (-38.88s delta). At least two clients meet CPU > selection_value=3, satisfying guardrails. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+The communication time mean increased by +4.313s and has a positive trend slope (4.55s/round), indicating a communication bottleneck. Enabling Message Compressor (MC) is necessary to mitigate this by reducing model update size during transmission. For a non-small model (MLP on AGNEWS) and with observed communication delays (last round max 34.97s), the benefits of compression outweigh the computational overhead. This aligns with the rule to enable MC when communication time is a bottleneck. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+The heterogeneous_data_handler is kept active to mitigate non-IID data effects from 3 non-IID clients. With 3 clients receiving New Data, HDH remains necessary to handle class reweighting and distillation for heterogeneous data batches. Recent Val F1 stagnation and rising JSD (0.2000) confirm ongoing non-IID challenges requiring HDH intervention. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+

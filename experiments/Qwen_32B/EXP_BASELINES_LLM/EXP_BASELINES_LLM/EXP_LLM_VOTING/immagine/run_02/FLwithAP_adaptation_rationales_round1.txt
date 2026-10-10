@@ -1,0 +1,16 @@
+Round: 1
+Policy: voting
+
+[Rationale A1] | agent=1
+Activate Client Selector with selection_value=3 to exclude low-CPU clients (CPU=3), reducing Training Time and mitigating stragglers. Enable Heterogeneous Data Handler to address non-IID data in 3 clients. Message Compressor remains OFF as model size is small (16k parameters), and communication time reduction may not offset compression overhead. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A2] | agent=2
+Activate Client Selector with selection_value=3 to exclude lower-CPU clients (CPU=3), keeping 3 clients (CPU=5) active and reducing straggler impact. Enable Message Compressor to address high Communication Time (mean=52.5s, max=94.16s) and reduce bandwidth usage. Turn on Heterogeneous Data Handler due to 3 non-IID clients (IDs 1,2,4) and 'New Data' persistence (3 clients), which requires mitigation of data heterogeneity to improve global model F1. Training Time variance (min 8.29s vs. max 83.95s) justifies CS selection. Communication Time trend slope is rising (+4.5/s), making compression critical. HDH is needed early to counter non-IID effects. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+
+[Rationale A3] | agent=3
+Activate Client Selector (selection_value=3) to exclude low-CPU clients (CPU=3) and mitigate the Straggler effect, reducing Training Time variability (last round's Training Time was 14.64s vs. max 83.95s). Enable Message Compressor to address rising Communication Time (last 3-round mean: 47.65s) for large CNN model. Enable Heterogeneous Data Handler due to 3 non-IID clients (indices 1,2,4) and 'New Data' persistence in 3/5 clients, which risks data heterogeneity. Prioritize early HDH activation to stabilize F1 despite unknown baseline performance. All patterns are newly activated per guardrails. CS=ON; MC=ON; HDH=ON
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector (selection_value=3) to exclude low-CPU clients (3 CPUs) and reduce training/round time by leveraging high-CPU clients (5 CPUs). Enable Message Compressor to mitigate high communication time (mean 52.49s, max 94.16s) despite model size uncertainty. Turn on Heterogeneous Data Handler to address 3 non-IID clients, improving global model accuracy. All patterns align with observed bottlenecks (stragglers, communication overhead, non-IID data). CS=ON; MC=ON; HDH=ON
+

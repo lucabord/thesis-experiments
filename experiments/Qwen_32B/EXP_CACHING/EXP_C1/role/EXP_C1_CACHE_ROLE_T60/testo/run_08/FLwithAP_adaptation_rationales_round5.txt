@@ -1,0 +1,13 @@
+Round: 5
+Policy: caching
+
+[Rationale CS] | role=CS
+Current client CPUs are [5,5,5,3,3]. Setting client_selector=ON with selection_value=3 excludes the two clients with CPU=3 while retaining three high-CPU clients (CPU=5). This reduces straggler effects and aligns with the observed +7.647s Training Time increase in the last round, suggesting lower-CPU clients are slowing convergence. The threshold is safe as at least two clients (three) have CPU>3, ensuring system stability. CS=<ON>; MC=<OFF>; HDH=<ON>.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale MC] | role=MC
+The communication time's upward trend (slope +3.08s/round) indicates a growing bottleneck despite last-round improvement (-1.21s). Enabling Message Compressor could counteract this trend by reducing transmission volume, especially for clients with high communication time (max=36.95s). The model's MLP type suggests moderate size, making compression benefits ambiguous but worth testing given the volatile communication metrics. Last5 communication mean (25.36s) justifies the overhead risk. CS=ON; MC=ON; HDH=ON.
+
+[Rationale HDH] | role=HDH
+The presence of 3 non-IID clients (IDs 1, 2, 4) with 'New Data' persistence introduces evolving data heterogeneity. HDH was previously active and must be retained to mitigate non-IID effects as JSD increased to 0.2200 (delta +0.0100), Val F1 remains low at 0.7353, and data heterogeneity persists despite recent improvements in round timing metrics. HDH is essential for class reweighting/augmentation on these clients. CS=ON; MC=OFF; HDH=ON.
+

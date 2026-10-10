@@ -1,0 +1,14 @@
+Round: 7
+Policy: caching
+
+[Rationale CS] | role=CS
+CPU distribution shows 3 high-spec clients (5 CPUs) and 2 low-spec (3 CPUs). Setting client_selector=ON with selection_value=3 ensures exclusion of low-spec clients while keeping 3 active clients. This reduces straggler effects, as evidenced by the 92.630s Total Round Time reduction in the last round despite increased Training Time. Safe threshold satisfies guardrails (3 clients active), and aligns with previous active state to maintain efficiency gains. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Recent communication time increased (delta +13.457s) while MC was ON in previous rounds. For a small model (CNN 16k), the compression overhead likely outweighs bandwidth savings. Disabling MC reduces compression/decompression CPU usage, lowering communication time. Previous MC use may have masked baseline efficiency. CS and HDH retained from prior config as they remain valid for straggler mitigation and non-IID data handling. CS=<ON>; MC=<OFF>; HDH=<ON>.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+Activate heterogeneous_data_handler to address 3 non-IID clients and mitigate distribution imbalances. Data_persistence_per_client indicates ongoing new data arrivals requiring sustained heterogeneity handling. Val F1 remains suboptimal (0.5973) compared to baseline potential, and non-IID client presence necessitates HDH activation per guardrails. HDH should be kept ON to address persistent data heterogeneity from both non-IID distribution and dynamic new data batches arriving on 3 clients.
+CS=ON; MC=ON; HDH=ON
+

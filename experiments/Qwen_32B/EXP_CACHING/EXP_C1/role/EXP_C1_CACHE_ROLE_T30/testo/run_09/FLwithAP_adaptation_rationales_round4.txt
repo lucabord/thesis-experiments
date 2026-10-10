@@ -1,0 +1,13 @@
+Round: 4
+Policy: caching
+
+[Rationale CS] | role=CS
+Current CPU values [5,5,5,3,3] indicate that clients with CPU=3 are slower. Activating Client Selector with selection_value=3 excludes the 3-CPU clients, reducing the number of clients to three 5-CPU devices. This mitigates the Straggler effect, potentially lowering Training Time and Total Round Time. The Val F1 has slightly decreased but remains stable. Selection_value=3 is the smallest safe threshold that excludes lower-CPU clients while keeping at least two clients active (three in this case). CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Message Compressor is kept active to leverage observed 16.13s communication time reduction (delta -0.133s) despite marginal training overhead. Current communication/round time tradeoff (16.13s vs 29.28s training) justifies maintaining compression benefits for large model (MLP) and non-IID clients. Communication time remains below pre-MC mean (18.43s) in performance history. CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Three non-IID clients require HDH activation to mitigate data heterogeneity. Recent Val F1 stagnation (-0.0015) and elevated JSD (0.21) suggest worsening non-IID effects. HDH improves convergence on non-IID data via augmentation/reweighting, justifying its activation despite local computation overhead. CS=ON (copied from previous) with selection_value=4 (keeps 2 clients at CPU=5); MC=ON (copied). CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+

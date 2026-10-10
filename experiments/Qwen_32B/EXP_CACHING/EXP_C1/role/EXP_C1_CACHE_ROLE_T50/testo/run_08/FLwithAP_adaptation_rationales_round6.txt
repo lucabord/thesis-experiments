@@ -1,0 +1,14 @@
+Round: 6
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=3 to exclude low-CPU clients (CPU=3) and prioritize the three high-spec clients (CPU=5). This reduces straggler effects and addresses the recent -0.0106 Val F1 drop by optimizing Training Time and Total Round Time, which improved by -6.546s and -81.390s respectively in last-round metrics. CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+The last-round communication time increased by +3.582s despite message_compressor being ON in the prior round. However, the current communication time (10.48s) remains below the last3_mean (32.21s), suggesting that enabling compression still provides net benefits. The trend slope for communication time is marginally positive (0.3517), indicating a need to continue testing compression's impact. Given that 3/5 clients have non-IID data and JSD increased, maintaining compression helps counteract growing communication overhead while preserving lower communication time relative to historical averages. Message compressor is kept active.
+CS=OFF; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Non-IID clients (3/5) persist with new data batches (3/5 clients), and Val F1 is declining (-0.0106) despite HDH being ON in previous rounds. The increasing JSD (+0.0620) confirms worsening data heterogeneity. HDH is critical here to reweight/balance local datasets, especially for non-IID clients with New Data arriving. While HDH adds local computation overhead, the current F1 stagnation and JSD trend justify retaining it to test its cumulative effect on stabilization.
+CS=OFF; MC=ON; HDH=ON
+

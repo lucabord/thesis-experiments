@@ -1,0 +1,13 @@
+Round: 5
+Policy: caching
+
+[Rationale A1] | agent=1
+Val F1 decreased (-0.0264) and JSD increased (+0.01), indicating growing non-IID heterogeneity. HDH must remain ON to address non-IID clients (3/5) and new data arrivals. Client Selector is kept ON with selection_value=3 to exclude low-CPU clients (CPU=3) and retain 3 high-CPU clients (CPU=5), reducing training time (mean increased by +5.93s in last round suggests potential straggler effects). Message Compressor is turned OFF despite prior activation: communication time is already low (mean=15.78s) and communication share dropped to 10.1%, while training time overhead from compression may outweigh benefits. HDH is retained as F1 stagnation and non-IID dominance (3/5 clients) justify its computational cost. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A2] | agent=2
+The three 5-CPU clients (CPU > 3) are retained via Client Selector with selection_value=3, the smallest safe threshold that excludes 3-CPU clients while keeping at least two active. This maintains faster Total Round Time (70.690s) and avoids straggler effects from lower-CPU clients. Message Compressor remains ON as communication time (mean 15.783s) is still a bottleneck despite reduced deltas, and model size likely justifies overhead. Heterogeneous Data Handler stays ON to address increased JSD (0.2200) and 3 non-IID clients; new data batches (3/5 clients) require ongoing mitigation of non-IID effects. Val F1 (0.7174) remains suboptimal, but HDH was already active in the previous round, and its benefits may take multiple rounds to manifest. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+
+[Coordinator Rationale] | role=Coordinator
+Val F1 decreased (-0.0264) and JSD increased (+0.0100) indicate non-IID challenges. Activate HDH to mitigate data heterogeneity. Training Time mean increased (+5.93s) suggests Straggler effect from 3-CPU clients; exclude them via CS (selection_value=3) to retain 3 high-CPU clients. MC was previously ON but Communication Time trend slope is rising (4.18s/round), suggesting diminishing returns; disable to reduce overhead. CS=ON; MC=OFF; HDH=ON.
+

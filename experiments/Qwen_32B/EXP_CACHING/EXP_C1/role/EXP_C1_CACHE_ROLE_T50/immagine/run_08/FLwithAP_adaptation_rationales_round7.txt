@@ -1,0 +1,15 @@
+Round: 7
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=3 to exclude low-CPU clients (3s) while retaining three 5-CPU clients. This reduces Straggler effect impact, lowers Training Time (mean increased in last round despite previous exclusions) and Total Round Time (improved in last round). Threshold 3 is minimal safe value ensuring ≥2 clients (3 clients active).
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale MC] | role=MC
+Current communication time (mean 54.323s) has increased by +11.677s since the last round, with a rising trend slope (2.878). Enabling Message Compressor would reduce data size to mitigate this bottleneck. The CNN 16k model is sufficiently large for compression benefits to outweigh computational overhead. Prior rounds had MC=OFF despite non-IID clients and high communication costs; this round's increasing trend warrants testing its impact. For non-IID clients (3 out of 5), HDH=ON remains active as per previous configuration. Client Selector=ON with selection_value=3 ensures 3 clients (CPU=5) are active, avoiding round failure. The last3_mean communication time (42.65s) suggests recent efficiency gains were lost, making MC a relevant test. Communication time comprises ~33% of total round time (190.830s), making optimization critical. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Heterogeneous Data Handler (HDH) is activated to address 3 non-IID clients with New Data in current system configuration. Previous rounds show Val F1 (0.6574) lags behind potential for non-IID datasets. HDH mitigates class imbalance through augmentation/distillation, which becomes critical as New Data clients (3/5) introduce shifting distributions. JSD of 0.2867 confirms moderate heterogeneity requiring intervention. The pattern was previously ON in round 6 but should be retested given ongoing non-IID data persistence. HDH's computational overhead is justified here due to the 3:2 non-IID:IID ratio and need to stabilize convergence. CS=<ON>; MC=<OFF>; HDH=<ON>.
+CS=ON; MC=OFF; HDH=ON
+

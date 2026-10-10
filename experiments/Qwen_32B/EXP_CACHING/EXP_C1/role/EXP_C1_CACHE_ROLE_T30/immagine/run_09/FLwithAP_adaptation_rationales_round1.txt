@@ -1,0 +1,14 @@
+Round: 1
+Policy: caching
+
+[Rationale CS] | role=CS
+The three clients with CPU=3 are slower than the 5-CPU clients and likely contribute to straggler effects. Activating the Client Selector with selection_value=3 (smallest valid threshold) excludes these 2 clients while retaining 3 active clients (CPU=5), which reduces Training Time max from 63.07s to 63.07s (now only higher-spec clients remain). This balances round stability and performance. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Communication Time mean (35.61s) is high and contributes significantly to Total Round Time (104.8s). Enabling Message Compressor (MC) reduces communication overhead while the model size (CNN 16k) is moderate enough that compression/decompression overhead is unlikely to dominate. The high max communication time (67.97s) justifies testing MC to optimize this bottleneck. CS/HDH remain OFF as in previous AP.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with data heterogeneity (JSD=0.3480) and Val F1 is critically low at 0.3120, indicating poor convergence. Heterogeneous Data Handler must be activated to mitigate non-IID effects through augmentation/distillation, which is especially urgent for clients with New Data arriving in batches (3 clients). This will address the observed class imbalance and improve global model accuracy before round time stabilization becomes the priority. CS/MC remain OFF as per previous configuration.
+CS=OFF; MC=OFF; HDH=ON
+

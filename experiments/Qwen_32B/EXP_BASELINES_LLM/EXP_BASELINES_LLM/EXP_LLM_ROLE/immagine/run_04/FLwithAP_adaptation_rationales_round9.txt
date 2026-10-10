@@ -1,0 +1,13 @@
+Round: 9
+Policy: role
+
+[Rationale CS] | role=CS
+Activate client_selector to exclude low-CPU clients (CPU=3) and retain higher-capacity clients (CPU=5). At selection_value=3, three clients with CPU>3 remain active, meeting the minimum of two clients and avoiding system crashes. This mitigates the Straggler effect by removing clients with CPU=3, potentially reducing Training Time and Total Round Time without excluding more than necessary. CS=<ON>; MC=<ON>; HDH=<OFF>.
+CS=ON; MC=ON; HDH=OFF
+
+[Rationale MC] | role=MC
+The message_compressor was previously active but communication time remains high (mean 47.54s, max 64.50s). Given the small model size (CNN 16k), compression overhead may outweigh benefits. Temporarily deactivate to assess if reduced computational overhead improves round performance. Recent communication time trends (increasing slope) suggest potential inefficiencies from compression. Prioritize testing MC OFF to observe baseline communication behavior. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients (IDs 1,2,4) with a global Val F1 of 0.6146 that has stagnated over 5 rounds (r5=0.597 to r8=0.615). Heterogeneous Data Handler (HDH) is designed to mitigate non-IID effects through data augmentation and class reweighting. While HDH adds local computation overhead, the current JSD of 0.32 and persistent Val F1 stagnation suggest data heterogeneity is limiting convergence. Activating HDH now provides a necessary test of whether addressing class imbalance and distribution shifts will improve global model accuracy. This decision leverages the available 'New Data' clients (3/5) which allow HDH to operate without requiring immediate re-inclusion of lower-CPU clients. CS=ON; MC=ON; HDH=ON.
+

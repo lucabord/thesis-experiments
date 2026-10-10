@@ -1,0 +1,13 @@
+Round: 6
+Policy: voting
+
+[Rationale A1] | agent=1
+Val F1 is stagnant (0.6161) with no improvement in last 3 rounds, and JSD remains high (0.32) indicating persistent non-IID issues. Turning OFF Client Selector preserves all 5 clients to maintain model diversity despite heterogeneous CPU resources (5,5,5,3,3), which may help break F1 stagnation by incorporating more diverse data from lower-CPU clients. Heterogeneous Data Handler remains ON to continue mitigating non-IID effects (3 non-IID clients present), and Message Compressor stays OFF since communication time (mean 44s) isn't a clear bottleneck for this small CNN model (16k parameters). Recent training times (mean 47.7s, max 70.1s) suggest CPU heterogeneity is already being managed through client diversity rather than selection. CS=OFF; MC=OFF; HDH=ON
+
+[Rationale A3] | agent=3
+Activate Client Selector with selection_value=3 to exclude low-CPU clients (CPU=3), retaining 3 high-CPU clients (CPU=5). This mitigates Straggler effects and reduces Total Round Time without crashing the system (at least 2 clients remain). Message Compressor is kept OFF as communication time (mean=44.003 s) is moderate, and model size (CNN 16k) is small, making compression overhead unjustified. Heterogeneous Data Handler remains ON to address non-IID data (3 clients) and maintain F1 stability, as JSD=0.32 indicates persistent heterogeneity. Val F1 is flat at 0.6161, but HDH is retained to handle New Data in 3 clients and avoid worsening non-IID performance. CS=<ON>; MC=<OFF>; HDH=<ON>
+CS=ON; MC=OFF; HDH=ON
+
+[Coordinator Rationale] | role=Coordinator
+Val F1 has stagnated at 0.6161 with no improvement over the last round, suggesting current optimizations are ineffective. Client Selector (CS) was previously active but excluding low-CPU clients (3) hasn't accelerated convergence. With 3 non-IID clients and 'New Data' persistence in 3/5 clients, HDH remains ON to address data heterogeneity despite marginal gains. Message Compressor (MC) is OFF as communication time (mean 44.003s) isn't a critical bottleneck for small CNN 16k models. Reverting to baseline configuration to test if HDH alone can drive F1 improvements in subsequent rounds. CS=OFF; MC=OFF; HDH=ON.
+

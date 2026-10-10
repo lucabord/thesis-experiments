@@ -1,0 +1,13 @@
+Round: 8
+Policy: caching
+
+[Rationale CS] | role=CS
+Client Selector is kept active to address the Straggler effect caused by low-CPU clients (CPU=3). Selecting clients with CPU > 3 retains the three 5-CPU clients while excluding the two 3-CPU clients. This strategy aligns with the observed improvement in Total Round Time (reduced by 48.620s) and maintains Val F1 progression (up by +0.0029) despite marginally higher Training Time. The threshold of 3 is the smallest safe value that excludes lower-CPU clients while preserving at least two active clients. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time trend (2.69/slope) and rising mean (27.55s) indicate growing bottleneck with model exchanges. Enable MC to reduce communication overhead despite potential compression cost, leveraging recent 27.55s mean as justification for proactive intervention. Previous rounds show communication remains significant portion (up to 21.5% in r6).
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Keep Heterogeneous Data Handler ON due to non-IID clients (3/5) and new data arrivals (3/5 clients with 'New Data'). HDH mitigates non-IID effects via data balancing, which is critical given the observed JSD of 0.21 and marginal F1 improvement. Even though local computation adds overhead, the global F1 remains stable and above typical non-IID baselines. CS=ON; MC=OFF; HDH=ON.
+

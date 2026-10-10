@@ -1,0 +1,14 @@
+Round: 3
+Policy: caching
+
+[Rationale CS] | role=CS
+The CPU distribution [5,5,5,3,3] allows selection_value=3 (smallest safe threshold) to exclude 2 low-CPU clients (CPU=3) while retaining 3 high-CPU clients (CPU=5). This mitigates straggler effect and aligns with prior round improvements in Total Round Time (-32.220s) and Training Time (-1.900s). The threshold satisfies guardrail requirements (≥2 clients with CPU > t). CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Recent communication time decreased by -3.327s (mean=28.957s) but historical trend shows increasing communication time before this round. Keeping MC OFF avoids unnecessary computational overhead as current communication metrics appear stable. The CNN 16k model size does not strongly justify compression benefits at this stage.
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Activate Heterogeneous Data Handler to address non-IID data in 3 clients (IDs 1, 2, 4) and improve Val F1 stability. With 3 non-IID clients and 'New Data' persistence in 3 clients, HDH is critical to mitigate data heterogeneity. The current Val F1 (0.4917) lags behind typical baselines for FashionMNIST, and HDH's class reweighting/augmentation will help balance distributions. JSD remains at 0.1267, indicating persistent heterogeneity requiring intervention.
+CS=ON; MC=OFF; HDH=ON
+

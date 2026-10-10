@@ -1,0 +1,13 @@
+Round: 1
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate the Client Selector to mitigate the Straggler effect by excluding the two 3-CPU clients (slowest), while keeping the three 5-CPU clients active. This reduces training time variance and potential delays from underpowered clients, improving Total Round Time without risking round failure. Safe threshold selected to preserve ≥2 clients. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Communication Time (mean 41.89 s, max 69.89 s) remains higher than Training Time (35.75 s), indicating transmission as a bottleneck for Total Round Time (156.81 s). Message Compressor (MC) should be activated to reduce communication overhead. The CNN 16k model size suggests compression benefits likely outweigh decompression costs. Enabling MC allows testing its impact on balancing communication vs. computation trade-offs.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Activate HDH to address 3 non-IID clients with Val F1=0.3129 (well below typical iid performance). The presence of non-IID clients and batched data arrivals (3 'New Data') creates a strong case for mitigating data heterogeneity. While HDH increases local computation, the current low F1 indicates non-IID effects dominate over training efficiency concerns. Testing HDH is critical to assess its impact on convergence despite the 34.8% Jensen-Shannon divergence. CS=OFF; MC=OFF; HDH=ON
+

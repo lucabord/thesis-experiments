@@ -1,0 +1,18 @@
+Round: 3
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=3 to exclude two low-CPU clients (CPU=3), keeping three clients (CPU=5) active and mitigating straggler effects. Total Round Time and Training Time improved significantly in last round while Val F1 remains stable (~0.7187). At least two clients (CPU=5) will remain active to satisfy guardrails. CS=ON; MC=ON; HDH=ON. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+{
+  "client_selector": "ON",
+  "message_compressor": "OFF",
+  "heterogeneous_data_handler": "ON",
+  "selection_value": 3,
+  "rationale": "Communication time shows an increasing trend (+4.80s per round) despite being compressed previously. The MLP model may not benefit enough from compression to justify the overhead, especially as communication time remains high (last3_mean=18.91s). Disabling MC avoids decompression costs while observing whether communication time stabilizes. Previous configuration had MC=ON, but current evidence suggests marginal benefit. This test aligns with the principle of deactivating patterns introducing overhead when benefits are ambiguous."  
+CS=ON; MC=OFF; HDH=ON.
+
+[Rationale HDH] | role=HDH
+Heterogeneous Data Handler (HDH) remains active to address non-IID data distributions (3 non-IID clients) and mitigate the recent JSD increase (delta +0.1100) observed in round 3. The presence of 3 'New Data' clients indicates evolving data heterogeneity, requiring HDH's class balancing techniques to stabilize Val F1. The marginal Val F1 drop (-0.0091) suggests HDH is still needed to counteract non-IID effects despite slight overhead; disabling it risks further divergence as new data arrives. CS=ON; MC=ON; HDH=ON.
+

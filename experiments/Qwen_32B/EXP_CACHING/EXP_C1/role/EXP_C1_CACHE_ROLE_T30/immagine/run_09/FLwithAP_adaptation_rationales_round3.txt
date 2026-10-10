@@ -1,0 +1,13 @@
+Round: 3
+Policy: caching
+
+[Rationale CS] | role=CS
+The smallest safe threshold (selection_value=3) excludes lower-CPU clients (CPU=3) while keeping three clients (CPU=5) active. This mitigates the Straggler effect by prioritizing higher-capacity devices, reducing training and total round time without compromising model diversity (Val F1 increased by +0.0196 last round). Maintains two+ active clients per guardrail. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Message Compressor is OFF because the CNN 16k model is relatively small, and the communication time increase (trend slope +8.09s/round) might be better mitigated by hardware upgrades rather than compression. The overhead of compression for small models typically outweighs benefits. Last round's 65.47s outlier suggests underlying network issues, not model size. Keep previous settings for other patterns. CS=<ON>; MC=<OFF>; HDH=<ON>.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+Enable heterogeneous_data_handler to mitigate non-IID effects from 3/5 clients. JSD (0.2733) indicates high data heterogeneity, and 3 non-IID clients with 'New Data' persistence may benefit from class reweighting/augmentation to improve Val F1 (0.5245). HDH should remain active even as F1 improves incrementally, as persistent non-IID clients require ongoing mitigation. CS=ON; MC=ON; HDH=ON.
+

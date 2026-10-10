@@ -1,0 +1,14 @@
+Round: 8
+Policy: role
+
+[Rationale CS] | role=CS
+Activate client selector to exclude 3-CPU clients (CPU=3) and keep only 5-CPU clients active. With three eligible clients remaining, this reduces training time and mitigates straggler effects. Threshold t=3 is safe as at least two clients have CPU>3, and two have CPU<=3. Prioritizing high-CPU clients aligns with decreasing training time trends (slope=-0.65).
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Communication time mean (51.25s) is increasing (slope +3.49) despite MC being ON previously, but model size (16k CNN) is small where compression overhead might outweigh benefits. Disable MC to eliminate computational overhead while monitoring communication time trends. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale HDH] | role=HDH
+Activate Heterogeneous Data Handler to mitigate non-IID effects from 3 clients (IDs 1,2,4). Non-IID prevalence (3/5 clients) and JSD=0.3200 indicate data heterogeneity risks. Despite stagnant Val F1 (0.6157) in last round, HDH remains critical to address class imbalance in non-IID batches. Previous HDH=ON rounds show marginal F1 improvement (0.603→0.6157), and disabling HDH now could worsen performance on incoming New Data batches. Keep HDH ON to maintain non-IID mitigation until round time overheads justify trade-offs. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+

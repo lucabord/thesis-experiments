@@ -1,0 +1,15 @@
+Round: 4
+Policy: caching
+
+[Rationale A1] | agent=1
+Activate Client Selector (selection_value=3) to exclude 3-CPU clients and reduce Training Time (last-round mean=28.15s, +6.65s delta) while preserving 3 active 5-CPU clients. Deactivate Message Compressor to mitigate its computational overhead, which may have contributed to increased Training Time despite reduced Communication Time (mean=14.41s, -3.64s delta). Keep Heterogeneous Data Handler ON to address rising JSD (0.2100, +0.01 delta) and non-IID data (3 clients), which likely caused Val F1 stagnation (0.7232, -0.0028 delta). Prioritize CPU heterogeneity and data non-IIDness over communication efficiency given the current metrics. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A2] | agent=2
+Activate Client Selector with selection_value=3 to exclude clients with CPU=3 (lowest 20%) while keeping all 5-CPU clients active, reducing Straggler impact. Turn Message Compressor OFF to avoid consecutive rounds and avoid overhead, as communication time is already low (14.4s). Keep Heterogeneous Data Handler ON to mitigate non-IID data (3 clients) and JSD=0.2100, despite slight F1 drop, as HDH is critical for long-term convergence. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A3] | agent=3
+Val F1 decreased by 0.28% while JSD increased by 0.01, indicating persistent non-IID challenges. Client Selector (CS=ON, t=4) excludes 3-CPU clients to mitigate Straggler effect (36.10s max training time) while keeping 3 active clients. Message Compressor (MC=ON) maintains reduced communication time (-3.64s mean delta) despite model size. Heterogeneous Data Handler (HDH=ON) is required to address 3 non-IID clients with 'New Data' persistence. Training time increased due to non-IID complexity, but model diversity remains critical for global accuracy. CS=ON; MC=ON; HDH=ON
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector with selection_value=3 to exclude low-CPU clients (CPU=3), reducing straggler effects and improving Total Round Time. Disable Message Compressor to avoid training time overhead observed in last round (Training Time +6.65s). Keep Heterogeneous Data Handler ON to address non-IID data (3 clients) and rising JSD (0.2100), especially with New Data clients. Last-round metrics show communication time benefits from fewer clients but training time tradeoff; prioritize round time reduction. CS=ON; MC=OFF; HDH=ON.
+

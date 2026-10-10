@@ -1,0 +1,14 @@
+Round: 2
+Policy: caching
+
+[Rationale CS] | role=CS
+Current cpu_per_client [5,5,5,3,3] shows three high-CPU clients (5) and two low-CPU clients (3). Activating Client Selector with selection_value=3 excludes low-CPU clients (CPU <=3), retaining exactly three high-CPU clients (5>3). This aligns with the smallest safe threshold to exclude 3-CPU clients while keeping at least two active clients (actually three in this case), reducing Training Time and Total Round Time by mitigating the Straggler effect. Last-round Training Time mean (30.010s) includes high outliers (54.750s max), likely from low-CPU clients. Excluding them should improve consistency. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Enable message compressor to reduce communication time further, which is still a significant component of total round time. The current communication time mean (16.36s) shows room for optimization, and the trend slope (0.5075) indicates gradual increase in communication load. Enabling compression will trade some local computation for bandwidth savings without risking training time given recent deltas. MC is now ON; previous patterns remain as specified.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Activate HDH to address non-IID clients (3 clients) with New Data persistence (3 clients). Current Val F1 (0.7213) lags behind typical iid performance (not explicitly stated but implied by 3 non-IID clients). JSD (0.09) indicates moderate data heterogeneity, and HDH is needed to test its potential to improve convergence for non-IID data with New Data arrivals. Previous rounds showed F1 improved by +0.3853 but remains suboptimal for non-IID settings.
+CS=OFF; MC=OFF; HDH=ON
+

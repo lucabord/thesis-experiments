@@ -1,0 +1,15 @@
+Round: 8
+Policy: caching
+
+[Rationale A1] | agent=1
+Activate Client Selector with selection_value=3 to exclude low-CPU clients (CPU=3), retaining three high-CPU clients (CPU=5). This reduces straggler effects and aligns with the observed +106s reduction in Total Round Time despite increased Training Time (59.5s vs 55.2s). HDH remains ON to address 3 non-IID clients, supported by the 0.01 JSD reduction and +0.0117 Val F1 delta. MC stays OFF as communication time (27s mean) remains low (7.8% of round time), and model size (MLP) likely limits compression benefits. Last-round metrics suggest current configuration balances accuracy gains and efficiency. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A2] | agent=2
+Activate Client Selector with selection_value=3 to exclude lower-CPU clients (CPU=3) while keeping three high-CPU clients (CPU=5), reducing Total Round Time. Enable Message Compressor to counteract the rising Communication Time trend (current mean=27.03s, slope=+1.26s/round), despite potential overhead, as communication is a growing bottleneck. Keep Heterogeneous Data Handler ON to maintain mitigation of non-IID data (3 clients) with stable Val F1 improvement (+0.0117) and reduced JSD (-0.01). CS=ON; MC=ON; HDH=ON.
+
+[Rationale A3] | agent=3
+Activate Client Selector (selection_value=3) to retain 3 high-CPU clients (CPU=5) and mitigate the Straggler effect, as lower-CPU clients (CPU=3) contribute to slower Training Time (mean +4.307 s). Enable Message Compressor to address elevated Communication Time (mean +9.437 s) in the last round, despite potential overhead, given the 36.19 s last communication time. Keep Heterogeneous Data Handler ON to sustain mitigation of non-IID effects (3 non-IID clients) and maintain Val F1 improvement (+0.0117), as JSD decreased (-0.0100) and F1 remains stable at 0.7566. CS=ON; MC=ON; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+Activate Message Compressor to address rising communication time (mean +9.4s) despite MLP model size, as increased communication overhead justifies testing compression benefits. Maintain Client Selector with selection_value=3 to exclude low-CPU clients (CPU=3) and preserve three high-CPU clients (CPU=5), leveraging reduced straggler effect (Total Round Time -106s). Keep Heterogeneous Data Handler ON to address 3 non-IID clients and sustain Val F1 improvement (+0.0117) despite computational overhead. CS=ON; MC=ON; HDH=ON.
+

@@ -1,0 +1,15 @@
+Round: 5
+Policy: caching
+
+[Rationale A1] | agent=1
+Activate Client Selector with selection_value=3 to exclude low-CPU clients (CPU=3) and mitigate the Straggler effect, reducing Training Time and Total Round Time. Keep Message Compressor OFF as the model (CNN 16k) is not large enough to justify compression overhead, especially with rising communication times. Retain Heterogeneous Data Handler ON to address 3 non-IID clients and improve Val F1 (current 0.6106), as F1 delta of +0.0716 suggests HDH is beneficial despite training time increases. Recent Training Time trend slope (-2.59) indicates improving efficiency, while Total Round Time (-83.65s) confirms gains from client selection. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A2] | agent=2
+Client Selector is kept ON with selection_value=3 to exclude the two 3-CPU clients while retaining three 5-CPU clients, reducing straggler effects and improving round time (last round showed +7.697s training time mean but -83.65s total round time). Message Compressor remains OFF as the model (CNN 16k) is small, and communication time (37.06s mean) is not sufficiently high to justify compression overhead. Heterogeneous Data Handler stays ON to address non-IID data (3 clients) and maintain Val F1 improvement (+0.0716 delta) despite local computation overhead. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A3] | agent=3
+Activate Client Selector with selection_value=3 to exclude the two low-CPU clients (CPU=3) and retain three high-CPU clients (CPU=5), mitigating the Straggler effect and reducing Total Round Time (last-round delta -83.65s). Training Time increased slightly (+7.7s) but the trend remains decreasing (slope -2.6s), suggesting continued benefits from excluding slow clients. Keep Message Compressor OFF for small CNN 16k models, where compression overhead likely outweighs communication gains (Communication Time trend +3.9s). Maintain Heterogeneous Data Handler ON to address non-IID data (3 clients) and sustain Val F1 improvement (+7.2% delta). HDH’s local overhead is justified by the +0.0716 F1 gain and JSD reduction (-0.0067). CS=ON; MC=OFF; HDH=ON
+
+[Coordinator Rationale] | role=Coordinator
+Client Selector remains ON with selection_value=3 to exclude low-CPU clients (CPU=3), reducing training and total round time while maintaining at least three active clients (CPUs=5). Heterogeneous Data Handler stays ON to address non-IID data (3 clients) and improve Val F1 (0.6106, +0.0716 delta). Message Compressor remains OFF as communication time (mean=37.06s) is not a critical bottleneck for the CNN 16k model. Recent metrics show Total Round Time decreased (-83.65s) and JSD improved (-0.0067), validating current configuration. CS=ON; MC=OFF; HDH=ON.
+

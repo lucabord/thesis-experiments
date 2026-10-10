@@ -1,0 +1,15 @@
+Round: 5
+Policy: caching
+
+[Rationale A1] | agent=1
+Activate Client Selector to exclude lower-CPU clients (3) and reduce Training Time, as Training Time mean increased in the last round despite Total Round Time decrease. Keep Heterogeneous Data Handler ON to address non-IID data, which has shown improvement in Val F1. Message Compressor remains OFF as Communication Time benefits are minimal for a small model. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A2] | agent=2
+The Client Selector is activated with selection_value=3 to exclude the two low-CPU clients (3 CPUs), keeping three high-CPU clients (5 CPUs) to reduce Training Time (mean increased by +7.71s in last round due to lower-capacity clients) and Total Round Time (decreased by -109s in last round). Message Compressor remains OFF as communication time mean improved slightly (-0.597s) without compression, and the model (CNN 16k) is not large enough to justify overhead. Heterogeneous Data Handler is kept ON to address non-IID clients (3/5) and recent 'New Data' arrivals (3/5 clients), aligning with the need to mitigate class imbalance. Val F1 improved by +0.0306, suggesting HDH remains beneficial. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A3] | agent=3
+Activate Client Selector with selection_value=4 to exclude low-CPU (3) clients and retain three high-CPU (5) clients, reducing straggler effects and potentially improving Training Time (last-round mean=40.827s, +7.710s delta). Enable Message Compressor to target communication time (mean=34.060s, trend_slope=+4.34s) despite model size (CNN 16k), as communication time remains significant (14.9% of Total Round Time). Keep Heterogeneous Data Handler ON to address 3 non-IID clients with New Data persistence, leveraging improved JSD (0.2767, -0.0067 delta) and stable Val F1 (+3.06% delta). Last3 Mean Training Time increased from 33.12s to 40.83s, suggesting exclusion of slower clients is necessary. CS=ON; MC=ON; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector with selection_value=3 to exclude low-CPU clients (CPU=3) and retain three high-CPU clients (CPU=5), reducing straggler effects and improving Total Round Time (-109.23s delta). Message Compressor remains OFF as communication time (mean=34.06s) is not a critical bottleneck despite a slight upward trend. Heterogeneous Data Handler stays ON to address 3 non-IID clients and maintain Val F1 improvement (+0.0306 delta), balancing non-IID mitigation against local computation overhead. CS=ON; MC=OFF; HDH=ON.
+

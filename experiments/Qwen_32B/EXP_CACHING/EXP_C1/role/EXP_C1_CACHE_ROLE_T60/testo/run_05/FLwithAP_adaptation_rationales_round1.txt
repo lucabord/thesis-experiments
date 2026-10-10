@@ -1,0 +1,14 @@
+Round: 1
+Policy: caching
+
+[Rationale CS] | role=CS
+The current configuration has three clients with 5 CPUs and two with 3 CPUs. Setting client_selector=ON with selection_value=3 excludes the two low-CPU clients (CPU=3) while retaining three high-CPU clients (CPU=5), which optimizes training/round time by mitigating stragglers. This aligns with the threshold rule (at least two clients > selection_value) and excludes only the weakest clients. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Communication time (mean 23.068 s, max 48.83 s) is a non-trivial proportion of the Total Round Time (67.15 s). Enabling Message Compressor (MC) can reduce communication overhead without requiring strong evidence of model size constraints since the MLP model's parameter count is unspecified. This is a proactive test to assess if compression yields net time savings. MC is activated once to probe its effect before committing to sustained use. CS and HDH are kept OFF as per previous configuration. MC=<ON>
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Activate Heterogeneous Data Handler to address the 3 non-IID clients and improve global Val F1 (0.3360). The low current F1 score and presence of non-IID clients justify testing HDH despite its computational overhead, especially with New Data clients (3/5) introducing evolving data heterogeneity. HDH can mitigate class imbalance effects in non-IID subsets through reweighting/augmentation.
+CS=OFF; MC=OFF; HDH=ON
+

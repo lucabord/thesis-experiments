@@ -1,0 +1,15 @@
+Round: 4
+Policy: caching
+
+[Rationale A1] | agent=1
+Val F1 has decreased by -0.0495, indicating potential issues with model diversity due to excluding lower-CPU clients (3 CPUs) in previous rounds. Deactivating Client Selector (CS=OFF) reintroduces all clients to improve model generalization. Communication Time increased (+6.277s) despite Message Compressor (MC=ON) in previous rounds, suggesting compression overhead outweighs benefits; deactivate MC to reduce computational cost. Heterogeneous Data Handler (HDH=ON) remains active to mitigate non-IID data (3 clients) and high JSD (0.3000), which could stabilize F1. Training Time increased (+23.828s) but round time improved (-170.79s), indicating client inclusion may balance convergence. CS=OFF; MC=OFF; HDH=ON.
+
+[Rationale A2] | agent=2
+Val F1 decreased (-0.0495) despite Total Round Time improvement (-170s), suggesting reduced model diversity from excluding 3-CPU clients. Revert to selection_value=3 (smallest safe threshold) to include all 5-CPU clients while keeping two 3-CPU clients (CPU=3 >3 is false, but CPU=5 >3 is true). This balances diversity vs. straggler mitigation. Disable MC to avoid compression overhead (communication time increased +6.28s; CNN is small). Keep HDH ON to address rising JSD (0.3000) and non-IID data (3 clients) despite F1 decline, as New Data persistence (3 clients) may require ongoing mitigation. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A3] | agent=3
+Val F1 dropped by 0.0495, suggesting reduced model diversity from excluding 3-CPU clients. Deactivate CS to include all clients and restore diversity. Message Compressor increased Communication Time (delta +6.28s), indicating overhead exceeds benefits for small CNN 16k model. Keep HDH active to address non-IID data (3 clients) and adapt to new data batches arriving in later rounds. CS=OFF; MC=OFF; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+Val F1 dropped by 0.0495 despite HDH being active, suggesting non-IID mitigation is still critical. Turning OFF Client Selector preserves model diversity from all 5 clients (3 non-IID), which may counteract the JSD increase (delta +0.0267). Message Compressor is OFF to avoid compression overhead on small CNN 16k models, where Communication Time increased by 6.277s with MC active. HDH remains ON to address persistent non-IID data (3 clients) and New Data arrivals. Training Time increased by +23.828s, but this is acceptable to prioritize F1 recovery over marginal time gains. CS=OFF; MC=OFF; HDH=ON
+

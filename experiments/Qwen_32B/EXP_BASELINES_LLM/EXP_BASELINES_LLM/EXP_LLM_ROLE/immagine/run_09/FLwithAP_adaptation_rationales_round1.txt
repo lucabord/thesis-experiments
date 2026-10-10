@@ -1,0 +1,14 @@
+Round: 1
+Policy: role
+
+[Rationale CS] | role=CS
+Current CPU distribution includes 3 low-spec clients (CPU=3) and 2 high-spec clients (CPU=5). Activating Client Selector with selection_value=3 excludes the slowest clients while retaining 3 active clients (CPU>3). This reduces Straggler effect impacts on Training Time (min=7.39s, max=64.6s) and Total Round Time (109.48s). Excluding low-CPU clients preserves round stability while targeting performance gains. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Communication Time mean is 36.92s with max 69.84s, indicating compression potential. The CNN model (16k parameters) is moderate in size, balancing compression overhead and gains. Enabling MC can reduce communication bottlenecks without excessive computational penalty, especially with higher-CPU clients (5/5/5) handling compression overhead efficiently. Testing MC aligns with observed communication time metrics.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Activate HDH to address the 3 non-IID clients (clients 1, 2, 4) and improve global model accuracy. Non-IID clients with 'New Data' persistence (clients 2, 3, 4) may introduce batched heterogeneity, requiring periodic HDH activation to mitigate distribution shifts. Early HDH testing aligns with guardrail guidance for non-IID scenarios.
+CS=OFF; MC=OFF; HDH=ON
+

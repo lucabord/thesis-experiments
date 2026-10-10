@@ -1,0 +1,15 @@
+Round: 6
+Policy: voting
+
+[Rationale A1] | agent=1
+Val F1 is stagnant (0.5800) with no improvement in last round, but client selector remains active to exclude lower-CPU clients (3 CPUs) and mitigate straggler effects. Training/communication times remain stable (mean 47.503/38.680s) despite excluding two clients. HDH is kept ON due to 3 non-IID clients and New Data arrivals (3/5 clients), which require mitigation of data heterogeneity. Message Compressor remains OFF as communication time (14.5% of total round time) is not a critical bottleneck for this small model. CS=ON; MC=OFF; HDH=ON
+
+[Rationale A2] | agent=2
+Activate Client Selector with selection_value=3 to exclude low-CPU clients (CPU=3) and reduce training/communication time variability caused by stragglers. Enable Message Compressor to address rising communication time (mean=38.68s, +3.16s trend slope) despite CNN 16k’s moderate size, as communication share (14.5%) justifies compression benefits. Keep Heterogeneous Data Handler ON to mitigate non-IID effects (JSD=0.320, 3/5 non-IID clients) and maintain its active state from previous rounds. Client Selector ensures ≥2 active clients (3 CPUs>3), and MC activation aligns with communication bottleneck. CS=ON; MC=ON; HDH=ON.
+
+[Rationale A3] | agent=3
+Activate Client Selector with selection_value=3 (smallest safe threshold) to include all high-CPU clients (3 clients) while excluding lower-CPU devices. HDH remains ON to address non-IID data (3 clients) despite flat Val F1, given persistent JSD=0.32 and New Data persistence. MC stays OFF as model size (16k) is small, and communication time (mean 38.68s) is moderate, where compression overhead may outweigh benefits. CS=ON; MC=OFF; HDH=ON
+
+[Coordinator Rationale] | role=Coordinator
+Client Selector remains ON with selection_value=3 to exclude low-CPU clients (CPU=3) and retain three high-CPU clients (CPU=5), reducing straggler impact while maintaining sufficient client diversity. Message Compressor stays OFF as communication time (mean=38.68s) isn't a critical bottleneck for this small model (CNN 16k). Heterogeneous Data Handler remains ON to address non-IID data (3 clients) and mitigate JSD=0.32, despite stagnant Val F1 (0.58), as 3 clients have New Data requiring ongoing non-IID mitigation. CS=ON; MC=OFF; HDH=ON.
+

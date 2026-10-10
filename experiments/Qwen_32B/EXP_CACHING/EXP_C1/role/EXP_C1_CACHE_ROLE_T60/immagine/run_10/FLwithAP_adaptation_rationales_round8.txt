@@ -1,0 +1,14 @@
+Round: 8
+Policy: caching
+
+[Rationale CS] | role=CS
+Client Selector is activated to exclude two low-CPU clients (3 CPUs) via selection_value=3, as they represent 40% of the client pool. This maintains 3 high-CPU clients (5 CPUs) above the threshold while satisfying the safety guardrail (at least two active clients). The CPU threshold 3 is the smallest valid value that excludes lower-capacity clients contributing to Straggler effect. Historical round time improvements confirm potential for reducing Total Round Time by mitigating client slowdowns. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time increased by +3.405s in the last round despite previous MC=ON, suggesting compression overhead may outweigh benefits for this CNN 16k model. Small model size likely makes compression unnecessary, while decompression costs raise communication time. Turn OFF to reduce overhead and stabilize communication metrics. MC=OFF aligns with edge-case logic for small models where compression harm exceeds gains. CS/HDH remain at prior settings per instructions.
+CS=OFF; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+Non-IID clients are present (3 out of 5) with data persistence 'New Data' in 3 clients, indicating ongoing heterogeneous data distribution. Enabling HDH mitigates non-IID effects via data augmentation and reweighting, which is critical for improving Val F1 (currently 0.677). Recent Val F1 trends show marginal improvement, but HDH remains underutilized in prior rounds (last round: HDH=OFF). Given non-IID persistence and suboptimal F1 for non-IID subsets (observed 0.64-0.67 in comparable cases), re-enabling HDH is necessary to test its impact on convergence. HDH=ON; CS=OFF; MC=ON.
+CS=OFF; MC=ON; HDH=ON
+

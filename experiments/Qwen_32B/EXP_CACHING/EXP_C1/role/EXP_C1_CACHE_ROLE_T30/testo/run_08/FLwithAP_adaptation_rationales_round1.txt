@@ -1,0 +1,15 @@
+Round: 1
+Policy: caching
+
+[Rationale CS] | role=CS
+Three clients with CPU=5 and two with CPU=3. Setting selection_value=4 excludes CPU=3 clients while keeping 3 clients active (CPU>4). This mitigates the Straggler effect by removing lower-performance clients, reducing training/total round time variability. CPU threshold is valid (4 < max_cpu=5, at least two clients have CPU>4). Previous rounds had all clients active but showed high training time variance (min 7.17s vs max 38.33s).
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Observed high communication time variability (2.53–34.91 s) across clients suggests compression could reduce max communication latency. Enable Message Compressor to test mitigation of communication bottlenecks, prioritizing consistent communication time reduction despite potential minor computational overhead; MC was previously OFF and conditions align with its activation criteria.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+The presence of 3 non-IID clients (IDs 1,2,4) with low Val F1 (0.3327) indicates data heterogeneity is harming convergence. Enabling HDH will address class imbalances through reweighting/augmentation, which is critical for non-IID AGNEWS text classification. While HDH increases local computation, the system's current poor performance justifies this trade-off to improve generalization on heterogeneous data.
+CS=OFF; MC=OFF; HDH=ON
+

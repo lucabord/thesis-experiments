@@ -1,0 +1,15 @@
+Round: 7
+Policy: caching
+
+[Rationale A1] | agent=1
+Client Selector is kept active with selection_value=3 to exclude lower-CPU clients (CPU=3) while retaining 3 high-CPU clients (CPU=5), reducing Straggler effects and improving Total Round Time (-142.280s delta) and Training Time stability (mean 59.337s). Message Compressor remains OFF since communication time (mean 55.597s) increased slightly but is not yet a critical bottleneck for this model size (CNN 16k). Heterogeneous Data Handler stays ON to address non-IID data (3 clients) and maintain Val F1 improvement (+0.0071 delta) despite local training overhead (training time +4.483s). JSD reduction (-0.0033) confirms HDH's effectiveness in mitigating data heterogeneity. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A2] | agent=2
+The Client Selector is kept ON with selection_value=3 to exclude clients with CPU=3 (the two lowest-CPU clients), maintaining three 5-CPU clients to reduce Straggler effects. Total Round Time decreased significantly (-142s) despite increased Training Time (59.34s mean), indicating improved parallelization. Message Compressor remains OFF as the model size (CNN 16k) is moderate, and communication time (55.6s mean) is not yet a critical bottleneck. Heterogeneous Data Handler stays ON to address 3 non-IID clients and new data arrivals (3/5 clients have 'New Data'), supporting the recent +0.0071 Val F1 improvement. Communication time mean increased (+11.97s), but this is offset by Total Round Time gains. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A3] | agent=3
+1. **Client Selector ON (4)**: The three 5-CPU clients (CPU>4) are included, excluding lower-CPU clients to reduce straggler effects. Total Round Time decreased significantly in the last round (−142.28s), suggesting excluding low-CPU clients improves efficiency. At least two clients (three in this case) remain active, satisfying guardrails. 2. **Message Compressor ON**: Communication Time has a positive trend slope (+2.76s/round) and increased by +11.96s in the last round. Compressing large model updates (CNN 16k) would mitigate this bottleneck despite added computational overhead. 3. **Heterogeneous Data Handler ON**: 3 non-IID clients exist, and JSD (0.2867) remains high. HDH is critical for mitigating data heterogeneity, especially with New Data clients (3/5 clients) receiving data batches. Val F1 (0.6135) lags behind potential, justifying its retention. CS=ON; MC=ON; HDH=ON
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector (CS=ON, selection_value=3) to exclude 3-CPU clients and reduce straggler effects, leveraging the 5-CPU clients' faster training (observed Total Round Time decreased by 142s). Keep Message Compressor OFF as the model (CNN 16k) is small, and compression overhead likely outweighs benefits. Retain Heterogeneous Data Handler ON to address 3 non-IID clients and improve Val F1 (0.6135, +0.0071 delta), despite local computation costs. CS=ON; MC=OFF; HDH=ON.
+

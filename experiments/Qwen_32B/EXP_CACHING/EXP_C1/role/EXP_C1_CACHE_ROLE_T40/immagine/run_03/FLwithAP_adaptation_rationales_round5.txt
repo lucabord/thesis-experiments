@@ -1,0 +1,15 @@
+Round: 5
+Policy: caching
+
+[Rationale CS] | role=CS
+The system has three 5-CPU clients and two 3-CPU clients. Excluding the two 3-CPU clients (CPU=3) via client_selector=ON with selection_value=3 ensures at least three active high-CPU clients while meeting the guardrail of retaining at least two clients. This mitigates the Straggler effect caused by lower-CPU clients, which likely contributed to the 7.24 s increase in Training Time. Recent Val F1 improvement (+0.0264) and Total Round Time reduction (-58.4 s) under previous CS=ON settings support retaining this pattern to prioritize high-performance clients.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale MC] | role=MC
+Communication time has increased slightly (+3.647s) with a positive trend slope (+3.3046), indicating potential inefficiency. Given the CNN model (16k parameters) and rising communication costs, enabling the Message Compressor could reduce data transfer size, mitigating this bottleneck without overburdening computation for moderate model sizes. MC is kept ON to test this hypothesis. CS and HDH are retained from previous state. CS=<OFF>; MC=<ON>; HDH=<ON>
+CS=OFF; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+The Heterogeneous Data Handler (HDH) remains active to address non-IID clients (3 out of 5), which aligns with the presence of New Data clients (3) in round 5. The Val F1 improvement (0.6272) suggests HDH contributes positively to balancing non-IID class distributions. Given 3 non-IID clients with New Data and JSD trend (-0.0067), HDH mitigates drift in heterogeneous data while maintaining global model convergence. HDH is retained despite computational overhead as Val F1 benefits outweigh localized costs. CS=<ON>; MC=<OFF>; HDH=<ON>.
+CS=ON; MC=OFF; HDH=ON
+

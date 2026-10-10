@@ -1,0 +1,12 @@
+Round: 9
+Policy: caching
+
+[Rationale CS] | role=CS
+CPU values are [5,5,5,3,3]. Set client_selector=ON with selection_value=3 to exclude two 3-CPU clients while retaining three 5-CPU clients. This reduces training time by mitigating stragglers, as lower-CPU clients may contribute to increased Training Time mean (+26.113s delta) in the last round. Excluding 3-CPU clients preserves at least two active clients (three total) without crashing the system, as required by guardrails. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+The Message Compressor (MC) adds computational overhead that outweighs benefits for a 16k CNN model. Communication time (mean=55.4s) is not sufficiently high to justify MC activation, especially since Val F1 dropped by 0.016 and training time increased by 26.1s despite MC being ON in prior rounds. Deactivating MC preserves computational resources for local training while maintaining current communication efficiency trade-offs for the moderate model size. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale HDH] | role=HDH
+Three non-IID clients and 'New Data' for three clients suggest increasing heterogeneity. Previous HDH activation coincided with Val F1 drop (-0.0159), indicating potential overhead outweighing benefits. Turn HDH OFF to reduce local computation costs and test if training efficiency improves without compromising diversity. Reassess if F1 stagnates in next rounds. CS=ON; MC=ON; HDH=OFF
+

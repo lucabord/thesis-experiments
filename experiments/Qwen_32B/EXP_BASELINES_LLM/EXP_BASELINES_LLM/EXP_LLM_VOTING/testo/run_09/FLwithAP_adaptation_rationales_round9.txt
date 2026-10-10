@@ -1,0 +1,12 @@
+Round: 9
+Policy: voting
+
+[Rationale A1] | agent=1
+CPU=3 clients (2 clients) may cause straggler effects. Activate Client Selector with selection_value=4 to retain 3 CPU=5 clients, reducing Training Time (60.76s → likely lower) and Total Round Time. Message Compressor is OFF to avoid overhead from compression/decompression, as Communication Time (27.68s) isn’t excessively high. Heterogeneous Data Handler is OFF to reduce local computation overhead, as Val F1 (0.7463) stagnated and JSD (0.23) indicates moderate non-IID effects. Reassess HDH in later rounds if non-IID data persistence (3/5 clients) warrants it. CS=ON; MC=OFF; HDH=OFF
+
+[Rationale A2] | agent=2
+Activate Client Selector with selection_value=3 to exclude 3-CPU clients (min safe threshold) and reduce Straggler effect. Communication Time is not a clear bottleneck (model is small, MLP), so disable Message Compressor to avoid overhead. Keep Heterogeneous Data Handler ON to mitigate non-IID effects (3 clients have NON-IID data with New Data persistence) despite stagnant Val F1, as data heterogeneity remains a structural issue. Training Time (mean 60.76s) and Communication Time (mean 27.68s) metrics show no improvement over last 3 rounds, but HDH is necessary for non-IID data. CS=ON; MC=OFF; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+Val F1 has stagnated at 0.7463 for two rounds with all patterns active. Excluding low-CPU clients (CPU=3) via CS=ON (selection_value=4) maintains 3 active clients while reducing straggler effects. MC=OFF avoids compression overhead since communication time (mean=27.68s) hasn't improved with MC active. HDH=OFF to eliminate local augmentation overhead, as non-IID clients (3/5) may not yet justify the computational cost. Recent Training Time trends show minimal improvement (slope=+0.26s/round), suggesting client selection optimization is prioritized over data handling. CS=ON; MC=OFF; HDH=OFF
+

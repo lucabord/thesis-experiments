@@ -1,0 +1,15 @@
+Round: 5
+Policy: voting
+
+[Rationale A1] | agent=1
+Activate Client Selector with selection_value=3 to exclude 2 low-CPU clients (CPU=3), leveraging high-CPU clients (5-CPU) to mitigate straggler effects. Enable Message Compressor to reduce communication time (mean=36.33s, max=65.28s) despite small model size (CNN 16k), as communication remains a bottleneck. Enable Heterogeneous Data Handler to address 3 non-IID clients and stagnant Val F1 (0.5478), using class reweighting/augmentation for new data arrivals. Training time (41.19s) and round time (261.84s) remain acceptable for overhead trade-offs. CS=ON; MC=ON; HDH=ON.
+
+[Rationale A2] | agent=2
+Val F1 stagnated at 0.5478 with no improvement in 5 rounds. Client Selector (ON) with selection_value=3 retains three high-CPU clients (5,5,5) to mitigate stragglers while preserving diversity. Message Compressor (ON) is enabled to address rising communication time (mean=36.33s, trend slope +3.76s/round) despite small model size (16k), as max communication time reached 65.28s. Heterogeneous Data Handler (ON) is activated for 3 non-IID clients with JSD=0.33 and 3 New Data clients to address persistent underperformance vs. IID peers (2/5 clients). Recent F1 trends (0.519→0.548) show minimal gains without HDH, which has been OFF since round 0 and requires testing. Aggregates use last3_mean for Training/Comm Time; last-round only for F1. CS=ON; MC=ON; HDH=ON.
+
+[Rationale A3] | agent=3
+Val F1 has stagnated at 0.5478 for two consecutive rounds, suggesting the current configuration isn't improving model accuracy. The Heterogeneous Data Handler is needed to address 3 non-IID clients (clients 1,2,4) and the moderate JSD (0.3300). Enabling HDH will mitigate non-IID effects through data augmentation and reweighting. Message Compressor is activated because communication time has been increasing (slope +3.76 s/round), and model size is moderate (CNN 16k). Client Selector remains ON with selection_value=3 to maintain three high-CPU (5) clients, ensuring stable training while preserving potential model diversity from non-IID clients. This configuration balances performance and accuracy improvements. CS=ON; MC=ON; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+Activate all patterns to address non-IID data (HDH), reduce communication overhead (MC), and exclude lower-CPU clients (CS=3) to mitigate stragglers. Val F1 stagnation suggests HDH is needed for non-IID clients (3/5), while MC can offset rising communication time (mean=36.33s). CS=3 maintains 3 active clients (CPU=5) to reduce training time variability (min–max 28.29–65.57s). CS=ON; MC=ON; HDH=ON.
+

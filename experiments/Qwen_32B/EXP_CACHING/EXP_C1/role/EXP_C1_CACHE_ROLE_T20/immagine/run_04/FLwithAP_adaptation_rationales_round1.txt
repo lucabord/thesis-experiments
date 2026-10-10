@@ -1,0 +1,14 @@
+Round: 1
+Policy: caching
+
+[Rationale CS] | role=CS
+The last-round Training Time has a max of 64.07 s (3x higher than min) and Communication Time ranges 12.49–62.58 s, indicating Straggler effects from low-CPU clients (CPU=3). Activating Client Selector with selection_value=3 excludes the 2 clients with CPU=3 while keeping 3 clients with CPU=5 active (satisfying the 2+ guardrail). This reduces training/communication variability and mitigates the impact of the max 64.07 s Training Time outlier. The threshold is the smallest safe value that excludes lower-CPU clients. CS=<ON>; MC=<OFF>; HDH=<OFF>
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+The Message Compressor is kept OFF because the model size (CNN 16k) is small, making compression overhead likely outweigh communication time benefits. Communication time (mean 34.06s) is not the dominant bottleneck, with Total Round Time (106.15s) and Training Time (mean 28.21s) also significant. Disabling MC avoids unnecessary computational overhead for marginal communication gains. CS=OFF; MC=OFF; HDH=OFF.
+
+[Rationale HDH] | role=HDH
+The current configuration includes 3 non-IID clients with Val F1 at 0.2844, significantly lower than typical benchmarks. Activating the Heterogeneous Data Handler is critical to address non-IID data distribution and mitigate class imbalance effects. The presence of 'New Data' in 3 clients further increases data heterogeneity over time, making HDH necessary for improving convergence and generalization in early training phases. The system can tolerate the local computation overhead as round times remain stable (106.15s) and training/communication times show no immediate bottlenecks.
+CS=OFF; MC=OFF; HDH=ON
+

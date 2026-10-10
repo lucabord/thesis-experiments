@@ -1,0 +1,13 @@
+Round: 3
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate client_selector with selection_value=3 to exclude clients with CPU=3, retaining three 5-CPU clients. This reduces straggler effects from low-spec clients (CPU=3), addressing the +26.450s training time delta and aligning with the +0.2656 Val F1 improvement trend while preserving at least two active clients. CS=ON; MC=ON; HDH=OFF.
+
+[Rationale MC] | role=MC
+Message Compressor (MC) is turned OFF to reduce computational overhead from compression/decompression, as communication time has increased (+3.163 s delta) with a rising trend (slope +6.1) despite MC being active in prior rounds. For small/medium models like MLP, the overhead may outweigh compression benefits, especially with shorter communication durations observed (mean 24.26 s). Disabling MC aligns with the principle of avoiding consecutive activations and testing its impact on reducing communication time. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients and a JSD of 0.0733, indicating data heterogeneity. Enabling HDH is critical to mitigate non-IID effects through class reweighting or augmentation. This improves convergence and global accuracy (Val F1) despite local computation overhead, as prior rounds showed F1 delta of +0.2656 with room for improvement. HDH was previously OFF; testing its effect now aligns with guidelines. CS and MC remain ON as per previous configuration. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+

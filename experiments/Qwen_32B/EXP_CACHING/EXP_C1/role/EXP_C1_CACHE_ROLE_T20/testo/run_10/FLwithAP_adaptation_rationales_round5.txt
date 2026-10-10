@@ -1,0 +1,14 @@
+Round: 5
+Policy: caching
+
+[Rationale CS] | role=CS
+The CPUs are [5,5,5,3,3], with max_cpu=5. Selection_value=3 is the smallest safe threshold (≥0 and <5) that excludes clients with CPU=3 (2 clients) while keeping 3 clients with CPU=5 active, satisfying the guardrail of ≥2 clients remaining. This reduces training/communication stragglers without risking system failure. Previous CS=ON with this threshold already improved Total Round Time by -32.9s but Val F1 slightly decreased (-0.0064). Keeping it ON maintains performance gains while testing for F1 stabilization. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time has a positive trend slope (3.22s/round) and recent max of 45.82s, indicating a growing bottleneck. Enabling Message Compressor (MC) remains necessary to offset rising communication overhead, despite the potential for marginal computational cost. Keeping MC ON aligns with its previous activation and the clear communication time pressure. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients and a rising JSD (0.2200) indicating worsening non-IIDness. HDH is already ON and addressing data heterogeneity is critical here to improve generalization. Despite a marginal Val F1 dip (-0.0064), HDH remains active to handle New Data arrivals in 3/5 clients (data_persistence_per_client) and maintain convergence stability on non-IID data. HDH is kept active as its benefits outweigh computational overhead in this non-IID context. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+

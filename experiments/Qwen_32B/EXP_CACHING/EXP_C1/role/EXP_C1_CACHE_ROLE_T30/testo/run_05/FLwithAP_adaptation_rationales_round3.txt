@@ -1,0 +1,14 @@
+Round: 3
+Policy: caching
+
+[Rationale CS] | role=CS
+System has 3 high-CPU clients (5 CPUs) and 2 low-CPU clients (3 CPUs). Activating Client Selector with selection_value=4 excludes the 2 low-CPU clients while preserving 3 active clients. This reduces straggler impact on Training Time (which decreased by 3.93s last round) and Total Round Time (reduced by 25.09s last round). The threshold is safe as 3 clients have CPU>4 and 2 clients have CPU<=4. Keeping low-CPU clients excluded maintains faster convergence despite non-IID data (3/5 clients) since HDH is already active. CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Message Compressor increases communication overhead for current model size. Disable MC to eliminate compression/decompression overhead, as communication time delta rose by +4.72s despite prior MC activation. Observed training time reductions (-3.930s mean delta) suggest local computation benefits outweigh communication costs for this round.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients, and Val F1 shows marginal degradation (-0.0044) while JSD increased (+0.1100), indicating growing data heterogeneity. HDH mitigates non-IID effects via augmentation and distillation, which is critical to stabilize F1 when new data arrives (3 clients with 'New Data'). Since HDH was previously active and the current conditions (non-IID clients, JSD increase) persist, it must remain ON to maintain model generalization despite increased local computation. HDH has not been disabled in recent rounds, so no need to reactivate it explicitly.
+CS=ON; MC=ON; HDH=ON
+

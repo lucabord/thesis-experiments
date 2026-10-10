@@ -1,0 +1,13 @@
+Round: 4
+Policy: caching
+
+[Rationale CS] | role=CS
+Val F1 declined in the last round (-0.0180), suggesting model performance degradation despite reduced round time. Client Selector was active but failed to maintain stability. To address the Val F1 drop and preserve model diversity from lower-CPU clients (which may hold non-IID data), deactivate Client Selector. This allows all clients to participate, balancing training diversity and computational efficiency. CS=OFF; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time is on an upward trend (trend slope +5.276) with last round reaching 55.25s (peak in history). The communication time delta increased by +3.792s compared to previous round. Since the model is an MLP and the communication bottleneck is evident, enabling Message Compressor is justified to offset rising communication costs despite potential CPU overhead; CS remains ON with selection_value=3 to preserve 3 high-CPU clients while excluding 2 low-CPU clients; HDH stays ON due to 3 non-IID clients in system. MC=ON;
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Activate HDH to address non-IID data (3 non-IID clients) and increasing JSD (0.2020), which indicates worsening data heterogeneity. New Data arrives in 3/5 clients per round, making HDH beneficial for mitigating class imbalance through augmentation/distillation. Previous HDH activation failed to improve Val F1, but the increasing JSD and new data batches warrant re-enabling it. CS=ON; MC=OFF; HDH=ON.
+

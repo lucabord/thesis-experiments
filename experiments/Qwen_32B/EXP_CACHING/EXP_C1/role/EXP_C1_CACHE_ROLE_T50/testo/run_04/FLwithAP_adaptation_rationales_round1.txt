@@ -1,0 +1,14 @@
+Round: 1
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate the Client Selector to mitigate the Straggler effect by excluding clients with CPU=3. The selection_value=3 ensures two 5-CPU clients remain active (three total, which is safe and optimal), potentially reducing Total Round Time and Training Time by avoiding slower clients. Last-round Training Time has a max of 54.12s (likely from 5-CPU clients), but excluding lower-CPU clients may improve overall efficiency. CS=<ON>; MC=<OFF>; HDH=<OFF>
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Current communication time (mean 19.7s) constitutes ~29% of total round time (67.1s). Enabling Message Compressor would directly target this bottleneck, potentially reducing communication overhead. The MLP model likely benefits from compression given its parameter density, and this is the first round to test its impact. While compression adds minor computational cost, the observed communication time range (7.4–37.91s) indicates potential for improvement across clients with slower connections. Testing MC aligns with system priorities to reduce Total Round Time and Communication Time metrics. CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Activate Heterogeneous Data Handler to address non-IID clients (3 NON-IID out of 5). With Val F1 at 0.3242 and new data batches arriving for 3 clients, HDH's class balancing and augmentation techniques are critical to mitigate distribution skew and accelerate convergence. Early activation aligns with guardrails for non-IID scenarios. HDH=ON;
+CS=OFF; MC=OFF; HDH=ON
+

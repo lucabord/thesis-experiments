@@ -1,0 +1,14 @@
+Round: 1
+Policy: role
+
+[Rationale CS] | role=CS
+The three 5-CPU clients (CPU=5) and two 3-CPU clients (CPU=3) exist. Setting client_selector=ON with selection_value=3 excludes the 3-CPU clients (CPU=3), retaining only the 3×5-CPU clients. This maintains ≥2 active clients while reducing training/total round time by mitigating the Straggler effect from 3-CPU clients; excludes clients with CPUs ≤3. CS=ON; MC=OFF; HDH=OFF. CS=<ON>; MC=<OFF>; HDH=<OFF>.
+
+[Rationale MC] | role=MC
+Communication Time mean/min/max is 44.9s/13.6s/83.25s, indicating communication overhead as a bottleneck. For a CNN 16k model, compression benefits outweigh decompression costs. Enable MC to reduce global Communication Time, which will improve Total Round Time. MC is ON for this round.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Activate the Heterogeneous Data Handler (HDH) to address non-IID data distribution in 3 out of 5 clients. The presence of non-IID clients (IDs 1, 2, 4) with 'New Data' persistence introduces data heterogeneity that could degrade model accuracy. Enabling HDH is critical early in training to mitigate class imbalances via augmentation/reweighting and improve convergence stability. The system’s current round time (133s) is stable enough to justify the computational overhead of HDH.
+CS=OFF; MC=OFF; HDH=ON
+

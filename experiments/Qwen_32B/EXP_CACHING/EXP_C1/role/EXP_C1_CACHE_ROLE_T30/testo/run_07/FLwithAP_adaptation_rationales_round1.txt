@@ -1,0 +1,13 @@
+Round: 1
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate Client Selector to exclude clients with CPU ≤ 3 (two 3-CPU clients). With CPUs [5,5,5,3,3], selection_value=3 ensures three clients remain active (5-CPU clients). This addresses the Straggler effect: the last round showed max Training Time=37.16s (likely from low-CPU clients). Excluding them should reduce Total Round Time and Training Time variance while maintaining at least two active clients. Previous AP had CS=OFF, but with clear CPU heterogeneity, enabling it aligns with mitigation strategies for device heterogeneity. CS=<ON>; MC=<OFF>; HDH=<OFF>
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Communication Time has a high max (37.88s) and mean (17.6s), suggesting compression benefits outweigh overhead for this model size and network load. Enable MC to probe its impact on communication time reduction during early rounds. CS/HDH copied from previous state. CS=OFF; MC=ON; HDH=OFF.
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients (IDs 1, 2, 4) with significant data heterogeneity (JSD=0.2920) and poor initial Val F1 (0.3384). Activating HDH is critical to mitigate non-IID effects via class reweighting/augmentation, which should stabilize training and improve convergence on heterogeneous data. HDH was previously OFF, and with new data arriving for 3/5 clients ('New Data'), early activation aligns with best practices for non-IID mitigation. CS=OFF; MC=OFF; HDH=ON.
+

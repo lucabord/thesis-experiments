@@ -1,0 +1,15 @@
+Round: 2
+Policy: caching
+
+[Rationale A1] | agent=1
+Activate Client Selector (CS=ON, selection_value=3) to exclude low-CPU clients (CPU=3) and reduce straggling, leveraging the three 5-CPU clients for faster training/round times. Enable Heterogeneous Data Handler (HDH=ON) to address non-IID data (3 clients) and improve Val F1 (0.4275). Message Compressor (MC=OFF) is deferred as communication time (mean=33.433s) is not critically high, and its overhead may outweigh benefits for a moderate-sized CNN 16k model. Last-round Val F1 improved by +0.1089, and JSD decreased by -0.2013, suggesting HDH could further mitigate data heterogeneity. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A2] | agent=2
+Activate Client Selector (selection_value=4) to exclude 3-CPU clients and reduce Straggler effect; Training Time mean dropped from 26.7s to 10.3s in 2 rounds, showing strong benefit from higher-CPU clients. Enable Heterogeneous Data Handler to address 3 non-IID clients with poor Val F1 (0.4275). Message Compressor is omitted as Communication Time (33.4s) is not a bottleneck and model size (16k) is small. Current configuration meets guardrails: at least 3 clients (CPU>4) remain active. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A3] | agent=3
+Activate Client Selector to exclude low-CPU clients (CPU=3) and reduce Training/Total Round Time. Enable Heterogeneous Data Handler to address non-IID data and improve Val F1. Message Compressor is off due to small model size. CS=ON; MC=OFF; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector with selection_value=3 to exclude low-CPU clients (CPU=3) and retain three high-CPU clients (CPU=5), reducing Training Time and Total Round Time. Disable Message Compressor as the model size (CNN 16k) is small, where compression overhead outweighs benefits. Enable Heterogeneous Data Handler to address 3 non-IID clients and improve Val F1 (0.4275) despite JSD reduction, as non-IID data persistence (3 New Data clients) suggests ongoing heterogeneity. CS=ON; MC=OFF; HDH=ON.
+

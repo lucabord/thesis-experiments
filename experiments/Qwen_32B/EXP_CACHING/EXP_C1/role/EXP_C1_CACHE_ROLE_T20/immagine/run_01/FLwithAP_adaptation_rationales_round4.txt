@@ -1,0 +1,13 @@
+Round: 4
+Policy: caching
+
+[Rationale CS] | role=CS
+Current CPU distribution [5,5,5,3,3] allows safe exclusion of low-CPU clients (3) using selection_value=3 (smallest threshold where at least two clients remain active). Excluding two 3-CPU clients reduces straggler impact on Training/Communication Time while maintaining three active clients. Total Round Time decreased by 48.56s in last round with CS=ON, indicating sustained benefit from prioritizing higher-capacity clients. CS=ON with selection_value=3 preserves system stability and aligns with prior improvements in Val F1 and round time. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Communication time is increasing (trend slope +6.38s/round) despite Message Compressor (MC) being active in prior rounds. With a small model (16k parameters), compression overhead may outweigh benefits. Turning off MC reduces CPU usage for compression/decompression, which could stabilize communication time; this tests whether the previous MC-related overhead contributed to rising communication durations. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale HDH] | role=HDH
+The presence of 3 non-IID clients with 'New Data' persistence (likely increasing heterogeneity) and rising JSD (0.2833) justifies retaining HDH to address non-IID challenges. Although HDH incurs local computation overhead, the current Val F1 (0.5905) shows marginal improvement from prior rounds and aligns with mitigating data heterogeneity. Turning HDH off would risk exacerbating performance gaps as non-IID data complexity grows. HDH=ON preserves convergence stability for non-IID clients. CS=ON; MC=ON; HDH=ON
+

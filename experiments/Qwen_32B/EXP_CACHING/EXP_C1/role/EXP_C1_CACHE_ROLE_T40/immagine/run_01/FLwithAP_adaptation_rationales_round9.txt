@@ -1,0 +1,18 @@
+Round: 9
+Policy: caching
+
+[Rationale CS] | role=CS
+Current Val F1 decreased (-0.0042), and Total Round Time (+15.95s), Training Time (+8.05s), and Communication Time (+10.01s) all worsened in the last round. With 5 clients having CPUs [5,5,5,3,3], setting selection_value=3 excludes the two 3-CPU clients while keeping three 5-CPU clients active (minimum two required). This aligns with guardrails to use the smallest threshold (3 vs. 4) to maintain compliance and potentially reduce training/communication overhead from low-CPU stragglers while preserving at least two active clients. CS is kept ON as previously active. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+{
+  "client_selector": "ON",
+  "selection_value": 4,
+  "message_compressor": "OFF",
+  "heterogeneous_data_handler": "ON",
+  "rationale": "Message Compressor introduces computational overhead that exacerbates increasing Training Time (+8.053s delta) and Total Round Time (+15.95s delta). With Val F1 stagnating at 0.622 (down from 0.626) and communication share at 27.5%, the compression cost outweighs its benefits. Disabling MC reduces client-side CPU load, addressing the rising Training Time trend (slope -0.6426) and allowing resource reallocation to model training. Previous MC=ON did not improve F1 while increasing communication bottlenecks (mean 64.713s). Temporary MC=OFF preserves round diversity and may stabilize Val F1 during HDH's non-IID mitigation phase. CS=ON; MC=OFF; HDH=ON."
+
+[Rationale HDH] | role=HDH
+Heterogeneous Data Handler is kept active to address the 3 non-IID clients present in the system. With JSD=0.2933 indicating data heterogeneity, HDH mitigates non-IID effects via class reweighting/augmentation. The recent Val F1 (-0.0042) suggests marginal improvement potential from maintaining HDH, despite its computational overhead. Since non-IID clients exceed half the population (3/5), HDH remains necessary to stabilize convergence. Previous activation history supports continued use to prevent class imbalance impacts on global model accuracy.
+CS=ON; MC=ON; HDH=ON
+

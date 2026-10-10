@@ -1,0 +1,13 @@
+Round: 5
+Policy: caching
+
+[Rationale CS] | role=CS
+Client Selector is kept active to exclude low-CPU (3) clients and prioritize high-CPU (5) clients, reducing Training Time and Total Round Time as observed in recent increases. CPU threshold 3 ensures three clients (5-CPU) remain active, satisfying the guardrail of at least two eligible clients. Val F1 shows marginal improvement, suggesting retention of high-CPU clients maintains convergence. CS=ON; MC=OFF; HDH=ON
+
+[Rationale MC] | role=MC
+Communication Time shows an upward trend (slope +4.03) with last-round mean 32.71s and max 55.17s, making it a bottleneck. Message compression reduces bandwidth usage at the cost of CPU overhead. While model size (CNN 16k) is moderate, rising communication costs justify testing MC to offset increasing CommTime, especially with high-CPU clients (CPU=5) capable of handling compression overhead. MC was previously OFF, but current metrics indicate a need for exploration.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients and 3 clients with 'New Data', suggesting ongoing data heterogeneity. Keeping HDH ON continues addressing class imbalance effects in non-IID clients. Previous activation showed stable Val F1 improvement (0.6074, +0.0261 delta) and reduced JSD (0.2767). HDH remains necessary to maintain progress on non-IID convergence despite computational overhead. CS=ON; MC=OFF; HDH=ON.
+

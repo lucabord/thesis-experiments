@@ -1,0 +1,14 @@
+Round: 3
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate the Client Selector with selection_value=3 to include all clients with CPU >3 (three 5-CPU clients) while excluding the two 3-CPU clients. This mitigates the Straggler effect by reducing training time variability and total round time, as the lower-CPU clients likely contributed to higher training time (mean=26.56s, max=42.64s). At least two clients (three) satisfy CPU>3, ensuring the system remains stable. The increase in Val F1 (Δ+0.0196) suggests current client selection is viable, but excluding 3-CPU clients could further reduce training time and round time. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+The message_compressor is turned OFF due to increased communication time (mean +7.093s) and rising trend (slope +5.3s/round). With a CNN 16k model (relatively small), compression overhead likely outweighs benefits. Disabling MC reduces computational overhead while the small model's communication gains are minimal. Prior compression may have artificially inflated communication costs rather than reducing them. Last 3 communication time mean is 24.46s, but the upward trend suggests diminishing returns. For the current model size and observed metrics, MC provides no net benefit in this round.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients (clients 1,2,4) with JSD 0.2733. HDH must remain ON to mitigate non-IID effects through reweighting/augmentation, especially with 'New Data' arriving in 3/5 clients. Keeping HDH ON maintains its mitigating effect on distribution drift despite local computational overhead. HDH was previously ON and Val F1 shows marginal improvement (+0.0196) despite high JSD delta. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+

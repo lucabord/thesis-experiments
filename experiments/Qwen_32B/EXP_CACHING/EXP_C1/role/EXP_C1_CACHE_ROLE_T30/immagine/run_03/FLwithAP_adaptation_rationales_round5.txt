@@ -1,0 +1,13 @@
+Round: 5
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=3 to exclude clients with CPU=3 while retaining three high-capacity clients (CPU=5). This maintains at least two active clients, addresses straggler effects observed in 'has_delay_clients'=True, and aligns with improved Val F1 (+3.01%) despite increased Training Time. Safe threshold per CPU distribution {[5,5,5,3,3]} ensures ≥2 clients remain active (CPUs >3). CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Enable Message Compressor to address rising communication time (mean=34.46s, trend slope +3.38s/round) despite model size (CNN 16k). Compression reduces data payload, counteracting the worsening communication bottleneck. Recent delta shows +3.997s communication time, suggesting continued benefit from MC despite marginal computational overhead. The CNN 16k model is moderate-sized, making compression worthwhile.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with New Data arrivals, indicating persistent data heterogeneity. HDH mitigates non-IID effects through class balancing/augmentation, which is critical for stabilizing Val F1. Keeping HDH ON maintains the mitigation strategy against non-IID data that could otherwise degrade convergence. Previous HDH activation aligns with this decision given ongoing non-IID presence. CS=ON; MC=ON; HDH=ON.
+

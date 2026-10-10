@@ -1,0 +1,13 @@
+Round: 2
+Policy: caching
+
+[Rationale CS] | role=CS
+Current cpu_per_client [5,5,5,3,3] includes lower-CPU clients (3) that may cause straggling. Activating Client Selector with selection_value=3 excludes the two 3-CPU clients while keeping three 5-CPU clients active. This meets the guardrail requirement to keep at least two clients and reduces potential training time outliers (current Training Time max=18.06s) while maintaining sufficient model diversity. Last-round metrics show Val F1 improved significantly (+0.1781) despite non-IID clients, suggesting excluding slower clients could further optimize time metrics without immediate F1 degradation. CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+The model size (16k parameters) is relatively small, and the last-round communication time (mean 29.893s) shows a marginal decreasing delta (-4.541s). While the communication time trend is slightly increasing (slope +0.4), the model's modest size likely negates compression benefits. Enabling MC would add unnecessary computational overhead without clear gains given current metrics. Keeping MC OFF preserves training efficiency while maintaining acceptable communication time. CS and HDH remain OFF as per previous configuration. MC=OFF.
+CS=OFF; MC=OFF; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Activate Heterogeneous Data Handler to address non-IID data distribution (3/5 clients are non-IID). The current Val F1 (0.4955) lags behind comparable IID runs, and HDH's augmentation/class reweighting could improve generalization despite local computation overhead. Non-IID clients (1,2,4) with 'New Data' persistence suggest evolving data heterogeneity, warranting HDH activation to test mitigation. CS=OFF; MC=OFF; HDH=ON.
+

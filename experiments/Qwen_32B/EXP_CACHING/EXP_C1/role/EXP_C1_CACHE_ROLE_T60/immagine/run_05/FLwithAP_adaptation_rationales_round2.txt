@@ -1,0 +1,13 @@
+Round: 2
+Policy: caching
+
+[Rationale CS] | role=CS
+Client CPUs are [5,5,5,3,3]. Setting selection_value=3 excludes two 3-CPU clients while keeping three 5-CPU clients active. This mitigates the Straggler effect by removing the lowest-capacity clients, which had high training time (74.39s in R1) and may improve Total Round Time. Validation F1 is improving (+0.0864), so excluding lower-CPU clients risks overfitting but justifies testing. At least two clients (three in this case) will remain active, satisfying guardrails. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Enable Message Compressor to reduce communication time, which was 28.087s (min–max 5.84–56.19s) in the last round. For a CNN model with ~16k parameters, compression can significantly reduce message sizes without overwhelming clients, as training/communication time deltas (-20.43s / -14.265s) suggest room for improvement. Prioritize communication optimizations before testing other patterns. CS=OFF; MC=ON; HDH=OFF.
+
+[Rationale HDH] | role=HDH
+Activate HDH to address non-IID data in 3 out of 5 clients, which is causing suboptimal Val F1 (0.418) despite decreasing JSD (0.1467). The presence of non-IID clients with 'New Data' persistence indicates potential for HDH to improve generalization through class balancing or augmentation, especially as the global model struggles to converge under current configuration.
+CS=OFF; MC=OFF; HDH=ON
+

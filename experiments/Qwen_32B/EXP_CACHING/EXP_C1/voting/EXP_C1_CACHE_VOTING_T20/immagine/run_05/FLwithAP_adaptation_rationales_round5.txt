@@ -1,0 +1,15 @@
+Round: 5
+Policy: caching
+
+[Rationale A1] | agent=1
+The Client Selector is kept ON with selection_value=3 to exclude 3-CPU clients (CPU=3), retaining three 5-CPU clients. This improves Total Round Time (-68.61s delta) and mitigates the Straggler effect. Message Compressor is OFF because the model (CNN 16k) is small, and compression overhead may outweigh communication gains. Heterogeneous Data Handler is ON to address 3 non-IID clients and support Val F1 improvement (+0.0441 delta). CS=ON; MC=OFF; HDH=ON
+
+[Rationale A2] | agent=2
+Activate Client Selector with selection_value=3 to exclude low-CPU clients (CPU=3) and retain three high-CPU clients (CPU=5), reducing straggler impact. Enable Message Compressor to address rising communication time (mean=39.95s, +6.63s delta) despite model size (CNN 16k), testing its benefit. Keep Heterogeneous Data Handler ON to sustain mitigation of non-IID data (3 clients) and continued JSD improvement (delta=-0.0067), despite training time overhead. Val F1 remains suboptimal (0.6241) but shows improvement. CS=ON; MC=ON; HDH=ON.
+
+[Rationale A3] | agent=3
+The last round showed improved Val F1 (+4.41%) and reduced Total Round Time (-68.61s), but Training and Communication Times increased. Activating the Client Selector (selection_value=3) will exclude 3-CPU clients (CPU>3, 3 clients active), mitigating the Straggler effect. Message Compressor is turned ON to address the rising Communication Time (mean +6.63s, trend slope +3.95), which is now a bottleneck. Heterogeneous Data Handler remains ON as non-IID clients (3/5) and New Data persistence require ongoing mitigation of data heterogeneity. CS=ON (smallest safe threshold 3); MC=ON (Communication Time is increasing); HDH=ON (non-IID clients persist). CS=ON; MC=ON; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+Activate Message Compressor to address rising communication time (mean +6.633s) despite model size; enable CS=ON with selection_value=3 to retain 3 high-CPU clients (CPU=5) and exclude 2 low-CPU clients (CPU=3), maintaining diversity while reducing straggler impact. Keep HDH=ON to sustain mitigation of non-IID effects (3/5 clients) and support Val F1 improvement (+0.0441). CS=ON; MC=ON; HDH=ON.
+

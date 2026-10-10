@@ -1,0 +1,13 @@
+Round: 1
+Policy: caching
+
+[Rationale CS] | role=CS
+Low-CPU clients (3) may cause the Straggler effect. Activate Client Selector with selection_value=3 to exclude them while keeping three clients with CPU=5 active. This maintains at least two active clients and reduces Total Round Time by prioritizing higher-capacity devices. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Communication time in last round had mean 20.596s with max 45.18s, indicating a bottleneck. Enabling Message Compressor would reduce communication overhead despite computational costs, as large communication times favor compression benefits. MC is kept OFF in previous rounds but current metrics justify activation.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Activate Heterogeneous Data Handler (HDH) to address non-IID clients (3 out of 5) and mitigate data imbalance effects. The low Val F1 (0.3398) suggests poor convergence due to data heterogeneity. HDH introduces class reweighting/augmentation to improve global model generalization on non-IID subsets, at the cost of increased local computation. This aligns with guardrails recommending early HDH activation for non-IID workloads. CS=OFF; MC=OFF; HDH=ON
+

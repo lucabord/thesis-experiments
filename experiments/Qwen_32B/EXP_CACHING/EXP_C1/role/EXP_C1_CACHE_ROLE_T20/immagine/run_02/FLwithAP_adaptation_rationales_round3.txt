@@ -1,0 +1,13 @@
+Round: 3
+Policy: caching
+
+[Rationale CS] | role=CS
+Client Selector is kept active at selection_value=4 to exclude the 2 low-CPU (3) clients, leaving 3 high-CPU (5) clients active. This maintains at least two clients while mitigating Straggler effects on Total Round Time (-55.37s last delta) despite Val F1 drop (-0.0156). The CPU threshold remains valid as it preserves two active clients and avoids crash risks. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+The Communication Time mean is high (37.267 s) with an upward trend slope (+9.15), indicating growing bottleneck despite prior compression. The model (CNN 16k) is likely not large enough to justify compression overhead, which may now dominate over benefits. Turning OFF Message Compressor eliminates its computational overhead, potentially reducing Communication Time degradation. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale HDH] | role=HDH
+Activate heterogeneous_data_handler (HDH) to address non-IID clients (3 clients) and elevated JSD (0.2733), which indicate severe data heterogeneity. Val F1 (0.5144) is stagnant and worse than baseline for non-IID scenarios. HDH mitigates class imbalance through reweighting/augmentation, potentially improving F1 despite increased local computation. This aligns with guardrail requirements for non-IID environments where HDH is essential early in training to test its impact. CS=ON; MC=ON; HDH=ON.
+

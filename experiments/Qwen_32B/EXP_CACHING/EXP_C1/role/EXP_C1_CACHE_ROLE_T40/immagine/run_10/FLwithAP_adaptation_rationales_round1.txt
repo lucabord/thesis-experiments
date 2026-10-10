@@ -1,0 +1,14 @@
+Round: 1
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate Client Selector to exclude clients with CPU=3 (the lowest two) by setting selection_value=3, which is the smallest safe threshold ensuring at least two clients (three 5-CPU clients remain active). This reduces Training Time variability (mean 35.25s, max 81.5s) from slow clients, improving Total Round Time (161.76s) and mitigating the Straggler effect. The Val F1 (0.3079) indicates poor performance, suggesting faster clients may help stabilize training early. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Current communication time (mean 46.71s, max 83.04s) is high with increasing trend (slope +5.51). Enable Message Compressor to mitigate communication bottleneck despite small model size (CNN 16k), as compression benefits outweigh overhead for high-variability scenarios. MC was previously OFF but communication metrics justify testing its impact on reducing time.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Non-IID data present in 3 clients with Val F1=0.3079 (well below typical benchmarks). Heterogeneous Data Handler must be activated to address class imbalance and non-IID effects through augmentation/reweighting. No prior HDH testing exists in this run. HDH=ON will add local computation overhead but is essential to improve generalization on non-IID data. Signature line follows per guardrail.
+CS=OFF; MC=OFF; HDH=ON
+

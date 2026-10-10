@@ -1,0 +1,13 @@
+Round: 5
+Policy: caching
+
+[Rationale CS] | role=CS
+The system has clients with CPU=3 and CPU=5. Lower-CPU clients (3) likely cause training slowdowns (evidenced by +7.627s delta in Training Time mean). Activate CS with selection_value=3 (smallest safe threshold) to exclude 3-CPU clients and retain 3 active clients (CPU>3). This balances round stability with potential improvements in Training Time and Total Round Time. CS is kept active as it was previously enabled and aligns with current CPU heterogeneity. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time increased slightly (+1.633 s) in the last round despite MC being ON in previous configurations. For small models like CNN 16k, compression overhead can outweigh benefits. Disabling MC removes computational cost of compression/decompression, which may reduce communication time and total round time. Decision is based on the model size and observed communication overhead trend. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale HDH] | role=HDH
+Heterogeneous Data Handler remains ON to address persistent non-IID clients (3 clients) and maintain mitigation of data heterogeneity. Current Val F1 (0.6002) suggests continued need for HDH to improve global model generalization despite reduced JSD (0.2767). Keeping HDH active aligns with the previous configuration and ongoing presence of non-IID data (3/5 clients with New Data persistence). HDH=ON
+CS=ON; MC=ON; HDH=ON
+

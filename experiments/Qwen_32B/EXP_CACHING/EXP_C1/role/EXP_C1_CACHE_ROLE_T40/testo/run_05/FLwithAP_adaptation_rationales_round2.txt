@@ -1,0 +1,13 @@
+Round: 2
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate the Client Selector to exclude low-CPU clients (CPU=3) and prioritize the three 5-CPU clients. This addresses the increased Training Time (mean: 42.743s, up +15.495s) by removing slower devices likely causing straggling. The threshold 3 ensures at least two clients remain active (three 5-CPU clients) while eliminating the two 3-CPU clients. This aligns with the pattern’s purpose of mitigating the Straggler effect. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+The communication time (22.46 s) remains a notable portion of total round time (114.79 s). With three non-IID clients and model updates likely large enough to justify compression overhead, activating Message Compressor addresses this bottleneck directly. Communication time improvements observed in prior rounds (e.g., -2.257 s delta) indicate potential for further optimization without prior MC usage. Testing MC here balances risk and reward while meeting the guardrail requirement to occasionally probe inactive patterns under high-communication-load conditions. CS=OFF; MC=ON; HDH=OFF.
+
+[Rationale HDH] | role=HDH
+Activate Heterogeneous Data Handler to address non-IID data (3 out of 5 clients) and mitigate data heterogeneity. Current Val F1 (0.7213) shows room for improvement, and JSD (0.09) confirms non-IID presence. HDH will help balance class distributions via augmentation or reweighting, which is critical early in training when non-IID clients dominate. Previous HDH=OFF; no evidence suggests HDH is unnecessary now. CS=OFF, MC=OFF kept per previous configuration.
+CS=OFF; MC=OFF; HDH=ON
+

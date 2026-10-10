@@ -1,0 +1,14 @@
+Round: 2
+Policy: caching
+
+[Rationale CS] | role=CS
+The CPU distribution [5,5,5,3,3] shows 3 high-CPU (5) and 2 low-CPU (3) clients. Setting client_selector=ON with selection_value=3 excludes low-CPU clients while keeping 3 high-CPU clients active (minimum 2 required). This reduces the Straggler effect from slower clients and aligns with the +9.742s increase in Training Time mean observed when CS was OFF, suggesting training bottlenecks exist. Excluding low-CPU clients should lower Training Time and Total Round Time without risking model diversity (3 active clients remain). CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Recent communication time has slightly increased (mean=21.633s, trend slope +0.57s/round). Enabling MC to test potential compression benefits despite MLP model size, as rising communication costs justify cautious exploration of overhead tradeoffs. MC was previously OFF, requiring explicit activation to probe impact. CS and HDH remain per previous state. CS=<OFF>; MC=<ON>; HDH=<OFF>
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Activate HDH to address non-IID clients (3 of 5) and mitigate data heterogeneity. Val F1 improved significantly (+0.4069) in round 2, but continued presence of non-IID clients (with New Data persistence in 3 clients) justifies enabling HDH to stabilize convergence and improve generalization. HDH will balance class distributions via augmentation or reweighting, countering non-IID effects now that baseline performance is established. This aligns with guardrail requirements to test HDH early when non-IID clients are present.
+CS=OFF; MC=OFF; HDH=ON
+

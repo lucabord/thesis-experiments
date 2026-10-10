@@ -1,0 +1,14 @@
+Round: 1
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate client_selector to mitigate straggler effect caused by 3-CPU clients. Threshold t=3 excludes two slow clients (CPU=3) while keeping three 5-CPU clients active. This reduces max training time (from 76.87s) and stabilizes communication time (range 17.76-87.25s) by eliminating long tail clients. Training time mean (34.07s) and round time (139.75s) both show potential for improvement by removing low-CPU clients. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+The current CNN 16k model is relatively small, and compression overhead likely outweighs communication benefits. Communication Time mean is 47.678s (41% of Total Round Time) but no strong evidence communication is the dominant bottleneck. MC introduces computational overhead which may worsen Training Time (mean 34.074s) without measurable gain for small models. Since this is the first round, no prior data suggests MC would improve metrics. CS and HDH are kept OFF per previous configuration. MC=OFF;
+CS=OFF; MC=OFF; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Activate the Heterogeneous Data Handler (HDH) to address the 3 non-IID clients (clients 1, 2, 4) with Val F1=0.3013 lagging behind comparable IID runs. Given the low Val F1 and presence of non-IID data with New Data arrivals (3/5 clients), HDH's class reweighting/augmentation is critical to mitigate distribution skew and improve model generalization. While HDH increases local computation, the priority is resolving the poor accuracy baseline before balancing round time tradeoffs. The system can later reassess HDH if F1 stagnates despite its activation.
+CS=OFF; MC=OFF; HDH=ON
+

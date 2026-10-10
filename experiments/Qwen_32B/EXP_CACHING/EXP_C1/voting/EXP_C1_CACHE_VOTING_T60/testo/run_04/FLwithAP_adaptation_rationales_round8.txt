@@ -1,0 +1,13 @@
+Round: 8
+Policy: caching
+
+[Rationale A1] | agent=1
+Val F1 decreased slightly (-0.0043) while Training Time (+5.9s) and Total Round Time (+6.3s) increased, indicating potential straggler effects from 3-CPU clients. Activate Client Selector with selection_value=4 to exclude 3-CPU clients (keeping 3x5-CPU clients active), reducing Training Time overhead. Heterogeneous Data Handler remains ON to address 3 non-IID clients, leveraging its class reweighting despite local computation overhead. Message Compressor stays OFF due to small MLP model size (compression overhead likely outweighs benefits). Recent Communication Time trends (mean=21.3s) don't justify compression for this round. CS=ON; MC=OFF; HDH=ON. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A3] | agent=3
+Val F1 decreased slightly (-0.43%) in the last round, suggesting diminishing returns from client selection. Communication Time increased by 1.427s and has a steep upward trend (slope +1.5), making MC beneficial for larger models like MLP. HDH remains necessary for non-IID clients (3/5) and New Data arrivals. Client Selector is turned OFF to include all clients (previously ON with selection_value=3), aiming to improve F1 via diversity despite higher Training Time (mean=61.09s). MC is activated to mitigate rising communication overhead. HDH stays ON to handle persistent non-IID data.
+CS=OFF; MC=ON; HDH=ON
+
+[Coordinator Rationale] | role=Coordinator
+The majority decision to keep HDH ON is justified by the presence of 3 non-IID clients and the observed JSD reduction (-0.0100), which indicates ongoing data heterogeneity challenges. While Val F1 slightly declined (-0.0043), HDH remains critical for long-term convergence on non-IID data. Disabling CS aligns with the +6.32s Total Round Time increase, suggesting that excluding low-CPU clients (3 CPUs) may no longer offset the accuracy trade-off. MC remains OFF as communication time (mean 21.3s) is not a dominant bottleneck relative to training time (mean 61.09s). CS=OFF preserves model diversity from all clients, which is essential given the marginal F1 decline. CS=<OFF>; MC=<OFF>; HDH=<ON>.
+

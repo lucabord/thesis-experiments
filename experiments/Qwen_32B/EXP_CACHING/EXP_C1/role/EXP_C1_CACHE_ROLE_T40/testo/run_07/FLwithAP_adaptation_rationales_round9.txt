@@ -1,0 +1,14 @@
+Round: 9
+Policy: caching
+
+[Rationale CS] | role=CS
+Client Selector is kept active to exclude the two low-CPU clients (CPU=3) and retain the three high-CPU clients (CPU=5). This maintains at least two active clients while mitigating the Straggler effect. The smallest safe threshold (3) ensures minimal exclusion of lower-capacity clients without crashing the round. Training Time increased slightly in the last round, but Total Round Time improved, suggesting ongoing benefit from CPU filtering. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time has an upward trend (slope=2.22) despite last round's 0.45s reduction. Message Compressor reduces communication overhead, especially with current 30.7s average and 64.82s maximum. With 3 non-IID clients and 50% New Data persistence, compression offsets potential future bottlenecks. MLP model size is moderate (not extreme), balancing compression benefits vs. CPU cost. Recent communication share at 23.9% justifies testing compression. CS is kept ON at selection_value=3 (minimum safe threshold for 5-CPU clients) as per previous configuration. HDH is kept ON to address non-IID data. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Heterogeneous Data Handler (HDH) is kept ON to address the 3 non-IID clients (IDs 1, 2, 4) and mitigate data heterogeneity caused by 3 clients with 'New Data' in the round. Non-IID data remains prevalent (3/5 clients) and HDH has been previously activated to stabilize F1. With JSD=0.2100 and new data arrivals, maintaining HDH is critical to avoid performance degradation in non-IID clients. No strong evidence indicates HDH overhead outweighs benefits in this configuration. CS=<ON>; MC=<OFF>; HDH=<ON>
+CS=ON; MC=OFF; HDH=ON
+

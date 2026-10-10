@@ -1,0 +1,13 @@
+Round: 2
+Policy: caching
+
+[Rationale CS] | role=CS
+The CPU distribution shows 3 clients with 5 CPUs (high-spec) and 2 with 3 CPUs (low-spec). Selection_value=3 safely excludes low-spec clients (3 CPUs) while keeping 3 high-spec clients active. This addresses the Straggler effect by prioritizing faster devices, which may reduce Training Time mean (which increased by +9.033s last round) and Total Round Time. The threshold is valid since 3 clients >3 and 2 clients ≤3. Keeping CS=ON now allows testing its impact on round efficiency before assessing other patterns. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+The communication time trend slope is positive (0.58s/round), indicating increasing communication overhead despite a temporary reduction in the last round. Enabling Message Compressor (MC) could counteract this trend by reducing data size during transmission. While MLP models are moderate in size, the non-IID data distribution and 3 'New Data' clients may amplify communication volume over time. MC activation introduces compression overhead but is justified here to preemptively mitigate long-term communication bottlenecks. MC is kept ON for this round to test its impact on stabilizing communication metrics. CS=<OFF>; MC=<ON>; HDH=<OFF>
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Activate HDH to address non-IID data (3 clients) and improve model generalization. Despite computational overhead, the presence of non-IID clients with New Data (3 clients) justifies testing HDH's mitigation of distribution skew. Early activation aligns with guardrail recommendations for non-IID systems. CS=OFF; MC=OFF; HDH=ON.
+

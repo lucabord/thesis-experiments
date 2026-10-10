@@ -1,0 +1,13 @@
+Round: 1
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate Client Selector to exclude low-CPU clients (CPU=3) and retain three 5-CPU clients. High Training Time variance (min 8.89s vs. max 75.90s) suggests Straggler effect; removing slower clients should reduce Training Time and Total Round Time. At least two clients (three) remain active with CPU>3, satisfying guardrails. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Communication time (mean=47.95s, max=87s) is high and trending upward (+7.97/slope), suggesting bandwidth or model size constraints. While the CNN 16k is relatively small, the observed communication overhead justifies enabling Message Compressor to reduce data exchange overhead. This test aligns with the 'enable MC when communication time is a bottleneck' guideline despite the model size, as the trade-off between compression overhead and reduced communication delays is likely favorable here. MC is activated to probe its effect on communication metrics. CS and HDH are kept as per previous configuration. Communication Time mean/min/max: 47.952 / 17.78 / 87.00 s. CS=OFF; MC=ON; HDH=OFF.
+
+[Rationale HDH] | role=HDH
+System has 3 non-IID clients with Val F1=0.3013 (below typical baseline for FashionMNIST). Enable HDH to mitigate non-IID effects via class reweighting/augmentation, despite local overhead cost. This is first round with HDH ON to test impact on Val F1 degradation caused by data heterogeneity. HDH=<ON>
+CS=OFF; MC=OFF; HDH=ON
+

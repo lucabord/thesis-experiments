@@ -1,0 +1,13 @@
+Round: 7
+Policy: caching
+
+[Rationale CS] | role=CS
+Current cpu_per_client [5,5,5,3,3] supports activating client_selector with selection_value=3 to exclude low-CPU clients (CPU=3) while keeping 3 high-CPU clients (CPU=5) active. This maintains at least two clients (exactly three) and aligns with reduced Total Round Time (-37.910s) and Training Time (-4.517s) improvements when excluding slower clients in previous configurations. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication Time increased by +9.143s (now 51.7s) in the last round, indicating a rising bottleneck. The CNN 16k model is small, but the communication share (18.5% of Total Round Time) and recent upward trend in Communication Time (slope +2.77s) suggest compression could help despite minor CPU overhead. Testing MC in this regime aligns with the 'delta communication time is a bottleneck' condition. CS and HDH retain previous states. CS=ON; MC=ON; HDH=ON.
+
+[Rationale HDH] | role=HDH
+The Heterogeneous Data Handler (HDH) is kept ON to address non-IID data (3 of 5 clients are non-IID) and mitigate class imbalance, which remains relevant given the current JSD of 0.2867. Despite a marginal Val F1 improvement (+0.0103), HDH contributes to long-term convergence stability by balancing local data distributions. New Data clients (3 out of 5) may introduce evolving heterogeneity, making HDH’s role in class reweighting and augmentation critical. Its computational overhead (observed +4.517s training time) is acceptable given the need to preserve accuracy in non-IID settings. CS=<ON>; MC=<OFF>; HDH=<ON>
+CS=ON; MC=OFF; HDH=ON
+

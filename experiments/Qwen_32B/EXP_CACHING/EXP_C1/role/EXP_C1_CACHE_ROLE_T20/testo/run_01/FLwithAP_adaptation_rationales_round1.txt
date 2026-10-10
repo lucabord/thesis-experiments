@@ -1,0 +1,14 @@
+Round: 1
+Policy: caching
+
+[Rationale CS] | role=CS
+Clients with CPU=3 may cause the Straggler effect. Activate Client Selector with selection_value=3 to exclude them, keeping three 5-CPU clients active. This reduces Total Round Time and Training Time while maintaining at least two active clients. The threshold ensures two clients (CPUs <=3) are excluded without crashing the system. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Communication Time mean is 15.496s with max 31.69s, indicating variability and potential bottleneck. Enabling MC would reduce communication time for high CommTime clients while acceptable overhead for MLP model; trend slope of +6.09 for CommunicationTime_s suggests worsening bottleneck. MC was OFF in previous round, testing its effect is justified here. CS and HDH retained as in previous configuration. CS=<OFF>; MC=<ON>; HDH=<OFF>
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients (clients 1,2,4) with Val F1 at 0.3197—significantly below typical performance for this dataset. Data heterogeneity is confirmed by JSD=0.2920. HDH addresses non-IIDness through augmentation and reweighting, which is critical to improve convergence on this diverse data distribution. With 3/5 clients having New Data (batched arrivals), HDH is needed to balance class distributions across rounds.
+CS=OFF; MC=OFF; HDH=ON
+

@@ -1,0 +1,12 @@
+Round: 9
+Policy: caching
+
+[Rationale A1] | agent=1
+Client Selector is ON with selection_value=3 to exclude low-CPU clients (CPU=3) and retain three high-CPU clients (CPU=5), reducing Training Time (last-round mean increased +16.47s) and mitigating stragglers. Message Compressor is OFF: model is small (CNN 16k), and communication time (mean 40.76s) is not a bottleneck (communication share dropped to 11.7% in r8). Heterogeneous Data Handler is OFF to reduce local computation overhead (Training Time increased +16.47s) while testing if F1 stagnation (-0.0169) can be addressed without it. CS=ON; MC=OFF; HDH=OFF
+
+[Rationale A2] | agent=2
+Val F1 dropped (-0.0169) despite non-IID clients (3/5), so keep HDH=ON to mitigate data heterogeneity. Training Time increased (+16.468s) due to possible straggler effect from lower-CPU clients (3-CPU clients). Activate CS=ON with selection_value=3 to exclude the 3-CPU clients (leaving 3×5-CPU clients) to reduce training time and avoid stragglers. Message Compressor was ON previously but communication time increased slightly (+3.075s). Given the model size (16k) and current communication time (40.758s), the overhead from compression may outweigh benefits; deactivate MC=OFF to avoid unnecessary computation overhead. CS=ON; MC=OFF; HDH=ON
+
+[Coordinator Rationale] | role=Coordinator
+The majority decision activates the Client Selector with a threshold of 3 to exclude lower-CPU clients (CPU=3), reducing Training Time variability and mitigating the Straggler effect. Message Compressor is turned OFF to avoid compression overhead, as Communication Time increased slightly despite MC being ON in the previous round. Heterogeneous Data Handler is turned OFF to reduce local computation overhead, though the Val F1 decline suggests potential trade-offs. The rationale prioritizes reducing Training Time and Total Round Time over immediate accuracy gains, leveraging the observed decrease in JSD to justify reduced HDH usage. CS=ON; MC=OFF; HDH=OFF.
+

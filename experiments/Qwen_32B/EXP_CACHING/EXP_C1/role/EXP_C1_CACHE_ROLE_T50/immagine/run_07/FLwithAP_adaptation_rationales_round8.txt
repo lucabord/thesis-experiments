@@ -1,0 +1,14 @@
+Round: 8
+Policy: caching
+
+[Rationale CS] | role=CS
+The Client Selector is kept ON to maintain the inclusion of three high-CPU clients (CPU=5) while excluding two low-CPU clients (CPU=3), ensuring sufficient active clients (3 ≥ 2) to prevent round failure. This strategy reduces straggler effects, as evidenced by the sustained Total Round Time reduction (-44.63s) and minimal Val F1 improvement (+0.0048). The selection_value=3 is the smallest safe threshold that excludes lower-CPU clients without violating the minimum active client requirement. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time mean increased by +10.823s in the last round (55.970s, min–max 35.62–90.85s), indicating a growing bottleneck. For the CNN 16k model (moderate size), compression benefits outweigh overhead, as larger communication time trends (slope +2.31) justify enabling MC. Keeping MC ON aligns with historical activation to maintain communication efficiency. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+The presence of 3 non-IID clients and a rising JSD (from previous rounds) indicates increasing data heterogeneity. Re-activate HDH to apply class reweighting/augmentation for these non-IID clients. Although HDH adds local computation overhead, the current Val F1 (0.6121) lags behind potential, and 3 New Data clients suggest fresh non-IID data batches arriving each round. This justifies the overhead to improve global model accuracy despite computational costs. HDH was previously ON, and with the JSD trend worsening, its re-activation aligns with the need to mitigate non-IID effects in the current configuration.
+CS=ON; MC=ON; HDH=ON
+

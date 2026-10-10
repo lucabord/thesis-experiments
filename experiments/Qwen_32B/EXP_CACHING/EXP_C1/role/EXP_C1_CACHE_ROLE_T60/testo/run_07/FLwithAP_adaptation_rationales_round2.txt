@@ -1,0 +1,12 @@
+Round: 2
+Policy: caching
+
+[Rationale CS] | role=CS
+The current system has 3 clients with 5 CPUs and 2 with 3 CPUs. Activating the Client Selector with selection_value=3 excludes the 2 lower-CPU clients (CPU=3) while keeping the 3 high-CPU clients (CPU=5) active. This mitigates the Straggler effect by reducing Training Time variability and Total Round Time. Last round's Training Time max=70.35s (likely from low-CPU clients) and mean=37.887s suggests significant performance gains by excluding slow clients. At least 3 clients remain active (CPU>3), satisfying the guardrail requirement. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Enable Heterogeneous Data Handler (HDH) to mitigate non-IID data effects from 3 clients with persistent data heterogeneity (JSD=0.09) and 'New Data' batches introducing fresh imbalances. HDH's data augmentation can improve convergence stability and generalization, especially as 3/5 clients have non-IID data. Previous rounds showed significant F1 improvement (+0.3956) without HDH; testing it now will assess if further gains are possible while managing computational overhead. HDH is kept OFF in previous rounds; this is the first targeted activation per guidelines for non-IID scenarios. CS=OFF; MC=OFF; HDH=ON.
+

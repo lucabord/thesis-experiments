@@ -1,0 +1,13 @@
+Round: 7
+Policy: caching
+
+[Rationale CS] | role=CS
+The CPU distribution has 3 low-spec clients (CPU=3) and 2 high-spec (CPU=5). Activating the Client Selector with selection_value=3 ensures all 3 high-CPU clients (5>3) remain active while excluding the 2 low-CPU clients (3<=3). This maintains the minimal 2 clients threshold, reduces training/round time by mitigating stragglers, and aligns with the observed +0.0474 Val F1 delta and -77.690s Total Round Time delta in the last round. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication Time has increased by +9.350s (mean) with an upward trend (slope +2.537), and represents 16.7% of Total Round Time. Message Compressor remains ON to counteract rising communication overhead despite the 9.350s delta, as the model size (CNN 16k) justifies compression benefits when communication becomes a bottleneck. Previous MC activation aligned with non-IID data and CPU heterogeneity, maintaining consistency with prior strategy. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Enable heterogeneous_data_handler to mitigate non-IID effects from 3 non-IID clients and 3 clients with New Data arriving in later rounds. Non-IID clients (IDs 1, 2, 4) require class reweighting/augmentation to improve Val F1 (currently 0.6571 with 3 non-IID clients). HDH should be tested early (previous round 6 had HDH ON) to address persistent data heterogeneity despite F1 improvement (+0.0474) and acceptable round times (Total Round Time -77.690s delta). CS=ON; MC=ON; HDH=ON
+

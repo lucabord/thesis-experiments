@@ -1,0 +1,13 @@
+Round: 3
+Policy: caching
+
+[Rationale CS] | role=CS
+CPU distribution includes 3 clients with 5 CPUs (high-performance) and 2 with 3 CPUs (lower-performance). Setting client_selector=ON with selection_value=3 excludes only the 3-CPU clients while retaining the 3 high-performance clients. This maintains at least two active clients and addresses the Straggler effect given the -32.270s Total Round Time improvement observed when excluding lower-CPU clients. The threshold is the smallest safe value that excludes lower-CPU clients while keeping three clients above threshold (5>3). CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Communication Time trend is rising (+7.36 slope), and last-round mean/min/max (22.893/2.63/58.13s) indicates significant variability. Enabling Message Compressor (MC) remains justified to counteract this upward trend, despite minor overhead, as communication overhead is becoming a bottleneck for large models. MC was previously active and aligns with observed communication time patterns. CS=ON; MC=ON; HDH=ON.
+
+[Rationale HDH] | role=HDH
+Activate Heterogeneous Data Handler to address non-IID data (3 non-IID clients with JSD=0.20) and mitigate performance degradation despite increased JSD (+0.11) since it enables class reweighting and augmentation to improve global model generalization on heterogeneous data distributions. CS=ON; MC=ON; HDH=ON.
+

@@ -1,0 +1,13 @@
+Round: 1
+Policy: caching
+
+[Rationale CS] | role=CS
+CPU distribution shows 3 clients with 5 CPUs and 2 with 3 CPUs. Setting selection_value=3 excludes 2 low-CPU clients while keeping 3 high-CPU clients active, satisfying the minimum 2-client threshold. This reduces Straggler effect risk from lower-CPU clients, as last-round Training Time (78.98s max) and Communication Time (66.06s max) show high variability. Prioritizing higher-CPU clients may improve Val F1 from 0.3201 by reducing resource bottlenecks. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Current communication time metrics (mean 38.362s, last 17.8s) show low overhead with negative trend slope (-8.3825), indicating natural reduction over time. Model size (CNN 16k) is moderate, and compression's computational overhead would outweigh benefits here. No strong evidence of communication bottleneck justifies activation; MC remains OFF. CS=<OFF>; MC=<OFF>; HDH=<OFF>
+CS=OFF; MC=OFF; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Activate Heterogeneous Data Handler to mitigate non-IID effects: 3/5 clients have non-IID data, Val F1 (0.3201) is below target, and JSD (0.3480) confirms significant data heterogeneity. Enabling HDH at this early stage can address class imbalance via data augmentation/distillation, even with 'New Data' clients (3/5) that may introduce new non-IID distributions. The computational overhead is justified by the low current accuracy and high heterogeneity. CS/MC remain OFF as they were previously inactive and their activation conditions (stragglers or communication bottlenecks) lack strong evidence in round 1 metrics. HDH=ON; CS=OFF; MC=OFF. CS=OFF; MC=OFF; HDH=ON.
+

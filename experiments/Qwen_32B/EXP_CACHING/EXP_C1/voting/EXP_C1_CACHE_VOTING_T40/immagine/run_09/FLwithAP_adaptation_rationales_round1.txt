@@ -1,0 +1,15 @@
+Round: 1
+Policy: caching
+
+[Rationale A1] | agent=1
+Val F1 (0.3120) is low despite 3 non-IID clients (JSD 0.3480), requiring Heterogeneous Data Handler (HDH=ON) to mitigate non-IID effects. Client Selector (CS=ON, selection_value=3) excludes 3-CPU clients (2 clients), keeping 3 high-CPU clients to reduce Straggler effect and Training Time (mean 31.8s, max 69.42s). Communication Time (mean 39.17s, 33% of Total Round Time) is a bottleneck; Message Compressor (MC=ON) will reduce overhead. CS=ON; MC=ON; HDH=ON.
+
+[Rationale A2] | agent=2
+Activate Client Selector with selection_value=3 to exclude 2 low-CPU clients (CPU=3), reducing Straggler effect and improving Total Round Time. Enable Message Compressor to reduce communication time (mean=39.17s) for moderate CNN model size. Turn ON Heterogeneous Data Handler due to 3 non-IID clients and low Val F1 (0.3120) to mitigate non-IID effects. Training Time max=69.42s suggests room for HDH overhead. CS=ON (3 clients active); MC=ON (first-time activation); HDH=ON (address non-IID early). CS=ON; MC=ON; HDH=ON.
+
+[Rationale A3] | agent=3
+Activate Client Selector (CS) with selection_value=3 to exclude 2 low-CPU clients (CPU=3), reducing max Training Time from 69.42s to likely 14.22s (next round's potential). HDH is ON to address 3 non-IID clients and mitigate severe class imbalance (Val F1=0.31 is alarmingly low for FashionMNIST baseline). Keep MC OFF for now: communication time (mean=39.17s) isn't yet extreme to justify its overhead. Testing HDH is critical here - if Val F1 remains low despite non-IID handling, re-evaluate CS threshold in subsequent rounds. CS=ON; MC=OFF; HDH=ON
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector (selection_value=3) to exclude low-CPU clients (CPU=3) and reduce straggler effect, improving Total Round Time (120.39s) and Training Time (max 69.42s). Enable Message Compressor to address high Communication Time (max 71.49s) for large CNN model. Turn on Heterogeneous Data Handler to mitigate non-IID data (3 clients, JSD=0.3480) and low Val F1 (0.3120). All patterns align with optimization goals: CS=ON; MC=ON; HDH=ON.
+

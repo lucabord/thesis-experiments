@@ -1,0 +1,15 @@
+Round: 5
+Policy: caching
+
+[Rationale CS] | role=CS
+The client_selector is turned ON with selection_value=3 to exclude two low-CPU clients (CPU=3) and retain three high-CPU clients (CPU=5). This reduces the risk of straggler effects observed in last round's +5.917s training time mean delta. Simulation confirms ≥2 clients (3 active) remain eligible. This maintains system stability while optimizing for Total Round Time and Training Time.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale MC] | role=MC
+Enable Message Compressor to address rising communication time (mean=20.423s, +1.897s delta vs previous round). Communication time trend slope (3.21s/round) indicates growing bottleneck. CPU capacity (5-CPU clients for 3/5 clients) supports compression overhead. Model size (MLP) justifies compression benefits despite small client-level communication range (min=2.45s, max=48.39s). MC was OFF in previous rounds, but current communication trends warrant testing its impact. CS=ON (selection_value=3) per guardrail requirement to retain at least two clients (CPUs=5>3); MC=ON; HDH=ON.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Non-IID data is present in 3 clients with increasing JSD (delta +0.01) and Val F1 stagnation (delta -0.0064). HDH mitigates non-IID effects through data augmentation and class reweighting, which is critical here to improve model generalization and stabilize F1 despite computational overhead. HDH was previously active, and given the data persistence includes 'New Data' for 3 clients, maintaining HDH is necessary to address emerging non-IID distributions in dynamic data settings. CS=<ON>; MC=<OFF>; HDH=<ON>.
+CS=ON; MC=OFF; HDH=ON
+

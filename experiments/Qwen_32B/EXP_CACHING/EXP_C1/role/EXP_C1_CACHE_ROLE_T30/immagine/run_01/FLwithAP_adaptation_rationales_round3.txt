@@ -1,0 +1,13 @@
+Round: 3
+Policy: caching
+
+[Rationale CS] | role=CS
+Current CPU distribution shows 3 high-spec (CPU=5) and 2 low-spec (CPU=3) clients. Client Selector ON with selection_value=3 excludes 3-CPU clients while keeping 3 active clients, mitigating the straggler effect. This maintains minimal client count for stability while leveraging higher-capacity devices to reduce total round time. Val F1 improved slightly (+0.012) and total round time decreased (-39s) in last round despite increased training time (+17.66s), suggesting the benefits outweigh overhead. CS=ON; MC=OFF; HDH=ON
+
+[Rationale MC] | role=MC
+Recent communication time has shown a significant upward trend (+7.72 s slope) with the last round reaching 63.93 s max, suggesting compression would alleviate this bottleneck. The CNN 16k model is modest but not trivial in size, making compression beneficial without excessive overhead. Turning ON message_compressor aligns with addressing the growing communication time issue.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients (IDs 1,2,4) with increasing JSD (0.2733 +0.1267). HDH mitigates non-IID effects via data augmentation/class reweighting, which is critical for clients receiving New Data (3/5 clients). Despite HDH's computational overhead, the current Val F1 (0.5413) lags behind comparable IID runs, and non-IID data persistence requires sustained mitigation. HDH was previously active and remains justified given persistent non-IID data and marginal F1 gains. CS=ON; MC=OFF; HDH=ON.
+

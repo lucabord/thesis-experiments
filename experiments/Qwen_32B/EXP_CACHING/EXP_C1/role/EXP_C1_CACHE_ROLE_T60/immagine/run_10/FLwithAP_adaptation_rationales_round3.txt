@@ -1,0 +1,14 @@
+Round: 3
+Policy: caching
+
+[Rationale CS] | role=CS
+The CPUs are [5,5,5,3,3]. Setting client_selector=ON with selection_value=3 excludes the two low-CPU clients (3) while keeping three high-CPU clients (5) active. This meets the guardrail requirement of at least two clients above threshold (3 clients) and preserves diversity by excluding only the weakest clients. The threshold 3 is the smallest valid value that achieves client exclusion without crashing the round (since clients with CPU>3 exist in three clients). This decision aims to reduce straggler effects and improve total round time.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Communication time shows a steep upward trend (+8.787s) with increasing slope (5.22s/round), while the model size (16k) suggests marginal compression benefits vs overhead. Disable MC to eliminate compression overhead and stabilize communication time. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale HDH] | role=HDH
+Activate Heterogeneous Data Handler (HDH) to address the 3 non-IID clients explicitly listed in 'non_iid_clients' [1, 2, 4]. HDH mitigates class imbalance and accelerates convergence on non-IID data, which aligns with the observed JSD increase (0.2733). Keeping HDH ON maintains local data augmentation efforts to improve Val F1 (0.5307) despite computational overhead, as non-IID data persistence (3 clients) and 'New Data' arrivals in 3 clients necessitate ongoing mitigation. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+

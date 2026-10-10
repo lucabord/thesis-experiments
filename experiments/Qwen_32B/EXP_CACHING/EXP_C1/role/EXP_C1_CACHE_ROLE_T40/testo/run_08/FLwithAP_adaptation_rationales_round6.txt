@@ -1,0 +1,14 @@
+Round: 6
+Policy: caching
+
+[Rationale CS] | role=CS
+The system has 3 high-CPU clients (5) and 2 low-CPU clients (3). Activating the Client Selector with selection_value=3 ensures the lowest-capacity clients (CPU=3) are excluded while keeping 3 high-CPU clients active. This mitigates the Straggler effect by focusing training on faster clients, which aligns with the observed 7.863s reduction in Training Time mean and 75.240s drop in Total Round Time delta. Excluding low-CPU clients also prevents them from introducing variability in Training Time (min–max 45.86–64.83 s), while the Val F1 remains on an upward trajectory (+0.0455 delta). At least two clients (all 5-CPU clients) remain active, satisfying the guardrail. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+The communication time mean is 21.623s (with a +0.454 trend slope) despite recent decreases. Since AGNEWS/MLP is moderate-sized and communication remains a visible bottleneck (17% share in r5), enabling MC would test its ability to counteract the rising trend without overloading training, per MC's recommended use when communication is a bottleneck. CS/HDH remain inherited from previous settings.
+CS=OFF; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with new data batches ('New Data') persistently active. Enabling HDH is critical to mitigate non-IID effects through class balancing/augmentation, especially as Val F1 remains suboptimal (0.7297) and JSD indicates moderate heterogeneity (0.2200). HDH was previously active and should be reactivated here to address the persistent non-IID data challenge. CS=<OFF>; MC=<OFF>; HDH=<ON>
+CS=OFF; MC=OFF; HDH=ON
+
