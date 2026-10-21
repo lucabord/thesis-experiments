@@ -1,0 +1,12 @@
+Round: 8
+Policy: caching
+
+[Rationale CS] | role=CS
+The 5 clients have CPUs [5,5,5,3,3]. To exclude lower-capacity clients without crashing the system, set selection_value=3 (smallest safe threshold). This retains 3 high-CPU clients (5s) while dropping 2 low-CPU clients (3s), reducing Training Time (mean=49.67s) and mitigating Straggler effect for Total Round Time (94.410s). This selection aligns with the CPU threshold requirement: at least 2 clients (3 clients) satisfy CPU>3, and 2 clients satisfy CPU<=3. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time is increasing (last5_mean=18.986s to last=34.86s) with a positive trend slope (1.483). Enabling Message Compressor to reduce communication overhead, which dominates Total Round Time (20.863s mean in last round) and is increasing. The threshold for Client Selector is valid: 3 CPUs leaves 3 clients (CPUs=5,5,5) active while excluding 2 clients (CPUs=3,3). CS=ON; MC=ON; HDH=ON.
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with data heterogeneity (JSD=0.21), and 3 clients with 'New Data' indicate ongoing data influx that could reintroduce non-IIDness. Despite JSD reduction, maintaining HDH=ON ensures mitigation of emerging non-IID effects from new data batches, especially with round-time constraints (mean communication time=20.86s). HDH improves generalization on non-IID subsets without excessive overhead given current round performance. CS=ON; MC=ON; HDH=ON.
+

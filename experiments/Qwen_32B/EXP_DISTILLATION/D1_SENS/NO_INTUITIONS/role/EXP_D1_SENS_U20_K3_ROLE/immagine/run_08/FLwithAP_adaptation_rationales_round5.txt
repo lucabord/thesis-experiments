@@ -1,0 +1,13 @@
+Round: 5
+Policy: distillation
+
+[Rationale CS] | role=CS
+CPU distribution shows three 5-CPU clients and two 3-CPU clients. Setting selection_value=3 excludes the 3-CPU clients while retaining three active clients, mitigating the straggler effect without compromising model diversity. This aligns with reducing Training Time and Total Round Time while maintaining sufficient client participation. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+The model size (CNN 16k) is relatively small, where compression overhead (additional CPU cycles for compression/decompression) likely outweighs communication time benefits. With current communication time mean=32.423s (min=12.3–max=54.25s) and no extreme communication bottleneck, disabling Message Compressor avoids unnecessary computation costs, which may help reduce Training Time (mean=41.527s, +7.2s delta). This aligns with the guardrail: 'disable MC when communication time is not a clear bottleneck.' The model’s small size further supports this decision. Message Compressor=OFF.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+Heterogeneous Data Handler is kept active to address the 3 non-IID clients present in the system. Although Val F1 (0.6109) remains below comparable IID baselines, the persistent data heterogeneity (JSD=0.2767) and presence of New Data in 3/5 clients justify maintaining HDH to manage class imbalance and non-IID effects through its augmentation/distillation mechanisms. This decision balances the overhead of synthetic data generation against the need to stabilize convergence on heterogeneous data distributions. CS=ON; MC=ON; HDH=ON.
+

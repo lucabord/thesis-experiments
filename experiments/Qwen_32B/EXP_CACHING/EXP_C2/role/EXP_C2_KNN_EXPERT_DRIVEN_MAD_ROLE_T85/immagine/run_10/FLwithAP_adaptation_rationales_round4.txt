@@ -1,0 +1,14 @@
+Round: 4
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate client_selector to prioritize high-CPU clients (5) over low-CPU (3) to mitigate the Straggler effect. Selection_value=3 ensures three clients (CPU=5) remain active while excluding the two low-CPU clients. This maintains at least two active clients and leverages the largest possible CPU subset to reduce Total Round Time, as observed in previous rounds. Val F1 improved in the last round despite training time increases, indicating this strategy supports convergence. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Enable Message Compressor to address rising communication time trends (+1.077s delta) and mitigate high max communication time (58.990s). Communication time remains a significant portion of total round time (29.427s mean). Enabling MC introduces compression/decompression overhead but could offset communication bottlenecks, especially with CNN 16k model parameters. This aligns with the system's need to reduce total round time while maintaining F1 improvements. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients (clients 1,2,4) with rising JSD (0.2833) and Val F1 of 0.6037. HDH was previously active and mitigates non-IID effects, which are persistent due to ongoing data heterogeneity. Despite HDH's computational overhead, the current Val F1 (0.6037) lags behind potential, and non-IID clients outnumber IID (3 vs 2). Enabling HDH improves class balance via augmentation/distillation, which is critical with 3/5 non-IID clients and 'New Data' in 3/5 clients. Recent F1 trajectory (0.308→0.6037) suggests HDH's impact remains valuable. CS=ON/3 is handled via guardrail compliance; MC=OFF retained per previous config. HDH remains ON to address persistent non-IID effects.
+CS=ON; MC=OFF; HDH=ON
+

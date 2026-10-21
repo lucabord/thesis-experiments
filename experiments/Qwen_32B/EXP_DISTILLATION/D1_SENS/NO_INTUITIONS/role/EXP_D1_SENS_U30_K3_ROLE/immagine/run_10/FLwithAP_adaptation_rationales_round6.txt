@@ -1,0 +1,13 @@
+Round: 6
+Policy: distillation
+
+[Rationale CS] | role=CS
+CPU values [5,5,5,3,3] allow selection_value=3 (smallest safe threshold) to exclude 3-CPU clients while keeping three active 5-CPU clients. This mitigates straggler effect and improves Total Round Time (-124s delta) despite Val F1 drop. Must test if excluding low-CPU clients maintains faster rounds while balancing model diversity. CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Message Compressor (MC) is turned OFF to avoid computational overhead for small CNN models. Current communication time mean (34.22s) is acceptable without compression, and recent deltas show minor improvements. Previous MC activation may have introduced unnecessary client-side compression/decompression latency. Turning MC OFF preserves training efficiency while maintaining acceptable communication duration for the 16k-parameter CNN model. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale HDH] | role=HDH
+The Heterogeneous Data Handler (HDH) is activated to address the presence of 3 non-IID clients and the observed F1 degradation (-0.0347 in last round) despite previous HDH use. The JSD increase to 0.2900 confirms growing data heterogeneity, which HDH mitigates through reweighting/augmentation. The data_persistence_per_client=New Data for 3 clients indicates new non-IID batches may be arriving, necessitating HDH intervention. Keeping HDH ON prioritizes model generalization over training time overhead, as the 3 non-IID clients require specialized handling for class balance. CS=ON (sel=3) and MC=ON retained from previous config. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+

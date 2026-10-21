@@ -1,0 +1,15 @@
+Round: 1
+Policy: distillation
+
+[Rationale CS] | role=CS
+Set client_selector=ON with selection_value=3 to exclude the two 3-CPU clients (CPU_per_client=[3,3]) and retain the three 5-CPU clients (CPU_per_client=[5,5,5]). This selection preserves at least two active clients (three in this case), reduces straggler effect from lower-CPU devices, and aligns with Training Time maxima (50.86s for 3-CPU clients) suggesting performance bottlenecks. The smallest safe threshold (3) ensures exclusion of lower-CPU clients without crashing the system.
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Communication time (mean 15.388 s, max 32.19 s) constitutes a significant bottleneck in the last round. Enabling Message Compressor can reduce communication overhead by compressing model updates, which is critical here since communication time is growing per-round (trend slope +7.51). The computational cost of compression is justified given the high variability in communication time across clients (range 2.16–32.19 s). MC is kept ON to target this specific bottleneck. CS=<OFF>; MC=<ON>; HDH=<OFF>.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Activate HDH to address non-IID data in 3/5 clients (non-iid_clients=3) with Val F1=0.3197. HDH mitigates class imbalance via reweighting/augmentation, crucial when JSD=0.2920 and 'New Data' clients introduce shifting distributions. The low baseline F1 suggests non-IID effects dominate, warranting HDH despite local computation overhead. Data persistence includes 3 'New Data' clients, indicating HDH could adapt to evolving heterogeneity in later rounds. CS/CDH remain OFF to avoid premature optimization before HDH's impact is measured. HDH=ON.
+CS=OFF; MC=OFF; HDH=ON
+

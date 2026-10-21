@@ -1,0 +1,15 @@
+Round: 5
+Policy: distillation
+
+[Rationale A1] | agent=1
+Activate Client Selector with selection_value=3 to retain 3 high-CPU clients (CPU>3) while excluding lower-CPU clients, reducing training/round time bottlenecks. Keep Message Compressor OFF as MLP model size suggests minimal compression benefit despite rising communication time. Maintain Heterogeneous Data Handler ON to address 3 non-IID clients with increasing JSD (0.22) and recent Val F1 improvement (+0.0136), which justifies computational overhead for non-IID mitigation. CS=ON; MC=OFF; HDH=ON
+
+[Rationale A2] | agent=2
+Activate Client Selector with selection_value=3 to exclude 3-CPU clients (CPU=3) while keeping 3 clients with CPU=5 active, mitigating the Straggler effect. Enable Message Compressor to reduce high communication time (max 44.93s) despite MLP model size, as communication proportion is still significant. Keep Heterogeneous Data Handler active to address non-IID data (3 clients) and rising JSD (0.22), supporting improved Val F1 (0.7413) and generalization. CS=ON; MC=ON; HDH=ON.
+
+[Rationale A3] | agent=3
+Activate Client Selector with selection_value=3 to exclude low-CPU clients (3) and prioritize 3 high-CPU clients (5), mitigating straggler effects. Total Round Time improved (-260.78s) but Training Time mean increased (+5.97s), suggesting CS is beneficial but requires stability. Enable Message Compressor to address rising Communication Time mean (+4.93s) and counteract increasing communication trend (slope +2.2/s). Keep Heterogeneous Data Handler active to manage non-IID data (3 clients) and rising JSD (0.220) despite overhead. All decisions align with optimizing F1, Round Time, and addressing non-IID dynamics. CS=ON; MC=ON; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+Activate Message Compressor to address rising communication time (mean +4.93s, trend +2.2s/round) despite MLP model size, as communication now dominates 24.4% of total round time (18.93s/77.78s). Keep Client Selector ON with selection_value=3 to maintain 3 high-CPU clients (CPU=5) and mitigate straggler effects from 2 low-CPU clients (CPU=3), though training time increased slightly (+5.97s). Retain Heterogeneous Data Handler to address non-IID data (3 clients) and rising JSD (0.22), which correlates with lower F1 (0.74 vs. 0.84 for IID clients). Recent data persistence includes 3 'New Data' clients, warranting HDH reactivation for potential new non-IID data. CS=ON; MC=ON; HDH=ON.
+

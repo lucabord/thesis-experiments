@@ -1,0 +1,14 @@
+Round: 4
+Policy: caching
+
+[Rationale CS] | role=CS
+Client Selector is kept ON with selection_value=3. The CPU values [5,5,5,3,3] allow excluding the two low-CPU (3) clients while retaining three 5-CPU clients (minimum 2 required). This threshold aligns with the smallest safe value to remove lower-spec clients, mitigating the straggler effect. Although Val F1 dipped slightly (-0.0063) this round, the 104.75s reduction in Total Round Time and 7.06s improvement in Communication Time justify maintaining the selector to preserve training efficiency while testing if Val F1 recovers in subsequent rounds. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Previous communication time decreased (-7.06s) with MC enabled, but trend_slope is positive (5.184) and MC incurs compression/decompression overhead. Apply sparingly by disabling in this round to avoid consecutive activation while monitoring if communication time remains non-bottleneck; communication share (24.7%) is moderate, so temporary disable is acceptable. MC was ON in prior rounds; toggling OFF now aligns with guardrails. CS=ON; HDH=ON retained per prior config.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+Heterogeneous Data Handler should remain ON to address 3 non-IID clients and 0.21 JSD, which indicate data heterogeneity. Recent Val F1 stagnation (-0.0063) suggests ongoing non-IID challenges, especially with 3 clients receiving New Data batches. Enabling HDH mitigates distribution shifts and maintains performance on non-IID subsets; keeping HDH active aligns with the presence of non-IID clients and the potential for new non-IID data arrivals in future rounds.
+CS=ON; MC=ON; HDH=ON
+

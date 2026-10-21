@@ -1,0 +1,12 @@
+Round: 3
+Policy: distillation
+
+[Rationale A1] | agent=1
+Val F1 decreased by -0.0468, and JSD increased to 0.2380, indicating worsening non-IID effects. Turning OFF Client Selector to include all clients may restore model diversity and improve F1 despite higher training time. Message Compressor is OFF as communication time increased (last:44.46s) and MLP models likely have low size, making compression overhead costly. Heterogeneous Data Handler remains ON to address non-IID data and mitigate JSD growth. CS=OFF; MC=OFF; HDH=ON.
+
+[Rationale A3] | agent=3
+The Val F1 dropped by -0.0468, indicating poor model convergence likely due to non-IID data (JSD=0.2380, +0.1480 delta). Activate Client Selector to exclude 3-CPU clients (selection_value=3, leaving 3 5-CPU clients) to mitigate training time inflation (mean=32.494s, +8.207s delta) and reduce straggler effects. Disable Message Compressor as communication time increased (+4.969s delta, mean=23.922s) and model overhead might outweigh benefits. Retain Heterogeneous Data Handler to address non-IID data (3 clients) and class imbalance, as F1 stagnation suggests mitigation is needed despite computational cost. CS=ON; MC=OFF; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+The majority decision to turn off the Client Selector (CS) and Message Compressor (MC) while retaining the Heterogeneous Data Handler (HDH) aligns with the observed trade-offs in the last round. The Val F1 decline (-0.0468) and rising JSD (+0.1480) suggest worsening non-IID effects, necessitating HDH to mitigate data heterogeneity. Disabling CS preserves lower-CPU clients (CPU=3), which may include non-IID clients critical for model diversity, despite their slower training times. The Communication Time increase (+4.969s) under MC implies compression overhead outweighs benefits for the MLP model, justifying its deactivation. HDH remains active to address persistent non-IID data and "New Data" arrivals, even with computational costs. CS=OFF; MC=OFF; HDH=ON.
+

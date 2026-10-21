@@ -1,0 +1,14 @@
+Round: 3
+Policy: distillation
+
+[Rationale CS] | role=CS
+Client Selector is kept ON with selection_value=3 to exclude the two clients with CPU=3 (lowest-spec) while maintaining 3 active clients with CPU=5. This addresses the Straggler effect by prioritizing high-capacity clients, which should reduce Training Time variance and Total Round Time. Recent Training Time mean increased by +19.16s (suggesting stragglers), and Communication Time mean rose by +10.657s. The threshold of 3 is the smallest safe value to exclude only low-CPU clients without killing the round. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Message Compressor (MC) is kept ON to address the rising communication time mean (36.58s, +10.657s delta) and its increasing trend (+6.74s/round). While small model sizes (CNN 16k) risk marginalizing compression benefits, the observed communication proportion (0.193) and high max communication time (75.36s) justify MC activation. CPU-heterogeneous client setup (3x CPU=5) ensures sufficient capacity to absorb compression overhead without destabilizing round times. MC deactivation risks communication bottleneck worsening under non-IID data (3/5 clients) and New Data arrivals (3/5 clients).
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Heterogeneous Data Handler (HDH) is activated to mitigate non-IID data effects, as 3/5 clients have non-IID data and JSD increased sharply (+0.1267 in last round to 0.2733). The Val F1 (0.5471) remains below baseline expectations for non-IID FashionMNIST, and 3 clients have 'New Data' introducing dynamic non-IID patterns. HDH's class reweighting and augmentation would counteract data heterogeneity despite its computational overhead, given the high non-IID concentration. Historical evidence from round 2 (Val F1=0.540) shows marginal improvements need HDH intervention. HDH=ON.
+CS=OFF; MC=OFF; HDH=ON
+

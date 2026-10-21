@@ -1,0 +1,13 @@
+Round: 9
+Policy: distillation
+
+[Rationale CS] | role=CS
+Val F1 decreased (-0.0164) since the previous round despite improved Total Round Time. The Client Selector (CS) was previously ON with selection_value=4, excluding clients with CPU=3 (2 non-IID clients). Excluding these clients may have reduced model diversity, harming convergence. Since Val F1 has fallen and non-IID clients are excluded, the strategic cost of maintaining exclusion (model diversity loss) now outweighs the benefit (reduced Straggler effect). Turning CS=OFF re-includes 2 clients (CPU=3), balancing diversity gains against a potential slight rise in Training Time. This aligns with the guardrail to re-include excluded clients when metrics degrade. CS=OFF; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Communication time (mean=45.293s) shows marginal increase but remains below training time (61.887s), and the CNN 16k model is relatively small. Compression overhead would likely outweigh benefits here; maintain MC=OFF to avoid unnecessary computational costs. For now, prioritize CPU-based client selection over communication optimizations. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients, and Val F1 declined by 0.0164 in the last round. Heterogeneous Data Handler (HDH) should be activated to address non-IID data distribution via class balancing/reweighting. This improves generalization despite increased local computation costs, as evidenced by the presence of 3/5 non-IID clients and declining F1. Last 3 rounds show Val F1 = [0.587, 0.602, 0.594, 0.599] with no clear upward trend, indicating HDH is needed to stabilize performance. CS is kept ON with selection_value=3 (excluding 2 clients with CPU=3 while keeping 3 clients active), MC remains OFF as communication time remains moderate (mean=45.293s). HDH=ON; CS=ON; MC=OFF.
+CS=ON; MC=OFF; HDH=ON
+

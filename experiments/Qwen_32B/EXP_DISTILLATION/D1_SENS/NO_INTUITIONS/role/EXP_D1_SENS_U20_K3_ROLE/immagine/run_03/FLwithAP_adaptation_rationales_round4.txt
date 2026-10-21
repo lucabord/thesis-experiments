@@ -1,0 +1,13 @@
+Round: 4
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate Client Selector to exclude lower-CPU clients (3) and retain three 5-CPU clients, reducing Training Time variability and Total Round Time. The selection_value=3 is the smallest safe threshold that excludes two 3-CPU clients while maintaining at least two active clients. This aligns with the observed Total Round Time improvement (-119.680s) and rising Val F1 (0.6007). CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Enable Message Compressor to address communication time trends (5.397 slope). Despite recent 3.247s comm time reduction, the upward trajectory indicates ongoing bottlenecks. For a 16k CNN model, compression likely offsets overhead by reducing data transfer volumes, especially with 3 non-IID clients (28.33% Jensen-Shannon divergence). Prioritize stability before data persistence shifts (3 New Data clients) in later rounds. MC has been ON historically, and disabling it now risks worsening long-term communication scaling. MC=ON; CS=ON; HDH=ON.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Heterogeneous Data Handler remains ON due to the presence of 3 non-IID clients and a high JSD (0.2833) indicating significant data heterogeneity. The Val F1 (0.6007) is still below typical iid performance, and HDH has shown prior benefit (delta +0.08 in Val F1). Maintaining HDH supports convergence in this non-IID setting with mixed 'Same Data' and 'New Data' persistence. CS=ON; MC=ON; HDH=ON.
+

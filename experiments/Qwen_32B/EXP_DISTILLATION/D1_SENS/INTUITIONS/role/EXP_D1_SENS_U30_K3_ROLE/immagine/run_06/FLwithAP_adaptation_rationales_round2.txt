@@ -1,0 +1,15 @@
+Round: 2
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate client_selector with selection_value=3 to exclude 2 low-CPU (3) clients, leaving 3 high-CPU (5) clients. This reduces straggler effects, improving Total Round Time (current 102.99s) and Training Time (mean 10.66s) while Val F1 increased by +0.2353. Threshold 3 is the smallest valid value to maintain at least 2 active clients. Confidence: 0.75 balances F1 improvement against potential diversity tradeoffs.
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Communication time mean (29.5s) exceeds training time (10.66s), and max communication time reaches 63.36s. Despite a small model (16k CNN), the high communication time indicates a bottleneck. Enabling compression may offset overhead costs by reducing bandwidth use, especially with varying client communication times (4.82–63.36s). Trending communication times (last3_mean=52.48s → last=11.43s) suggest intermittent volatility, making MC a potential stabilizer. Confidence: 0.7 due to model size vs. communication overhead trade-offs.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Enable Heterogeneous Data Handler (HDH) to address non-IID data from 3 clients (IDs 1,2,4). Current Val F1 (0.5366) is suboptimal for non-IID data, and 3 clients have 'New Data' requiring adaptive handling. HDH's overhead is acceptable given current Total Round Time (102.99s) and manageable Training Time (max 16.87s). Prioritize mitigating data heterogeneity in early rounds despite potential 10-15% local computation increase.
+CS=OFF; MC=OFF; HDH=ON
+

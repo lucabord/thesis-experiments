@@ -1,0 +1,14 @@
+Round: 8
+Policy: distillation
+
+[Rationale CS] | role=CS
+Current CPU distribution includes three clients with 5 CPUs and two with 3 CPUs. Setting 'client_selector' ON with selection_value=3 excludes clients with CPU<=3 while retaining three 5-CPU clients (meeting the minimum 2-client requirement). This reduces the Straggler effect from low-CPU clients, as Training Time (mean=51.613s) and Total Round Time (95.030s) are both increasing. Last-round metrics indicate slower clients may dominate computation time despite the previous round's improvements. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time increased by +4.187s in the last round with mean 20.980s, suggesting bandwidth constraints or large model updates. Message compression reduces communication overhead despite added computational cost, especially with non-IID clients requiring more frequent exchanges. The MLP model likely has sufficient parameter size for compression benefits to outweigh decompression costs in this scenario. Turning MC ON aligns with the need to address rising communication bottlenecks observed in the 44.910s max and 20.980s mean values. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+{"client_selector": "ON", "selection_value": 3, "message_compressor": "OFF", "heterogeneous_data_handler": "ON", "rationale": "The Heterogeneous Data Handler (HDH) is kept ON to address persistent non-IID data (3 clients marked non-IID) and the 3 'New Data' clients introducing fresh heterogeneity. Recent Val F1 (0.754) shows marginal improvement over previous rounds but remains below optimal for non-IID scenarios. HDH's class reweighting/augmentation can stabilize convergence and improve generalization for non-IID subsets, especially with ongoing data influx from 'New Data' clients. Since round times are acceptable (delta +15.6s primarily due to training time increases), the HDH's computational overhead is justified by the need to mitigate distribution shifts in 3/5 clients." HDH=<ON>
+CS=OFF; MC=OFF; HDH=OFF
+

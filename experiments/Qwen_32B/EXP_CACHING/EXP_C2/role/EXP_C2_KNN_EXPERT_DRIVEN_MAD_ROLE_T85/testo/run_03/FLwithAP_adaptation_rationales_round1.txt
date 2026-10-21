@@ -1,0 +1,13 @@
+Round: 1
+Policy: caching
+
+[Rationale CS] | role=CS
+The last-round Training Time (mean 16.5s, max 31.03s) suggests potential Straggler effects from lower-CPU clients (CPU=3). Activating Client Selector with selection_value=3 excludes the two 3-CPU clients while keeping three 5-CPU clients active, which satisfies guardrails (at least two clients active). This reduces Training Time variance and total round time by avoiding slower devices. Previous client_selector='OFF' and low Val F1 (0.3314) imply optimization via resource selection is warranted. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Communication Time shows significant variability (min 1.72s, max 33.72s), indicating potential bottleneck. Enabling Message Compressor may reduce bandwidth usage and stabilize high communication times, despite introducing marginal computational overhead. This aligns with mitigating network inefficiencies for the MLP model in a 5-client setup with observed delays. CS=OFF; MC=ON; HDH=OFF.
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with Val F1=0.3314, significantly below typical performance for AGNEWS. Enabling Heterogeneous Data Handler is critical to mitigate non-IID effects through class reweighting/augmentation, especially with 3/5 clients having New Data batches that may exacerbate heterogeneity. HDH remains OFF in previous rounds, making this a necessary test to address severe F1 degradation. HDH=ON adds local computation overhead but is essential to evaluate its impact on convergence when non-IID clients dominate.
+CS=OFF; MC=OFF; HDH=ON
+

@@ -1,0 +1,13 @@
+Round: 4
+Policy: distillation
+
+[Rationale CS] | role=CS
+CPU distribution [5,5,5,3,3] shows three high-spec (5) and two low-spec (3) clients. Setting selection_value=3 excludes the two low-spec clients while keeping three high-spec clients active (minimum 2 required). This reduces Training Time variance (current range 23.98-36.71s) by mitigating the Straggler effect from slower clients. Recent Training Time mean increased by +6.327s, suggesting high-spec client training benefits from client selection. Using the smallest safe threshold (3) ensures minimal disruption to client diversity while optimizing round time metrics. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+The MLP model is relatively small; compression overhead likely outweighs communication time benefits as observed by increasing communication time (mean=17.41s, +3.587s delta). Disable Message Compressor to avoid redundant compression costs and prioritize training efficiency; recent communication time trends suggest diminishing returns from compression. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale HDH] | role=HDH
+Non-IID clients (3/5) and persistent New Data (3/5) necessitate HDH to address data heterogeneity and improve convergence. With JSD rising to 0.21 and non-IID clients outperforming only marginally (Val F1 0.7459), HDH mitigates class imbalance in non-IID subsets without long-term overhead, especially with limited New Data arrivals. Previous HDH activation (Round 4) aligns with non-IID mitigation urgency.
+CS=ON; MC=ON; HDH=ON
+

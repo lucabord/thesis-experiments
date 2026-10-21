@@ -1,0 +1,15 @@
+Round: 2
+Policy: distillation
+
+[Rationale A1] | agent=1
+Activate Client Selector with selection_value=3 to exclude 3-CPU clients (only 5-CPU clients remain), reducing training time variability and straggler effect. Enable Message Compressor to further reduce communication time (mean=28.033s) despite small overhead, as communication remains a bottleneck. Activate Heterogeneous Data Handler to address 3 non-IID clients and improve Val F1 (0.5294), which lags behind comparable IID runs. All three patterns are activated to collectively optimize accuracy and efficiency. CS=ON; MC=ON; HDH=ON.
+
+[Rationale A2] | agent=2
+Activate Client Selector (selection_value=3) to exclude low-CPU clients (3) and reduce Straggler effect, improving Total Round Time while maintaining 3 active clients. Keep Message Compressor OFF as communication time (mean 30.33s) remains moderate with no clear bottleneck. Enable Heterogeneous Data Handler to address non-IID data (3 clients) and improve Val F1 (0.5294), which lags behind comparable IID runs. CS=ON; MC=OFF; HDH=ON
+
+[Rationale A3] | agent=3
+Activate Client Selector with selection_value=3 to exclude 3-CPU clients (only 3 active clients remain), reducing straggler effects and maintaining at least two clients. The 3 non-IID clients (1/2/4) require Heterogeneous Data Handler to mitigate class imbalance and improve Val F1 (0.5294 is low despite +0.2093 delta). Message Compressor is OFF since communication time (mean=28.03s) is not a major bottleneck and model size (CNN 16k) is small. HDH is ON despite local overhead, as Val F1 needs further improvement and round time is already reduced by CS. CS=ON; MC=OFF; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector with selection_value=3 to exclude 3-CPU clients (stragglers), reducing training/round time while keeping 3 active clients. Message Compressor remains OFF as communication time (28s mean) isn't critical and compression overhead risks outweigh benefits. Enable Heterogeneous Data Handler to address 3 non-IID clients with moderate JSD (0.1467), improving global F1 (0.5294) despite local computation costs. Last-round metrics show Val F1 improved by +0.2093, but remains below comparable IID baselines, warranting HDH intervention. CS=ON; MC=OFF; HDH=ON.
+

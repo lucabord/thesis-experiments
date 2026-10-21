@@ -1,0 +1,13 @@
+Round: 5
+Policy: role
+
+[Rationale CS] | role=CS
+Val F1 has stagnated (0.6132) without improvement in the last round. Keeping the Client Selector ON (excluding 3-CPU clients) appears ineffective for model accuracy gains. Despite has_delay_clients=True indicating straggler risks, the lack of Val F1 progress suggests the current exclusion strategy may be harming model diversity. Temporarily deactivating the Client Selector to allow all clients to participate could introduce more data diversity, which is critical for improving global accuracy on non-IID data (3/5 clients are non-IID). The trade-off accepts potential round time increases for a chance to boost F1. CS=OFF; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time remains high (mean 38.38s, trend +4.67s), and with a medium-sized CNN model (16k parameters), enabling Message Compressor could reduce bandwidth usage without excessive overhead. This aligns with the guardrail to activate MC when communication time is a bottleneck. CS and HDH are retained from previous AP as they meet guardrail constraints. CS=ON; MC=ON; HDH=ON.
+
+[Rationale HDH] | role=HDH
+Heterogeneous Data Handler is reactivated to address non-IID clients (3 out of 5) and mitigate data heterogeneity effects. Although Val F1 plateaued in the last round, 3 clients have 'New Data' arriving, which may require renewed attention to distribution shifts. HDH was previously active (last 2 rounds) but remains relevant given persistent non-IID data and suboptimal F1 score (0.6132). Enabling HDH introduces local computation overhead but is necessary to balance class distributions across non-IID clients. CS=<ON>; MC=<OFF>; HDH=<ON>
+CS=ON; MC=OFF; HDH=ON
+

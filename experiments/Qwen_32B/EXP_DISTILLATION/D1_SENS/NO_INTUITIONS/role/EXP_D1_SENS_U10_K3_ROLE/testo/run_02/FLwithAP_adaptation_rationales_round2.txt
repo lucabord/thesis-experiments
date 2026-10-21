@@ -1,0 +1,12 @@
+Round: 2
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate the Client Selector to exclude low-CPU clients (CPU=3) and retain clients with CPU>3 (5 CPUs), addressing the Straggler effect. This reduces Training Time variance and accelerates Total Round Time. The threshold selection_value=3 is safe, as it ensures at least three clients (those with CPU=5) remain active while excluding two low-CPU clients. The round's training time mean increased by +5.99s, suggesting slower clients may be contributing to delays. Prioritize computational efficiency in this round by focusing on higher-capacity clients. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Current communication time (mean=21.7s, min=5.1s) is not a bottleneck. Message compression adds computational overhead without clear benefits for low communication latency. Keep message_compressor OFF to avoid unnecessary resource usage; prioritize addressing non-IID effects and client heterogeneity in later rounds. CS=OFF; MC=OFF; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Activate Heterogeneous Data Handler (HDH) to address 3 non-IID clients in the system. The Val F1 (0.7351) and decreasing JSD (-0.2020 delta) suggest some convergence, but HDH can further mitigate non-IID effects via class reweighting/augmentation. Non-IID clients show 'New Data' persistence (3/5), making HDH beneficial for handling shifting distributions. Though HDH adds local computation overhead, the current round’s Training Time (mean +5.994s) and low Communication Time (mean -3.411s) indicate capacity for this trade-off. Prioritizing HDH aligns with the presence of 3 non-IID clients and underperforming Val F1 (still +0.3955 below theoretical maximum for AGNEWS). CS=OFF; MC=OFF; HDH=ON.
+

@@ -1,0 +1,13 @@
+Round: 7
+Policy: distillation
+
+[Rationale CS] | role=CS
+Exclude low-CPU clients (3) to reduce Straggler effect, as Total Round Time dropped by 93.3s and Val F1 improved (+0.0187). Keeping at least two clients (three 5-CPU clients) active ensures sufficient model diversity while accelerating training and rounds; safely use selection_value=3 (minimum threshold that excludes two 3-CPU clients). CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time mean (39.223s) shows slight improvement but trend slope (3.036) indicates persistent growth. Enable MC to counteract increasing communication costs; model size is not explicitly large but non-IID clients (3/5) may benefit from reduced communication overhead despite small model CNN 16k. Test MC activation to probe marginal gains in communication time compression. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system includes 3 non-IID clients with new data arriving (3/5 clients), and Val F1 remains below 0.7 despite improvement. HDH is necessary to mitigate non-IID data effects and improve model generalization. JSD (0.2867) confirms data heterogeneity, and HDH has been previously active with no reported decline in Val F1. Keeping HDH ON is optimal for handling non-IID distributions. CS is maintained from previous state with selection_value=3 to preserve three 5-CPU clients, ensuring performance while managing stragglers. MC is kept OFF as communication time delta (-0.420s) remains stable and small. CS=ON; MC=OFF; HDH=ON.
+

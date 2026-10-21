@@ -1,0 +1,14 @@
+Round: 3
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate client_selector with selection_value=3 to exclude lower-CPU clients (CPU=3) while maintaining three 5-CPU clients active. This reduces straggler effect and aligns with the observed 65.59s decrease in Total Round Time, prioritizing efficiency without crashing the system. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Recent communication time (mean=18.48s) decreased from previous round, and communication proportion (14.4% of total round time) suggests it's not a bottleneck. Disabling MC avoids adding unnecessary compression/decompression overhead while maintaining sufficient communication efficiency. The last round's training time (mean=24.59s) is more critical for optimization. MC=OFF
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+Non-IID clients (3/5 total) exhibit rising JSD (0.2000, +0.1100 delta) while Val F1 improves marginally (+0.0001). HDH mitigates non-IID effects via reweighting/augmentation, essential for handling 3 non-IID clients with 'New Data' arrivals. Given the weak F1 growth and increasing data divergence, HDH must stay active to address non-IIDness before it further degrades convergence. CS=ON; MC=ON; HDH=ON.
+

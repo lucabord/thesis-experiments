@@ -1,0 +1,14 @@
+Round: 3
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=3 to exclude the two slowest clients (CPU=3) while keeping three 5-CPU clients active. This maintains at least two eligible clients and reduces Straggler effect impacts, improving round time efficiency. The Val F1 is marginally increasing, and communication time remains a secondary bottleneck, suggesting this strategy is valid. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time (mean=29.52s, max=58.7s) is high but the model (CNN 16k) is moderate in size. Compression overhead may outweigh benefits for small models, and the trend shows communication time is increasing (slope=+6.39s/round). Turning MC OFF avoids adding computational overhead to already strained clients with CPU=3. Recent rounds show marginal communication time proportion (15-16% of total round time), so it's not the dominant bottleneck yet.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+Activate Heterogeneous Data Handler to address rising non-IIDness (3 non-IID clients + JSD=0.2733 with +0.1267 delta). HDH mitigates class imbalance via augmentation, which is critical as data persistence shows 3 'New Data' clients introducing more heterogeneity. Current Val F1 (0.5463) lags behind comparable IID runs, justifying HDH to improve generalization. The overhead is acceptable since round times remain stable (Total Round Time down 54.92s from previous) and communication time remains a larger bottleneck (mean 36.417s). HDH was active in previous rounds but needs continuation due to persistent non-IID conditions.
+CS=ON; MC=ON; HDH=ON
+

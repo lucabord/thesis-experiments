@@ -1,0 +1,15 @@
+Round: 3
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate client_selector with selection_value=3 to exclude the 3-CPU clients while keeping three 5-CPU clients active. This preserves minimum two clients (guardrail) and leverages stronger devices to reduce training/round times. The smallest safe threshold (3) ensures maximal exclusion of lower-CPU clients without crashing the round. Recent Val F1 dip (-0.0044) requires cautious monitoring, but current round time improvements justify maintaining CS. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Communication time remains a bottleneck with a mean of 19.603s and a +4.507s delta, despite compression already being active in previous rounds. Enabling MC helps reduce transmission of model updates, which is critical given observed communication time variability (min 1.980s vs. max 50.210s). For MLP models, the compression overhead is justified by potential bandwidth savings, especially with non-IID data distributions and high client heterogeneity. Reaffirming MC keeps communication time gains active. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Activate the Heterogeneous Data Handler to address the 3 non-IID clients and rising JSD (delta +0.1100). The current Val F1 (0.7169) stagnates compared to previous rounds (r1:0.336, r2:0.721), and non-IID clients outnumber IID (3:2). Enabling HDH is critical to counteract distributional drift from 3 clients with 'New Data' batches, which likely increases non-IIDness. While HDH adds local computation overhead, the risk of unmitigated data heterogeneity outweighs this cost in the current configuration. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+

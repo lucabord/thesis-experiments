@@ -1,0 +1,15 @@
+Round: 4
+Policy: distillation
+
+[Rationale CS] | role=CS
+Current CPUs are [5,5,5,3,3]. Setting selection_value=3 excludes clients with CPU=3 (lowest 2 clients) while retaining 3 clients (CPUs>3). This minimizes CPU-based straggling without violating the 2-client guardrail. Training Time mean increased by +6.84s and Total Round Time decreased by -52.36s vs prior round, suggesting CPU limitations contribute to variability; retaining higher-CPU clients should stabilize performance. Prior CS=ON with selection_value=4 produced same active clients, but selection_value=3 is the minimal valid threshold. The confidence is high as criteria are unambiguous, though not extremely certain due to limited data on CS=ON/3 impact.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale MC] | role=MC
+Communication time shows increasing trend (slope=+4.90 s/round) with max of 56.68s. Last round's communication time mean improved slightly but remains inconsistent (last3_mean=31.39s vs last5_mean=35.54s). For CNN 16k model and observed communication costs, enabling MC could offset the +4.9s/round trend by reducing data payload size despite the 6.8s/round training time increase. Prudent to test in this rising communication bottleneck scenario.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Non-IID clients (3 out of 5) with rising JSD (0.2833) indicate persistent data heterogeneity. The 'New Data' batch (3 clients) introduces dynamic non-IID patterns that require HDH to maintain F1 stability (last Val F1: 0.5286 with +0.0040 delta). Keeping HDH ON ensures mitigation of class imbalance despite marginal accuracy gains, as 3 non-IID clients remain active with CPU=5 and CPU=3 devices; CS=ON selection_value=4 preserves 3 high-CPU clients (5-CPU). HDH reapplication is justified due to continued non-IID data arrival in 3/5 clients.
+CS=ON; MC=OFF; HDH=ON
+

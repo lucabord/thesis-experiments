@@ -1,0 +1,14 @@
+Round: 3
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate client_selector with selection_value=4 to exclude clients with CPU=3 (lowest 2/5 clients). This maintains 3 high-CPU clients (CPU=5) to mitigate Straggler effects, aligns with prior threshold (second_highest_cpu=5), and leverages the recent -44.51s Total Round Time improvement. Training Time (-3.48s) benefits from excluding slower clients, though Val F1 (-0.0044) shows slight stagnation. At least two clients (CPU=5) will remain active (clients 0-2 at CPU=5 > 4), meeting the 2-client safety guardrail. The JSD increase (0.2000) suggests data heterogeneity persists, which will be addressed by the active Heterogeneous Data Handler, but this decision focuses only on client_selector.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Communication time has increased by +4.43s in the last round and shows a steep upward trend (slope=+4.57), indicating it is a bottleneck. Enabling the Message Compressor reduces communication overhead for the large MLP model, despite potential computational tradeoffs. The benefit of shorter communication (critical for 3 clients with high 46.65s max) outweighs risks here. CS=ON; MC=ON; HDH=ON.
+
+[Rationale HDH] | role=HDH
+Activate HDH to address non-IID data (3 clients) and rising JSD (0.2000, +0.11 delta). Non-IID clients with 'New Data' and stable round times (mean training time 21.287s, communication time 20.313s) suggest HDH can improve F1 without severe overhead. Val F1 is slightly declining (-0.0044), but non-IID mitigation remains necessary for convergence stability. Confidence is moderate (0.7) due to marginal F1 impact but clear non-IID context.
+CS=ON; MC=ON; HDH=ON
+

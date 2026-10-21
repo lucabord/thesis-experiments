@@ -1,0 +1,13 @@
+Round: 5
+Policy: distillation
+
+[Rationale CS] | role=CS
+Clients with CPU=3 (2 clients) may cause the Straggler effect. Activate CS with selection_value=4 to exclude them, retaining 3 clients with CPU=5. This reduces slowdowns from low-spec clients, as evidenced by the -114.940s Total Round Time delta and +6s Training Time delta in the last round, which aligns with mitigating the Straggler effect. The threshold is safe: at least two clients (3 clients) have CPU>4, and two clients (IDs 4,5) have CPU<=4. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication Time mean (14.833s) remains low and improved by -7.753s compared to prior round. With MLP model (small/medium size) and communication time already decreasing, the compression overhead likely outweighs benefits. Disable MC to eliminate unnecessary CPU resource consumption on both clients and server while maintaining communication efficiency gains. Current Total Round Time reduction (-114.940s) suggests other optimizations are sufficient. CS=<ON>; MC=<OFF>; HDH=<ON>
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with persistent data heterogeneity (JSD increased to 0.2200). HDH is critical for mitigating non-IID class imbalance, especially with 3/5 non-IID clients having New Data. Keeping HDH ON maintains mitigation of data heterogeneity effects and supports Val F1 recovery despite recent drops; CS=ON, MC=ON, HDH=ON were already active in previous_ap; selection_value=4 ensures at least 2 clients (CPUs=5) remain active (guardrail compliance). CS=ON; MC=ON; HDH=ON.
+

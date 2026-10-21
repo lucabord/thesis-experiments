@@ -1,0 +1,14 @@
+Round: 5
+Policy: distillation
+
+[Rationale CS] | role=CS
+Client CPUs [5,5,5,3,3] allow safe threshold of 4 (excludes 2 clients with 3 CPUs). Previous CS=ON improved Total Round Time by -81.720s (critical for straggler-heavy setup). Current Val F1=0.6188 shows improvement over prior rounds, and keeping 3-CPU clients inactive avoids their likely high Training/Communication Time (min=32.120 / 22.210 s vs. max=61.080 / 76.430 s). Threshold=4 ensures at least 3 active clients (5-CPU) per guardrail. CS=ON maintains performance gains from last round.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Communication time mean (42.913s) remains high with increasing trend (+3.75s/round). While model size is moderate (CNN 16k), non-IID clients (3/5) and rising communication proportion (r4=0.145) justify compression despite potential overhead. Last round's 10.847s increase in communication time reinforces need for MC. Keep MC ON to reduce transmission costs for non-IID updates.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Activate HDH to address the 3 non-IID clients (IDs 1, 2, 4) and New Data influx in 3/5 clients. HDH mitigates non-IID class imbalances via augmentation/reweighting, which is critical with rising JSD (0.2767) and suboptimal Val F1 (0.6188). The 3 non-IID clients with New Data require ongoing non-IID mitigation. CS=ON (selection_value=3) keeps 3 clients (CPUs=5) active while excluding 2 slower clients (CPUs=3), maintaining 2+ active clients. MC=ON from prior round remains active for communication optimization. HDH is reactivated despite prior use because New Data necessitates reapplication for sustained non-IID handling. CS=ON; MC=ON; HDH=ON
+

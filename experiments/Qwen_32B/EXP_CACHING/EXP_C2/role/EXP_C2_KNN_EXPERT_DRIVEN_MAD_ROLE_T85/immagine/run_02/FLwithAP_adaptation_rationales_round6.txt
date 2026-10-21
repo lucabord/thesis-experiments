@@ -1,0 +1,12 @@
+Round: 6
+Policy: caching
+
+[Rationale CS] | role=CS
+The client_selector is activated with selection_value=3 to exclude the two 3-CPU clients while keeping three 5-CPU clients active. This preserves model diversity and reduces Training Time by mitigating the Straggler effect from lower-CPU clients. Excluding 3-CPU clients aligns with the observed +4.063s increase in Training Time mean, which may indicate performance bottlenecks from weaker devices. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time mean has increased by +3.097s with a positive trend slope (+2.42), indicating diminishing compression benefits. Disabling MC could reduce overhead without sacrificing communication time, given the CNN 16k model size likely isn’t large enough to justify ongoing compression costs. Last3_mean Communication Time (28.28s) suggests potential to cut overhead by eliminating MC’s CPU-intensive operations while maintaining sufficient bandwidth for moderate model updates. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale HDH] | role=HDH
+Activate HDH to address non-IID data (3 clients) and elevated JSD (0.2900). Data persistence includes 3 New Data clients, indicating potential for dynamic heterogeneity. Recent Val F1 (0.6012) lags behind peak performance (0.611 in r4) despite 3 non-IID clients. HDH's class reweighting and augmentation can improve convergence on non-IID data before F1 degrades further. Last 3 rounds show communication time proportion (0.187) remains stable despite model size. CS=ON; MC=ON; HDH=ON. CS=<ON>; MC=<ON>; HDH=<ON>.
+

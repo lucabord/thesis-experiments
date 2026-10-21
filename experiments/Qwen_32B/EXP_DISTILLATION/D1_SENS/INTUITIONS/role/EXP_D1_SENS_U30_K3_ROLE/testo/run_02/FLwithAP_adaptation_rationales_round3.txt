@@ -1,0 +1,14 @@
+Round: 3
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate client_selector with selection_value=3 to exclude two low-CPU clients (CPU=3) and retain three 5-CPU clients. This reduces training/communication stragglers without risking system stability (≥2 clients active). Val F1 decreased slightly (-0.0055) but Total Round Time dropped significantly (-103.9s), suggesting performance gains outweigh accuracy risks for now. Safe threshold aligns with CPU distribution and guardrail requirements. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Activate Message Compressor to reduce communication time, which recently increased to 53.71s (mean) despite training time improvements. Historical trends show communication time rising by +7.4s/round while training time improved by -3.5s/round. This suggests communication overhead is a growing bottleneck, warranting compression. However, model size is unspecified, so confidence is moderate but favors ON to test impact on high communication time. MC was previously active (last 3 rounds), so retaining it aligns with testing continuity.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Non-IID clients (n=3) and increasing JSD (Δ+0.11) indicate data heterogeneity is degrading performance. HDH must be ON to apply data balancing techniques to non-IID clients despite minor Val F1 decline. New Data persistence introduces evolving heterogeneity, requiring ongoing HDH intervention. Val F1=0.7296 remains acceptable for enabling HDH overhead.
+CS=ON; MC=ON; HDH=ON
+

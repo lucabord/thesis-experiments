@@ -1,0 +1,14 @@
+Round: 6
+Policy: distillation
+
+[Rationale CS] | role=CS
+Client CPUs are [5,5,5,3,3]; threshold=4 ensures 3 clients (CPUs>4) remain active (CPU=5), while excluding 2 low-CPU clients. This mitigates Straggler effect as Training Time min–max (35.22–48.36s) shows variability. Recent Total Round Time improved by -109.35s, indicating prior CPU-based exclusion helped. Must maintain at least 2 active clients (3 clients ≥5 satisfy this). Confidence: 0.82 due to clear CPU disparity and prior round improvements. CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+The message compressor is deactivated to reduce training time overhead. Despite a slight communication time increase, the trend slope shows rising communication duration (2.46s/round), which might not justify the compression cost for this MLP model. Disabling MC could mitigate its added computational burden (training time increased by +6.007s in last round). Current communication time (19.98s) is moderate, and the Total Round Time has already improved significantly (-109.35s delta), reducing the need for aggressive compression.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+System has 3 non-IID clients (1,2,4) with JSD=0.2200. HDH must be enabled to address non-IID data distribution and improve convergence stability. The 3 non-IID clients show suboptimal F1 (0.7421 vs potentially higher with HDH). New Data clients (3/5) suggest ongoing data evolution requiring HDH for adaptive mitigation. F1 has only marginally improved by 0.0144 despite non-IID conditions. HDH remains critical for balancing class distributions in heterogeneous data environments.
+CS=ON; MC=ON; HDH=ON
+

@@ -1,0 +1,13 @@
+Round: 2
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=3 to exclude two low-CPU clients (CPU=3) while retaining three high-CPU clients (CPU=5). This preserves the minimum required two active clients and mitigates the Straggler effect by reducing Training Time mean (10.35s vs previous 26.25s) and Total Round Time (91.07s vs prior 168.47s) while Val F1 shows significant improvement. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+The CNN 16k model's moderate size and communication time mean of 26.443s justify enabling MC to reduce data exchange overhead. Compression benefits outweigh decompression costs for this model size, particularly when communication time remains a significant portion of total round time (30-40% of 91.070s rounds). The downward trend in communication time (delta -6.385s) suggests MC could maintain or enhance these improvements without excessive overhead. MC=ON; CS=OFF; HDH=OFF.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+The system includes 3 non-IID clients with data persistence 'New Data', indicating evolving data heterogeneity. Although Val F1 improved by +0.2086 in the last round, the current Val F1 (0.4930) remains low compared to typical convergence thresholds. Heterogeneous Data Handler (HDH) was previously OFF (per 'previous_ap'), and non-IID mitigation is needed to address data imbalance effects on global model accuracy. Enabling HDH will apply class reweighting/augmentation to non-IID clients, potentially accelerating convergence while preserving diversity. The decision follows guardrails: HDH is required when non-IID clients are present, and the low Val F1 (0.4930) justifies testing its impact despite round time overhead. CS=OFF; MC=OFF; HDH=ON.
+

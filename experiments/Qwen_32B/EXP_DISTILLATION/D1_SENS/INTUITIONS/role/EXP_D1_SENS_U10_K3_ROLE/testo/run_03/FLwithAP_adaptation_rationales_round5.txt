@@ -1,0 +1,15 @@
+Round: 5
+Policy: distillation
+
+[Rationale CS] | role=CS
+The CPU distribution includes three 5-CPU and two 3-CPU clients. Activating Client Selector with selection_value=3 ensures three high-CPU clients remain active, reducing Straggler impact on Training Time (mean=34.71s, max=42.88s) while maintaining >2 active clients. This aligns with the Total Round Time improvement (-50s delta) and avoids client exclusion risks. Val F1 remains stable (+0.0022 delta) despite increased Training Time, suggesting CPU filtering benefits outweigh exclusion risks.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Communication time (17.61s, +3.10s delta) shows upward trend but remains moderate relative to total round time (76.19s). For MLP models, compression overhead likely offsets benefits given small model size. Disabling MC avoids computational overhead while maintaining sufficient bandwidth for current configuration. CS threshold=4 excludes 2 low-CPU clients (3/3) while keeping 3 clients (5/5/5) active. HDH remains ON to address 3 non-IID clients. MC=OFF chosen to prioritize reduced training overhead over marginal communication savings. CS=<ON>; MC=<OFF>; HDH=<ON>
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+Activate HDH to address persistent non-IID data in 3 clients (IDs 1,2,4) and counteract rising JSD (0.2200, +0.0100 delta). Current Val F1 (0.7254) lags significantly behind potential given the non-IID prevalence. The 3 New Data clients receiving batched updates are particularly vulnerable to evolving distribution shifts, making HDH's augmentation/reweighting critical for convergence. Despite computational overhead, the large communication time deltas (mean +3.100s) suggest MC is ineffective, freeing resources for HDH. The marginal F1 improvement (+0.0022) indicates the system is in a local optimum that HDH can help escape.
+CS=OFF; MC=OFF; HDH=ON
+

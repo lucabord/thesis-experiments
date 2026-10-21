@@ -1,0 +1,14 @@
+Round: 8
+Policy: distillation
+
+[Rationale CS] | role=CS
+Val F1 decreased (-0.0064) despite reduced Total Round Time, indicating potential model diversity loss from excluding 3-CPU clients. Turning CS OFF includes all clients to address stagnation, leveraging their non-IID data contributions (3 non-IID clients present) at the cost of increased Training Time. Simulation: 5 clients active if CS=OFF. Confident in this trade-off due to F1 plateau and high non-IID impact (JSD=0.29). CS=OFF; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Enable Message Compressor to mitigate the increasing communication time trend (slope +2.28 s/round) despite small model size. Recent communication times reached 59.25s, and the last3_mean is 40.55s. While small models typically avoid MC, the rising communication overhead justifies testing compression. The selection_value=3 for Client Selector is derived from CPU_per_client [5,5,5,3,3], ensuring at least three clients (3 with CPU>3) remain active and preserving diversity from two non-IID clients (clients 1,2,4) receiving new data. MC=ON may trade CPU time for reduced communication time, aligning with the system's goal to minimize Total Round Time. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with 'New Data' indicating persistent data heterogeneity. Val F1 decreased slightly (-0.0064) in this round, but the JSD increased (+0.0033) suggesting growing non-IID effects. Historical evidence shows HDH improved F1 in similar non-IID scenarios (Example 6). The 3 non-IID clients exceed half the total, warranting HDH activation despite marginal F1 losses, to address long-term generalization. Keep HDH ON to mitigate data divergence from new batches; confidence is moderate due to small F1 decline in this round.
+CS=ON; MC=OFF; HDH=ON
+

@@ -1,0 +1,13 @@
+Round: 7
+Policy: caching
+
+[Rationale CS] | role=CS
+CPU values [5,5,5,3,3] allow selection_value=3 to exclude lower-CPU clients (CPU=3) while maintaining 3 active clients (CPU=5). This minimizes training time and total round time (last round improved by -68.92s) while avoiding under-inclusion. The threshold is the smallest safe value to exclude lower-CPU clients, aligning with the goal to mitigate stragglers without crashing the system. CS=ON; MC=ON; HDH=OFF.
+
+[Rationale MC] | role=MC
+Enable Message Compressor to counteract rising communication time (mean=55.21s in latest round) despite previous benefits. Trend slope for communication time is +2.8s/round, indicating worsening bottleneck. Compression can reduce data transfer size for the 3 non-IID clients (with higher CPU=5) currently contributing to communication delays. Previous MC activation showed a -4.670s communication time delta, proving its effectiveness in this context. Last round's communication time remains high (55.21s), justifying continued compression. CS=<ON>; MC=<ON>; HDH=<OFF>.
+CS=ON; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Activate Heterogeneous Data Handler to mitigate non-IID effects observed in 3/5 clients. Recent Val F1 has plateaued (0.7422) despite New Data arrivals on 3 clients, suggesting data heterogeneity is limiting convergence. HDH's augmentation/distillation would improve class balance while accepting moderate local computation overhead (2/5 clients are non-IID). HDH was previously OFF but is now needed given 3 non-IID clients and 0.7422 F1 after 7 rounds. CS=ON; MC=ON; HDH=ON.
+

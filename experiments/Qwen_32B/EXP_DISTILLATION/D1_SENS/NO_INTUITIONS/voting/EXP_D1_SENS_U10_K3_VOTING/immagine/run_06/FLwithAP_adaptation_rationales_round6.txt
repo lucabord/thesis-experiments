@@ -1,0 +1,16 @@
+Round: 6
+Policy: distillation
+
+[Rationale A1] | agent=1
+Activate Client Selector with selection_value=4 to retain 3 high-CPU (5) clients and exclude 2 low-CPU (3) clients, mitigating the Straggler effect. HDH remains ON to address 3 non-IID clients with rising JSD (0.2900). Message Compressor stays OFF since CNN 16k is small and communication time (40.447s) isn't extreme. Recent Val F1 stagnation (0.6146) and JSD increase suggest HDH is needed to combat non-IID data. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A2] | agent=2
+Activate Client Selector with selection_value=3 to exclude low-CPU clients (CPU=3), leveraging 3 high-CPU clients (CPU=5) to reduce Straggler effect. Enable Message Compressor to address rising Communication Time mean (+4.74s) despite model size (CNN 16k). Retain Heterogeneous Data Handler for non-IID clients (3/5) with JSD=0.29 and New Data arrivals, ensuring mitigation of data heterogeneity. Recent Val F1 trends (0.6146, +0.0063 delta) suggest marginal gains require HDH's augmentation. CS=ON; MC=ON; HDH=ON.
+
+[Rationale A3] | agent=3
+CPU distribution shows three 5-CPU clients (IDs 0-2) and two 3-CPU clients (IDs 3-4). Setting client_selector=ON with selection_value=3 excludes 3-CPU clients while retaining three high-CPU clients (satisfying guardrails). Non-IID clients (3/5) and 'New Data' clients (3/5) require HDH=ON to address evolving non-IIDness. Message compressor remains OFF: model size (CNN 16k) is small, and communication time (mean 40.4s, 27% of total round time) does not justify overhead. Recent Val F1 (0.6146) shows marginal improvement; HDH's local overhead is acceptable to preserve global generalization. CS=<ON>; MC=<OFF>; HDH=<ON>
+CS=ON; MC=OFF; HDH=ON
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector with selection_value=3 to exclude 3-CPU clients (CPU=3), retaining three 5-CPU clients. This reduces Straggler effect impact on Training Time (mean=46.89s) and Total Round Time (−174.86s delta). Keep HDH ON to address 3 non-IID clients and rising JSD (0.2900). Avoid MC as model size (CNN 16k) and communication time (mean=40.45s) suggest marginal compression benefits. CS=ON; MC=OFF; HDH=ON.
+

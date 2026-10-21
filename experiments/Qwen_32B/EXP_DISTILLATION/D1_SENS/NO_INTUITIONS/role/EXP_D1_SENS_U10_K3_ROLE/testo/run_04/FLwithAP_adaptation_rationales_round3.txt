@@ -1,0 +1,13 @@
+Round: 3
+Policy: distillation
+
+[Rationale CS] | role=CS
+Current CPU distribution [5,5,5,3,3] allows excluding 3-CPU clients without killing the round. Setting selection_value=3 activates 3 clients (CPU>3) to reduce Straggler effect. Training Time decreased by 3.76s last round but Val F1 dipped slightly (-0.91%). Since 5-CPU clients dominate and 3-CPU clients risk prolonging rounds, maintaining this selection preserves performance gains while keeping at least two active clients. CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Communication time has a positive trend slope (+4.74) and recent spikes (max=35.24s), indicating growing bottlenecks. Message compression remains critical for mitigating communication overhead in large models like MLP despite computational costs. Current configuration (MC=ON) aligns with addressing rising communication time to prevent regressing gains seen in last round. MC=ON;
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Enable heterogeneous_data_handler to address 3 non-IID clients with increasing data heterogeneity (JSD=0.2000 +0.1100 delta). Non-IID data persistence (3 'New Data' clients) suggests evolving distribution shifts that require mitigation. HDH improves generalization on non-IID data despite computational overhead; recent F1 stagnation and high JSD justify its reactivation after previous use. CS=ON; MC=ON; HDH=ON
+

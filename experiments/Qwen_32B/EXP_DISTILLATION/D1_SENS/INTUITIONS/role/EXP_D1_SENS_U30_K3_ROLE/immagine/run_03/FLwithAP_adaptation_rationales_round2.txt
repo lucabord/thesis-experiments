@@ -1,0 +1,15 @@
+Round: 2
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activating Client Selector with selection_value=3 (safe threshold) excludes the two 3-CPU clients while retaining three 5-CPU clients (≥2 minimum required). This reduces Straggler effect impact on Total Round Time (−57.74s delta in last round) and Training Time (−15.94s mean delta), leveraging higher-performance clients to improve convergence speed and Val F1 (current 0.4946 with +0.1772 delta). High confidence (0.95) based on observed CPU heterogeneity and performance gains from excluding low-spec clients.
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Communication time (29.45s avg) remains a significant proportion of total round time (99.47s), and the positive communication time slope (0.9175) suggests it will increase further. Enabling MC would reduce communication time for the 3-CPU clients with long tail values (48.51s, 60.32s in prior rounds) while moderate model size (CNN 16k) balances compression overhead vs benefits. This addresses the increasing communication bottleneck without prior strong evidence against MC effectiveness.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients (clients 1,2,4) with New Data introducing ongoing heterogeneity. Enabling HDH addresses non-IID data imbalance via augmentation/distillation. Val F1 at 0.4946 lags behind ideal performance, and while JSD decreased (-0.2013 delta), 3 non-IID clients still risk overfitting. HDH's computational overhead (20-30% training time penalty) is acceptable given the current Training Time mean of 10.147s. This decision tests HDH's impact on stabilizing convergence in a non-IID majority setting.
+CS=OFF; MC=OFF; HDH=ON
+

@@ -1,0 +1,15 @@
+Round: 6
+Policy: caching
+
+[Rationale A1] | agent=1
+Client Selector is kept active with selection_value=4 to exclude the two low-CPU clients (CPU=3), reducing straggler effect and improving Total Round Time (last round decreased by 129.45s). Message Compressor remains OFF as the model (CNN 16k) is not large enough to justify compression overhead, and communication time share (13.2%) is moderate. Heterogeneous Data Handler stays ON to address non-IID data (3 clients) and JSD increase (+0.0133), which is critical for Val F1 improvement (0.6010, +0.0208). CS=ON; MC=OFF; HDH=ON
+
+[Rationale A2] | agent=2
+Activate Client Selector (selection_value=4) to exclude 3-CPU clients (2 clients) and retain 3 high-CPU clients (CPU=5). This reduces Training Time variability (last round max=61.21s) and addresses straggler effects. Enable Message Compressor to mitigate rising Communication Time (+5.857s delta) despite small model size, as increasing trend slope (+3.31) indicates potential bottleneck. Keep Heterogeneous Data Handler ON for 3 non-IID clients to maintain F1 improvement (+0.0208 delta) despite local computation overhead. Recent Training Time mean increased (+3.873s), but excluding low-CPU clients should balance this. CS=ON; MC=ON; HDH=ON.
+
+[Rationale A3] | agent=3
+Activate Client Selector with selection_value=3 to exclude two low-CPU clients (CPU=3), reducing Straggler effect and improving Total Round Time (-129.45s delta), despite increased Training Time (mean +3.87s) due to fewer participants. Maintain Heterogeneous Data Handler ON to address 3 non-IID clients (JSD=0.2900) and New Data arrivals. Deactivate Message Compressor due to moderate communication time (mean=40.7s) and small model size (CNN 16k) where compression overhead would outweigh benefits. CS=ON; MC=OFF; HDH=ON
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector with selection_value=4 to exclude 3-CPU clients (only 3 clients remain active), reducing Straggler effect impact and leveraging recent Total Round Time improvement (-129s). Keep HDH ON to address 3 non-IID clients with rising JSD (0.29). Avoid MC due to small model size (CNN 16k) and marginal communication time gains (mean 40.7s). Training time increase (+3.87s) is offset by round time gains. CS=ON; MC=OFF; HDH=ON.
+

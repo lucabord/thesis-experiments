@@ -1,0 +1,13 @@
+Round: 3
+Policy: distillation
+
+[Rationale CS] | role=CS
+The system has 3 clients with CPU=3 (low-spec) and 2 clients with CPU=5 (high-spec). Setting selection_value=3 excludes the 3-CPU clients while retaining 3-CPU clients (CPU >3) as the only active clients (3 clients), which reduces training time variability and mitigates the Straggler effect. This threshold is safe since it leaves 3 clients with CPU >3 and 2 clients with CPU ≤3, satisfying the guardrail requirement of at least 2 active clients. CS is kept ON as it has historically reduced Total Round Time despite the minor increase in training time mean. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Message Compressor remains OFF as the CNN 16k model size is small. Compression overhead would likely outweigh benefits given the model's 16k parameter count. Current communication times (mean 27.5s) aren't extreme enough to justify compression costs. Historical data shows MC only benefits larger models (nx2 in Example 4). Last-round metrics confirm communication time increased by +1.1s but remains manageable without compression. MC=OFF.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+Heterogeneous Data Handler remains ON to address the 3 non-IID clients and rising JSD (0.2733). The presence of 3 'New Data' clients indicates ongoing data heterogeneity, requiring HDH to balance class distributions. HDH was previously active (last round) but F1 (0.4949) remains low, suggesting potential benefits from continued use to stabilize training on non-IID data. CS=ON; MC=OFF; HDH=ON.
+

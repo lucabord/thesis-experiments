@@ -1,0 +1,15 @@
+Round: 1
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate client_selector with selection_value=3 to exclude the two clients with CPU=3 while keeping three clients with CPU=5 active. This reduces training time variability and total round time by mitigating the Straggler effect, as the two 3-CPU clients had min/max training times (8.48–41.77s) indicating significant heterogeneity in device capabilities. Simulated threshold safety: 3 ensures at least 3 clients (CPU>3) and 2 clients (CPU<=3).
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Current communication times vary significantly per client (2.63–35.44 s), with the highest value exceeding 35s. Enabling Message Compressor could reduce communication time by mitigating model update transfer overhead. For the MLP model, which may have moderate parameter size, the potential communication bottleneck justifies testing compression. This aligns with the guideline to activate MC when communication time is a clear bottleneck and to avoid consecutive activations. CS=<OFF>; MC=<ON>; HDH=<OFF>
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+System has 3 non-IID clients with Val F1=0.3242, below expected performance for mixed IID/NON-IID scenarios. Activating HDH is critical to mitigate non-IID data heterogeneity through class reweighting/augmentation. Low-spec clients exist but Client Selector remains OFF to preserve model diversity until performance analysis confirms exclusion benefits. Current JSD=0.2920 confirms data distribution divergence requires HDH intervention for improved global convergence. HDH must be tested early when non-IID clients > 50% (3/5 here) and baseline performance remains suboptimal.
+CS=OFF; MC=OFF; HDH=ON
+

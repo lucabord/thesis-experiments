@@ -1,0 +1,14 @@
+Round: 9
+Policy: caching
+
+[Rationale CS] | role=CS
+CPU distribution shows 3 clients with 5 CPUs and 2 with 3 CPUs. Set client_selector=ON with selection_value=3 to exclude the two 3-CPU clients while retaining 3 high-CPU clients. This maintains at least two active clients per guardrail and reduces training/round time by mitigating straggler effects, leveraging observed training time improvements from prior exclusion strategies. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication Time mean (50.200s) increased by +5.700s vs previous round and shows a positive trend slope (2.3164), indicating growing bottleneck. Communication Time now contributes 0.223 of Total Round Time, justifying activation of Message Compressor to reduce bandwidth usage and stabilize communication overhead. This mitigation aligns with the observed rising proportion of communication time in recent rounds. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with data heterogeneity (JSD=0.2933) and 'New Data' persistence indicates batched non-IID arrivals. HDH mitigates non-IID effects via augmentation/distillation, and its previous activation (last 3 rounds) corresponds with F1 improvements (0.609→0.6516). Since round times remain stable and HDH is critical for non-IID mitigation in batched data scenarios, it must stay ON to maintain F1 gains and address ongoing class imbalance. CS=ON/3 keeps 3 high-CPU clients active (CPUs>3 are [5,5,5,3→excluded]), MC remains OFF due to small model size. CS=<ON>; MC=<OFF>; HDH=<ON>
+CS=ON; MC=OFF; HDH=ON
+

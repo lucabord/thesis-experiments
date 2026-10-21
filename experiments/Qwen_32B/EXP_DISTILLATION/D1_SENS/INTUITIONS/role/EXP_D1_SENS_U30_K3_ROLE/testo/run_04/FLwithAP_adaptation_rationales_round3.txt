@@ -1,0 +1,14 @@
+Round: 3
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate client_selector with selection_value=3 to exclude the two 3-CPU clients, retaining three 5-CPU clients. This reduces straggler impact on training and total round times while maintaining sufficient client diversity. CPU validation: at least two clients (3 of 5) have CPU > 3, and two clients (2 of 5) have CPU <= 3. Confidence is high due to clear CPU heterogeneity and prior success with similar configurations (Example 2).
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Message compressor is kept ON to address the increasing communication time trend (+4.74) observed in historical data, despite the last-round mean reduction (-2.687s). The trend suggests communication overhead will worsen long-term, and with 3 clients receiving New Data batches, compression could counteract potential future increases. The CPU threshold t=4 safely excludes 2 low-CPU clients while maintaining 3 high-CPU clients (CPU=5) active, avoiding the round-crash guardrail. Confidence is high due to clear communication trend signals but moderate due to recent counter-cyclical metric behavior.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Activate HDH to address data heterogeneity in 3 non-IID clients and rising JSD (0.20, +0.11 delta), which impairs convergence. Though Val F1 slightly declined (-0.0091), new data (3 clients) introduces per-round heterogeneity that HDH can mitigate through class balancing techniques. Given persistent non-IID distribution and 2 new data arrivals since round 2, HDH remains critical for improving global generalization on non-IID data. Re-enabling HDH aligns with system guardrails requiring at least one HDH activation early in training to test its impact. CS=ON; MC=ON; HDH=ON.
+

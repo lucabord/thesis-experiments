@@ -1,0 +1,14 @@
+Round: 8
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate the Client Selector with selection_value=3 to exclude the two clients with lower CPUs (3) and retain three high-CPU clients (5). This reduces the total number of participants, mitigating the Straggler effect and improving Total Round Time and Training Time. The selection_value=3 ensures at least two clients remain active, balancing efficiency and model diversity. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Message Compressor (MC) shows marginal communication time benefits (-5.71s in last round) but with MLP's small size and increasing communication time trend (slope 2.42), compression overhead outweighs gains. Temporarily disable MC to test baseline performance and conserve resources while maintaining client diversity via CS=ON (selection_value=4 ensures 3 high-CPU clients active) and HDH=ON for non-IID mitigation. MC=OFF avoids consecutive-round overhead risks. CS=<ON>; MC=<OFF>; HDH=<ON>
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients requiring mitigation of data heterogeneity. HDH was previously ON but Val F1 slightly decreased (-0.0047). However, non-IID clients persist (3/5), and new data arrival (3 clients) could compound heterogeneity in later rounds. HDH improves generalization for non-IID data through augmentation/rewighting, which remains critical to maintain Val F1 above the baseline (r4:0.734 to r8:0.7495). Keep HDH ON to handle ongoing non-IIDness and potential new data effects. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+

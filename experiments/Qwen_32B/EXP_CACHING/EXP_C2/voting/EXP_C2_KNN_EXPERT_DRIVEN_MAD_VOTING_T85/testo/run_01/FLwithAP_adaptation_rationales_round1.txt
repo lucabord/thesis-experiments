@@ -1,0 +1,15 @@
+Round: 1
+Policy: caching
+
+[Rationale A1] | agent=1
+1. **Client Selector (CS=ON, selection_value=3):** Excludes 2 low-CPU clients (CPU=3) to mitigate the Straggler effect, reducing Training Time (mean=18.64s, max=34.85s) and Total Round Time (46.24s). This preserves 3 clients (CPU=5) for efficient parallelization. 2. **Message Compressor (MC=ON):** Compresses communication data to reduce Communication Time (mean=14.87s, max=31.25s), which constitutes ~32% of the Total Round Time. Despite model size uncertainty, the high max communication time justifies testing MC. 3. **Heterogeneous Data Handler (HDH=ON):** Addresses 3 non-IID clients (JSD=0.2920) and low Val F1 (0.3197). HDH's class reweighting/augmentation could improve convergence on non-IID data, even with increased local computation. All patterns are activated to test their combined impact on metrics. CS=ON; MC=ON; HDH=ON
+
+[Rationale A2] | agent=2
+Activate Client Selector with selection_value=3 to exclude low-CPU clients (CPU=3), reducing straggler effect and improving Total Round Time (training time min-max: 6.62–34.85s). Enable Heterogeneous Data Handler to mitigate non-IID data (3/5 clients) and improve Val F1 (0.3197). Communication Time (mean 14.87s) is not a clear bottleneck to justify Message Compressor overhead. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A3] | agent=3
+Low Val F1 (0.3197) and high Training Time max (34.85s) indicate severe non-IID impacts and straggler clients (CPU=3). Enable Client Selector (selection_value=4) to exclude 3-CPU clients, reducing straggler effects and Training Time variability. Activate HDH to mitigate non-IID data (3/5 clients) and improve convergence. Communication Time (mean=14.87s) is moderate, and with an MLP model, MC overhead may outweigh benefits. Avoid MC for now. CS=ON; MC=OFF; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector (selection_value=3) to exclude 3-CPU clients and reduce straggler effects, improving Total Round Time and Training Time. Enable Heterogeneous Data Handler to address non-IID data (3 clients) and low Val F1 (0.3197). Message Compressor remains OFF as MLP model size likely doesn’t justify compression overhead. CS=ON; MC=OFF; HDH=ON.
+

@@ -1,0 +1,15 @@
+Round: 1
+Policy: distillation
+
+[Rationale A1] | agent=1
+Activate Client Selector with selection_value=3 to exclude low-CPU clients (CPU=3) and reduce training/communication time delays. Enable Message Compressor to cut communication time (mean 15.32s) despite small model overhead. Activate Heterogeneous Data Handler to mitigate non-IID effects (3/5 clients) and improve Val F1 from 0.3242. CS=ON; MC=ON; HDH=ON.
+
+[Rationale A2] | agent=2
+Enable Client Selector with selection_value=3 to exclude 2 low-CPU (3) clients and retain 3 high-CPU (5) clients, mitigating straggler effects in Training Time (mean=15.89s, range 5.31–30.0s). Activate Heterogeneous Data Handler to address non-IID data (3 non-IID clients) and low Val F1 (0.3242), as non-IID data likely harms convergence. Keep Message Compressor OFF due to MLP model’s small size and decreasing Communication Time trend (mean=15.32s, range 1.83–33.42s), where compression overhead might outweigh benefits. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A3] | agent=3
+The Val F1 (0.3242) is critically low, necessitating mitigation of non-IID effects via HDH. HDH is activated to balance class distributions for non-IID clients (clients 1,2,4). Client Selector (CS) is turned ON with selection_value=3 to exclude the two clients with CPU=3 (slower execution, max Training Time=30s). This ensures 3 active high-CPU clients, reducing Training Time and Total Round Time. Message Compressor (MC) is activated to address the high Communication Time max (33.42s), even with potential small model overhead, as the communication proportion is significant. CS=ON; MC=ON; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector (selection_value=3) to exclude 3-CPU clients and reduce straggler impact on Training/Communication Time. Enable Message Compressor to address high communication time (mean=15.32s, max=33.42s). Turn on Heterogeneous Data Handler to mitigate non-IID effects (3 non-IID clients, JSD=0.2920) and improve Val F1 (0.3242). All patterns are activated to address bottlenecks in round time (47.19s) and low accuracy. CS=ON; MC=ON; HDH=ON.
+

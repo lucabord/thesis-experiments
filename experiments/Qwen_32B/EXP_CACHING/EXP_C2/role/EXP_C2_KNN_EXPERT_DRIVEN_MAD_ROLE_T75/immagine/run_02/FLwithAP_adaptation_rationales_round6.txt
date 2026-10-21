@@ -1,0 +1,14 @@
+Round: 6
+Policy: caching
+
+[Rationale CS] | role=CS
+Clients with CPU=3 (two of them) may contribute to the Straggler effect, increasing Total Round Time and Training Time. Keeping the Client Selector ON with selection_value=3 excludes these lower-CPU clients while retaining three high-CPU (5) clients, which aligns with observed reductions in Total Round Time (-40.22s) in the last round. This strategy prioritizes round efficiency despite a marginal Val F1 drop (-0.0063), as the JSD increase (0.2900) indicates non-IID effects already addressed by the active HDH. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time is rising (+3.077s delta) with a positive trend slope (2.486s/round). Enabling MC introduces compression overhead but could counteract communication time growth, especially with the Client Selector active to retain high-CPU clients (CPU > 4) capable of handling compression. The model size is moderate (CNN 16k), where compression benefits typically outweigh overhead. MC should be tested to verify its impact on balancing communication and training times.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with JSD=0.2900 and Val F1=0.6023 (down 0.63% from last round). HDH was active in previous round (r6) but Val F1 dipped despite new data arrivals (3 clients with 'New Data'). Heterogeneous data persists (non_iid_clients=[1,2,4]), and F1 has declined for two consecutive rounds despite HDH usage. The non-IID fraction (60%) justifies maintaining HDH to continue mitigating data heterogeneity. CS=ON with selection_value=3 keeps 3 high-CPU clients active (CPUs 5,5,5) while excluding 2 low-CPU clients (CPUs 3,3); MC=OFF (no change from previous round). HDH=ON to address persistent non-IIDness and test if continued mitigation can reverse F1 stagnation. CS=<ON>; MC=<OFF>; HDH=<ON>.
+CS=ON; MC=OFF; HDH=ON
+

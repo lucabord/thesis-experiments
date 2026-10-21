@@ -1,0 +1,14 @@
+Round: 1
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=3 to exclude the 2 clients with CPU=3. The 3 clients with CPU=5 will remain active (>=2 required), reducing Training Time variance from 6.78–34.94s and lowering Communication Time max from 46.54s by avoiding straggler delays. This addresses observed high Total Round Time (61.58s) and supports the 3:2 CPU spec imbalance in current client configurations. CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Message Compressor is enabled to mitigate the 46.54s communication time outlier in last round, which exceeds the mean (20.89s) by 2x. Despite training time trade-offs, compression's potential to reduce communication bottleneck aligns with the pattern's purpose. Current communication time mean (20.89s) is moderate, but the steep -9.76 trend slope suggests recent improvement may not be sustained. Enabling MC for one round tests its value in stabilizing communication performance.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with Val F1=0.3360 (below typical IID performance), indicating non-IID data imbalance. HDH mitigates non-IID effects via class reweighting/augmentation. With 3/5 non-IID clients and JSD=0.2920 (moderate heterogeneity), activating HDH is justified to improve model generalization. New Data in 3 clients suggests ongoing non-IID data arrivals, making HDH even more critical. Confidence=0.7 balances the high non-IID prevalence (3/5) against the lack of prior HDH usage metrics.
+CS=OFF; MC=OFF; HDH=ON
+

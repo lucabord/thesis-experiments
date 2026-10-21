@@ -1,0 +1,15 @@
+Round: 3
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate client_selector with selection_value=3 (safe threshold below max_cpu=5) to exclude two low-CPU clients (CPU=3) while retaining three high-CPU clients (CPU=5). This maintains at least two active clients (minimum requirement) and mitigates the Straggler effect, which is critical given has_delay_clients=True and observed training time variance of 17.410–45.720s. CPUs=[5,5,5,3,3] validate selection_value=3 as the smallest safe threshold that excludes lower-CPU clients. High confidence in this decision due to clear CPU disparity and round time improvements in last delta (-88.230s).
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Communication time has a positive trend slope (6.5557s/round) but model size is moderate (CNN 16k). Last 3 rounds' communication time mean (26.76s) shows marginal improvement over previous 5 (28.26s), but recent communication time delta increased by +0.873s. Turning MC OFF may help stabilize communication time by avoiding compression/decompression overhead for moderate model sizes. The trade-off is potential increase in communication time due to smaller reductions in message size. The confidence is moderate as the evidence is mixed but trending.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+The presence of 3 non-IID clients (JSD=0.2733, JSD delta +0.1267) and 'New Data' persistence for 3 clients warrants HDH activation to mitigate non-IID effects. While Val F1 (0.4965) shows modest improvement, the increasing JSD and mixed data distributions justify testing HDH's data balancing capabilities. HDH was previously active in round 2 (Val F1=0.489 → 0.4965), so reactivation maintains continuity with the prior experimental configuration.
+CS=ON; MC=ON; HDH=ON
+

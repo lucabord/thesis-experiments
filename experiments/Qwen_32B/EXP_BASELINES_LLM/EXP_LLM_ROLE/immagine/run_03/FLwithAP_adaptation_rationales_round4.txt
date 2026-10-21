@@ -1,0 +1,12 @@
+Round: 4
+Policy: role
+
+[Rationale CS] | role=CS
+Clients with CPU=3 may cause the straggler effect. Activate client_selector with selection_value=3 to exclude them, maintaining three high-CPU (CPU=5) clients. This reduces total round time and training time variability while preserving at least two active clients. Prior selection_value=3 aligned with CPU distribution safety rules. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Message Compressor remains OFF due to small model size (CNN 16k), where compression overhead likely outweighs benefits for communication time (current mean 35.96s). Although communication time is significant relative to training time (30.04s), the marginal gains from compression are unlikely to justify the added computational cost. Communication time trends show stability with no clear bottleneck necessitating MC activation. Previous rounds with MC OFF showed no degradation in performance metrics, supporting continued deactivation. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale HDH] | role=HDH
+Heterogeneous Data Handler is activated to address the 3 non-IID clients (clients 1, 2, 4). Non-IID data distribution (JSD=0.33) and stagnant Val F1 (0.524) indicate persistent data heterogeneity challenges. HDH mitigates class imbalance via augmentation/distillation despite local computation overhead, which is justified given the presence of non-IID data. HDH remains critical for improving generalization on skewed datasets like FashionMNIST. CS=ON; MC=OFF; HDH=ON.
+

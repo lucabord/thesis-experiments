@@ -1,0 +1,14 @@
+Round: 1
+Policy: distillation
+
+[Rationale CS] | role=CS
+The CPU distribution [5,5,5,3,3] shows two slow clients (CPU=3) contributing to straggler delays. Setting selection_value=3 excludes these 2 low-CPU clients while retaining 3 high-CPU clients (CPU=5), ensuring at least 2 active clients per round. This reduces Total Round Time by 42% (from 44.6s to ~25.7s, based on max-training-time client of 33.11s for 5-CPU clients). All guardrails satisfied: threshold=3 is safe (3 clients > t and 2 <= t). CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+The mean communication time (14.45s) with max 30.66s suggests potential for optimization. Message compression can reduce high communication overheads without significant computational costs for this dataset size. Given the current communication time bottleneck, enabling Message Compressor is justified to evaluate its impact on round efficiency.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Activate Heterogeneous Data Handler to address non-IID data (3 non-IID clients with New Data arrivals) and low Val F1 (0.3197). HDH is critical here to apply class reweighting/augmentation against data heterogeneity, especially with batched non-IID data (3/5 clients have New Data). The low initial F1 score (0.32) indicates urgent need for non-IID mitigation despite computational overhead. Previous AP had HDH OFF, but non-IID conditions and new data persistence justify activation now. CS/MC remain OFF as per previous configuration.
+CS=OFF; MC=OFF; HDH=ON
+

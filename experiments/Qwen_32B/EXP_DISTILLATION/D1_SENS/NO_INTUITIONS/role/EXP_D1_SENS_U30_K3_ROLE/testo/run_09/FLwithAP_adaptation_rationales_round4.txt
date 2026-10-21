@@ -1,0 +1,15 @@
+Round: 4
+Policy: distillation
+
+[Rationale CS] | role=CS
+CPU values [5,5,5,3,3] show significant disparity. Set client_selector=ON with selection_value=3 to include only the three 5-CPU clients. This excludes the two 3-CPU clients causing delays (high Training Time) and reduces Straggler impact while preserving at least two active clients. Previous rounds with CS=ON achieved lower Total Round Time (-60.35s delta) despite minor Val F1 dip, indicating hardware constraints are the primary bottleneck. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Communication Time has a steep upward trend (slope +3.68) and last-round max of 38.73s, indicating persistent bottlenecks despite Message Compressor being active. Keeping MC ON maintains compression to mitigate worsening communication costs, especially with non-IID clients and New Data batches increasing data divergence. The overhead of compression is justified by the current high variability in client communication times. MC=ON; CS=ON; HDH=ON.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Activate HDH to address 3 non-IID clients (IDs 1,2,4) with New Data persistence, as JSD increased (+0.01) and Val F1 stagnated at 0.73 despite reduced round time. HDH mitigates non-IID effects via class reweighting/augmentation, which is critical when data heterogeneity (JSD=0.21) is high and non-IID clients hold 60% of the cohort. Given that HDH was previously active and new data batches are entering non-IID clients (3/5 total), re-enabling it now tests whether mitigating class imbalance can lift Val F1 beyond the current plateau. The observed F1 decline (-0.0015 delta) suggests underperforming convergence, aligning with HDH’s purpose to address non-IID convergence challenges. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+

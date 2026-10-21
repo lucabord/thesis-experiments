@@ -1,0 +1,15 @@
+Round: 3
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=3 to exclude low-CPU clients (CPU=3) while retaining three 5-CPU clients. This ensures at least two active clients (3 clients active) to mitigate Straggler effect. CPU analysis confirms 3 is the smallest safe threshold that excludes lower-capacity clients without violating the two-client guardrail. Current Total Round Time (-89.66s delta) and Training Time (-3.00s mean delta) improvements validate client selection benefits.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Recent communication time has a steep upward trend (+6.10/s) and last 3 mean rose to 18.7s. Despite compression being active, communication time increased by +2.89s in last round. Since MLP models may not justify compression overhead (large models show clearer compression benefits), temporarily disable MC to test baseline communication performance. This probes whether overhead from compression outweighs benefits for current model size.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+Non-IID data is present (3 clients) with JSD=0.2000 (up +0.1100), indicating increased heterogeneity. Val F1 dropped (-0.0162) despite HDH being active in previous rounds. Data_persistence shows 3 clients with 'New Data' (batched arrivals), suggesting non-IID conditions are evolving. HDH is re-enabled to retest its effect on stabilizing F1 under rising heterogeneity and new data. HDH=ON is probed despite marginal F1 decline, as benefits may emerge over later rounds.
+CS=ON; MC=ON; HDH=ON
+

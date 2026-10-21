@@ -1,0 +1,14 @@
+Round: 4
+Policy: caching
+
+[Rationale CS] | role=CS
+Client Selector is activated to exclude clients with lower CPU capacity (CPU=3) and mitigate the straggler effect. The selection_value=3 is the smallest safe threshold that excludes the two 3-CPU clients while keeping three 5-CPU clients active. Training Time increased slightly in the last round, suggesting lower-capacity clients may be contributing to slowdowns. Excluding them could reduce Training Time and Total Round Time without compromising the minimum client count. The JSD increase also hints at non-IID impacts, but the Heterogeneous Data Handler remains active to address this. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time (last round: 56.74s) remains a bottleneck with upward trend (slope +5.49s). Enabling MC is necessary to mitigate this, despite computational overhead. Compression benefits outweigh costs when communication time exceeds training overhead tradeoff, as seen in current metrics. CS and HDH retain previous states (ON) to maintain exclusion of low-CPU clients and handle non-IID data (3/5 clients). CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Three non-IID clients exist with a rising JSD (0.2100), indicating persistent data heterogeneity. The Heterogeneous Data Handler is necessary to address non-IIDness and stabilize Val F1. HDH was previously active, and disabling it is not justified due to ongoing non-IID challenges and new data arrivals in three clients. HDH is kept ON to mitigate data distribution disparities. CS=<ON>; MC=<OFF>; HDH=<ON>.
+CS=ON; MC=OFF; HDH=ON
+

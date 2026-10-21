@@ -1,0 +1,16 @@
+Round: 2
+Policy: caching
+
+[Rationale A1] | agent=1
+Activate Client Selector with selection_value=3 to exclude lower-CPU clients (3) and reduce Training Time and Total Round Time. Enable Heterogeneous Data Handler to address non-IID data and improve Val F1. Message Compressor is OFF as model size is small, and communication time is not a clear bottleneck. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A2] | agent=2
+Activate Client Selector with selection_value=3 to exclude low-CPU (3) clients, reducing straggler impact and improving Training Time (current mean=8.443s) by focusing on 3 high-CPU (5) clients. Enable Heterogeneous Data Handler to address 3 non-IID clients and improve Val F1 (0.424) despite increased local computation, given acceptable Training Time. Message Compressor remains OFF because Communication Time mean (30.887s) is not critical, and enabling it could offset gains from reduced Training Time. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A3] | agent=3
+Activate Client Selector (selection_value=3) to exclude low-CPU clients (CPU=3), reducing straggler impact while keeping ≥2 clients active (3 clients with CPU=5 remain). Enable Message Compressor to mitigate high communication time variability (min 4.34s–max 72.69s) given model size (CNN 16k). Turn ON Heterogeneous Data Handler to address 3 non-IID clients with 'New Data' arrivals, despite JSD reduction, since Val F1 (0.424) remains low compared to baseline and non-IID stability is unconfirmed. Training time trend (-3.1975s/round) supports overhead tolerance. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector (CS=ON, selection_value=3) to exclude 3-CPU clients and reduce Straggler effect, leveraging 3 high-CPU clients (5-CPU) for faster training. Enable Heterogeneous Data Handler (HDH=ON) to address 3 non-IID clients and improve Val F1 (0.4240) despite JSD reduction (-0.2013). Keep Message Compressor (MC=OFF) as communication time (mean=30.887s) isn’t a critical bottleneck for this small model (CNN 16k). CS threshold=3 ensures ≥2 active clients (3 clients with CPU>3) while excluding 2 low-CPU clients. CS=ON; MC=OFF; HDH=ON.
+

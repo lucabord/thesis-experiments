@@ -1,0 +1,15 @@
+Round: 2
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate the Client Selector with selection_value=3 to exclude the two 3-CPU clients (lowest CPUs) while retaining three 5-CPU clients (safe threshold with at least two active). This addresses the Straggler effect by prioritizing high-CPU clients, likely reducing Training and Total Round Time given recent deltas (Training Time mean ↑6.58s suggests lower-CPU clients contributed to delays). The selection_value=3 is the smallest valid threshold that achieves this exclusion.
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Communication Time mean increased by +5.623s last round (from 17.56s to 23.183s) with a trend slope of +0.505s/round. While the MLP model is relatively compact, the max Communication Time (56.94s) suggests potential bottlenecks in some clients. Although compression overhead may reduce gains for small models, the rising communication time trend warrants testing MC to verify if it mitigates this issue. The 0.6 confidence reflects uncertainty about tradeoffs for MLP but acknowledges the communication time risk. MC=ON
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+System has 3 non-IID clients with data persistence='New Data' (batched arrivals), indicating potential data heterogeneity. HDH addresses non-IID via data augmentation/distillation, which aligns with the 3 non-IID clients and 0.09 JSD. Although Val F1 improved (+0.3956) with no catastrophic failure, the non-IID subset (3/5 clients) warrants testing HDH to improve generalization. Data persistence='New Data' in 3 clients suggests future rounds may need HDH again to handle new non-IID data. HDH is low-risk to test early.
+CS=OFF; MC=OFF; HDH=ON
+

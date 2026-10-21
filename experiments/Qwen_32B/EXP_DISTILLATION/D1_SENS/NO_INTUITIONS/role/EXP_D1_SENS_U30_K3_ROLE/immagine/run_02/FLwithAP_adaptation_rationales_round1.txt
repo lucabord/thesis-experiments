@@ -1,0 +1,14 @@
+Round: 1
+Policy: distillation
+
+[Rationale CS] | role=CS
+The Client Selector is activated to address CPU heterogeneity among clients. Three clients have CPU=5 while two have CPU=3. Setting selection_value=4 ensures three 5-CPU clients remain active (CPU>4) while excluding two 3-CPU clients (CPU≤4). This reduces Straggler effect impact on Total Round Time (120.93s) and Training Time (mean 27.568s, max 57.65s), as lower-CPU clients currently contribute the longest delays. Threshold is safe: ≥2 clients remain active, and 4 is the minimal value that excludes lower-CPU clients. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Communication Time mean (42.28s) with high variability (min 8.51s / max 85.35s) indicates compression could reduce bottlenecks. With CNN 16k model size, benefits of MC likely outweigh computational overhead; enable to test impact on communication time.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with Val F1=0.3038 (significantly below typical thresholds). HDH mitigates non-IID effects through data augmentation/rebalancing, directly addressing the root cause of poor accuracy in heterogeneous settings. Activation is justified by: 1) Presence of non-IID clients 2) Low Val F1 3) New Data clients (3/5) implying evolving data distributions. Despite computational overhead, HDH is critical for improving convergence on non-IID data. HDH=<ON>
+CS=OFF; MC=OFF; HDH=ON
+

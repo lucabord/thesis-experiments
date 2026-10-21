@@ -1,0 +1,14 @@
+Round: 5
+Policy: distillation
+
+[Rationale CS] | role=CS
+Client Selector is kept ON with selection_value=3 to exclude 3-CPU clients (2 clients) while retaining all 5-CPU clients (3 clients). This maintains ≥2 active clients while addressing the Straggler effect observed in Training Time (mean +6.633s delta) and mitigates communication time increases (mean +3.160s delta). CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time is trending upward (slope +3.00 s/round) and currently contributes ~25% of total round time (20.83s/83.82s). For a dataset like AGNEWS with likely larger model parameters, compression benefits outweigh compression/decompression overhead, as shown in prior rounds where MC reduced communication time for models with significant parameter counts. Enable MC to counteract the rising communication bottleneck.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Heterogeneous Data Handler (HDH) is kept ON to address 3 non-IID clients with new data arrivals (3/5 clients). Non-IID class imbalance is evident (JSD=0.22, +0.01 delta), and Val F1 declined (-0.0211) despite HDH being active previously. With 3 new-data clients experiencing potential distribution shifts, maintaining HDH mitigates emerging heterogeneity via data augmentation/reweighting, directly targeting non-IID effects that destabilize global accuracy (Val F1). HDH's overhead is justified by critical need to maintain model convergence on non-IID data streams. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+

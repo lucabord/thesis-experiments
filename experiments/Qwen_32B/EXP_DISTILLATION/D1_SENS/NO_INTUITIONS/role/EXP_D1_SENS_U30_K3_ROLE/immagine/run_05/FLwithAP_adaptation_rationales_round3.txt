@@ -1,0 +1,15 @@
+Round: 3
+Policy: distillation
+
+[Rationale CS] | role=CS
+Client Selector is kept ON to exclude low-CPU clients (3) by setting selection_value=4, ensuring three 5-CPU clients remain active. This maintains >2 active clients while addressing straggler effects. CPU threshold is valid as three clients have CPU>4, and two have CPU<=4. Recent Total Round Time improved (-64.070s) despite higher Training Time mean, suggesting exclusion benefits outweigh costs.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Enable message_compressor to mitigate increasing communication time (mean=35.117s, +8.95s delta) despite training overhead. The current communication proportion (35.117s vs 28.06s training) justifies compression benefits for this moderate-size CNN 16k model. MC activation aligns with guardrails for models where compression overhead is acceptable and communication is a bottleneck. MC=ON;
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+The Heterogeneous Data Handler remains ON to address 3 non-IID clients, as evidenced by the rising JSD (0.2733) and persistent Val F1 delta (+0.1524) despite increased data heterogeneity. Keeping HDH active maintains mitigation of non-IID class imbalances, especially with 'New Data' in 3 clients requiring ongoing adaptation. Previous activation improved convergence, so continuation is justified.
+CS=ON; MC=ON; HDH=ON
+

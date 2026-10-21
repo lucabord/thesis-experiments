@@ -1,0 +1,15 @@
+Round: 3
+Policy: distillation
+
+[Rationale CS] | role=CS
+The CPU distribution [5,5,5,3,3] allows selection_value=3 to exclude the two 3-CPU clients while keeping three 5-CPU clients active. This reduces the Straggler effect impact on Training Time (mean reduced from 26.76s to 21.92s) and maintains at least two active clients. The choice of the smallest safe threshold (3) maximizes client participation without violating guardrails. Previous rounds showed Val F1 improvement (+0.0045) after similar exclusions, indicating the strategy is effective so far.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Message Compressor is deactivated to reduce training overhead. Communication time (21.31s mean) is a smaller proportion of the total round time (79.29s), suggesting its benefits are marginal compared to the compression overhead. The current configuration already reduced training time by 4.84s in the last round, indicating that freeing computational resources for training could further optimize round time. MC was previously ON but recent communication metrics show mixed trends (increasing mean but decreasing total round time). Turning it OFF allows reallocation of CPU resources to training on high-spec clients (CPU>4), aligning with the Client Selector’s current threshold of 4. This decision respects the observed CPU distribution (5-CPU clients ≥2) and ensures at least two active clients remain. CS=<ON>; MC=<OFF>; HDH=<ON>.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+There are 3 non-IID clients with 'New Data' persistence, and JSD (0.20) is significantly higher than in the previous round, indicating increased data heterogeneity. Enabling HDH is critical to mitigate non-IID effects via class reweighting/augmentation, which aligns with the system's requirement to improve Val F1 stability and accuracy in the presence of heterogeneous data. HDH must be tested to verify if its overhead is offset by improved global model convergence. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+

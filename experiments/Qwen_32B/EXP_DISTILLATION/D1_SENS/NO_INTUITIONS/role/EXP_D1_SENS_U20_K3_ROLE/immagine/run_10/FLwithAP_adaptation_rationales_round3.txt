@@ -1,0 +1,13 @@
+Round: 3
+Policy: distillation
+
+[Rationale CS] | role=CS
+CPU distribution shows three clients with 5 CPUs (high-spec) and two with 3 CPUs (low-spec). Setting client_selector=ON with selection_value=3 excludes low-spec clients while maintaining three active clients (minimum of two required), which should reduce Straggler effect impact on Total Round Time and Training Time. This aligns with guardrails preferring the smallest safe threshold to exclude lower-CPU clients. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Despite high communication time, the CNN 16k model size is insufficient to warrant compression benefits. The observed +7.373s communication time delta after using MC in previous rounds suggests compression overhead dominates here. Turning MC OFF reduces computational overhead without significantly improving communication time for this moderate model size.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+JSD has increased by 0.1267 (now 0.2733), indicating growing data heterogeneity from 3 non-IID clients. HDH mitigates non-IID effects via class reweighting/augmentation. Despite HDH's computational overhead (seen in Training Time trend slope -6.93 s/round), its benefits outweigh costs given the high JSD and presence of 'New Data' in 3 clients. HDH was previously ON and should be reactivated to stabilize convergence on increasingly non-IID data. CS=ON and MC=ON remain active as in previous AP, using safe selection_value=4 to exclude 2 lowest-CPU clients (3 CPUs) while keeping 3 high-CPU clients active. CS=ON; MC=ON; HDH=ON.
+

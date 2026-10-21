@@ -1,0 +1,13 @@
+Round: 1
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate the Client Selector with selection_value=3 to exclude clients with CPU=3 (lowest 2 clients) and retain 3 clients with CPU=5. This reduces potential straggler effects from lower-CPU clients, addressing the high variability in Training Time (5.59–31.27 s) and Communication Time (1.84–33.59 s). Three clients (5-CPU) meet CPU >3, ensuring at least two active clients per guardrail. The Val F1 (0.3327) is low, suggesting optimization opportunities by accelerating training with stronger devices. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Observed high communication time variance (1.84–33.59 s) suggests communication could be a bottleneck. Enable MC to test if compression reduces this variance and lowers total round time. Initial activation for MLP model is reasonable despite slight overhead.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients (IDs 1, 2, 4) with low initial Val F1 (0.3327) and moderate data heterogeneity (JSD=0.2920). Enabling HDH is critical to address non-IID data and improve global model generalization. The presence of 3 non-IID clients with 'New Data' persistence increases the risk of compounding data heterogeneity. Early activation of HDH (as recommended for non-IID scenarios) can mitigate class imbalance and distribution shifts, even at the cost of increased local computation. This aligns with the guidance to test HDH when non-IID clients outnumber IID ones and Val F1 is suboptimal. CS=OFF; MC=OFF; HDH=ON
+

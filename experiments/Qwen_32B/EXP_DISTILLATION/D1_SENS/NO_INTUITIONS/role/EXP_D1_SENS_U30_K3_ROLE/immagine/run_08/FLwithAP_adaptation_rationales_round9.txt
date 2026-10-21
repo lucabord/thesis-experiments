@@ -1,0 +1,14 @@
+Round: 9
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate Client Selector to exclude two low-CPU clients (CPU=3) and retain three high-CPU clients (CPU=5). This reduces the Straggler effect, potentially lowering Training Time and Total Round Time. The selection_value=3 is the smallest safe threshold that excludes only the lowest CPUs while keeping at least two clients active. Prior exclusion of these clients aligns with observed Training Time improvements in the last round (mean +3.38s) despite communication time increases, suggesting CPU limitations are critical. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Current Communication Time is increasing (last3_mean=42.70s, trend_slope=+1.99s/round) despite MC being active. Since CNN 16k is a relatively small model, the compression overhead may outweigh communication benefits. Disable Message Compressor to eliminate this overhead and probe whether communication times stabilize. Recent MC usage appears to be contributing to the upward communication time trend.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients (IDs 1,2,4) and a JSD of 0.2933, indicating significant data heterogeneity. Heterogeneous Data Handler (HDH) was previously active and is needed to mitigate non-IID effects via class reweighting/augmentation. The Val F1 (0.6405) remains below ideal levels for non-IID scenarios, and 3/5 clients have non-IID data with 'New Data' persistence, requiring ongoing mitigation. Enabling HDH now aligns with the documented obligation to activate it early when non-IID clients are present and round times are acceptable (Total Round Time = 163.91s, 105s faster than prior round). This decision follows the strict guardrail that HDH must be proactively tested when non-IID clients exist and F1 stagnates relative to comparable IID runs. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+

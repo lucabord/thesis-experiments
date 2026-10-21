@@ -1,0 +1,14 @@
+Round: 2
+Policy: distillation
+
+[Rationale CS] | role=CS
+Client Selector is activated to exclude lower-CPU clients (CPU=3) and retain three 5-CPU clients, addressing the Straggler effect. Threshold=3 is the smallest safe value that maintains at least two active clients while excluding lower-capacity ones, which should reduce Training Time and Total Round Time without compromising model diversity. Previous round showed Val F1 improved significantly (+0.4085) despite communication time increases, suggesting client capacity limitations were previously the bottleneck. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Communication Time mean increased by +4.139s in the last round, with per-client max reaching 44.080s. Enabling Message Compressor (MC) can reduce communication payload size and mitigate this upward trend, as compressed model updates lower bandwidth usage. Although MC introduces minor computational overhead, the high-variability communication times (min 4.99s vs. max 44.08s) justify testing its impact. Current MLP model size is moderate (not explicitly large), but communication remains a proportional bottleneck requiring reduction. MC is turned ON to probe its effectiveness in stabilizing communication times.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+System has 3 non-IID clients (1,2,4) with New Data persistence. HDH mitigates non-IID effects through class reweighting/augmentation, which is critical to improve Val F1 (0.7282) and address data heterogeneity (JSD=0.09). Previous rounds show Val F1 improved by 40.85% but remains suboptimal compared to 2 IID clients; enabling HDH will better balance non-IID client contributions and accelerate convergence despite the added computation cost. New Data arrivals in 3 clients also suggest ongoing heterogeneity requiring mitigation.
+CS=OFF; MC=OFF; HDH=ON
+

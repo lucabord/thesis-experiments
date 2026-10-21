@@ -1,0 +1,13 @@
+Round: 8
+Policy: distillation
+
+[Rationale CS] | role=CS
+The system has 5 clients (3 with CPU=5 and 2 with CPU=3). Setting client_selector=ON with selection_value=3 excludes the 3-CPU clients (lowest capacity) while keeping 3 high-CPU clients active. This addresses the Straggler effect by focusing training on higher-performance devices. The selection_value=3 is the smallest safe threshold that excludes lower-CPU clients without violating the minimum 2-client requirement. Recent Total Round Time improvements (-119.55s) suggest client selector contributed positively; maintaining this pattern preserves gains while avoiding performance stagnation. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Previous MC was ON but recent communication time trends show mixed impact (0.59s improvement vs +2.60s slope). For small/medium MLP models like AGNews, compression overhead often outweighs benefits. Turning MC OFF reduces computational costs and mitigates Training Time increases observed in last round (+3.74s delta). MC should be retested in later rounds if communication time becomes a clearer bottleneck. CS and HDH are retained at previous states for continuity. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale HDH] | role=HDH
+Non-IID clients (3/5) with data heterogeneity (JSD=0.21) necessitate enabling Heterogeneous Data Handler to mitigate distribution imbalance. Current Val F1 (0.7463) shows marginal improvement over recent rounds, aligning with HDH's value in non-IID scenarios. With 3 clients having 'New Data' and 3/5 non-IID clients, HDH is required to stabilize training; activation maintains alignment with non-IID mitigation strategy. Previous HDH usage justifies continued enablement as F1 trends suggest potential for further gains. HDH=ON; CS=ON; MC=ON.
+CS=ON; MC=ON; HDH=ON
+

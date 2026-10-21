@@ -1,0 +1,13 @@
+Round: 3
+Policy: distillation
+
+[Rationale CS] | role=CS
+Current system has 3 high-CPU clients (5 CPUs) and 2 low-CPU clients (3 CPUs). Setting client_selector=ON with selection_value=4 ensures 3 high-CPU clients remain active while excluding slower clients. This mitigates the straggler effect and reduces training/round times, given the observed training time mean increase and communication time rise in recent rounds. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+The Message Compressor was previously ON but communication time increased slightly (+3.97s) while training time decreased significantly (-168.29s total round time). Given the small model size (CNN 16k) and marginal communication gains, the compression overhead likely outweighs benefits. Disable MC to avoid unnecessary computational costs while maintaining training efficiency improvements. The Client Selector remains ON with selection_value=4 (keeping 3/5 high-CPU clients active) and Heterogeneous Data Handler stays ON to address non-IID data. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale HDH] | role=HDH
+Non-IID clients (1,2,4) dominate the cohort (60%), and their presence correlates with elevated JSD (0.2733) and suboptimal Val F1 (0.5188). HDH mitigates non-IID effects through data augmentation/distillation; keeping it ON preserves local diversity while balancing class distributions. This maintains its previous activation to stabilize global model convergence under heterogeneity.
+CS=ON; MC=ON; HDH=ON
+

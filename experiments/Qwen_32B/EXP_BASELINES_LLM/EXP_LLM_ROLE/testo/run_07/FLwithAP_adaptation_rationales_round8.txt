@@ -1,0 +1,15 @@
+Round: 8
+Policy: role
+
+[Rationale CS] | role=CS
+Three clients have CPU=5 (high-spec) while two have CPU=3 (lower-spec). Setting selection_value=3 excludes the two 3-CPU clients, keeping three active clients (CPU>3), which satisfies the minimum two-clients rule. This reduces Straggler effect impact on Training Time (mean=45.79s, max=54.97s) by removing clients with max 54.97s training duration observed previously. The threshold balances diversity (3 active clients) with resource optimization. CS=<ON>; MC=<OFF>; HDH=<ON>.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale MC] | role=MC
+Communication time shows increasing trend (slope +1.465) and high variance (min 2.4s vs. max 34.6s). Enabling Message Compressor could reduce peak communication times despite potential CPU overhead, especially with high-CPU clients selected. Previous MC was OFF but current communication share (16.5%) indicates actionable bottleneck for testing optimization.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients (clients 1,2,4) with mixed data persistence, including 3 'New Data' clients receiving batched arrivals. HDH is required to mitigate non-IID effects through class reweighting or augmentation, especially with new data introducing potential class imbalance in non-IID subsets. Despite no F1 improvement in the last round, HDH remains necessary to address persistent data heterogeneity in 3 non-IID clients and adapt to new data arrivals.
+CS=ON; MC=OFF; HDH=ON
+

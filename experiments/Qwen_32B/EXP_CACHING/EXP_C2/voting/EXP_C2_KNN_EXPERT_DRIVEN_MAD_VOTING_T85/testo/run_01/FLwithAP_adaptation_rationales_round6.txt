@@ -1,0 +1,15 @@
+Round: 6
+Policy: caching
+
+[Rationale A1] | agent=1
+Client Selector is kept ON with selection_value=3 (smallest safe threshold) to exclude 3-CPU clients and mitigate straggler effects, leveraging three 5-CPU clients for faster training. Message Compressor remains ON to sustain reduced communication time (mean -6.623s delta), which benefits from the large AGNEWS dataset. Heterogeneous Data Handler stays ON to address 3 non-IID clients and their batched New Data arrivals, as Val F1 improved by +0.0119 despite training time overhead. CS=ON; MC=ON; HDH=ON.
+
+[Rationale A2] | agent=2
+Client Selector is kept ON with selection_value=3 to exclude 2 low-CPU clients (CPU=3), reducing straggler impact and improving Total Round Time. Message Compressor remains ON to sustain communication time reduction (delta -6.623s) despite increased training time, as communication was a prior bottleneck. Heterogeneous Data Handler stays ON to address 3 non-IID clients, as Val F1 improved (+0.0119) and JSD remains stable. Recent data persistence includes 'New Data' for 3 clients, warranting continued HDH to mitigate non-IID shifts. CS=ON; MC=ON; HDH=ON.
+
+[Rationale A3] | agent=3
+Activate Client Selector with selection_value=3 to exclude low-CPU clients (CPU=3) and retain 3 high-CPU clients (CPU=5), mitigating straggler effects. Deactivate Message Compressor to avoid consecutive overhead and as communication time (15.687s) is low. Keep Heterogeneous Data Handler ON to address 3 non-IID clients and improve F1 (+0.0119). Training time increased slightly (39.98s) but round time dropped significantly (-135s). CS=ON; MC=OFF; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector with selection_value=3 to retain 3 high-CPU clients (5-CPU) and exclude 2 low-CPU clients (3-CPU), reducing straggler effects. Keep Message Compressor ON to maintain reduced communication time (mean 15.687s) despite minor training overhead. Retain Heterogeneous Data Handler ON to address 3 non-IID clients and sustain Val F1 improvement (+0.0119). All patterns align with current metrics: Total Round Time decreased (-135.220s) and Val F1 remains stable. CS=ON; MC=ON; HDH=ON.
+

@@ -1,0 +1,15 @@
+Round: 3
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate client_selector to exclude low-CPU clients (3-CPU) and retain three high-CPU clients (5-CPU). This reduces straggler effect impact, aligns with Training Time trend improvements (despite last-round spike), and ensures sufficient client diversity. At least two clients remain active with CPU > 3 (three 5-CPU clients).
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale MC] | role=MC
+Communication Time mean increased by +3.39s in the last round, reaching 32.9s. The trend slope for CommunicationTime_s is +7.57s per round, indicating growing bottleneck. For a CNN 16k model, compression may reduce communication overhead without overwhelming computational cost. Enabling Message Compressor could mitigate this upward trend while balancing overhead risks. Confidence is moderate due to model size uncertainty, but increasing communication time necessitates proactive mitigation.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Activate HDH to address rising data heterogeneity (JSD=0.2733, +0.1267 delta) and 3 non-IID clients with new data arriving. HDH mitigates class imbalance from non-IID data persistence patterns. While Val F1 is low (0.5241), HDH has shown potential in prior rounds to improve convergence on non-IID FashionMNIST. The 3 'New Data' clients indicate ongoing data arrival requiring continued heterogeneity handling. HDH=ON aligns with system's 3/5 non-IID clients and increasing divergence.
+CS=ON; MC=OFF; HDH=ON
+

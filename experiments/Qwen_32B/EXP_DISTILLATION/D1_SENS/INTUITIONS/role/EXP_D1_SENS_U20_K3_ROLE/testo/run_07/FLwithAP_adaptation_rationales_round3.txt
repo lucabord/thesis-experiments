@@ -1,0 +1,15 @@
+Round: 3
+Policy: distillation
+
+[Rationale CS] | role=CS
+Client CPUs show a clear 5/3 split. With 'client_selector' ON and selection_value=4, we exclude the two 3-CPU clients (slower) while retaining all three 5-CPU clients (at least two active). This mitigates the Straggler effect, accelerates training/communication times (as seen in last-round delta improvements), and maintains model diversity without crashing the system due to insufficient clients.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Communication time mean improved to 13.987s (−9.693s delta), but CSV trend slope is +7.82s (upward drift). Model is MLP (not explicitly large), so compression overhead must be balanced. Keep MC=ON to sustain recent communication time gains while monitoring for diminishing returns.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Enable HDH to address increased data heterogeneity (JSD=0.2000, delta+0.11) and mitigate non-IID effects from 3 of 5 clients. With data_persistence_per_client=New Data on 3 clients (non-IID subset), re-activating HDH aligns with the need to counterbalance rising JSD despite a marginal Val F1 dip (delta=-0.0067) since non-IID optimization is critical; HDH was previously active and must be retried under deteriorating JSD conditions.
+CS=ON; MC=ON; HDH=ON
+

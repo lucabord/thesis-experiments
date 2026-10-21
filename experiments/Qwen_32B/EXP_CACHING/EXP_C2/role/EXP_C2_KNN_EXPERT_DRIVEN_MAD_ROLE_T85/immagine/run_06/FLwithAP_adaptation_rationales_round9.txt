@@ -1,0 +1,13 @@
+Round: 9
+Policy: caching
+
+[Rationale CS] | role=CS
+CPU=3 clients may contribute to straggler effects; activate Client Selector with selection_value=3 to exclude them, ensuring at least two active clients (three 5-CPU clients remain), thereby optimizing Total Round Time and Training Time while maintaining Val F1 progress. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Message compressor is turned OFF to eliminate compression/decompression overhead, as communication time increases but model size (CNN 16k) suggests marginal compression gains. Prior rounds showed communication time trends (last3_mean=37.796s, last=52.05s) indicate potential diminishing returns from MC, especially with small models where overhead outweighs benefits. Keep MC OFF to probe if reduced computational cost offsets communication time trade-off. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale HDH] | role=HDH
+3 non-IID clients exist with data_persistence='New Data', and JSD=0.2933 (increasing by +0.0033) confirms persistent data heterogeneity. Re-activate HDH to address non-IID effects in clients with dynamic data, as new non-IID data arrivals require renewed mitigation. This improves Val F1 stability and generalization despite computational overhead. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+

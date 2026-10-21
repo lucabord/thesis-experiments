@@ -1,0 +1,14 @@
+Round: 7
+Policy: distillation
+
+[Rationale CS] | role=CS
+Current CPU distribution [5,5,5,3,3] supports client selector activation. Setting selection_value=3 ensures three clients (CPUs=5) remain active, which maximizes computational throughput while excluding the two slower clients (CPUs=3). This mitigates straggler effects observed in training time (mean=46.897s, max=55.910s) and aligns with prior round's Total Round Time reduction (-130.270s). Maintains at least two active clients (three in this case) as required. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+{"client_selector":"ON","selection_value":3,"message_compressor":"OFF","heterogeneous_data_handler":"ON","rationale":"Recent Communication Time mean increased by +5.857 s (slope=+1.85/s) despite MC being ON in previous rounds. Disable MC to eliminate compression/decompression overhead, as increasing communication time trends suggest compression no longer provides net benefit; CS=<ON>; MC=<OFF>; HDH=<ON>.
+CS=OFF; MC=OFF; HDH=OFF
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with data heterogeneity (JSD=0.22) and 3 clients receiving New Data per round. Heterogeneous Data Handler is required to mitigate non-IID effects and maintain model generalization as new data batches arrive. Keeping HDH ON supports convergence on heterogeneous data despite increased local computation, which is justified by the current 0.7542 Val F1 and improving trend. HDH was already active in prior rounds and shows no indication of causing performance degradation. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+

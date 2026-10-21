@@ -1,0 +1,12 @@
+Round: 8
+Policy: distillation
+
+[Rationale CS] | role=CS
+CPU distribution shows 3 high-spec clients (CPU=5) and 2 low-spec clients (CPU=3). Setting client_selector=ON with selection_value=3 excludes the 2 low-CPU clients while keeping 3 active high-CPU clients, aligning with safe thresholds. Last-round training time mean increased by +4.687s, suggesting low-CPU clients may slow progress. Excluding them should reduce training/total round times without crashing the system (3 active clients remain). CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time shows an upward trend (+2.598s slope) despite a minor last-round improvement (-0.133s delta), indicating a latent bottleneck. Enable Message Compressor to proactively reduce communication overhead before it becomes critical, especially with a model trained on text data (AGNEWS) which often requires high-dimensional embeddings. The benefit outweighs the minimal compression overhead for this non-urgent but growing communication issue. CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Heterogeneous_data_handler is kept active to mitigate non-IID effects in 3/5 clients and maintain the recent +0.0029 Val F1 improvement and -0.01 JSD reduction observed in last round. With 3 non-IID clients and data_persistence_per_client containing New Data, HDH remains necessary to handle emerging class imbalances in dynamic data. CS=ON; MC=ON; HDH=ON.
+

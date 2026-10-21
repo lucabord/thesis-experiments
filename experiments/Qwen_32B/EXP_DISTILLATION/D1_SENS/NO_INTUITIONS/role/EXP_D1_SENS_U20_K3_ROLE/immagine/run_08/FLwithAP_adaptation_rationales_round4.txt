@@ -1,0 +1,14 @@
+Round: 4
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate client_selector with selection_value=3 to exclude the 2 clients with CPU=3 while retaining 3 clients with CPU=5. This ensures at least two active clients and leverages higher-capacity devices to reduce training/round time variance, aligning with observed CPU disparities in the system. CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Message Compressor (MC) has marginal value with small model sizes. Recent Communication Time shows an increasing trend (slope=+6.7/s) despite last-round reduction, indicating MC overhead may outweigh compression gains for CNN 16k. Turn MC OFF to eliminate computational overhead and test baseline communication performance.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+Non-IID clients (3 out of 5) with increasing JSD (0.2833) indicate persistent data heterogeneity. Activating HDH mitigates this by balancing class distributions through augmentation, which is critical for improving Val F1 on non-IID subsets. Even though HDH introduces local computation overhead, its benefits are necessary here to address the observed non-IID challenges. HDH is kept active as non-IID clients are present and JSD remains elevated.
+CS=ON; MC=ON; HDH=ON
+

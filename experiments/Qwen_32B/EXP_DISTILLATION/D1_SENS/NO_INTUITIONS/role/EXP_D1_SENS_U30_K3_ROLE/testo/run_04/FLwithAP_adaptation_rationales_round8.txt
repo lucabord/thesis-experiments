@@ -1,0 +1,13 @@
+Round: 8
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate client_selector with selection_value=3 to exclude 3-CPU clients (CPU=3) while retaining 5-CPU clients (3 active). This threshold is minimal yet excludes lower-CPU clients, mitigating straggler effects observed in prior rounds (e.g., Training Time mean=56.03s with max=64.24s) and aligning with CPU distribution {5,5,5,3,3}. At least two clients (three) remain above threshold, ensuring system stability. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+The Message Compressor is deactivated to reduce computational overhead, as communication time (mean=18.7s, min=4.89s) shows gradual improvement without significant bottlenecks. Enabling MC would add unnecessary compression/decompression costs given the current communication efficiency. Recent trends show communication time decreasing (-0.443s delta) and communication share remains moderate (10.7% of total round time). For an MLP model, the benefits of compression are unlikely to outweigh the overhead in this regime. The MLP architecture’s relatively compact model updates further reduces the need for compression. Disabling MC preserves computational resources while maintaining acceptable communication performance. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale HDH] | role=HDH
+Heterogeneous Data Handler remains ON to address 3 non-IID clients (IDs 1, 2, 4) and mitigate their data distribution imbalance. Despite the minor Val F1 dip (-0.0026), the presence of non-IID clients and persistent JSD (0.21) justifies maintaining HDH to ensure robust generalization. HDH was active in the previous round and should not be discarded lightly when non-IID data is present. CS and MC states are preserved from previous_ap as per role focus. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+

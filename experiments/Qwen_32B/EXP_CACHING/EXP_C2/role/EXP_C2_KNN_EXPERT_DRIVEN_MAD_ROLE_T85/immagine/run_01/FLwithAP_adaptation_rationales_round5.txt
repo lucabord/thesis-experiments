@@ -1,0 +1,14 @@
+Round: 5
+Policy: caching
+
+[Rationale CS] | role=CS
+Current CPU distribution [5,5,5,3,3] allows exclusion of 3-CPU clients via selection_value=3 (the smallest safe threshold) while retaining three 5-CPU clients. Previous rounds showed improved Val F1 (+0.0111) and reduced Total Round Time (-39.060s) under this configuration. Excluding low-spec clients mitigates Straggler effects without compromising client count; at least two clients (three in this case) remain active. This maintains momentum from prior rounds where metrics trended positively despite minor Training Time increases. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication Time mean increased slightly (+0.817s) despite MC being ON in previous rounds, but model size (CNN 16k) remains moderate enough that compression benefits may still outweigh overhead. Enable MC to maintain potential reductions in fluctuating Communication Time (last round: 35.053s mean, 8.53–70.33s range). Communication Time remains a bottleneck at 28% of Total Round Time (70.38s / 248.43s in r4). MC helps mitigate high-variability clients like client 4 (70.33s comm time).
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients and 3 clients with 'New Data' persistence (implying evolving data distributions). Although HDH was active in prior rounds, Val F1 remains suboptimal (0.6077), and the JSD indicates non-IID effects (0.2767). HDH must be retested to address class imbalance from new non-IID data arriving in future rounds. Enabling HDH will apply class reweighting/augmentation to mitigate heterogeneity while new data continues to arrive.
+CS=ON; MC=ON; HDH=ON
+

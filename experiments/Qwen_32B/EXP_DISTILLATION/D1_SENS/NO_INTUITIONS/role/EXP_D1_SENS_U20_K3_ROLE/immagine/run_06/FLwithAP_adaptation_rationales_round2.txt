@@ -1,0 +1,14 @@
+Round: 2
+Policy: distillation
+
+[Rationale CS] | role=CS
+Current CPU distribution [5,5,5,3,3] allows safe exclusion of 3-CPU clients via selection_value=3 (minimum safe threshold). Excluding these lower-CPU clients reduces Training Time (last-round mean 44.96s) and mitigates the Straggler effect, as confirmed by prior Total Round Time (-89.140s delta) and Communication Time (-10.405s delta) improvements. Keeping three 5-CPU clients active satisfies the minimum 2-client guardrail while maximizing performance gains. CS=<ON>; MC=<OFF>; HDH=<OFF>
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+The model is small (CNN 16k parameters), and communication time (29.397s mean) is not yet a dominant bottleneck relative to training time (10.333s mean). Enabling Message Compressor would introduce unnecessary overhead for minimal communication time reduction. Keep MC OFF to avoid computational costs for small models.
+CS=OFF; MC=OFF; HDH=OFF
+
+[Rationale HDH] | role=HDH
+System has 3 non-IID clients with data persistence 'New Data', indicating ongoing data heterogeneity. HDH is required to mitigate non-IID effects and improve Val F1 (current 0.5366). Enable HDH to balance class distributions via augmentation/distillation, as JSD (0.1467) shows moderate heterogeneity. Last-round Val F1 delta improved by 23.53%, but remains suboptimal for non-IID setups; HDH will accelerate convergence on non-IID data. CS=OFF; MC=OFF; HDH=ON
+

@@ -1,0 +1,14 @@
+Round: 2
+Policy: caching
+
+[Rationale CS] | role=CS
+Client Selector is turned ON with selection_value=3 to exclude the two low-CPU clients (CPU=3) while keeping three high-CPU clients (CPU=5) active. This reduces the risk of stragglers and aligns with the observed Total Round Time improvement in the last round. Simulating CPU distribution: CPU>3 includes 3 clients, satisfying the minimum of two active clients. Previous configuration had CS OFF, but current CPU heterogeneity and round time gains justify activation. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Enable Message Compressor (MC) to reduce communication time, which contributes significantly to the current Total Round Time (61.90 s). The last round showed communication time at 19.13 s (mean), with min-max spread (5.53–44.78 s) suggesting variability. MC benefits large models, but MLPs benefit moderately. Since MC was previously OFF and communication time remains a non-trivial fraction of the round, enabling it for one round is a low-risk test. MC's computational overhead is acceptable given recent improvements in Val F1 (+0.4016) and manageable Training Time (mean 25.7 s).
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Activate Heterogeneous Data Handler to address non-IID data imbalance (3/5 clients are non-IID). The Val F1 (0.7295) lags behind ideal performance for non-IID scenarios, and HDH is needed to improve generalization through class balancing/augmentation. This aligns with the system's 3 non-IID clients and 3 New Data clients, where batched data arrivals may exacerbate heterogeneity over time. Previous AP had HDH=OFF, but non-IID presence requires early testing of mitigation strategies. CS/MC remain at previous OFF states per guardrails.
+CS=OFF; MC=OFF; HDH=ON
+

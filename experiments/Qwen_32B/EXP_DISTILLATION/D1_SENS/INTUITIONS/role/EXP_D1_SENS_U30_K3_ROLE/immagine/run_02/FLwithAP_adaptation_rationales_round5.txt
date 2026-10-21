@@ -1,0 +1,15 @@
+Round: 5
+Policy: distillation
+
+[Rationale CS] | role=CS
+Client_selector=ON with selection_value=3: Excludes 2 clients with CPU=3 (lowest-CPU group) while keeping 3 clients with CPU=5 active. This mitigates Straggler effect as CPU=3 clients had max Training Time=63.04s vs CPU=5 clients with min Training Time=32.50s. Observed 141.93s Total Round Time reduction in last round validates CPU-based optimization. Minimum 2 active clients preserved (3 clients > threshold). Confidence: High due to consistent CPU performance delta (52.4% faster clients) and safe threshold compliance.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale MC] | role=MC
+Recent Communication Time (31.64s) is lower than historical averages (last3_mean=64.3s) and shows reduced variance, indicating no urgent bottleneck. Enable MC only if communication dominates >40% of Total Round Time, which is not currently the case. Trend slope suggests marginal improvement in communication efficiency.
+CS=OFF; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+Activate HDH to address non-IID data distribution across 3 clients (IDs 1, 2, 4), which increases data heterogeneity (JSD=0.2767). Despite recent Val F1 improvement, high JSD delta (+0.0327) indicates persistent class imbalance. HDH remains critical for distillation/augmentation to balance non-IID client contributions. HDH was previously active (round 5) and has not been re-evaluated since 3 non-IID clients continue receiving 'New Data' batches. HDH=ON is warranted to sustain F1 improvements against growing non-IIDness.
+CS=OFF; MC=OFF; HDH=ON
+

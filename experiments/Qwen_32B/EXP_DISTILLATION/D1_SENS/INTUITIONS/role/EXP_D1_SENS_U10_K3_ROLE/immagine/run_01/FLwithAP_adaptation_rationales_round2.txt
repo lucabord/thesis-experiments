@@ -1,0 +1,15 @@
+Round: 2
+Policy: distillation
+
+[Rationale CS] | role=CS
+The Client Selector should be activated with selection_value=4 to exclude two clients with CPU=3 while retaining three clients with CPU=5. This reduces straggler effects and aligns with observed improvements in Total Round Time (-67.11s) and Training Time (-16.68s) from last round. The threshold satisfies guardrails (at least two clients remain active, and one is excluded). CPU distribution [5,5,5,3,3] confirms safety of threshold=4. This decision is confident (0.85) due to strong evidence of performance gains from client exclusion.
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Last-round communication time (mean=12.19s) is already low relative to prior averages (31.44s last5_mean). Enabling MC introduces CPU overhead that could outweigh savings for CNN 16k model size. No strong evidence communication is current bottleneck; retain OFF to avoid overhead. Confidence is moderate since earlier rounds showed higher communication costs (e.g., 56.79s max in round 1), but recent improvements reduce urgency for compression.
+CS=OFF; MC=OFF; HDH=OFF
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients (clients 1, 2, 4) with data_persistence=New Data in 3/5 clients. HDH addresses non-IID data through augmentation/class reweighting, which could improve Val F1 (current 0.5258) despite JSD=0.1467 (moderate divergence). HDH was previously OFF, so activating it allows testing mitigation of class imbalance in non-IID clients while maintaining round time stability. Confidence is 0.75 due to observed Val F1 improvement in previous rounds (delta +0.2057) but still suboptimal performance.
+CS=OFF; MC=OFF; HDH=ON
+

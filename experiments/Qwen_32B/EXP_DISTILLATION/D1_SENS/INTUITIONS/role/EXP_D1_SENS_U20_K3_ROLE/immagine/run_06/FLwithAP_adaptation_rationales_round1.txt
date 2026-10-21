@@ -1,0 +1,13 @@
+Round: 1
+Policy: distillation
+
+[Rationale CS] | role=CS
+The Client Selector should be activated with selection_value=3 to exclude the two 3-CPU clients (lowest-capacity) while keeping three 5-CPU clients active. This addresses the Straggler effect by eliminating slow clients contributing to high Training Time (max 61.59s) and reduces total round time. The selection_value=3 is the smallest safe threshold that maintains at least two active clients (three in this case) and aligns with CPU distribution in the configuration. Activation is justified by the 5-CPU/3-CPU disparity and current low Val F1 (0.3013), where excluding weaker clients might accelerate convergence. Confidence is moderate due to the initial low F1 score, but the strategy is standard for CPU-heterogeneous setups. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Message Compressor remains OFF because the model size (CNN 16k) is small, and communication time mean (39.38s) is moderate with decreasing trend (slope -3.0s). Compression overhead would outweigh benefits for this small model. Current communication time is not a critical bottleneck requiring intervention. No recent evidence of high communication costs to justify activation.
+CS=OFF; MC=OFF; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Enable Heterogeneous Data Handler (HDH) to address 3 non-IID clients (IDs 1,2,4) with observed class imbalance (JSD=0.3480). Val F1=0.3013 is poor for FashionMNIST, suggesting HDH's data augmentation and distillation can improve non-IID generalization. Data persistence includes 3 'New Data' clients, supporting HDH's relevance for incoming heterogeneous data. Low confidence marginally reduces to 0.8 due to insufficient round history for definitive non-IID attribution. CS=OFF; MC=OFF; HDH=ON.
+

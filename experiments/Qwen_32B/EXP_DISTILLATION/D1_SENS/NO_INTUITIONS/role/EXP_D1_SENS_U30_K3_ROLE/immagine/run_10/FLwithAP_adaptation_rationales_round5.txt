@@ -1,0 +1,14 @@
+Round: 5
+Policy: distillation
+
+[Rationale CS] | role=CS
+The current CPU distribution has three clients with 5-CPU and two with 3-CPU. Keeping client_selector=ON with selection_value=3 excludes the two 3-CPU clients (slowest) while retaining three 5-CPU clients, maintaining a safe threshold (at least two active). Val F1 improved significantly (+0.0726) and Total Round Time decreased by 73.86s in the last round, indicating the Straggler effect is effectively mitigated. Excluding lower-CPU clients aligns with reducing round time while preserving sufficient client diversity for model training. No need to adjust the threshold as the current setup balances performance and client participation. CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Communication time (mean 32.07s, max 71.8s) shows increasing trend (slope +4.17) despite model size (16k params). Compression overhead is justified here to curb communication bottlenecks. Prior metrics show MC was active (last 3 comm times: 33.31s mean) but communication costs still rising. Given communication share of round time is 15.9% (last round), enabling MC maintains alignment with problem focus; message_compressor=ON
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+non-IID clients (3) require HDH to mitigate distribution imbalance; current Val F1 (0.6716) shows marginal improvement from HDH use in prior rounds, but new data persistence in 3/5 clients suggests ongoing non-IID challenges. Maintaining HDH supports convergence stability despite training time overhead; recent JSD decrease (0.2767) indicates partial success but sustained mitigation needed. HDH=ON is kept active. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+

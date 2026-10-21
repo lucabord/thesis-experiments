@@ -1,0 +1,15 @@
+Round: 3
+Policy: caching
+
+[Rationale A1] | agent=1
+The last round showed increased Training Time mean (+16.96s) and Communication Time mean (+7.69s), while JSD increased (0.1267), indicating worsening data heterogeneity. Activate Client Selector with selection_value=4 to exclude all 3-CPU clients (only 5-CPU clients active), reducing Training Time variance from slower clients. Enable Message Compressor to counteract rising Communication Time (30.99s mean) despite model size (CNN 16k), as communication overhead is now a clear bottleneck. Keep Heterogeneous Data Handler ON to address elevated JSD and non-IID data (3/5 clients) with persistent new data arrivals. Last3 mean Training Time for 5-CPU clients is 9.29s vs 13.14s overall, justifying exclusion of 3-CPU clients. CS=ON; MC=ON; HDH=ON.
+
+[Rationale A2] | agent=2
+Activate Client Selector (CS) with selection_value=3 to exclude 3-CPU clients (min 2 active 5-CPU clients remain) and reduce straggler impact. Keep MC OFF as communication time increase (+7.69s) isn't critical for CNN 16k model. Retain HDH=ON to address rising JSD (now 0.2733) from non-IID clients (3/5), despite training time overhead, since Val F1 is improving (+0.0167) and data persistence shows 3 'New Data' clients requiring continued heterogeneity handling. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A3] | agent=3
+Activate Client Selector with selection_value=4 to exclude 3-CPU clients (only three 5-CPU clients remain active), reducing Training Time and mitigating the Straggler effect. HDH is kept active to address rising JSD (non-IID effects) and New Data clients. MC remains OFF due to modest communication time gains for small models and risk of increasing Training Time further. Val F1 shows slow improvement, so HDH helps balance non-IID data while maintaining model diversity. CS=ON; MC=OFF; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector with selection_value=3 to exclude low-CPU clients (CPU=3) and retain three high-CPU clients (CPU=5), reducing Straggler effect impact on Training Time (mean +16.957s) and Total Round Time (-46.57s). Keep Heterogeneous Data Handler ON to address 3 non-IID clients with rising JSD (0.2733, +0.1267 delta), despite marginal Val F1 (0.5308, +0.0167 delta). Disable Message Compressor as communication time increase (+7.69s) suggests overhead outweighs benefits for CNN 16k model. CS=ON; MC=OFF; HDH=ON.
+

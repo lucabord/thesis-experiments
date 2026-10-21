@@ -1,0 +1,14 @@
+Round: 2
+Policy: distillation
+
+[Rationale CS] | role=CS
+Clients with 3 CPUs are excluded by setting selection_value=3, ensuring at least two 5-CPU clients (3 total) remain active. This reduces Straggler effect risks from lower-CPU clients, aligning with increased Training Time mean (+7.495s) in the last round. The CPU distribution supports this threshold as three 5-CPU clients exceed the threshold while excluding two 3-CPU clients. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Message compressor overhead likely outweighs benefits for current communication time (4.38s mean, -4.44s delta) with AGNEWS/MLP setup. Avoid activation unless communication proportions rise above 25% of round time (currently 7.0% in last round). Confidence low due to marginal communication gains and model size limitations. MC=OFF
+CS=OFF; MC=OFF; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Activate Heterogeneous Data Handler to address data heterogeneity from 3 non-IID clients (clients 1,2,4) and 3 clients receiving New Data. While Val F1 improved significantly in round 2 (+0.4016), the JSD (0.09) remains non-zero and New Data clients persist. HDH can mitigate non-IID effects through data augmentation or reweighting, especially with continuous data arrivals. This aligns with guardrail rules to test HDH early when non-IID clients are present.
+CS=OFF; MC=OFF; HDH=ON
+

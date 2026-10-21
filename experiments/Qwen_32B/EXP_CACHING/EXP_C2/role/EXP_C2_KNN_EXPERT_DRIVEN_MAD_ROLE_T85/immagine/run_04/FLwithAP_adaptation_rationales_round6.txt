@@ -1,0 +1,14 @@
+Round: 6
+Policy: caching
+
+[Rationale CS] | role=CS
+Client Selector is activated to exclude low-CPU clients (3 CPUs) and retain 3 high-CPU clients (5 CPUs) for reduced Total Round Time. The selection_value=3 is the smallest safe threshold that excludes at least one lower-CPU client while maintaining at least two active clients (3 clients remain active). This aligns with mitigating the Straggler effect given CPU heterogeneity and recent +66s improvement in Total Round Time. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time (36.48 s) remains high with an upward trend (+1.753 s delta). For a CNN 16k model, compression overhead is justified given communication's 37% share of Total Round Time. Enabling MC now can offset growing communication delays before they dominate; last3-mean communication time (34.73 s) indicates stabilization potential with MC. MC was OFF previously, but rising trends warrant testing its effect to prevent further degradation. CS and HDH configurations remain unchanged from previous AP. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Activate heterogeneous_data_handler to address ongoing non-IID data (3 clients) and mitigate rising JSD (0.2900). New Data persistence in 3 clients suggests fresh non-IID arrivals, where HDH is critical for class reweighting and synthetic data balancing to stabilize Val F1. HDH was previously ON and should remain active for consistent mitigation of data heterogeneity. CS=<ON>; MC=<OFF>; HDH=<ON>
+CS=ON; MC=OFF; HDH=ON
+

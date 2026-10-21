@@ -1,0 +1,13 @@
+Round: 2
+Policy: caching
+
+[Rationale CS] | role=CS
+Clients with CPU=3 (2 clients) exhibit higher training time variance (min–max 1.91–16.82s) compared to CPU=5 peers (implied lower variance). Excluding them by setting selection_value=3 (safe threshold: 3 clients with CPU>3 remain active) reduces straggler risk while preserving >2 clients, directly addressing the +49.56s Total Round Time improvement observed in previous rounds with partial exclusion. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Communication time remains decreasing (mean=31.63s, delta=-8.402s) despite Message Compressor being OFF in previous rounds. Current CNN 16k model size suggests compression benefits may be marginal compared to computational overhead. No strong evidence of communication bottleneck necessitating activation. MC is kept OFF for now to avoid unnecessary overhead.
+CS=OFF; MC=OFF; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Enable HDH to address non-IID data for clients 1,2,4. With 3 non-IID clients and 'New Data' in 3/5 clients, HDH mitigates distributional imbalance through augmentation/reweighting. Val F1 (0.53) lags behind baseline potential, and JSD (0.1467) indicates residual heterogeneity. The cost of HDH (increased local computation) is acceptable given round time improvements (-49.56s) show communication/computation overhead is manageable. HDH activation is critical early to test its efficacy on non-IID convergence. CS=OFF; MC=OFF; HDH=ON.
+

@@ -1,0 +1,14 @@
+Round: 3
+Policy: distillation
+
+[Rationale CS] | role=CS
+Client Selector is activated to exclude low-CPU clients (3) by setting selection_value=3, which keeps 3 high-CPU clients (5). This mitigates the Straggler effect and improves training/round time efficiency while maintaining at least two active clients. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+The communication time mean (19.36s) is moderate and not a clear bottleneck; model size (MLP) is small-to-medium, where compression overhead would outweigh benefits. Turning off MC avoids unnecessary computational costs. CS=ON with selection_value=3 excludes 2 low-CPU clients while keeping 3 active (5-CPU), balancing speed and diversity. HDH=ON is kept as previously active. MC=OFF.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients (IDs 1, 2, 4) with increasing data heterogeneity (JSD increased to 0.1960, +0.1060 from previous round). The Val F1 dropped by -0.0533 despite HDH being active in round 2 but passive in round 3. Since non-IID clients remain present and new data batches are arriving (3 clients with 'New Data'), re-activating HDH is necessary to counteract worsening distribution shifts and improve generalization for the next round. HDH=ON
+CS=OFF; MC=OFF; HDH=ON
+

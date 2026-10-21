@@ -1,0 +1,13 @@
+Round: 5
+Policy: caching
+
+[Rationale CS] | role=CS
+Client Selector is kept ON with selection_value=3 to exclude the 2 low-CPU clients (3 CPUs) and retain 3 high-CPU clients (5 CPUs). This maintains at least two active clients, reduces Total Round Time by eliminating stragglers, and improves Training Time. Last round's Val F1 improved slightly (+0.0022), and Total Round Time decreased (-63.66s) despite increased Training Time mean, suggesting the exclusion of low-CPU clients remains beneficial. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Recent communication time increased (+3.047s) while message_compressor was active, indicating potential overhead outweighing benefits. Disable MC to test baseline communication time, especially since model size (AGNEWS) is likely small where compression overhead dominates. Prioritize reducing communication time without additional computational cost; CS and HDH configurations retained from previous round as stable. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale HDH] | role=HDH
+Heterogeneous Data Handler (HDH) is activated to address non-IID data in 3 of 5 clients (IDs 1, 2, 4) and the rising JSD (now 0.2200, +0.0100 from prior), which indicates worsening distributional skew. While HDH increases local computation costs, its benefits for non-IID mitigation are critical here—especially with 3/5 New Data clients introducing fresh heterogeneity per round. Prior activation in Round 4 showed marginal F1 gains (+0.0022) and justifies continued testing despite the overhead. Forcing HDH to ON ensures alignment with the system’s 3-non-IID client baseline. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+

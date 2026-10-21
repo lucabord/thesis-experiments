@@ -1,0 +1,15 @@
+Round: 6
+Policy: distillation
+
+[Rationale CS] | role=CS
+The CPU distribution shows three 5-CPU clients and two 3-CPU clients. Setting client_selector=ON with selection_value=3 ensures only the 5-CPU clients participate, reducing Straggler effect. This aligns with the observed 105.31s reduction in Total Round Time, as higher-CPU clients likely accelerated training. The threshold excludes exactly the low-CPU clients while maintaining at least two active clients (in fact, three).
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Communication time (15.22s) remains below 20% of total round time (71.99s), suggesting marginal compression benefits for MLP-based models (small model size). The training time increase (delta +5.247s) may outweigh potential communication savings, especially given recent communication time reduction (-5.707s) without compression. Disabling MC aligns with the model size and current metrics, where overhead from compression isn't justified. The positive communication time trend (slope 2.675) remains manageable for now.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with 'New Data' arrivals. HDH mitigates non-IID class imbalance through distillation/augmentation. Recent F1 improvements (+0.0162) suggest HDH's benefit outweighs local overhead. Given 3 non-IID clients and data persistence ('New Data') in 3/5 clients, HDH remains critical for stabilizing non-IID convergence. Confidence high due to direct alignment with guardrail requirement for non-IID systems. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+

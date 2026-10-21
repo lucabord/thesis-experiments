@@ -1,0 +1,14 @@
+Round: 1
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=3 to exclude the two clients with CPU=3 (lowest-capacity) and retain three high-CPU clients (5,5,5). This addresses the Straggler effect by prioritizing faster clients, which should reduce Total Round Time (currently 49.21s) and Training Time (mean 18.31s with max 34.29s). The threshold of 3 is the smallest safe value that maintains at least two active clients (exactly three in this case) while excluding lower-performing ones. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Enable Message Compressor to reduce communication time (15.98s mean) for the MLP model on AGNEWS, which has moderate parameter count. The communication time is currently a notable portion of the total round time (49.21s) and could benefit from compression. Last3-mean communication time is 12.92s, showing decreasing trend but still significant enough to warrant mitigation. Initial activation of MC will test its effect on balancing communication/computation tradeoffs without prior evidence. MC=ON; other patterns remain OFF per previous configuration. MC=ON; HDH=OFF; CS=OFF.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+The presence of 3 non-IID clients and the low Val F1 (0.3242) indicates significant data heterogeneity. Activating HDH will address non-IID effects through class balancing and augmentation, potentially improving global model accuracy despite increased local computation costs. This is a high-priority mitigation step given the current system configuration.
+CS=OFF; MC=OFF; HDH=ON
+

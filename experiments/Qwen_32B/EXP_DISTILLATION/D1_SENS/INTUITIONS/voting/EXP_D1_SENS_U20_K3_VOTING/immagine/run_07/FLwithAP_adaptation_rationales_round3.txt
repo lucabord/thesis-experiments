@@ -1,0 +1,15 @@
+Round: 3
+Policy: distillation
+
+[Rationale A1] | agent=1
+Activate Client Selector with selection_value=3 (smallest safe threshold) to exclude 3-CPU clients, reducing Straggler effect while keeping 3 clients active. Message Compressor remains ON to sustain communication time reduction (mean=27.86s, -4.85s delta), despite model size (CNN 16k). Heterogeneous Data Handler stays ON to address non-IID data (3 clients) and JSD=0.2733, which lags behind comparable IID runs. CS=ON; MC=ON; HDH=ON
+
+[Rationale A2] | agent=2
+Activate Client Selector with selection_value=3 to exclude two 3-CPU clients, reducing training time variability from 18.75–44.15s (last round) and mitigating the straggler effect. Keep Message Compressor ON to sustain communication time reduction (mean -4.853s delta) while model size (CNN 16k) remains manageable. Retain Heterogeneous Data Handler ON to address non-IID data (3 clients) despite local overhead, as Val F1 improved by +0.0852 and JSD=0.2733 indicates significant heterogeneity. Current configuration prioritizes accuracy gains over marginal training time increases. CS=ON; MC=ON; HDH=ON.
+
+[Rationale A3] | agent=3
+The system has 3 non-IID clients with new data arriving (New Data count=3), necessitating HDH to mitigate class imbalance effects. Client Selector is ON with selection_value=3 (safe threshold: excludes 2 low-CPU clients while keeping 3 high-CPU clients active). Message Compressor is turned OFF despite recent communication time decrease (-4.853s) because the trend slope is +9.45s (increasing over rounds) and the model size (CNN 16k) suggests compression overhead may outweigh benefits for small models. HDH remains ON to address rising JSD (delta +0.1267) and poor Val F1 (0.5166). CS=ON; MC=OFF; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector with selection_value=3 to exclude low-CPU clients (CPU=3) and retain three high-CPU clients (CPU=5), reducing straggler effects and improving Total Round Time. Keep Message Compressor ON to sustain reduced communication time (mean=27.86s) despite model size. Maintain Heterogeneous Data Handler ON to address non-IID data (3 clients) and rising JSD (0.2733), which correlates with Val F1 improvement (+0.0852). All patterns were active in the previous round and align with majority voting. CS=ON; MC=ON; HDH=ON.
+

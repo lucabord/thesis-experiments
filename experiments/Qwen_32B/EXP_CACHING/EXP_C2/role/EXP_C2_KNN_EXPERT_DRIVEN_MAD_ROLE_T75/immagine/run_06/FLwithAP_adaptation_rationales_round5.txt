@@ -1,0 +1,13 @@
+Round: 5
+Policy: caching
+
+[Rationale CS] | role=CS
+Current system configuration shows three clients with CPU=5 and two with CPU=3. Activating Client Selector with selection_value=3 excludes the two CPU=3 clients while retaining three clients (CPU>3). This mitigates the Straggler effect by leveraging higher-capacity devices, which should reduce Training Time and Total Round Time. Historical data shows Val F1 is improving (+0.0295) despite increased Training Time mean, suggesting exclusion of slower clients may further optimize round time without sacrificing accuracy. The threshold satisfies safety constraints (≥2 active clients), ensuring system stability. CS=ON; MC=ON; HDH=OFF.
+
+[Rationale MC] | role=MC
+Current communication time increased by +7.270s in the last round despite MC being ON, suggesting overhead outweighs benefits. Model size (16k) is moderate, and communication proportion (0.186) is low-to-mid. Given the rising trend in communication time (slope +2.7077), disabling MC avoids added compression overhead while preserving computational efficiency. MC will be deactivated for this round to test baseline communication performance. CS=ON; MC=OFF; HDH=OFF
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with Val F1=0.6095 (delta +0.0295), but JSD=0.2767 still indicates moderate data heterogeneity. HDH is essential for non-IID clients to improve class balancing and generalization via data augmentation/distillation. Previous HDH inactivity (0 recent uses) coincides with suboptimal F1 gains despite new data arrivals (3/5 clients). Enabling HDH will address non-IID biases without risking catastrophic failure since round times (122.200s) and communication costs (34.137s mean) are not critically constrained. This aligns with guardrail requiring HDH testing when non-IID clients exist. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+

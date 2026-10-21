@@ -1,0 +1,14 @@
+Round: 2
+Policy: distillation
+
+[Rationale CS] | role=CS
+Client Selector is activated with selection_value=3 to exclude the two 3-CPU clients while retaining three 5-CPU clients. This addresses the Straggler effect by prioritizing high-CPU clients, reducing Training Time variability (last-round mean 25.27s vs. prior 18.31s) and minimizing Total Round Time. At least two clients (three in this case) remain active, satisfying guardrails. CS is enabled despite recent OFF status due to evident performance gains in prior rounds with similar CPU distributions. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Message compressor is kept OFF as communication time remains low (mean=15.98s, delta=+0.097s) and enabling it would add unnecessary overhead. Current metrics show improved Total Round Time (-54.1s) and stable F1 (+0.4036 delta), suggesting no need for additional compression. MC=OFF.
+CS=OFF; MC=OFF; HDH=OFF
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients and 3 'New Data' clients, indicating ongoing data heterogeneity. Enabling HDH now addresses non-IID effects to improve Val F1 convergence despite current 0.7278 (delta +0.4036). With 3 non-IID clients and JSD=0.09, HDH's augmentation/distillation will better balance class distributions without immediately risking training overhead, as round times are currently stable (56.68s) and training/comm times haven't spiked. CS=OFF and MC=OFF remain from previous configuration per guardrail.
+CS=OFF; MC=OFF; HDH=ON
+

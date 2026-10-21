@@ -1,0 +1,15 @@
+Round: 6
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=4 to exclude 2 low-CPU clients (CPU=3) while keeping 3 high-CPU clients (CPU=5) active. This preserves system stability (≥2 active clients) and reduces training/round time by mitigating stragglers. Last-round Training Time decreased by 4.94s, and Val F1 improved by 4.88%, suggesting capacity-focused optimization is effective. CPU threshold=4 is the minimal safe value to exclude slow clients.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale MC] | role=MC
+Current communication time (mean 22.15s) shows decreasing trend, and model size (MLP) likely small. Enabling MC would add compression overhead without clear communication bottleneck. JSD (0.22) is moderate, and HDH is already active for non-IID handling. Training time (mean 39.8s) remains more impactful to total round time than communication time. Wait for stronger communication time increases before enabling MC.
+CS=OFF; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients (IDs 1,2,4) with persistent new data arrivals (3/5 clients marked 'New Data'), which maintains data heterogeneity challenges. While Val F1 improved (+0.0488) and JSD decreased (-0.05), the current JSD=0.22 still indicates non-trivial distribution shifts. Keeping HDH ON ensures continuous mitigation of non-IID effects from new data batches arriving in 60% of clients (3/5), particularly for the 3 non-IID clients. HDH was active in previous rounds; turning it OFF without clear evidence of diminishing returns (e.g., F1 stagnation or communication overload) risks undermining global generalization as new data continues to arrive in later rounds. Confidence is 0.75 due to moderate JSD but positive F1 trend - we continue HDH to address ongoing heterogeneity.
+CS=OFF; MC=OFF; HDH=ON
+

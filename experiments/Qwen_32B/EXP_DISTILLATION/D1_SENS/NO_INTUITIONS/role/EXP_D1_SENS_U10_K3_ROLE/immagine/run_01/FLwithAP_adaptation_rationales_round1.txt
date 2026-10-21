@@ -1,0 +1,14 @@
+Round: 1
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate Client Selector to exclude slowest clients (CPU=3) which contribute to training time variance (56.3s max). CPU=5 clients (3 units) exceed threshold 4, ensuring 2+ active clients. This reduces Straggler effect impact on Total Round Time (93.38s) and Training Time (56.3s max).
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Communication Time shows increasing trend (slope=6.03) with last round max=54.81s, indicating transmission bottleneck. Enable Message Compressor to reduce payload size and mitigate communication overhead despite potential CPU cost; initial activation needed to assess effectiveness given rising trends. MC=ON
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Non-IID clients are present (3/5 clients) with JSD=0.3480 indicating significant data heterogeneity. Val F1 (0.3201) is low for the first round, suggesting mitigation of non-IID effects is critical. Enable Heterogeneous Data Handler to apply class reweighting/augmentation and improve convergence on non-IID data. This is the first round and HDH was previously inactive, making early activation necessary to test its impact on accuracy. CS=OFF; MC=OFF; HDH=ON
+

@@ -1,0 +1,15 @@
+Round: 1
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activating Client Selector with selection_value=4 to exclude 3-CPU clients (which are 2 of 5) and prioritize 5-CPU clients (3 of 5). This addresses Straggler effect by leveraging 5-CPU clients' faster training (training time min=7.32s vs max=36.49s). The threshold satisfies the guardrail: 3 clients >4 (≥2 required), 2 clients ≤4. Training and communication times are high (mean 19.218s and 17.656s, max 36.49s and 38.06s), suggesting stronger gains from excluding underpowered devices. Previous configurations were 'all OFF', enabling baseline evaluation.
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+The current communication time mean is 17.656s with a max of 38.06s, indicating variability but not extreme values. Enabling Message Compressor could reduce communication time without overwhelming computational overhead for the MLP model (not explicitly large). Testing MC ON to assess impact on communication time while monitoring trade-offs. Previous inactivity of MC justifies a single-round trial.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Enable HDH to mitigate non-IID effects from 3/5 clients (clients 1, 2, 4). Current Val F1 (0.3384) is suboptimal given non-IID prevalence, and JSD (0.2920) indicates moderate data heterogeneity. HDH's class reweighting/augmentation will improve generalization despite local computation overhead. Data persistence includes 3 'New Data' clients, allowing HDH to adapt to evolving non-IID patterns. Prior all-OFF configuration failed to address non-IID baseline performance.
+CS=OFF; MC=OFF; HDH=ON
+

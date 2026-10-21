@@ -1,0 +1,15 @@
+Round: 3
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=3 to exclude clients with CPU=3 (slower devices) and retain 3 high-CPU clients (5). This reduces training and communication time by mitigating the straggler effect, as observed in the recent +75s reduction in total round time and faster client performance (mean training time improved despite +17.79s delta due to exclusion of slower clients). The threshold ensures at least two active clients (3 clients with CPU=5 remain) while preserving model diversity from non-IID data. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+The communication time mean (37.69 s) is high and increasing (trend slope +6.95), indicating a bottleneck. Message compression reduces communication overhead, which outweighs the marginal computational cost for this CNN 16k model. Keep MC ON to leverage previous benefits observed in rounds with similar communication proportions. MC=ON is maintained as per previous AP state and current communication trends justify its continued use.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+System has 3 non-IID clients and JSD increased by 0.1267, indicating worsening data heterogeneity. Heterogeneous Data Handler remains ON to address non-IID distribution via class reweighting/augmentation. HDH is critical for non-IID clients (3/5 total) with batched New Data arrivals, especially as JSD climbs. Global Val F1 (0.5451) is still below typical iid performance, justifying HDH persistence.
+CS=ON; MC=ON; HDH=ON
+

@@ -1,0 +1,14 @@
+Round: 2
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=3 to exclude 3-CPU clients (lowest 2/5 clients) while retaining 3 clients with CPU=5. This mitigates straggler effects observed in training (last-round training times: 2.34–15.87s) by removing slower devices. Selection_value=3 is minimal and safe: exactly 3 clients (CPU=5>3) remain active, and 2 clients (CPU=3≤3) are excluded. Confident in this decision as round time (-85.82s) and training time (-16.305s) have improved with client heterogeneity already present (3 clients with 5 CPUs vs. 2 with 3). CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Current communication time mean is 27.81s (30% of total round time) but model size (CNN 16k) is small. Enabling MC would add compression overhead that likely outweighs benefits for small models. Recent communication time has decreased by 6.4s, suggesting MC may not be needed yet. Confidence moderate (0.7) because while metrics don't strongly favor activation, compression remains a viable test if communication bottlenecks emerge later.
+CS=OFF; MC=OFF; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Enable Heterogeneous Data Handler to address the 3 non-IID clients in the system. The Val F1 of 0.5049 is still improving (delta +0.1929 from prior round) but lags behind ideal performance. With non-IID clients (1,2,4) present and data_persistence_per_client showing 3 'New Data' clients, HDH is critical for class balancing and distillation to combat data heterogeneity. JSD of 0.1467 remains higher than optimal, suggesting residual non-IID effects require mitigation. HDH was OFF in previous rounds; enabling it now tests its potential to stabilize convergence on non-IID data.
+CS=OFF; MC=OFF; HDH=ON
+

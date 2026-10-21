@@ -1,0 +1,15 @@
+Round: 1
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate the Client Selector with selection_value=3 to exclude clients with CPU=3, reducing Straggler effect by prioritizing 3 clients with CPU=5. This addresses wide training time variance (6.36–36.25s) and high communication time outliers (34.68s) while maintaining at least two active clients. Confidence is moderate due to low Val F1 (0.3327) but high CPU heterogeneity (3×5 vs 2×3).
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Communication time mean=16.312s (min=2.12s, max=34.68s) shows high variability; enable MC to test if compression reduces max communication times for slow clients. Given 3 clients have CPU=5 which can handle compression overhead, and AGNews dataset's moderate model size, MC may provide benefit without overloading clients. Need to validate if communication bottleneck justifies computational trade-off.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+System has 3 non-IID clients with New Data persistence. Val F1 is low (0.3327) and JSD=0.2920 indicates data heterogeneity. HDH is necessary to mitigate non-IID effects through data augmentation/distillation. While this adds local computation overhead, the presence of non-IID clients and low initial accuracy warrant testing HDH's impact. The confidence is moderate (0.75) since this is the first round but non-IID conditions are clearly present.
+CS=OFF; MC=OFF; HDH=ON
+

@@ -1,0 +1,14 @@
+Round: 5
+Policy: caching
+
+[Rationale CS] | role=CS
+Current client CPUs [5,5,5,3,3] include two low-spec clients (CPU=3). Activate client_selector with selection_value=3 to exclude them and retain three 5-CPU clients. This reduces Straggler effect impact while maintaining sufficient model diversity (at least two active clients). Last-round Training Time increased by +7.29s (clients with 3 CPUs likely contributing to delays). Keeping client_selector ON aligns with goal of optimizing Total Round Time. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Keep message_compressor=ON as communication time trend slope (3.45) shows increasing overhead over rounds. For the CNN 16k model, the marginal compression benefits likely offset the CPU cost given the communication time increase from 31.06s (last3_mean) to 31.55s (last_round). Enabling MC maintains communication optimization despite moderate model size.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Heterogeneous Data Handler remains ON to address 3 non-IID clients with new data arrivals (clients 1,2,4), mitigating distributional drift in ongoing training. Validation F1 (0.6008) remains suboptimal relative to comparable IID baselines (0.84–0.87), requiring sustained non-IID mitigation until convergence. JSD stability (delta -0.0067) indicates persistent heterogeneity merits HDH continuation.
+CS=ON; MC=ON; HDH=ON
+

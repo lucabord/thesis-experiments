@@ -1,0 +1,14 @@
+Round: 9
+Policy: caching
+
+[Rationale CS] | role=CS
+The Val F1 decreased by 0.0376 and JSD increased by 0.0540, indicating performance stagnation and growing non-IID challenges. Three clients have CPU=5 (high capacity), while two have CPU=3 (low capacity). Activating Client Selector with selection_value=3 (the smallest safe threshold) ensures only 5-CPU clients participate. This reduces Straggler effect risks, aligns with the guardrail of excluding lower-CPU clients to improve Training Time (which increased by +6.524s) and stabilizes Val F1 by avoiding underpowered clients. At least two 5-CPU clients remain active, satisfying the system guardrail. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Message Compressor introduces computational overhead that outweighs its benefits given the modest model size (MLP) and rising communication time (last3_mean=16.77s, +9.833s delta). Disabling MC avoids this overhead while allowing system re-evaluation of communication trade-offs in future rounds. CS and HDH remain ON as previously configured. MC=OFF
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+The Heterogeneous Data Handler (HDH) was previously active but Val F1 decreased by -0.0376 in the last round despite higher JSD (0.2640), indicating persistent non-IID data. HDH increases training time (mean +6.524 s) without clear F1 improvement, suggesting overhead outweighs benefits for current conditions. Temporarily deactivate HDH to test if F1 stabilizes without synthetic data generation. CS=ON; MC=ON; HDH=OFF.
+

@@ -1,0 +1,15 @@
+Round: 3
+Policy: distillation
+
+[Rationale A1] | agent=1
+Val F1 decreased slightly (-0.0067) despite improved Total Round Time (-232.48s) and Training Time (-2.97s). Excluding low-CPU clients (via CS=ON) may have reduced model diversity, exacerbating non-IID issues (JSD +0.11). Reactivating all clients (CS=OFF) can restore diversity, while keeping MC=ON maintains reduced Communication Time (-9.033s). HDH remains ON to counter non-IID data (3/5 clients) and elevated JSD. CS=OFF; MC=ON; HDH=ON.
+
+[Rationale A2] | agent=2
+CPU=3 clients may cause straggler effects; activate Client Selector with selection_value=4 to exclude them and reduce Training/Total Round Time. Message Compressor is turned OFF as MLP models (small size) likely incur compression overhead without significant communication gains (mean CommTime=13.77s, min–max=1.88–31.88s). Heterogeneous Data Handler remains ON to address non-IID clients (3/5) and elevated JSD=0.2000 (delta +0.1100), mitigating data imbalance despite local computation costs. Recent Val F1 (0.7273) shows marginal decline, but HDH helps stabilize non-IID convergence. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A3] | agent=3
+Client Selector ON (selection_value=4): Keeps 3 high-CPU clients (5/5/5) active, reduces Training Time by 2.97s (last3_mean=24.88s). Message Compressor ON: Communication Time mean decreased by -9.033s (13.77s), but trend slope remains +7.73s (requires monitoring). Heterogeneous Data Handler ON: Addresses 3 non-IID clients and rising JSD (+0.11). Recent New Data influx (3/5 clients) warrants HDH to mitigate non-IID effects. Val F1 (0.7273) remains stable but trails optimal potential. CS=ON; MC=ON; HDH=ON
+
+[Coordinator Rationale] | role=Coordinator
+Maintain client_selector=ON with selection_value=4 to retain high-CPU clients (CPU=5) and mitigate stragglers, as Total Round Time improved significantly (-232.48s). Keep message_compressor=ON to address elevated Communication Time (mean=13.77s, max=31.88s) despite overhead, as compression benefits outweigh costs for current model size. Enable heterogeneous_data_handler=ON to counteract increased JSD (+0.11) and non-IID data (3 clients), which likely contributed to Val F1 stagnation (-0.0067). Prioritize diversity and convergence stability over marginal CPU gains. CS=ON; MC=ON; HDH=ON.
+

@@ -1,0 +1,14 @@
+Round: 1
+Policy: distillation
+
+[Rationale CS] | role=CS
+CPU values are [5,5,5,3,3]. Activate Client Selector with selection_value=3 to exclude the two lowest-CPU clients (CPU=3) while keeping three 5-CPU clients active. This ensures at least two clients remain (three 5-CPU clients) to maintain round stability while mitigating the Straggler effect by removing slowest devices. Training Time is highly variable (6.34–60.05s) and Communication Time is also variable (9.3–73.35s), suggesting potential performance gains from reducing low-CPU participation. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Communication Time max is 73.35s (last round), which could benefit from compression. Model is moderate size (CNN 16k) where compression overhead is acceptable. Enable MC to reduce communication bottleneck despite marginal computational tradeoff. MC was previously OFF in 1/1 historical rounds with clear communication time metrics. CS and HDH remain as per previous_ap. MC=ON; CS=OFF; HDH=OFF.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Activate HDH to address 3 non-IID clients (IDs 1,2,4) with JSD=0.348 and Val F1=0.3316. Non-IID data persistence exists (3 'New Data' clients), justifying HDH to mitigate distribution skew. Despite computational overhead, current Val F1 is critically low compared to typical performance, and HDH is needed early in training to stabilize convergence. Previous AP had HDH OFF for all rounds, requiring immediate testing to assess mitigation potential against non-IID effects.
+CS=OFF; MC=OFF; HDH=ON
+

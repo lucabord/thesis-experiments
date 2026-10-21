@@ -1,0 +1,15 @@
+Round: 9
+Policy: caching
+
+[Rationale A1] | agent=1
+Activate Client Selector with selection_value=4 to exclude low-CPU clients (CPU=3), leaving three high-CPU clients (CPU=5) active. This mitigates the Straggler effect, reduces Training Time and Total Round Time. Message Compressor is kept ON as Communication Time mean (22.64s) is lower than recent peaks, and compression benefits outweigh overhead for non-trivial model sizes. Heterogeneous Data Handler remains ON to address non-IID data (3 clients) and New Data arrivals (3 clients), which improves Val F1 (0.7566) despite local computation overhead. CS=ON; MC=ON; HDH=ON.
+
+[Rationale A2] | agent=2
+Activate Client Selector with selection_value=3 to exclude low-CPU clients (3 CPUs), reducing training and total round time. Turn OFF Message Compressor as communication time increased (+6.27s), suggesting compression overhead outweighs benefits for MLP model size. Keep Heterogeneous Data Handler ON to address 3 non-IID clients, as Val F1 improved (+0.0018) and non-IID data requires mitigation. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A3] | agent=3
+Client Selector is ON with selection_value=3 to exclude low-CPU clients (CPU=3) and retain three 5-CPU clients, reducing straggler effects and improving Total Round Time (recent delta -76.3s). Message Compressor is OFF because communication time increased (+6.27s) despite compression, suggesting overhead outweighs benefits. Heterogeneous Data Handler is kept ON to address non-IID data (3 clients), as Val F1 improved slightly (+0.0018) and JSD=0.21 indicates manageable heterogeneity. CS=ON; MC=OFF; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector with selection_value=3 to exclude 3-CPU clients (stragglers), reducing training time and total round time. Deactivate Message Compressor to avoid compression overhead, as communication time increased slightly but training time benefits from fewer clients. Keep Heterogeneous Data Handler ON to address non-IID data (3 clients) and maintain Val F1 improvement. Last-round metrics show Val F1 increased (+0.0018) and Total Round Time decreased (-76.3s) despite higher communication time (mean +6.27s). CS=ON; MC=OFF; HDH=ON.
+

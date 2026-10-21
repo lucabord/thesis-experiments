@@ -1,0 +1,14 @@
+Round: 3
+Policy: caching
+
+[Rationale CS] | role=CS
+CPU distribution shows three high-capacity clients (5 CPUs) and two low-capacity (3 CPUs). Client Selector is kept active with selection_value=3 to exclude 3-CPU clients while keeping three 5-CPU clients active. This maintains minimum required clients (≥2) and targets Straggler mitigation by prioritizing higher-CPU clients, which could further reduce Training Time (currently trending downward) and stabilize Total Round Time despite increased Communication Time variability. Selection_value=3 is the smallest safe threshold that excludes low-CPU clients while satisfying guardrails. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+The Message Compressor is kept OFF as the MLP model is relatively small, and communication time increases are not yet a critical bottleneck. Enabling compression for small models may introduce unnecessary computational overhead without sufficient gains in communication efficiency. Current metrics show communication time is rising (trend slope +3.5s/round), but training time reductions (-2.6s/round) offset total round time improvements (-32.9s). Monitor communication trends but avoid activating MC for this round to prevent overhead on small model updates. MC=OFF
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+Non-IID data (3 clients) persists with increased JSD (0.2000) and Val F1 degradation (-0.0196), indicating ongoing distribution shift. HDH is already active, but with 3 'New Data' clients likely introducing fresh non-IID data batches, re-enabling HDH maintains its mitigation of class imbalance and synthetic augmentation benefits for unstable distributions. HDH is kept active to address evolving non-IID patterns.
+CS=ON; MC=OFF; HDH=ON
+

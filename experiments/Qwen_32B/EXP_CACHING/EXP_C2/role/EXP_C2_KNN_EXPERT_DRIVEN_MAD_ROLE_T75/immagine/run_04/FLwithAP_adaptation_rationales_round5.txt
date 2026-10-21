@@ -1,0 +1,13 @@
+Round: 5
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=3 to exclude the two 3-CPU clients (weakest in the system), ensuring only 3 clients with 5-CPU remain. This maintains >2 active clients while reducing Straggler effect impact. Prior validation F1 is improving despite increased Training Time mean, and Total Round Time decreased by 76.47s last round suggests excluding slower clients is beneficial. The threshold is valid as 3 is strictly below at least 2 clients (all 5-CPU) and at least 1 client (2 clients) has CPU <=3. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time remains a bottleneck with a positive trend slope of +4.68s and last-round max of 69.04s. Enabling MC is justified despite small model size (CNN 16k) to mitigate rising communication overheads, especially as prior activation reduced mean communication time by 3.253s this round. MC was active in previous rounds, so maintaining ON preserves consistency unless evidence strongly contradicts its benefit.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Heterogeneous Data Handler remains ON to address 3 non-IID clients (IDs 1,2,4) and JSD=0.2767, which still indicates moderate data heterogeneity. While Val F1 is improving (+0.0321), it remains suboptimal (0.5918) relative to FashionMNIST benchmarks. Keeping HDH active supports class reweighting/augmentation for non-IID clients (3/5 total) and mitigates risks from 'New Data' in 3/5 clients. HDH's local computation overhead is justified by the presence of 3 non-IID participants requiring mitigation. CS=ON; MC=ON; HDH=ON
+

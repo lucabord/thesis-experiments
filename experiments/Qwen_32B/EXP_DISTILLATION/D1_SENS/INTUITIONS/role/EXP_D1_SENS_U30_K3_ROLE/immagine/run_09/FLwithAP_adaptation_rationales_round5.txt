@@ -1,0 +1,15 @@
+Round: 5
+Policy: distillation
+
+[Rationale CS] | role=CS
+CPU distribution shows 3 clients with 5 CPUs and 2 with 3 CPUs. Threshold=3 is the smallest safe value that excludes low-CPU clients (3) while keeping 3 high-CPU clients active. This maintains Straggler mitigation without over-exclusion, aligning with the recent +99s Total Round Time reduction and +0.0770 Val F1 improvement. The threshold ensures at least two active clients (3 active) and preserves model diversity from non-IID clients (3 of 5).
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale MC] | role=MC
+Communication time is increasing (+3.45 s/round) with a high max (65.37s) despite client selection. Message compressor could mitigate this bottleneck, especially for clients with New Data arriving in batches. While small model overhead concerns exist, recent communication time growth justifies testing compression benefits. Selection_value=3 preserves 3/5 (CPU>3) while excluding 2/5 (CPU=3) clients as per CPU distribution [5,5,5,3,3].
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Activate HDH due to 3 non-IID clients and 3/5 clients receiving New Data, which requires mitigation for class imbalance. Recent Val F1 (0.6026) remains below comparable IID benchmarks (historical delta +0.077), indicating persistent non-IID challenges. Despite training time decreasing (-2.64s slope) and comm time increasing slightly (+3.45s slope), HDH's local computation overhead is justified by new data arrivals and non-IID ratios. Last round’s JSD (0.2767) and non-IID client activity (clients 1,2,4) reinforce relevance. CS=ON (from previous); MC=OFF (from previous). CS=<ON>; MC=<OFF>; HDH=<ON>
+CS=ON; MC=OFF; HDH=ON
+

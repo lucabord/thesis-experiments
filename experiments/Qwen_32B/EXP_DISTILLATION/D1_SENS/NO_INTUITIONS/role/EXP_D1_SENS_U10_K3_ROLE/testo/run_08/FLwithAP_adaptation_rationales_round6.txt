@@ -1,0 +1,13 @@
+Round: 6
+Policy: distillation
+
+[Rationale CS] | role=CS
+The current configuration has three clients with CPU=5 and two with CPU=3. Setting 'client_selector'=ON with selection_value=3 excludes the two low-CPU clients (CPU=3), retaining three clients with CPU>3. This mitigates the Straggler effect, as lower-CPU clients likely contribute to increased Training Time (mean=40.947s) and high variability (min–max=36.320–49.600s). Keeping only high-CPU clients should reduce Training Time and Total Round Time further, despite a minor Val F1 dip (-0.0021) in the last round. The threshold is valid as three clients (>=2) remain active. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time shows an increasing trend (slope +2.01s) and recent per-client max reached 34.45s, indicating it is becoming a bottleneck. Message Compressor (MC) reduces communication overhead for MLP models under rising bandwidth pressure; the trade-off in CPU overhead is acceptable given the observed communication time growth. Keeping MC ON aligns with historical benefits for larger models and prevents further degradation in communication time, which would otherwise extend Total Round Time. CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Non-IID clients (3/5) persist with New Data arrivals, and Val F1 (0.7332) shows marginal decline compared to previous rounds. The Heterogeneous Data Handler is kept ON to continue mitigating non-IID effects via augmentation and class balancing, as required by the system’s configuration and the presence of batched data updates. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+

@@ -1,0 +1,13 @@
+Round: 1
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate client_selector to mitigate the straggler effect. The two slowest clients (CPU=3) are excluded by setting selection_value=3, keeping three 5-CPU clients active. This reduces Training Time (mean=18.5s, max=35.1s) and Communication Time (mean=16.0s, max=34.5s) from the last round by avoiding low-capacity devices while maintaining at least two active clients. The low Val F1 (0.3314) and high JSD (0.292) suggest non-IID data remains unaddressed, but this round focuses on hardware bottleneck mitigation first. CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Enable Message Compressor to address high communication time variability (min 1.92s vs max 34.5s), especially since communication time constitutes a significant portion of the total round time (16.03s/48.74s). This reduces data size for transmission without relying on past compression history. CS=OFF; MC=ON; HDH=OFF.
+
+[Rationale HDH] | role=HDH
+Activate HDH to address the 3 non-IID clients (IDs 1, 2, 4) and the observed Val F1 of 0.3314, which is significantly lower than typical performance for AGNEWS in IID settings. The presence of 'New Data' in 3 clients indicates evolving heterogeneity requires mitigating via data augmentation or reweighting. Enabling HDH now aligns with guardrails to test its impact on convergence when non-IID data is prominent.
+CS=OFF; MC=OFF; HDH=ON
+

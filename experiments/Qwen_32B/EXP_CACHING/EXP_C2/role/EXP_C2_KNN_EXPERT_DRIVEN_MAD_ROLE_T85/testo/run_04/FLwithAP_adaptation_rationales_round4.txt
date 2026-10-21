@@ -1,0 +1,13 @@
+Round: 4
+Policy: caching
+
+[Rationale CS] | role=CS
+Current CPU distribution [5,5,5,3,3] shows three high-CPU clients (5) and two low-CPU clients (3). Activate client_selector=ON with selection_value=3 to exclude low-CPU clients while keeping three active clients. This maintains model diversity and mitigates straggler effects, aligning with improved Total Round Time (-13.19s) and F1 delta (+0.0284). Ensure at least two active clients by selecting the smallest safe threshold (3) that excludes low-CPU clients. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time (mean 19.86s) shows increasing trend (+7.92s delta, slope +2.58) despite reduced Total Round Time. For models like MLP on text datasets (AGNEWS), communication time often scales with parameter count. Enabling MC will reduce data transfer overhead, which is critical when communication time constitutes ~34% of total round time (19.86/59.03). The MLP model's moderate size justifies compression overhead, as communication gains outweigh computational costs in this regime. Last 3 rounds show communication time rising from 11.95s to 19.86s, necessitating intervention. MC has not been tested recently (last 5 rounds: OFF), making it a strategic candidate to verify performance gains in current bottleneck conditions. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Heterogeneous Data Handler remains ON to address 3 non-IID clients and increasing JSD (0.2100). Despite HDH's computational overhead, the observed Val F1 improvement (+0.0284) and ongoing data heterogeneity justify its continued activation. Recent Val F1 trends (0.719 → 0.7471) show HDH provides measurable benefits. For batched New Data clients (3/5), HDH mitigates non-IID shifts introduced by dynamic data arrivals. CS=ON; MC=OFF; HDH=ON
+

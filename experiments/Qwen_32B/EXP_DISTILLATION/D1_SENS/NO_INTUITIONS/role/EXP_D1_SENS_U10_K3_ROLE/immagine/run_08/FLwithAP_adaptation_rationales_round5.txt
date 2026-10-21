@@ -1,0 +1,18 @@
+Round: 5
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate client_selector with selection_value=3 to exclude 2 low-CPU clients (CPU=3), ensuring 3 high-CPU clients (CPU=5) remain active. This reduces straggler effects while preserving at least two clients. Last-round Total Round Time improved by -146.3s, indicating effectiveness of prior CPU-based selection. Keep prior MC=ON and HDH=ON as non-IID clients (3) exist and data heterogeneity (JSD=0.2767) requires mitigation. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Recent communication time trend shows a slope of +3.78s (increasing) despite a last-round reduction of -1.53s. This suggests persistent bottlenecks warranting compression benefits, especially since model size (CNN 16k) is moderate and TrainingTime improvements (-2.46s trend) offset potential compression overhead.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+{
+  "client_selector": "ON",
+  "selection_value": 3,
+  "message_compressor": "ON",
+  "heterogeneous_data_handler": "ON",
+  "rationale": "The Heterogeneous Data Handler must remain active to address 3 non-IID clients (clients 1,2,4) and the current Val F1 of 0.6061, which is still below standard for this dataset. The JSD (0.2767) remains relatively high despite a minor improvement (-0.0067 delta), indicating ongoing data heterogeneity. Given 3 clients (60%) have non-IID data and 2 of them have 'New Data' persistence (dynamic data arrivals), HDH is critical for class reweighting/augmentation to improve convergence. HDH was active in the previous round and the F1 improved by +0.0247, suggesting its continued value. The training time increase (+3.393s) is a necessary trade-off for handling non-IIDness, which fundamentally impacts model accuracy. CS=ON; MC=ON; HDH=ON."
+

@@ -1,0 +1,16 @@
+Round: 5
+Policy: caching
+
+[Rationale A1] | agent=1
+Activate Client Selector with selection_value=4 to exclude low-CPU clients (CPU=3), reducing training time and straggler effects. Enable Message Compressor to address rising communication time (mean=60.16s) despite model size, as benefits outweigh overhead for large CNN 16k. Keep Heterogeneous Data Handler ON to sustain non-IID mitigation (JSD=0.2767) and +0.0134 Val F1 improvement. CS=ON; MC=ON; HDH=ON.
+
+[Rationale A2] | agent=2
+Activate Client Selector (CS) with selection_value=4 to exclude the two low-CPU clients (CPU=3) and retain three high-CPU clients (CPU=5), reducing straggler effects and aligning with the -94.98s Total Round Time delta. Keep HDH ON to address 3 non-IID clients and maintain F1 improvements (current 0.5974, +0.0134 delta). Deactivate MC as communication time (mean 32.88s) is not a bottleneck and MC overhead risks slowing training time (mean +6.18s delta). CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A3] | agent=3
+Client Selector is kept ON with selection_value=4 to exclude the 2 low-CPU clients (CPU=3) while retaining 3 high-CPU clients (CPU=5). This mitigates the Straggler effect, improving Total Round Time (-94.98s) despite increased Training Time (+6.18s). Heterogeneous Data Handler remains ON to address the 3 non-IID clients (JSD=0.2767) and sustain Val F1 growth (+0.0134). Message Compressor stays OFF since Communication Time mean (-0.043s delta) shows minimal gains and CNN 16k model size likely avoids significant overhead. HDH is retained to counter non-IID data arrivals from 3 'New Data' clients, even at local computation cost. CS=<ON>; MC=<OFF>; HDH=<ON>
+CS=ON; MC=OFF; HDH=ON
+
+[Coordinator Rationale] | role=Coordinator
+Client Selector remains ON with selection_value=4 to exclude 3-CPU clients (keeping 3 high-CPU clients active), reducing training/round time while maintaining 2+ active clients. Message Compressor stays OFF as communication time improvements are marginal (mean delta -0.043s) and model size (CNN 16k) likely too small for compression benefits. Heterogeneous Data Handler remains ON to address 3 non-IID clients and improve Val F1 (current 0.5974, +0.0134 delta), with acceptable local computation overhead given round time reductions. CS=ON; MC=OFF; HDH=ON.
+

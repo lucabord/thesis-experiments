@@ -1,0 +1,14 @@
+Round: 4
+Policy: distillation
+
+[Rationale CS] | role=CS
+Client Selector is kept ON with selection_value=4 to exclude 3-CPU clients, maintaining 3 active 5-CPU clients. This reduces Straggler effect, aligns with Total Round Time -65.9s (improving) and Val F1 +0.0555 (rising). Training Time increased slightly but global metrics prioritize F1 and round time. At least 2 clients remain active (3 clients active), fulfilling guardrails. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+The communication time mean is 36.747s with an upward trend (slope +6.26s/round), and its share of total round time has increased from 0.153 to 0.185. Enabling MC could mitigate this bottleneck despite the model's small size (CNN 16k), as rising communication overhead offsets potential compression overhead. The decision balances risk/reward given the increasing trend and available client CPUs (selection_value=3 preserves 3 active clients). MC is kept ON to test its impact on stabilizing communication time.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with New Data, which increases data heterogeneity over rounds. HDH is necessary to address class imbalance and mitigate non-IID effects, as shown by the current Val F1 of 0.5964 (up from 0.541 in r3). JSD is already high (0.2833), confirming distributional divergence. Previous HDH activation in round 3 showed marginal F1 gains (+0.0555 vs round 3), justifying continuation despite computational overhead. Confidence is moderate (0.7) due to weak F1 trend but ongoing non-IID risks.
+CS=OFF; MC=OFF; HDH=ON
+

@@ -1,0 +1,14 @@
+Round: 1
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate Client Selector to mitigate Straggler effect by excluding low-CPU clients (CPU=3). selection_value=3 safely excludes two clients while retaining three 5-CPU clients. This reduces Total Round Time and Training Time. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Communication Time shows high variability (min 2.39s, max 38.38s), with a recent downward trend (slope -6.90s) but still significant overhead. Enabling Message Compressor (MC) reduces message size, targeting the max communication bottleneck for clients with 38.38s. For small models like MLP, compression overhead may not dominate but could improve critical high-latency cases. MC was previously OFF; testing it in this round is justified to verify if the trade-off benefits the communication-heavy scenario. CS and HDH remain at previous configurations (OFF). CS=<OFF>; MC=<ON>; HDH=<OFF>
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Activate Heterogeneous Data Handler (HDH) to address the 3 non-IID clients contributing to the low Val F1 (0.3384) and moderate data heterogeneity (JSD=0.2920). The presence of non-IID clients (clients 1, 2, 4) and 'New Data' batches (3 clients) necessitates HDH to mitigate class imbalance through augmentation or reweighting. While HDH increases local computation, the current F1 level warrants prioritizing data heterogeneity mitigation over computational overhead. CS and MC remain OFF per previous configuration and guardrails. HDH is ON. HDH=<ON>. CS=<OFF>; MC=<OFF>; HDH=<ON>
+CS=OFF; MC=OFF; HDH=ON
+

@@ -1,0 +1,14 @@
+Round: 1
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate client_selector to exclude low-CPU clients (CPU=3) and mitigate Straggler effect. CPU=3 clients (2 instances) are slower (max Training Time=61.38s vs. 6.21s for faster clients), increasing Total Round Time to 115.95s. Setting selection_value=3 retains three high-CPU clients (CPU=5) while discarding two 3-CPU clients, ensuring at least two active clients. This should reduce Straggler-induced delays and improve convergence for the poorly performing Val F1 (0.3013) in non-IID-heavy setup. CS=<ON>; MC=<OFF>; HDH=<OFF>.
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Communication Time (mean 39.8s, max 79.2s) dominates Total Round Time (115.95s), indicating a clear bottleneck. Enabling Message Compressor will reduce communication overhead without excessive computational cost for a moderate model (CNN 16k). The rising communication trend (slope +14.3) further justifies immediate compression to optimize Round Time. CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Activate HDH to address non-IID clients (3 out of 5) with low Val F1 (0.3013). Non-IID data persistence (3 clients with 'New Data') and JSD=0.3480 suggest data heterogeneity is impacting convergence. HDH improves generalization via class reweighting/augmentation despite local computation overhead, as per the system’s need for non-IID mitigation. Previous AP had all patterns OFF, and HDH’s early activation aligns with guidelines for non-IID scenarios.
+CS=OFF; MC=OFF; HDH=ON
+

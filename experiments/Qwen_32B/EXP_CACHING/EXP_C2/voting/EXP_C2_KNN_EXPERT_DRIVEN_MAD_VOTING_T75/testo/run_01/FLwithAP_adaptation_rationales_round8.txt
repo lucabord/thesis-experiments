@@ -1,0 +1,15 @@
+Round: 8
+Policy: caching
+
+[Rationale A1] | agent=1
+Client Selector is kept ON with selection_value=3 (smallest safe threshold) to exclude 3-CPU clients and mitigate the Straggler effect, reducing Training Time variability (mean 43.577s) while maintaining at least 3 active clients. Message Compressor remains OFF as Communication Time (mean 16.37s) is not a critical bottleneck despite a rising trend slope (1.65). Heterogeneous Data Handler stays ON to address 3 non-IID clients and stabilize Val F1 (0.7548, +0.0125 delta), especially with 3 clients receiving New Data. Recent Training Time increase suggests potential client-level inefficiencies, but excluding low-CPU clients aligns with the observed Total Round Time reduction (-129.800s delta). CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A2] | agent=2
+Activate Client Selector with selection_value=3 to exclude low-CPU clients (CPU=3), leveraging higher-capacity clients (CPU=5) to mitigate straggler effects. Total Round Time improved significantly (-129.800s) in the last round, and Training Time remains acceptable. Keep HDH active to address 3 non-IID clients (JSD=0.21), as Val F1 continues to improve (+0.0125 delta). Avoid Message Compressor since communication time (mean=16.37s) isn't a bottleneck and MC overhead may outweigh benefits for MLP models. CS=ON; MC=OFF; HDH=ON
+
+[Rationale A3] | agent=3
+Activate Client Selector with selection_value=3 to exclude two low-CPU clients (CPU=3), preserving three high-CPU clients (CPU=5) to mitigate Straggler effects. The Total Round Time improved significantly (-129.8s) in last round, justifying continued exclusion of lower-spec clients. Enable Message Compressor to reduce rising Communication Time (slope +1.6477) despite small model size; the 0.082 communication proportion warrants testing compression overhead. Keep Heterogeneous Data Handler active to sustain JSD reduction (-0.01 delta) and Val F1 improvement (+0.0125) on 3 non-IID clients. Recent F1 trend (r4-r8: 0.731→0.7548) supports continued HDH use. CS=ON; MC=ON; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+Current configuration maintains three high-CPU clients (CPU=5) via CS=ON/selection_value=3, which aligns with improved Val F1 (+0.0125) and reduced Total Round Time (-129.8s). HDH remains ON to address 3 non-IID clients, supported by JSD reduction (-0.01) and stable F1 trends. MC stays OFF as communication time improvements are marginal (-0.663s) and model size (MLP) likely small. Selection_value=3 is valid (3 clients >3, 2 clients ≤3). CS=ON; MC=OFF; HDH=ON.
+

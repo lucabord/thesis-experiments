@@ -1,0 +1,14 @@
+Round: 2
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate Client Selector (CS) with selection_value=3 to exclude low-CPU clients (CPU=3) while retaining 3 high-CPU (5) clients. Recent metrics show Val F1 improved by +0.2074, Total Round Time dropped by 108.68s, and Training Time decreased by 19.27s. Excluding the 2 CPU=3 clients reduces straggler impact without crashing the system (3 active clients remain). The improvement in Val F1 and efficiency justifies testing CS for further optimization. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Communication Time mean is moderate (30.003s) with min–max range 5.210–65.200s, but the model size (CNN 16k) is relatively small. Compression overhead would likely outweigh its benefits for modest communication gains here. Current metrics do not strongly justify activating MC at this stage. Confidence is low due to ambiguous communication-time bottleneck status for this model size.
+CS=OFF; MC=OFF; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Activate HDH to mitigate non-IIDness in 3 of 5 clients (clients 1,2,4). With 30% of clients having 'New Data' (batched arrivals), HDH's class reweighting/augmentation could improve convergence on evolving non-IID data. Current Val F1=0.5275 lags behind typical iid benchmarks, and while JSD improved (-0.2013 delta), non-IID effects remain pronounced. Testing HDH is warranted despite local computation overhead since F1 is still suboptimal for non-IID configurations. HDH=<ON>
+CS=OFF; MC=OFF; HDH=ON
+

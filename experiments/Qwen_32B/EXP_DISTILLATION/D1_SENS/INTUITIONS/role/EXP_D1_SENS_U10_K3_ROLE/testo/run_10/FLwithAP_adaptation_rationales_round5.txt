@@ -1,0 +1,14 @@
+Round: 5
+Policy: distillation
+
+[Rationale CS] | role=CS
+The Client Selector is kept ON with selection_value=3 to exclude clients with CPU=3 while retaining three 5-CPU clients, ensuring at least two active clients. This reduces straggler impact and improves total round time (-79.64s delta) despite a slight Val F1 drop (-0.0064). The selection_value=3 is the smallest safe threshold (per guardrails) that excludes low-CPU clients without crashing the system. Confidence is moderate (0.6) due to ambiguous Val F1 trends and communication time increases.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Message Compressor is turned OFF despite rising communication time (mean 20.05s, +1.97s delta) to test its overhead impact on training/communication tradeoff. Previous ON rounds showed marginal benefits with MLP models, while CPU-based client selection (threshold 4) maintains 3 active high-CPU clients and mitigates stragglers; confidence in MC decision is moderate (0.65) due to ambiguous ROI on communication gains vs computational overhead
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+Activate HDH to address 3 non-IID clients with New Data arrivals and rising JSD (0.2200, +0.01 delta), which exacerbates data heterogeneity. Even with a marginal Val F1 decline (-0.0064), HDH remains necessary to mitigate class imbalance effects from batched New Data in non-IID clients (positions 1,2,4), as per system configuration. Confidence=0.65 reflects weakly negative F1 trend but strong non-IID context. CS=ON; MC=ON; HDH=ON.
+

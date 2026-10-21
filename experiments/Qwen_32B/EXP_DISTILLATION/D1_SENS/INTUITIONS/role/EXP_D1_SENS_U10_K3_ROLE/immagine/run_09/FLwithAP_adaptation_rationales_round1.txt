@@ -1,0 +1,15 @@
+Round: 1
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate Client Selector to exclude 2 low-CPU clients (CPU=3) causing Straggler effect. Current Training Time max=59.38s (from 3-CPU clients) dominates Total Round Time. Selection_value=3 is smallest safe threshold that retains 3 clients (CPUs>3), reducing training/round time variance without violating 2-client minimum. High confidence due to clear CPU disparity and communication time neutrality in this round.
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Communication Time (mean=36.04s, max=67.37s) is high with an upward trend (slope=+8.38s). While Message Compression introduces computational overhead, the significant communication bottleneck in this round (34% of Total Round Time) warrants testing its impact. Prior rounds had MC=OFF, so this is a controlled activation to probe if compression can reduce communication overhead without disproportionately increasing training time. The CNN 16k model size suggests compression benefits are plausible but not guaranteed, hence moderate confidence.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Enable Heterogeneous Data Handler (HDH) to address non-IID data in 3 of 5 clients (clients 1,2,4). Current Val F1 (0.3120) is significantly lower than typical for similar datasets, suggesting non-IID mitigation is needed. With 3 New Data clients and 3 non-IID clients, HDH can address data heterogeneity through class reweighting/augmentation. The low round count (1) means no prior evidence of HDH impact yet, but the JSD (0.3480) and non-IID client ratio justify early testing. Confidence moderate (0.7) as this is the first round, but absence of strong negatives (acceptable round time of 103.6s) supports this decision. CS/MC remain as previous to avoid compounding overheads in early rounds.
+CS=OFF; MC=OFF; HDH=ON
+

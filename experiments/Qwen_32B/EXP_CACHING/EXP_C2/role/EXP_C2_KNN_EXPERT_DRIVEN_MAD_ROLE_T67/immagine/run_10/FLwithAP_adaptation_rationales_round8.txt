@@ -1,0 +1,12 @@
+Round: 8
+Policy: caching
+
+[Rationale CS] | role=CS
+Low-CPU clients (CPU=3) may cause the straggler effect. Activate the Client Selector with selection_value=3 to exclude them, keeping 3 high-CPU clients active (5,5,5). This maintains system stability while improving Training Time and Total Round Time metrics, which showed recent improvements when low-CPU clients were excluded. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time mean increased by 6.243s in last round (now 45.303s) and has consistently rising trend (slope +2.29s/round). Model compressor reduces communication overhead for CNN 16k without excessive CPU per client. Keeping MC ON despite previous round's delta to address long-term communication bottleneck. CS=ON; MC=ON; HDH=ON. CS=<ON>; MC=<ON>; HDH=<ON>.
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with JSD=0.2900 (↑+0.0033), and data_persistence_per_client includes 'New Data' for 3 clients, indicating batched data arrivals that may exacerbate non-IID effects. HDH must be activated to mitigate non-IIDness via class reweighting/augmentation, especially since Val F1 (0.6947) lags behind comparable IID runs. HDH has been ON in the previous AP and remains necessary to stabilize convergence. CS and MC are kept active from previous configuration. CS=ON; MC=ON; HDH=ON.
+

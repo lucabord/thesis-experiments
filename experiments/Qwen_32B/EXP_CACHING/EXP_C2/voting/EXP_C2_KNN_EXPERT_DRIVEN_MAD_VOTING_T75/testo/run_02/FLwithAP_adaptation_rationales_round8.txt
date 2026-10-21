@@ -1,0 +1,16 @@
+Round: 8
+Policy: caching
+
+[Rationale A1] | agent=1
+Current configuration includes 3 non-IID clients and CPU heterogeneity. Keeping Client Selector ON with selection_value=3 maintains three high-CPU clients (CPU=5) to reduce Total Round Time (-111.25s delta) despite Training Time increase (+4.327s). Heterogeneous Data Handler remains ON to address non-IID data (3 clients) and sustain Val F1 improvement (+0.0072). Message Compressor stays OFF as Communication Time (19.37s) is not a dominant bottleneck compared to Training Time (44.82s). CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A2] | agent=2
+Activate Client Selector with selection_value=3 to exclude low-CPU clients (3) while keeping 3 high-CPU clients (5) active. Enable Message Compressor to address the increasing Communication Time trend (slope=+1.197) and reduce communication overhead. Keep Heterogeneous Data Handler ON to maintain improvements in Val F1 (0.7538) and mitigate non-IID effects (3 clients). Recent Total Round Time decreased by 111.25s, but Communication Time still accounts for 22.3% of the round (19.37s/87.02s). Testing MC is justified to further optimize this bottleneck. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale A3] | agent=3
+Activate Client Selector with selection_value=3 to exclude 2 low-CPU clients (3 CPUs) and retain 3 high-CPU clients (5 CPUs), reducing straggler effects. Enable Message Compressor to counteract rising communication time (last 32.8s, trend slope +1.197) despite MLP model size, as communication now dominates 7.7% of total round time. Keep Heterogeneous Data Handler active to sustain F1 improvements (+0.0072 delta) on 3 non-IID clients, particularly as 3/5 clients have New Data arriving. Training time increase (+4.33s) remains acceptable given improved F1. Last3 mean communication time (15.18s) suggests compression benefits outweigh overhead. CS=ON; MC=ON; HDH=ON
+
+[Coordinator Rationale] | role=Coordinator
+Activate Message Compressor to address rising communication time (mean +4.187s, trend slope +1.197) despite MLP model size. Keep Client Selector ON with selection_value=3 to exclude low-CPU clients (CPU=3) and maintain 3 active clients (CPU=5), reducing straggler impact. Retain Heterogeneous Data Handler for 3 non-IID clients to sustain F1 improvement (+0.0072) and counterbalance JSD=0.2100. MC activation balances communication overhead against training time stability (mean +4.327s). CS=ON; MC=ON; HDH=ON.
+

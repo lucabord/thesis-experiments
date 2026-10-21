@@ -1,0 +1,13 @@
+Round: 2
+Policy: caching
+
+[Rationale CS] | role=CS
+CPU distribution shows three 5-CPU clients and two 3-CPU clients. Setting client_selector=ON with selection_value=3 ensures only the 5-CPU clients are active (three clients total), which excludes lower-CPU clients while maintaining at least two active clients. This mitigates the Straggler effect, reduces Total Round Time (-25.070s) and Training Time (-15.240s) from the last round. Validation F1 (0.4955) has improved but remains low; excluding slower clients could further stabilize metrics. Safe threshold per guardrails: three clients exceed 3 (CPU>3), two do not (CPU<=3). CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Current communication time (mean=27.7s, max=61.6s) remains a bottleneck. Enabling Message Compressor (MC) can reduce communication time by compressing model updates, despite minor computational overhead. This aligns with observed high communication time vs. training time (mean=8.8s), making MC a justified optimization for Round 3. MC=ON; other patterns remain OFF per previous configuration. CS=OFF; MC=ON; HDH=OFF.
+
+[Rationale HDH] | role=HDH
+Enable Heterogeneous Data Handler (HDH) to address 3 non-IID clients (IDs 1,2,4) and mitigate class imbalance in New Data arrivals. The current Val F1 (0.4955) lags behind potential for this dataset, and HDH's data augmentation/reweighting can improve convergence on non-IID FashionMNIST partitions. JSD (0.1467) still indicates moderate heterogeneity despite its -0.2013 delta, justifying HDH activation to stabilize learning.
+CS=OFF; MC=OFF; HDH=ON
+

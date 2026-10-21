@@ -1,0 +1,14 @@
+Round: 3
+Policy: distillation
+
+[Rationale CS] | role=CS
+Set client_selector=ON with selection_value=3 to exclude clients with CPU=3 (slowest clients) while retaining three 5-CPU clients. This maintains at least two active clients and aligns with guardrail rules for safe thresholds. The last round showed significant Total Round Time reduction (-72.400s) and Training Time improvement (-2.967s mean), suggesting excluding lower-CPU clients mitigated straggling. Simulation confirms 3 clients (CPU>3) remain active. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Recent communication time increased by +2.373s with MC active, and trend_slope for communication time is +6.148s (deteriorating). The MLP model is relatively small, and the added CPU overhead of compression appears to outweigh communication savings. Temporarily disable MC to reduce computational overhead and observe if communication time regresses more slowly, given the observed 45.22s last-round max CommTime. MC=OFF;
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients (clients 1,2,4) with a high JSD (0.20) indicating significant data heterogeneity. HDH was previously ON and the non-IID subset contributes to 60% of clients. With 3 new data clients arriving and persistent non-IID data, enabling HDH remains valuable to counteract distribution skew despite local computation overhead. This decision is based on sustained non-IID data presence across 60% of clients and moderate F1 improvement (0.734) after three rounds with HDH previously active.
+CS=ON; MC=ON; HDH=ON
+

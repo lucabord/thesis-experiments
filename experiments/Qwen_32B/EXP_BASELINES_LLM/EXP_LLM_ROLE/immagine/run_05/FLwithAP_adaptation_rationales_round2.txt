@@ -1,0 +1,13 @@
+Round: 2
+Policy: role
+
+[Rationale CS] | role=CS
+Activate client_selector=ON with selection_value=3 to exclude low-CPU clients (CPU=3) while retaining three 5-CPU clients (≥2 required). This addresses straggler effects from slow clients (max TrainingTime=72.67s for CPU=3) without risking under-parallelism. CPU threshold=3 is the smallest safe value that excludes lower-CPU clients while maintaining three active clients. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Communication time mean (41.658s) is a significant bottleneck despite small model size (CNN 16k). While MC typically benefits larger models, the high variance in communication times (min 13.85s vs. max 77.64s) suggests potential for improvement by reducing message sizes. Apply MC sparingly to test its effect in this high-variability scenario. CS=OFF; MC=ON; HDH=OFF.
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with data heterogeneity (JSD=0.3200), and Val F1 has stagnated at 0.3316. Enabling Heterogeneous Data Handler is critical to mitigate non-IID effects via class reweighting/augmentation. The low Val F1 compared to typical iid baselines warrants immediate testing of HDH, especially with 3 'New Data' clients introducing evolving heterogeneity.
+CS=OFF; MC=OFF; HDH=ON
+

@@ -1,0 +1,14 @@
+Round: 6
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=3 to retain the three highest-CPU clients (5,5,5) while excluding the two lowest (3,3). This maintains at least two active clients, reduces straggler impact from slower clients, and leverages higher computational capacity to sustain the 194.040s Total Round Time reduction seen in the last round. The smallest valid threshold (3) ensures minimal exclusion overhead while maximizing throughput. CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Enable Message Compressor to address rising communication time trends (slope +2.45s per round) despite small model size. Last-round communication mean (37.2s) remains high, and with 3 'New Data' clients increasing update sizes, compression benefits outweigh potential overhead. MC was already active previously and contributed to -194s total round time reduction, making it a stable optimization worth retaining.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Enable Heterogeneous Data Handler (HDH) due to 3 non-IID clients and rising JSD (0.2900). HDH mitigates non-IID effects through augmentation/distillation, which is critical as data heterogeneity increases. Recent Val F1 (0.6115) shows marginal improvement but lags behind typical non-IID performance, suggesting HDH could accelerate convergence. Data persistence includes 3 New Data clients, warranting HDH reactivation for non-IID subsets. Confidence: 0.75 (moderate evidence from non-IID prevalence and JSD trend). HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+

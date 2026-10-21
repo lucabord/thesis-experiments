@@ -1,0 +1,16 @@
+Round: 7
+Policy: voting
+
+[Rationale A1] | agent=1
+Activate Client Selector (CS) with selection_value=3 to exclude the two low-CPU clients (CPU=3), retaining three high-CPU clients (CPU=5). This reduces Straggler effect risks, lowering Training Time (current mean 48.19s) and Total Round Time (247.63s). Deactivate Message Compressor (MC) to eliminate compression overhead, as communication time (mean 16.94s) is moderate and model size (MLP) is small, making compression benefits unlikely to outweigh computational costs. Deactivate Heterogeneous Data Handler (HDH) due to stagnant Val F1 (0.7363) and unclear impact, despite 3 non-IID clients; testing without HDH may isolate its overhead effect. Recent F1 trend shows no improvement (r3:0.727 → r6:0.736), suggesting HDH may not be driving gains. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale A2] | agent=2
+Val F1 has stagnated at 0.7363 with no improvement over the last 4 rounds. Turning Client Selector OFF includes all 5 clients to increase model diversity (3 non-IID clients) despite slower CPUs (3s), which may improve convergence. Message Compressor is OFF to avoid computational overhead since communication time (mean 16.94s) is not the dominant bottleneck compared to training time (mean 48.19s). Heterogeneous Data Handler remains ON to mitigate non-IID effects (3 non-IID clients with New Data) and improve F1. CS=OFF; MC=OFF; HDH=ON.
+
+[Rationale A3] | agent=3
+Client Selector (CS) remains ON with selection_value=3 to exclude the two lowest-CPU clients (CPU=3), reducing training time variability caused by stragglers. Message Compressor (MC) is turned OFF as communication time (16.94s mean, 6.8% of total round time) is not a critical bottleneck, and decompression overhead may outweigh benefits. Heterogeneous Data Handler (HDH) is re-enabled to address non-IID data (3 clients) and new data arrivals (3 clients with New Data), despite stagnant Val F1, as HDH can improve generalization. Training time trend shows marginal improvement (-0.347/s), justifying client exclusion. Communication time's rising trend (+1.616/s) suggests potential for MC in later rounds if communication becomes a bottleneck. HDH must be tested to assess its impact on Val F1 given the data heterogeneity (JSD=0.27). CS=<ON>; MC=<OFF>; HDH=<ON>
+CS=ON; MC=OFF; HDH=ON
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector (selection_value=3) to exclude low-CPU clients (CPU=3) and reduce training/round time by leveraging high-CPU clients (CPU=5). Deactivate Message Compressor to avoid computational overhead since communication time (mean=16.94s) is moderate and not a critical bottleneck. Reactivate Heterogeneous Data Handler to address non-IID data (3 clients) and potential class imbalance, despite stagnant Val F1, to test its impact on convergence given New Data arrivals. CS=ON; MC=OFF; HDH=ON.
+

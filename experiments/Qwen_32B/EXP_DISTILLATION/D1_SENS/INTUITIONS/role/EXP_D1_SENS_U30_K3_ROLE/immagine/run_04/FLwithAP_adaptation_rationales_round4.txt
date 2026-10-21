@@ -1,0 +1,14 @@
+Round: 4
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=4 to exclude two clients with CPU=3 (lowest capacity) while retaining three high-CPU clients (CPU=5). This mitigates the Straggler effect by focusing training on the fastest clients, which should reduce Training Time (current mean=36.413s vs historical mean=22.752s) and Total Round Time (delta -44.720s in last round). At least three clients remain active (CPU>4), satisfying the 'at least two' guardrail. This aligns with observed 8.787s training time increase in last round despite MC and HDH being active.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Current communication time (mean=36.703s) shows increasing trend (+9.073s delta) despite compression being active in previous rounds. For small models like CNN 16k, compression overhead may outweigh benefits. The rising communication time trend suggests decompression/compression costs are dominant here. Turning MC OFF would eliminate this overhead, potentially reducing communication time. Confidence is moderate as metrics are mixed (F1 improved +0.0645 while communication worsened).
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+Activate HDH to address non-IID data from 3 clients (IDs 1, 2, 4) with persistent 'New Data' updates. The rising JSD (0.2833) and stable Val F1 trend (0.284→0.496) suggest ongoing non-IID challenges require mitigation. HDH's data augmentation will help balance class distributions in non-IID subsets despite increased local computation. CS=ON with selection_value=3 ensures ≥2 clients remain active, and MC=ON retains previous compression benefits. HDH remains critical for non-IID systems with new data arrivals in later rounds. CS=ON; MC=ON; HDH=ON
+

@@ -1,0 +1,14 @@
+Round: 7
+Policy: distillation
+
+[Rationale CS] | role=CS
+Clients with CPU=3 (two clients) may cause straggling, but CPU=5 clients (three clients) can be included by setting selection_value=3 (minimum safe threshold). Excluding lower-CPU clients reduces Training Time min–max from 43.200–57.970s (last round) to 43.200–57.970s (unchanged here, but longer-term trend shows increasing Training Time). However, Val F1 is improving (+0.0098 delta), justifying exclusion. Safest threshold=3 to preserve at least three active clients.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale MC] | role=MC
+Message Compressor (MC) remains OFF as communication time (16.94s mean) is relatively low and not a clear bottleneck. The MLP model size isn't explicitly large, and compression overhead would likely outweigh benefits here. Previous MC=OFF and current metrics don't justify activation. MC=OFF preserves computational resources. CS=ON (selection_value=4) excludes slowest clients (CPU=3) while keeping 3 clients (CPU>4) active; HDH=ON retained as needed for non-IID clients (3/5). CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+Heterogeneous Data Handler (HDH) is kept active due to 3 non-IID clients with 'New Data' persistence, ensuring mitigation of non-IID effects as new data batches arrive in future rounds. While Val F1 improved marginally (+0.0098) and JSD remains stable at 0.2200, the presence of non-IID data and the prior use of HDH justify maintaining it to prevent performance degradation when new data distributions emerge. HDH=ON; confidence is moderate (0.75) as metrics do not strongly distinguish its impact.
+CS=ON; MC=OFF; HDH=ON
+

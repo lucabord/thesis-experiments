@@ -1,0 +1,15 @@
+Round: 1
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=3 to exclude 2 low-CPU clients (CPU=3) and retain 3 high-CPU clients (CPU=5). This reduces Straggler effect risks from slower clients while maintaining sufficient participation (≥2 clients) and improving Training Time variance (observed min 6.44s vs. max 36.49s in last round). The current Val F1 (0.3279) indicates poor convergence, potentially linked to non-IID data and delayed clients. Targeting CPU=3 thresholds excludes underperformers while keeping most computational resources active. CS=<ON>; MC=<OFF>; HDH=<OFF>
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Communication Time mean is 23.516s with a steep upward slope (12.09) and last-round max of 52.67s, indicating compression would reduce this bottleneck despite model size. Enable MC to counteract rising communication overhead.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with Val F1 at 0.3279 (low baseline) and JSD=0.2920 indicating data heterogeneity. Heterogeneous Data Handler (HDH) is critical to mitigate non-IID effects via class balancing/augmentation. Since HDH was OFF in previous rounds and non-IID clients persist, activating HDH now aligns with guidance to test its impact early when F1 is suboptimal. The training/communication time metrics show acceptable headroom (max Training Time=36.49s) to accommodate HDH's computational overhead.
+CS=OFF; MC=OFF; HDH=ON
+

@@ -1,0 +1,16 @@
+Round: 4
+Policy: distillation
+
+[Rationale A1] | agent=1
+Activate Client Selector with selection_value=3 to exclude low-CPU clients (3) and retain three 5-CPU clients, reducing straggler effects while keeping at least two active clients. Keep Message Compressor ON to mitigate communication time spikes (max 53.96s) despite slight overhead. Retain Heterogeneous Data Handler ON to address non-IID data (3 clients) and JSD=0.21, supporting F1 improvement (0.7310) despite increased training time. CS=ON; MC=ON; HDH=ON.
+
+[Rationale A2] | agent=2
+Activate Client Selector (selection_value=3) to exclude low-CPU clients (3) and retain three high-CPU clients (5), reducing Training Time and Total Round Time. Deactivate Message Compressor as Communication Time (mean=21.7s) is not a bottleneck despite a slight increase, and compression overhead likely outweighs benefits for an MLP model. Keep Heterogeneous Data Handler ON to address 3 non-IID clients and rising JSD (0.21), which stabilizes Val F1 despite local computation overhead. Recent Val F1 increased by +0.019, and data_persistence indicates new data arrivals requiring HDH mitigation. Communication Time mean rose by +0.487s, but Total Round Time dropped by -265.16s, justifying MC deactivation. CS=<ON>; MC=<OFF>; HDH=<ON>.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale A3] | agent=3
+Activate Client Selector with selection_value=3 to exclude low-CPU (3) clients and retain 3 high-CPU (5) clients, mitigating Straggler effect. Message Compressor remains ON to address rising communication time (last CommTime=54.27s, +0.487s delta). Heterogeneous Data Handler stays ON to handle non-IID clients (3 clients) and new data arrivals (3/5 clients), as JSD increased to 0.2100. Recent Val F1 (+0.0190 delta) justifies continued HDH use despite computational overhead. CS=ON; MC=ON; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+Current configuration with CS=ON (selection_value=3) excludes low-CPU clients (3s) while keeping 3 high-CPU clients (5s), reducing straggler impact. MC=ON remains beneficial for large models despite slight communication overhead. HDH=ON is critical for mitigating non-IID data (3 clients) and improving Val F1. Recent Val F1 improved by +0.019, Total Round Time decreased by -265s, and JSD increased, justifying HDH retention. CS=ON maintains training efficiency; MC=ON balances communication gains vs. overhead. CS=ON; MC=ON; HDH=ON.
+

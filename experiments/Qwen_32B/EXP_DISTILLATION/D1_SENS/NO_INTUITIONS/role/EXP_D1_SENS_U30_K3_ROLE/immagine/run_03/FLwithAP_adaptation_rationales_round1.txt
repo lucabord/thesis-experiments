@@ -1,0 +1,13 @@
+Round: 1
+Policy: distillation
+
+[Rationale CS] | role=CS
+CPU distribution shows three high-CPU (5) and two low-CPU (3) clients. Activating CS with selection_value=3 excludes the two 3-CPU clients while keeping three 5-CPU clients active. This reduces Straggler effect impact on Total Round Time (last-round max Training Time was 63.76s for 5-CPU clients vs 3-CPU clients). Selection_value=3 is the smallest safe threshold ensuring ≥2 clients remain active (3 clients at 5-CPU >3). CS is OFF in previous rounds but must be activated now due to observed high Training Time variance (min 7.31s vs max 63.76s) and has_delay_clients=True. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+The current communication time mean (33.57s) is moderate and not a clear bottleneck relative to training time (27.6s). The model size (CNN 16k) is small, where compression overhead likely outweighs benefits. Activation of MC would add computational cost without sufficient gain in this scenario. MC remains OFF per prior configuration as no strong evidence supports its activation for small models with current metrics. CS=OFF; MC=OFF; HDH=OFF.
+
+[Rationale HDH] | role=HDH
+The current Val F1 (0.3174) is critically low for non-IID settings (3 out of 5 clients have non-IID data). Heterogeneous Data Handler is essential to mitigate non-IID class imbalances and improve model generalization through augmentation or reweighting. Despite its computational overhead, the observed training time range (7.31–63.76s) suggests some clients can tolerate the added local computation. Enabling HDH aligns with best practices for non-IID data and will help determine if class heterogeneity is the primary bottleneck. HDH=ON;
+CS=OFF; MC=OFF; HDH=ON
+

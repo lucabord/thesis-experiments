@@ -1,0 +1,13 @@
+Round: 3
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate client_selector with selection_value=3 to exclude two low-CPU clients (3 CPUs) and retain three 5-CPU clients. This maintains ≥2 active clients while reducing straggler effects from heterogeneous hardware, as training time mean decreased (-4.307s) but total round time still declined (-68.0s) due to strong client heterogeneity (3 non-IID clients). Safe threshold chosen per CPUs {5,5,5,3,3}: at least two clients (5>3) remain active. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Communication time increased by +3.483s last round and accounts for 42.8% of total round time (27.47s/64.140s), making it a critical bottleneck. The upward communication trend (slope +3.603s/round) and high last-round communication share (42.8%) justify reactivating Message Compressor to mitigate bandwidth limitations. For active 5-CPU clients (which handle compression overhead better), benefits outweigh compression costs. CS=ON; MC=ON; HDH=ON.
+
+[Rationale HDH] | role=HDH
+Enable HDH to mitigate non-IID data effects: 3/5 clients are non-IID with JSD increasing by +0.11 (last round). Val F1 decreased (-0.0196) while data heterogeneity grew, suggesting HDH is needed to re-balance non-IID data distributions and improve convergence on heterogeneous data. Critical for clients with New Data arrivals (3/5) to manage emerging class imbalances. HDH was previously active and re-enabling helps address data drift in federated settings. CS=OFF; MC=OFF; HDH=ON.
+

@@ -1,0 +1,13 @@
+Round: 3
+Policy: distillation
+
+[Rationale CS] | role=CS
+Current CPU distribution [5,5,5,3,3] allows safe Client Selector activation with selection_value=3 (excludes 2 low-CPU clients while retaining 3 high-CPU clients). This addresses the Straggler effect, aligning with the observed +17.37s Training Time delta and ensures at least two clients remain active per guardrails. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+With model size (CNN 16k) small, Message Compressor's compression overhead likely outweighs communication savings. Current communication time mean (35.46s) is not a critical bottleneck; compression would add CPU time for minimal gains. Disabling MC avoids unnecessary computational cost while maintaining stable communication performance. Last 3 mean communication time (31.86s) shows acceptable trends without compression.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+Heterogeneous Data Handler (HDH) is activated due to presence of 3 non-IID clients (JSD=0.2733) and declining Val F1 (-0.0063). HDH mitigates data heterogeneity via augmentation and reweighting, which is critical here as non-IID clients have New Data persistence. Keeping HDH ON maintains alignment with mitigating non-IIDness despite slight F1 drop, as high JSD suggests data divergence is worsening. CS=ON; MC=OFF; HDH=ON.
+

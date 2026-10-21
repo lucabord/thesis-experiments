@@ -1,0 +1,15 @@
+Round: 3
+Policy: distillation
+
+[Rationale CS] | role=CS
+Clients with CPU=3 may cause straggling due to their lower computational power. Activating the Client Selector with selection_value=3 excludes all 3-CPU clients (which are 2 clients) while retaining 3 clients with CPU=5. This maintains at least 2 active clients (threshold guardrail) and reduces Total Round Time by mitigating the Straggler effect. The selection_value=3 is the minimal safe threshold to exclude weaker clients without crashing the system. This decision prioritizes speed over diversity, as Val F1 is improving (delta +0.0266) and round time is decreasing (-53.27s).
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Communication Time mean increased by +3.2s, and trend slope is rising (7.91s/round). For model size CNN 16k (moderate), the computational overhead of compression outweighs communication savings in current configuration. Disabling Message Compressor removes CPU-intensive compression/decompression steps, reducing Training Time variability observed in last3_mean (9.997s). Confidence is moderate as compression could help larger models (n×2), but current model remains small to mid-sized.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients, and the last round's Val F1 (0.5221) is still below optimal despite the +0.0266 improvement. The JSD (0.2733) is elevated, indicating ongoing data heterogeneity. HDH was previously active, and reactivating it now would address non-IID data in [clients 1,2,4] with newly arriving data ('New Data' in 3 clients). While HDH increases local computation, the marginal F1 gains and new data dynamics justify testing its impact again, especially with round times (117.05s) remaining stable. HDH should improve convergence on non-IID data.
+CS=ON; MC=ON; HDH=ON
+

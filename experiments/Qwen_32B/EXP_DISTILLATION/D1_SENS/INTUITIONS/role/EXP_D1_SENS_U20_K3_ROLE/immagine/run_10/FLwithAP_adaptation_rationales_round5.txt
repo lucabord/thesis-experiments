@@ -1,0 +1,14 @@
+Round: 5
+Policy: distillation
+
+[Rationale CS] | role=CS
+The Client Selector is activated to exclude low-CPU clients (CPU=3) which likely contribute to straggler effects, given the observed increase in training time mean (+7.217s) despite a global reduction in Total Round Time. With CPUs {5,5,5,3,3}, selection_value=3 ensures three clients (CPUs>3) remain active, satisfying the guardrail of at least two clients. This should reduce training time variability and improve convergence efficiency. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Disable Message Compressor (MC) to reduce computational overhead. Communication Time mean (40.04 s) increased slightly but remains moderate, and the model size (CNN 16k) is small, where compression overhead likely outweighs benefits. Recent communication share (17.1%) is not extreme, further reducing MC's value. MC was previously ON, but the marginal gain in communication time (+2.28 s delta) does not justify the added CPU cost for this small model.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+Heterogeneous Data Handler remains ON to address 3 non-IID clients with New Data in data_persistence, which increases data heterogeneity over rounds. Val F1 (0.675) has improved +0.0698 but still lags behind typical levels for FashionMNIST. Keeping HDH active maintains class reweighting/augmentation to balance non-IID distributions while round time improvements from CS/MC reduce overhead risks.
+CS=ON; MC=ON; HDH=ON
+

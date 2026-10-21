@@ -1,0 +1,13 @@
+Round: 8
+Policy: caching
+
+[Rationale CS] | role=CS
+CPU distribution shows three 5-CPU clients and two 3-CPU clients. Setting client_selector=ON with selection_value=3 excludes lower-capacity 3-CPU clients while retaining three high-CPU clients (5,5,5), meeting the 'at least two active clients' constraint. This reduces Straggler effect impact and improves Total Round Time (delta -61.75s vs previous round) despite a minor Val F1 decline (delta -0.0038). Selection_value=3 is the smallest safe threshold that excludes low-CPU clients without crashing the system. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time (mean 43.6s) remains a significant bottleneck. Model size (CNN 16k) is moderate but compression could still reduce communication overhead without excessive CPU costs, especially with 3 high-CPU clients active (CS=ON). Testing MC to optimize communication efficiency while mitigating potential delays. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+The presence of 3 non-IID clients and increasing JSD (0.2900) indicates data heterogeneity is worsening. HDH is necessary to address non-IID effects through class reweighting/augmentation, even at the cost of increased local computation. Previous activation showed marginal F1 improvement (0.620 in round7), and with 3/5 clients having New Data, HDH can better handle dynamic non-IID patterns. The system can tolerate the overhead since Client Selector is active to retain only 3/5 clients with higher CPUs (CPU>3). CS=ON; MC=OFF; HDH=ON
+

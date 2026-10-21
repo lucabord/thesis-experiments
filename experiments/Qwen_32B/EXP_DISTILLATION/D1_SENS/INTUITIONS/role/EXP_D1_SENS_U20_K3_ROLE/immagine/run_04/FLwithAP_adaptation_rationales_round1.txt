@@ -1,0 +1,14 @@
+Round: 1
+Policy: distillation
+
+[Rationale CS] | role=CS
+The CPU distribution has 3 high-performance clients (5 CPUs) and 2 low-performance ones (3 CPUs). Selecting clients with CPU > 3 (the smallest safe threshold) retains the 3 fast clients while excluding the slower ones, addressing the Straggler effect. This should reduce Total Round Time and Training Time variability (e.g., eliminating the 6.58–60.89s range in training). The communication time remains unaffected by this decision. CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Last-round communication time max=60.98s (near-total round time) and increasing trend (+6.71s/round) suggest compression benefits outweigh overhead for CNN 16k model. Communication time is a clear bottleneck justifying MC activation.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Activate heterogeneous_data_handler (HDH) to address 3 non-IID clients and low Val F1 (0.2844). The presence of non-IID data and New Data batch arrivals in 3/5 clients creates class imbalance that HDH can mitigate through data augmentation/reweighting. Although HDH adds training overhead, the current Val F1 is significantly below typical baseline levels for FashionMNIST with comparable non-IID settings, warranting the test. JSD of 0.3480 confirms substantial data heterogeneity. HDH=ON will help stabilize convergence despite computational trade-offs.
+CS=OFF; MC=OFF; HDH=ON
+

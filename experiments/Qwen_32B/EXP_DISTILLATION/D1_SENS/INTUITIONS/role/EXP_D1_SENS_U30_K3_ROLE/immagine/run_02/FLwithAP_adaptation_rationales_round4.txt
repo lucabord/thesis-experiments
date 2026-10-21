@@ -1,0 +1,15 @@
+Round: 4
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=4 to exclude 3-CPU clients (which contributed to +27.75s training time delta) and retain three 5-CPU clients, balancing speed (three clients vs. 5) while avoiding round failure (minimum 2 clients requirement). Recent deltas show communication time increased but selection_value=4 maintains three active clients; this threshold is valid as 5>4 and three clients meet CPU>4. Val F1 improved +0.0468 despite training time increase, suggesting current selector strategy is valid but could be optimized further by prioritizing high-CPU clients.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale MC] | role=MC
+Communication Time mean increased by +12.037s in the last round, and the 3-month trend slope is +6.687s (upward). Although the model size is modest (CNN 16k), the communication overhead is growing with 3/5 clients having NON-IID data. Enabling Message Compressor can mitigate this upward trend at the cost of modest computational overhead, aligning with the increasing need to reduce comm time. The threshold for client selection remains 3 to exclude lower-CPU clients while ensuring at least two clients remain active. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Activate HDH to address non-IID clients (3/5 clients) and improve Val F1. Despite a recent +0.0468 F1 increase, JSD remains moderately high (0.2440) with 3/5 non-IID clients. Data persistence includes 'New Data' for 3 clients, suggesting continued heterogeneity risk. HDH helps mitigate non-IID effects through augmentation/distillation, which is critical here. Keep ON for stability in client diversity while maintaining HDH's mitigation. HDH is retained due to ongoing non-IID presence and New Data arrivals.
+CS=ON; MC=OFF; HDH=ON
+

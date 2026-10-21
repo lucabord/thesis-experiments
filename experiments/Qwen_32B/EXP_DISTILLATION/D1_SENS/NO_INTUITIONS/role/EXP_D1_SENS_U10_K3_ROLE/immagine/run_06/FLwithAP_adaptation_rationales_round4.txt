@@ -1,0 +1,14 @@
+Round: 4
+Policy: distillation
+
+[Rationale CS] | role=CS
+Client CPU distribution shows 3 clients with CPU=5 and 2 with CPU=3. Setting client_selector=ON with selection_value=3 excludes the 2 low-CPU clients (CPU=3) while keeping 3 clients active (CPU=5>3). This reduces Training Time and Total Round Time by eliminating stragglers. The threshold is safe: at least two clients (all 5-CPU clients) exceed the threshold, and at least one (the 3-CPU clients) falls below it. Keeping lower-CPU clients excluded maintains performance gains observed in the recent Total Round Time delta (-177.82s) despite Val F1 drop, as model diversity may stabilize later. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Current CNN 16k model is relatively small; compression overhead outweighs benefits for low-volume updates. Communication time reductions in last round (-6.357s) suggest existing improvements sufficient without MC. Retain message_compressor=OFF until communication proportion >20% of total round time (current 12.4%) or model scales to larger sizes. CS=<ON>; MC=<OFF>; HDH=<ON>
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+Re-enable Heterogeneous Data Handler to address persistent non-IID data (3 clients) and counteract Val F1 degradation (delta -0.0268). New Data arrivals in 3 clients suggest worsening non-IID conditions, requiring HDH to balance class distributions and improve global model generalization despite training overhead. HDH was previously active but F1 remains suboptimal; reactivation aligns with guardrails for non-IID scenarios. HDH=ON
+CS=ON; MC=OFF; HDH=ON
+

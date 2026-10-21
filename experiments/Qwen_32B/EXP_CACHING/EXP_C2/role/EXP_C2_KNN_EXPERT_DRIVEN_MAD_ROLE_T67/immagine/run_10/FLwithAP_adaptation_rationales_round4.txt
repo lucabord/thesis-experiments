@@ -1,0 +1,13 @@
+Round: 4
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate client_selector with selection_value=3 (lowest safe threshold) to exclude clients with CPU=3 while retaining three 5-CPU clients. This preserves model diversity (min 2 active clients) and mitigates Straggler effect. Val F1 improved by +0.0688 in the last round despite increased Training Time mean (+8.313 s), indicating selection remains effective. Keeping client_selector ON maintains performance gains while minimizing exclusion of low-capacity clients. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time remains moderate (mean=33.35s) without being a critical bottleneck. Model size (CNN 16k) is relatively small, and compression overhead may outweigh benefits. Disabling message_compressor avoids unnecessary computational cost while maintaining stable communication time. MC was ON in previous rounds but recent communication metrics show only modest increases, suggesting no urgent need for compression. CS=<ON>; MC=<OFF>; HDH=<ON>.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+Non-IID clients (3/5) with JSD=0.2833 and 3/5 clients having 'New Data' indicate persistent heterogeneity. Enable HDH to apply class reweighting/augmentation for non-IID data, mitigating distribution shifts from incoming batches and improving F1 stability in later rounds with batched data arrivals; CS=ON; MC=ON; HDH=ON
+

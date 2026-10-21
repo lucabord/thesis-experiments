@@ -1,0 +1,14 @@
+Round: 3
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate client_selector to exclude lower-CPU clients (CPU=3) and retain three high-CPU clients (CPU=5). This mitigates the Straggler effect, reducing Total Round Time (observed -54.100 s last round) while maintaining model diversity. The threshold=3 ensures at least two clients remain active (three in this case) and aligns with prior improvements in round time. However, Val F1 remains low (0.4928), suggesting potential trade-offs between speed and accuracy. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time remains high (mean 28.117s) with increasing trend (slope +5.45), suggesting persistent bottlenecks. Message compression should still help despite overhead, as communication cost (28s) exceeds training cost (27s) and data heterogeneity (JSD=0.27) complicates parallelism. Model size (CNN 16k) is moderate, where compression benefits often outweigh CPU costs. Last-round communication time (54.38s) is 195% higher than its minimum (9.07s), indicating variable bandwidth issues requiring mitigation. Confidence is medium due to mixed past effectiveness: compression helped in Round 2 (slope -2.713s delta in earlier rounds) but recent delta increased slightly. Re-enable to test continued impact.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Activate HDH to address non-IID data (3 non-IID clients with JSD=0.2733) and mitigate class imbalance; data heterogeneity persists with increasing JSD (delta +0.1267), and Val F1 (0.4928) stagnates despite HDH being active in prior rounds; re-enabling HDH could improve convergence and generalization for non-IID clients with New Data.
+CS=ON; MC=ON; HDH=ON
+

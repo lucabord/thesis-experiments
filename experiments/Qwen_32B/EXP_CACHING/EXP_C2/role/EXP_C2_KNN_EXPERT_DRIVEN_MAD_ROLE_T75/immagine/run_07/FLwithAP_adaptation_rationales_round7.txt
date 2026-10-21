@@ -1,0 +1,13 @@
+Round: 7
+Policy: caching
+
+[Rationale CS] | role=CS
+Current CPU distribution [5,5,5,3,3] allows a safe selection_value=3 (smallest threshold excluding lower-CPU clients). This activates 3 clients (CPU>3) while excluding 2 (CPU=3), balancing computational load and preserving at least two active clients. Previous rounds showed Total Round Time improvements with exclusion, but Val F1 slightly decreased. Testing selection_value=3 maintains exclusion strategy while probing for potential F1 stabilization. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Current communication time (35.790s) shows a marginal increase over the last round, but the trend slope (2.044) indicates gradual growth. The model (CNN 16k) is moderate in size, and communication time contributes ~30% to Total Round Time, suggesting compression benefits are limited. Disabling MC avoids the additional computational overhead for compression/decompression, which could help reduce Training Time (45.540s mean) and address the Val F1 stagnation (delta -0.0033). Recent rounds show no strong evidence that MC significantly improves communication time, especially with non-consecutive benefits. Message Compressor is deactivated to test its impact on system bottlenecks. CS=<ON>; MC=<OFF>; HDH=<ON>
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+3 non-IID clients have New Data, indicating ongoing non-IID arrivals. HDH mitigates non-IID effects via class reweighting/augmentation, which is critical as Val F1 plateaus (0.6085) despite lower JSD (0.2867) suggesting residual heterogeneity. Reactivating HDH after prior activation (r3-r6) allows addressing new data imbalance without overwhelming local computation, as Training Time (35.02s) remains manageable. CS=ON; MC=ON; HDH=ON
+

@@ -1,0 +1,15 @@
+Round: 4
+Policy: caching
+
+[Rationale CS] | role=CS
+Current CPU distribution [5,5,5,3,3] allows excluding two low-CPU clients (CPU=3) while keeping three high-CPU clients (CPU=5) active. Selection_value=3 is the minimal safe threshold that maintains at least two active clients, reducing training time variance and total round time. Prior exclusion of low-CPU clients improved round time (-62.56s) despite F1 drop (-0.0349), suggesting capacity bottlenecks outweigh diversity loss. Must retain HDH (as per previous state) and MC (as per previous state) for non-IID mitigation and baseline stability. CS=<ON>; MC=<OFF>; HDH=<ON>
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale MC] | role=MC
+Recent communication time mean is 34.13s with an upward trend (+5.95s slope) and max of 71.07s in round 3. Enabling message_compressor to reduce communication time overhead, which has become a growing bottleneck despite modest model size. The previous round's communication time reduction (-7.19s delta) suggests compression could maintain this benefit while counteracting the upward trend.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Non-IID clients (3/5) persist with JSD=0.2833 and Val F1 (0.58) still lags behind comparable IID baselines. Despite HDH being ON in last round, F1 decreased by 0.0349, but new non-IID data arrivals (3 'New Data' clients) justify re-enabling HDH for additional rounds to stabilize convergence. JSD increase confirms ongoing data heterogeneity requiring HDH. HDH=ON for round 5 to address class imbalance and synthetic balancing on non-IID subset [1,2,4]. CS=<ON>; MC=<OFF>; HDH=<ON>
+CS=ON; MC=OFF; HDH=ON
+

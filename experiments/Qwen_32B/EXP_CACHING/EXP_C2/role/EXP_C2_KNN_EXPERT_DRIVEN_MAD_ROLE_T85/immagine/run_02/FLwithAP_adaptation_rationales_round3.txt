@@ -1,0 +1,13 @@
+Round: 3
+Policy: caching
+
+[Rationale CS] | role=CS
+The client_selector is set to ON with selection_value=3 to exclude the two 3-CPU clients (CPU=3) while retaining the three 5-CPU clients (CPU>3). This reduces the Straggler effect by prioritizing higher-capacity clients, which should lower Training Time and Total Round Time. The selection_value=3 is the smallest safe threshold that meets the guardrail of keeping at least two clients active (three 5-CPU clients remain). This aligns with the goal of mitigating performance bottlenecks in rounds with mixed CPU capabilities. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+The Heterogeneous Data Handler (HDH) is activated to address the non-IID clients (3 out of 5), which are likely degrading model accuracy due to class imbalance and distribution shifts. The Val F1 dropped to 0.5144 (delta -0.0156) in the last round, and JSD increased to 0.2733 (delta +0.1267), indicating worsening data heterogeneity. Enabling HDH mitigates these effects via augmentation/reweighting, even at the cost of local computation overhead. Since non-IID clients have New Data arriving in subsequent rounds, HDH remains critical to stabilize performance. HDH was previously ON, and its benefits are needed now more than ever. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+

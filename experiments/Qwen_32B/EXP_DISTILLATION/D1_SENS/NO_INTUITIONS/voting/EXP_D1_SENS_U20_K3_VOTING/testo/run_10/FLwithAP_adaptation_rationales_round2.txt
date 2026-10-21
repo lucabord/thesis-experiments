@@ -1,0 +1,16 @@
+Round: 2
+Policy: distillation
+
+[Rationale A1] | agent=1
+Activate Client Selector with selection_value=3 to exclude 3-CPU clients (2 clients), keeping 3 high-CPU clients (5-CPU) to reduce Straggler effect and improve Total Round/Training Time. Enable Heterogeneous Data Handler to address 3 non-IID clients and mitigate class imbalance, given JSD=0.09 and New Data persistence. Message Compressor remains OFF due to small MLP model size and recent communication time reduction. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A2] | agent=2
+Activate Client Selector with selection_value=3 to exclude 2 low-CPU (3) clients and retain 3 high-CPU (5) clients, mitigating the Straggler effect. This should reduce Training Time (last round mean=25.287s, max=42.53s) and Total Round Time (53.88s). Communication Time is already low (mean=12.807s, delta -7.335s), so Message Compressor is unnecessary. Heterogeneous Data Handler is deferred: Val F1 (0.7368) is improving (+0.397 delta), and JSD (0.0900) is reduced. New Data clients (3) may benefit from HDH in later rounds if F1 plateaus. CS=<ON>; MC=<OFF>; HDH=<OFF>.
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale A3] | agent=3
+Activate Client Selector (CS=ON) with selection_value=3 to exclude 2 lower-CPU clients (CPU=3), retaining 3 high-CPU clients (CPU=5) for faster training and reduced total round time. Enable Heterogeneous Data Handler (HDH=ON) to address 3 non-IID clients with JSD=0.09 and improve Val F1 (0.7368), leveraging New Data persistence. Message Compressor (MC=OFF) remains inactive as Communication Time (12.807s) is already reduced and model size (MLP) is small, minimizing compression benefits. CS=ON; MC=OFF; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector (CS=ON, selection_value=3) to exclude 3-CPU clients and reduce Training Time variability (last-round mean 25.287s, range 12.39–42.53s). Enable Heterogeneous Data Handler (HDH=ON) to address 3 non-IID clients with New Data persistence, improving Val F1 (0.7368) despite computational overhead. Message Compressor (MC=OFF) remains inactive as Communication Time mean (12.807s) is already low post-previous round. CS=ON; MC=OFF; HDH=ON
+

@@ -1,0 +1,13 @@
+Round: 8
+Policy: caching
+
+[Rationale CS] | role=CS
+CPU distribution shows three 5-CPU clients and two 3-CPU clients. Activating CS with selection_value=3 ensures only the three 5-CPU clients participate while excluding 3-CPU clients. This maintains two+ active clients (n=3) and aligns with prior evidence: Total Round Time decreased by 51.64s in the last round despite increased Training Time, suggesting weaker clients may be causing delays. The selection_value=3 is the smallest safe threshold to exclude lower-CPU clients without crashing the system. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+{"client_selector":"ON","selection_value":3,"message_compressor":"OFF","heterogeneous_data_handler":"ON","rationale":"Message Compressor (MC) adds computational overhead for small models like MLP on AGNEWS. Recent communication time mean (16.487s) decreased without MC, and the +6.987s training time delta suggests marginal ROI. MC was previously ON but turning it OFF preserves resources for non-IID clients (3/5) and avoids unnecessary CPU strain given stable communication metrics. The training time upward trend (0.208 slope) warrants avoiding additional overhead. MC=OFF; other patterns retained from previous active states. CS=ON; MC=OFF; HDH=ON. CS=<ON>; MC=<OFF>; HDH=<ON>.
+
+[Rationale HDH] | role=HDH
+Activate Heterogeneous Data Handler to address persistent non-IID data (3 clients with NON-IID) and new data arrivals (3 clients with 'New Data'). HDH mitigates class imbalance effects in non-IID clients, which is critical when new non-IID data batches are periodically introduced. The Val F1 has shown marginal improvement (+0.0096) in the last round, suggesting continued HDH use could sustain or enhance convergence. The presence of 3 non-IID clients and JSD=0.2100 (moderate heterogeneity) justify enabling HDH to maintain performance. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+

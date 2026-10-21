@@ -1,0 +1,13 @@
+Round: 6
+Policy: distillation
+
+[Rationale CS] | role=CS
+Client Selector is kept active to maintain exclusion of low-CPU clients (CPU=3) and mitigate straggler effects observed in Training Time (mean +5.99s) while Total Round Time improved (-99.60s) despite higher Training Time. Selection_value=3 ensures at least two clients (CPU=5) remain active, avoiding round failure. Prior evidence shows increased Training Time for high-CPU clients balances reduced Straggler delays. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time share has decreased (from 0.165 to 0.091) and Total Round Time improved significantly (-99.6s), suggesting communication is no longer a critical bottleneck. Message Compressor’s overhead may outweigh benefits here; turn it OFF to reduce computational costs. Client Selector remains ON with selection_value=4 (excludes CPU=3 clients while keeping 3 clients active). CS=<ON>; MC=<OFF>; HDH=<ON>.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with New Data persistence, requiring HDH to mitigate data heterogeneity. Val F1 (0.7425) is still improving but remains suboptimal given the non-IID distribution. Enabling HDH now addresses class imbalance via reweighting/augmentation, aligns with earlier testing recommendations for non-IID settings, and complements the recent marginal F1 gain. HDH was already active in previous rounds but will enhance convergence on the evolving (New Data) non-IID clients. CS=ON; MC=ON; HDH=ON.
+

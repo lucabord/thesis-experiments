@@ -1,0 +1,14 @@
+Round: 4
+Policy: distillation
+
+[Rationale CS] | role=CS
+The CPU_per_client values are [5,5,5,3,3], with max_cpu=5 and second_highest_cpu=5. Setting client_selector=ON with selection_value=4 ensures only clients with CPU>4 (all 5-CPU clients) participate, excluding 3-CPU clients. This maintains 3 active clients (>=2 required), reduces straggler risk (3-CPU clients had max TrainingTime=58.8s in Round3), and aligns with guardrails (safe threshold with at least one client <= threshold). Recent rounds show +0.0692 Val F1 improvement and -81.9s Total Round Time reduction when excluding lower-CPU clients, supporting this decision. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Message compression was previously active but communication time increased slightly (+2.800s) in last round. With model size (CNN 16k) not exceeding medium scale, compression overhead may outweigh benefits. Disable MC to save computational resources for this moderate-size model where communication proportion remains 15.5% of total round time. MC reactivation should be tested when communication share exceeds 20-25% or for larger models.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+The Heterogeneous Data Handler (HDH) is kept ON to address the 3 non-IID clients in the system. The current Val F1 (0.5998) lags behind comparable IID scenarios (2 non-IID clients), and JSD (0.2833) indicates moderate data heterogeneity. HDH's augmentation/distillation mechanisms are necessary to balance class distributions on non-IID clients 1, 2, and 4 (as indicated by data_persistence_per_client='New Data' for 3 clients). The recent F1 delta (+0.0692) suggests marginal improvement, but HDH remains critical to counteract non-IID effects when new data arrives in later rounds (3 'New Data' clients). HDH=ON
+CS=ON; MC=ON; HDH=ON
+

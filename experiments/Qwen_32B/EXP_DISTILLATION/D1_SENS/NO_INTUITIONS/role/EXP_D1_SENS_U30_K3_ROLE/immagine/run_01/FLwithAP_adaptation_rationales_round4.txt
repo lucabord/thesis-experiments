@@ -1,0 +1,14 @@
+Round: 4
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate client_selector to exclude 3-CPU clients (CPU=3) by setting selection_value=3, which is the smallest safe threshold that retains 3 active clients while eliminating stragglers. This improves training efficiency and reduces round time as seen in the last round's 217.85s reduction. CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Current model size (CNN 16k) is relatively small, making compression overhead more costly than benefits. Disable MC to avoid unnecessary decompression costs and align with small-model compression inefficiency tradeoffs. Keep HDH active for non-IID data balance; follow previous AP for CS. MC=OFF;
+CS=OFF; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+System has 3 non-IID clients with JSD=0.2833 (delta +0.0453), indicating persistent data heterogeneity. HDH is critical to mitigate non-IID effects through data augmentation and class reweighting, which has already shown F1 improvement (delta +0.0962) when enabled in previous rounds. With 3 clients having 'New Data' persistence (dynamic data arrivals), HDH remains necessary to adapt to evolving class distributions. Local computation overhead is acceptable given the clear benefit to global model accuracy. CS and MC are retained from previous AP with proven performance gains.
+CS=OFF; MC=ON; HDH=ON
+

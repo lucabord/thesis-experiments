@@ -1,0 +1,12 @@
+Round: 8
+Policy: caching
+
+[Rationale A1] | agent=1
+Val F1 stagnates (0.6026) with a slight decline vs previous round, while communication time (mean=45.25s, +11.99s delta) and training time (mean=48.81s, +4.64s delta) both increased. Client Selector ON with selection_value=3 excludes 3-CPU clients (leaving 3 high-CPU clients), mitigating stragglers while preserving at least two active clients. Message Compressor is turned OFF to eliminate overhead from small model (CNN 16k) where compression benefits are marginal. Heterogeneous Data Handler is turned OFF to test if overhead from synthetic data generation is hindering progress, despite non-IID clients (3/5), given the recent F1 decline and acceptable round time (149.83s). Communication time remains a bottleneck (29.5% of total round time), but decompression overhead likely outweighs benefits for this model size. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale A3] | agent=3
+The Client Selector is activated with selection_value=3 to exclude the two 3-CPU clients, reducing the straggler effect and potentially lowering Total Round Time and Training Time, which are both increasing. Message Compressor is turned OFF because the CNN 16k model is small, and compression overhead likely exacerbates the rising communication time (mean +11.993s). Heterogeneous Data Handler remains ON to mitigate the rising JSD (0.29) and non-IID data heterogeneity, which may stabilize Val F1 despite local computation overhead. CS=ON; MC=OFF; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+The majority decision to keep the Client Selector ON with `selection_value=3` is justified to exclude the two lower-CPU clients (CPU=3), reducing the Straggler effect and improving Training/Total Round Time. Message Compressor is turned OFF due to rising Communication Time (mean +11.993s) and a positive trend slope (1.93), suggesting compression overhead outweighs benefits for the small CNN 16k model. Heterogeneous Data Handler is turned OFF to avoid its computational overhead, as Val F1 stagnates (delta -0.0015) despite 3 non-IID clients and JSD=0.29, indicating limited immediate gains from data augmentation. The focus shifts to optimizing speed over marginal accuracy improvements.
+

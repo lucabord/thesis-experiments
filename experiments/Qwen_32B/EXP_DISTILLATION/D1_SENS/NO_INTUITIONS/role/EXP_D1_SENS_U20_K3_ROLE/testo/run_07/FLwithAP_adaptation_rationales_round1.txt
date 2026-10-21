@@ -1,0 +1,14 @@
+Round: 1
+Policy: distillation
+
+[Rationale CS] | role=CS
+Three clients have CPU=5 and two have CPU=3. Activating Client Selector with selection_value=3 excludes the two 3-CPU clients while keeping three 5-CPU clients active. This addresses the Straggler effect: Training Time min-max (6.51–35.75 s) indicates slower clients, and their exclusion should reduce Total Round Time. Last-round Communication Time (max 37.69 s) is not the main bottleneck, so MC remains OFF. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Current communication time has high variability (min 2.46s vs max 37.69s) and last3_mean of 25.07s, indicating potential bottleneck. Enabling MC reduces bandwidth demands and could improve consistency without excessive overhead given MLP model's moderate size. Communication time optimization is critical to lower Total Round Time.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with a JSD of 0.2920, and 3 clients with 'New Data' indicating evolving data heterogeneity. Val F1 at 0.3384 lags behind typical performance for non-IID setups. Enable HDH to test its impact on mitigating non-IID data through augmentation/reweighting, despite local computation overhead, as early activation is critical for long-term model convergence.
+CS=OFF; MC=OFF; HDH=ON
+

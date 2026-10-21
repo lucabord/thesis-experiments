@@ -1,0 +1,15 @@
+Round: 6
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate CS with selection_value=3 to exclude the 2 clients with CPU=3 (lowest CPUs) while keeping 3 clients with CPU=5. This preserves at least 2 active clients, reduces Straggler effect impact, and aligns with the observed 99.67s Total Round Time reduction. Training Time mean increased slightly but remains within acceptable bounds. The threshold is the smallest safe value (3) that maximizes client exclusion without crashing the system.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+The last round's communication time (mean=16.587s) increased by +0.620s despite compression being active, suggesting MC overhead outweighs benefits for this small model (MLP). Communication time constitutes ~22% of total round time (75.870s), which is moderate but not critical. Disabling MC eliminates compression-decompression overhead while keeping communication time improvements from round-to-round compression-free; disabling MC aligns with the 'use sparingly' guideline given mixed effects in recent rounds (e.g., r5 communication time rose).
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+3 non-IID clients are active, and Val F1 (0.7425) shows a slight improvement. Heterogeneous Data Handler (HDH) is essential to mitigate non-IID effects and class imbalance, particularly with the observed JSD (0.22) indicating data heterogeneity. Recent Val F1 trends align with HDH's potential to improve global generalization on non-IID subsets. Confidence is moderate (0.7) due to small metric deltas.
+CS=ON; MC=ON; HDH=ON
+

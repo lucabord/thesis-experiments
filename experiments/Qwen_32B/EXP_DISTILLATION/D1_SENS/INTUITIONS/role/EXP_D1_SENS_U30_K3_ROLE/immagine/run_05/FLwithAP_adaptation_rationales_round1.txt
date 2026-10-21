@@ -1,0 +1,15 @@
+Round: 1
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate Client Selector to exclude clients with CPU=3 (lower spec) while keeping 3 high-spec clients (CPU=5) active. This reduces total round time by mitigating the straggler effect, as low-CPU clients contributed max training (63.77s) and communication times (74.07s). At least two clients remain active (3 clients > threshold), ensuring system stability. Selection_value=3 is minimal and excludes only the slowest subset.
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Communication Time in last round had high variance (9.17–74.07s), with max communication time at 74.07s for one client. Enabling Message Compressor could reduce communication overhead for large model updates. Model size (CNN 16k) is moderate, so compression benefits are uncertain but worth testing given the communication bottleneck in one client. Confidence 0.7 balances potential overhead with observed communication asymmetry.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Non-IID clients are present (3 out of 5 clients), and the global Val F1 (0.3316) is significantly lower than typical performance for similar tasks, indicating severe convergence issues from data heterogeneity. The Heterogeneous Data Handler (HDH) is required to mitigate non-IID effects via class reweighting or augmentation. The presence of 'New Data' in 3 clients (60% of total) further suggests evolving data distributions, making HDH critical for stabilization. The confidence is moderate-high but not maximal due to limited prior data on HDH impact in this configuration.
+CS=OFF; MC=OFF; HDH=ON
+

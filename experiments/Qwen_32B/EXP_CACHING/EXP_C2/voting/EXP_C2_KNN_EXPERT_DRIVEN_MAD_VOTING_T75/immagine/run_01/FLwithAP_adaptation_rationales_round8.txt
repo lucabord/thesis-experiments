@@ -1,0 +1,15 @@
+Round: 8
+Policy: caching
+
+[Rationale A1] | agent=1
+Val F1 decreased (-0.0072) despite reduced Total Round Time (-83.47s), suggesting model diversity loss from excluding lower-CPU clients. Turn OFF Client Selector to include all clients and restore diversity. Enable Message Compressor to address rising Communication Time (+1.763s), as even small model sizes benefit from reduced bandwidth usage. Keep Heterogeneous Data Handler ON to address non-IID data (3/5 clients) and JSD=0.29. CS=OFF; MC=ON; HDH=ON.
+
+[Rationale A2] | agent=2
+Client Selector is kept ON with selection_value=3 to retain three high-CPU clients (5 CPUs) and exclude two low-CPU clients (3 CPUs). This maintains at least two active clients while reducing straggler effects, which aligns with the significant Total Round Time improvement (−83.47s). Val F1 stagnation (−0.0072) suggests marginal gains, but the 3-CPU clients may not contribute enough diversity to justify their slower training times (last5 mean training time=39.67s vs. current 49.76s). Heterogeneous Data Handler remains ON to address non-IID data (3/5 clients) and rising JSD (0.29), which are critical for model generalization. Message Compressor is kept OFF as Communication Time (mean=38.35s) is not a dominant bottleneck (16.4% of Total Round Time), and the CNN 16k model is small enough to avoid compression overhead. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A3] | agent=3
+Client Selector is kept ON with selection_value=3 to include 3 clients (CPU=5) while excluding 2 (CPU=3), balancing model diversity and avoiding straggler effects. Message Compressor is OFF because model size (16k) is small, and communication time (mean 38.35s) doesn't justify compression overhead. Heterogeneous Data Handler is ON to address increasing JSD (0.29) and non-IID clients (3/5), despite the F1 dip (-0.0072), as data heterogeneity remains a critical bottleneck. CS=ON; MC=OFF; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+Val F1 decreased slightly (-0.72%) but remains stable. Client Selector (ON, selection_value=3) excludes low-CPU clients (CPU=3), reducing Training Time variability (mean=49.76s, min–max=46.16–56.84s) and Total Round Time (-83s delta). Heterogeneous Data Handler (ON) is critical for 3 non-IID clients with New Data arrivals. Message Compressor (OFF) avoids overhead since model size (CNN 16k) and communication time (mean=38.35s) don’t justify compression benefits. HDH remains active to address non-IID data despite marginal F1 decline, as round times are improving. CS=<ON>; MC=<OFF>; HDH=<ON>.
+

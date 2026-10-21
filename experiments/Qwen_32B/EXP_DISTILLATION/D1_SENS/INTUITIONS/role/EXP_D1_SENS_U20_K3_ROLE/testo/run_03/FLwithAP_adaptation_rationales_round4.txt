@@ -1,0 +1,14 @@
+Round: 4
+Policy: distillation
+
+[Rationale CS] | role=CS
+Set client_selector=ON with selection_value=3 to exclude the two low-CPU clients (CPU=3) and retain three high-CPU clients (CPU=5). This reduces Total Round Time and Training Time while maintaining at least two active clients (three in this case), aligning with observed improvements in communication efficiency and round duration. Confidence is moderate (0.8) due to the slight Val F1 decrease, but metrics indicate significant time reductions. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time trend slope is positive (+4.335s per round), indicating worsening communication overhead despite recent delta improvement. Enabling MC would offset this trend by reducing payload size, especially with 3 non-IID clients and data_persistence_per_client including New Data. With client_selector active (selection_value=4 keeping 3 high-CPU clients), computational overhead from compression is feasible. Training time impact is acceptable due to higher-CPU clients handling both training and compression. MC activation is needed to stabilize growing communication costs.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Re-enable HDH due to persistent non-IID clients (3 out of 5) and rising JSD (0.21). Last round's F1 (0.7232) shows marginal degradation, but 3 non-IID clients with new data arrival patterns likely introduce distribution shifts. HDH mitigates non-IID effects through class reweighting/augmentation, which becomes critical when JSD deltas increase. Confidence is moderate (0.65) as Val F1 only slightly decreased (-0.0028) rather than stagnating; however, 3/5 non-IID clients and data_persistence_per_client containing 'New Data' for 3 clients require HDH to counter heterogeneity.
+CS=ON; MC=OFF; HDH=ON
+

@@ -1,0 +1,13 @@
+Round: 2
+Policy: distillation
+
+[Rationale CS] | role=CS
+Enable client_selector with selection_value=3 to exclude the two 3-CPU clients (weakest hardware) while keeping three 5-CPU clients active. This maintains at least two clients (satisfies guardrails) and aligns with the observed 69% reduction in Training Time mean (from 26.98s to 9.51s) by mitigating straggler effects. The Total Round Time dropped from 210.2s to 110.13s in last round, supporting the efficacy of reducing client participation for faster convergence. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Observed communication time (mean=32.17s, max=74.98s) remains high despite slight delta improvement. For a medium-sized CNN (16k), compression overhead may be justified by current communication bottleneck. Historical trend shows 0.63s/round increase in comm time, warranting proactive compression test. Model size is borderline for MC benefits but non-IID data proportion (60%) reduces urgency for immediate compression.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Activate HDH to address non-IID data in 3/5 clients (non_iid_clients=[1,2,4]). Val F1 is 0.4301 with 3 non-IID clients and 2IID clients; enabling HDH could mitigate non-IID effects through augmentation or reweighting. 3 non-IID clients with 'New Data' persistence suggest evolving data heterogeneity that needs active mitigation. Although JSD decreased (-0.2013), Val F1 remains low relative to typical F1 for comparable IID settings. HDH was previously OFF for 2 rounds despite non-IID presence - this is a valid test opportunity when round times (210.2s) are not critically constrained. CS=OFF; MC=OFF; HDH=ON.
+

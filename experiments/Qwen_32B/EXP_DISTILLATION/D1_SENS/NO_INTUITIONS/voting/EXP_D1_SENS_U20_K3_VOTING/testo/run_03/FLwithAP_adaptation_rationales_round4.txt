@@ -1,0 +1,15 @@
+Round: 4
+Policy: distillation
+
+[Rationale A1] | agent=1
+Set client_selector=ON with selection_value=3 (smallest safe threshold) to retain three high-CPU clients (5s) while excluding lower-CPU clients (3s). This reduces training time (last round: 26.3s vs. historical mean of 20.16s) and mitigates straggler effects. Communication time remains low (14.193s, -3.483s delta) with minimal overhead, so message_compressor stays OFF. Heterogeneous Data Handler remains ON to address non-IID data (3/5 clients) and new data arrivals (3/5 clients), despite a marginal Val F1 drop (-0.0028), as JSD (0.21) and data persistence suggest ongoing heterogeneity. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A2] | agent=2
+The Val F1 decreased slightly (-0.0028), indicating marginal convergence issues. Client Selector is kept ON with selection_value=4 to exclude two 3-CPU clients and retain three 5-CPU clients, balancing performance gains (reduced Training Time maxima) and diversity. Message Compressor remains OFF as communication time trends improved (-3.483s), but the high Communication Time outlier (44.17s) persists; enabling MC could help but risks overhead. Heterogeneous Data Handler is retained ON to address non-IID data (3 clients) and rising JSD (0.2100). CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A3] | agent=3
+Val F1 slightly decreased (-0.0028) with increased JSD (0.2100), indicating non-IID challenges. Activate HDH to address class imbalance from non-IID clients (3 clients) and new data persistence (3 'New Data'). Keep Client Selector ON with selection_value=4 to exclude 3-CPU clients (CPU=3) while maintaining 3 active clients (CPU=5). Communication Time improved (-3.483s), but MC remains OFF as MLP model size likely makes compression overhead non-beneficial. CS=ON; MC=OFF; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector with selection_value=4 to exclude 3-CPU clients (CPU=3), leveraging 3 high-CPU clients (CPU=5) to reduce Straggler effect and improve Total Round Time. HDH remains ON to address 3 non-IID clients and rising JSD (0.2100). MC stays OFF as communication time (14.193s mean) is not a critical bottleneck despite increasing trend (slope=+4.226), given small model size (MLP) and recent 44.17s outlier likely due to New Data clients. CS=ON; MC=OFF; HDH=ON.
+

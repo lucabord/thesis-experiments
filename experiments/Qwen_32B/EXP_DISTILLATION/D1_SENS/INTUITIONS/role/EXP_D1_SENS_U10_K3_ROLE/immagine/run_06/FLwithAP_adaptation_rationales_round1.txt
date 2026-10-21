@@ -1,0 +1,15 @@
+Round: 1
+Policy: distillation
+
+[Rationale CS] | role=CS
+The three clients with CPU=5 (75% of clients) are significantly faster than the two with CPU=3 (11.34–59.76s training time range vs. 6.1–59.76s). Activating Client Selector with selection_value=3 excludes the 3-CPU clients while retaining 3 5-CPU clients (≥2 minimum requirement). This reduces Straggler impact on Total Round Time (114.19s) and Training Time (mean 26.34s, range 6.1–59.76s), while preserving sufficient client diversity for convergence. The 3-CPU clients contribute to 40% of the CPU heterogeneity but likely slow training. Confidence is moderate-high due to wide Training Time variation but no immediate F1 improvement evidence yet.
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Communication time (mean=39.31s) dominates total round time (114.19s), representing ~34% of the total. For a 16k CNN model with moderate size (not tiny), compression overhead may be acceptable given the high communication bottleneck. Last 3 rounds show communication time reduced from 40.74s to 39.31s without compression, but this marginal gain is unlikely to offset compression benefits. Current CPU resources (5x clients) can handle moderate compression overhead. Enabling MC could reduce communication time by ~20-40% per prior benchmarks, improving total round time significantly. This is a high-impact test for a critical bottleneck.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+The presence of 3 non-IID clients (IDs 1, 2, 4) with 'New Data' persistence and Val F1=0.3013 (below typical baseline for FashionMNIST) strongly motivates enabling HDH. Non-IID data distribution (JSD=0.3480) is degrading global model performance, and HDH's class reweighting/augmentation is needed to mitigate data heterogeneity. Despite adding local computation overhead, the current poor accuracy justifies testing HDH's impact on convergence when addressing non-IID data.
+CS=OFF; MC=OFF; HDH=ON
+

@@ -1,0 +1,15 @@
+Round: 4
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate client_selector with selection_value=3 to exclude two 3-CPU clients (lowest specs), retaining three 5-CPU clients. This mitigates the straggler effect by reducing training variability while ensuring ≥2 active clients. Recent round shows total round time improved despite +6.5s training time increase, suggesting capacity gains outweigh potential diversity loss; confidence is moderate due to mixed metrics.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+The communication time mean (17.58s) is moderate but shows an increasing trend (slope=+2.914), which might suggest a need for compression. However, the training time is improving (-1.706 slope) and compression could add overhead. For an MLP model on AGNEWS (likely small to moderate size), the compression benefits may not outweigh the computational cost. Temporarily disabling MC to assess its impact on training efficiency while monitoring communication time trends.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+System has 3 non-IID clients (1,2,4) with JSD=0.21 (up +0.01 from last round), indicating persistent data heterogeneity. HDH was previously active and helps mitigate class imbalances in non-IID clients through augmentation/distillation, which aligns with the 3 non-IID clients still in the system. The 3 'New Data' clients (with batched data arrivals) may introduce fresh non-IID data, making HDH beneficial to adapt to evolving data distributions. While training time increased slightly (+6.523s), round time improved significantly (-54s) via CS. Keeping HDH ON balances data heterogeneity while maintaining reasonable training overhead.
+CS=ON; MC=ON; HDH=ON
+

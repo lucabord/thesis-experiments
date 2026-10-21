@@ -1,0 +1,15 @@
+Round: 1
+Policy: distillation
+
+[Rationale CS] | role=CS
+Current system has two low-CPU clients (3) contributing to high max Training Time (62.48s). Activating CS with selection_value=3 (safe: three 5-CPU clients remain) will exclude these stragglers, reducing Total Round Time by eliminating delays from slower clients. This aligns with observed trends in prior rounds where slow clients significantly increased round time. The decision leverages the smallest safe threshold to maximize eligible clients while mitigating stragglers. CS=<ON>; MC=<OFF>; HDH=<OFF>
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Communication time (mean=32.95s, max=60.67s) remains a significant portion of total round time (101.38s). Though the model (16k parameters) is relatively small, compression could still reduce communication overhead without overwhelming computational costs. The current downward trend in communication time (-2.92/slope) shows improvement but remains high enough to justify testing compression. Enabling MC introduces overhead but might yield proportional gains for this round.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with Val F1=0.2844 (abnormally low for early rounds) and JSD=0.3480, indicating severe data heterogeneity. Heterogeneous Data Handler must be activated to address class imbalance via reweighting/augmentation. New Data persistence in 3/5 clients suggests non-IID conditions may worsen in later rounds. Enabling HDH will add local computation overhead but is necessary to mitigate performance degradation from non-IID data distribution.
+CS=OFF; MC=OFF; HDH=ON
+

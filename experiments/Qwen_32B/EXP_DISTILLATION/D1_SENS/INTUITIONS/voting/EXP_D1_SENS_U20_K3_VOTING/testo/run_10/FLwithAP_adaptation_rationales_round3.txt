@@ -1,0 +1,15 @@
+Round: 3
+Policy: distillation
+
+[Rationale A1] | agent=1
+Val F1 decreased by -0.0196 and JSD increased by +0.1100, indicating growing non-IID challenges. Deactivate Client Selector (CS) to retain all clients and improve model diversity despite higher Training Time (mean=21.38s). Deactivate Message Compressor (MC) to address rising Communication Time (mean=16.47s, +3.287s delta) and avoid overhead. Keep Heterogeneous Data Handler (HDH) ON to mitigate non-IID effects, as 3/5 clients are non-IID and new data arrivals (3 clients) require ongoing balancing. CS=OFF; MC=OFF; HDH=ON.
+
+[Rationale A2] | agent=2
+Val F1 decreased (-0.0196) and JSD increased (+0.1100) in the last round. Keeping CS ON with selection_value=4 maintains 3 high-CPU clients (CPU=5) to avoid stragglers, which aligns with reduced Training Time. Disable MC as Communication Time mean increased despite compression. Disable HDH due to F1 degradation and high JSD, indicating non-IID issues may require alternative strategies. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale A3] | agent=3
+Client Selector is kept ON with selection_value=3 to retain three high-CPU clients (CPU=5), mitigating stragglers while maintaining two active clients. Message Compressor is turned OFF due to rising communication time (mean +3.287s) and MLP model size, where compression overhead outweighs benefits. Heterogeneous Data Handler is ON to address non-IID data (3 clients) and elevated JSD (0.2000), despite prior F1 decline; new data arrivals necessitate retesting HDH’s impact. Recent Val F1 (0.7172) remains suboptimal vs. earlier non-IID runs, requiring HDH intervention. Training/Communication Time aggregates (mean 21.38s/16.47s) suggest overhead tolerable for HDH activation. CS=ON; MC=OFF; HDH=ON
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector (selection_value=3) to exclude low-CPU clients (CPU=3) and reduce training/round time, as Training Time mean decreased by 3.79s last round. Disable Message Compressor due to rising Communication Time mean (+3.287s) despite prior activation, suggesting overhead outweighs benefits. Enable Heterogeneous Data Handler to address non-IID clients (3/5) and rising JSD (0.2000), which correlates with Val F1 decline (-0.0196). Prioritize HDH despite computational cost to stabilize convergence on heterogeneous data. CS=ON; MC=OFF; HDH=ON
+

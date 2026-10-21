@@ -1,0 +1,15 @@
+Round: 6
+Policy: caching
+
+[Rationale A1] | agent=1
+Enable Client Selector (selection_value=4) to exclude low-CPU clients (CPU=3) and retain 3 high-CPU clients (CPU=5), reducing straggler impact. Disable Message Compressor due to rising communication time (40.02s) and small model size (MLP), where compression overhead outweighs benefits. Keep Heterogeneous Data Handler ON to address 3 non-IID clients and stabilize Val F1 (0.7421, +0.0144 delta), despite Training Time increase (35.607s mean). Prioritize global accuracy over marginal training time gains. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A2] | agent=2
+Activate Client Selector with selection_value=3 to exclude 2 low-CPU clients (CPU=3) and retain 3 high-CPU clients (CPU=5), reducing training/round time while maintaining sufficient client diversity. Disable Message Compressor due to small model size (MLP) and increased communication time (mean 19.217s) with marginal benefit. Keep Heterogeneous Data Handler ON to address 3 non-IID clients and New Data arrivals, as Val F1 improved (+0.0144) despite training time overhead. Training time increased (35.607s vs 29.07s in last3_mean), suggesting stragglers; excluding low-CPU clients should mitigate this. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A3] | agent=3
+Activate Client Selector (selection_value=3) to exclude 3-CPU clients, reducing straggler effect and improving Total Round Time (-159.9s delta). Disable Message Compressor (MC) as communication time increased by 2.247s despite MC being ON, suggesting compression overhead dominates small model size. Keep HDH ON to address 3 non-IID clients (data_persistence_per_client=New Data) and maintain Val F1 improvement (+0.0144 delta). ClientSelector=ON ensures at least three 5-CPU clients remain active; MC=OFF avoids counterproductive overhead; HDH=ON preserves mitigation of non-IID effects. CS=ON; MC=OFF; HDH=ON
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector with selection_value=3 to retain 3 high-CPU clients (CPU=5) and exclude 2 low-CPU clients (CPU=3), reducing straggler impact while maintaining at least two active clients. Deactivate Message Compressor as communication time increased slightly (+2.247s) despite compression overhead, and model size isn't specified as large. Keep Heterogeneous Data Handler ON to address 3 non-IID clients with JSD=0.22, leveraging its proven F1 improvement (0.7421) despite local computation overhead. CS=ON; MC=OFF; HDH=ON.
+

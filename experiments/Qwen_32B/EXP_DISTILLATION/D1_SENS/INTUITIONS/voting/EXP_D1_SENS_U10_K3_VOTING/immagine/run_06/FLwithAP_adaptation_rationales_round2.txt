@@ -1,0 +1,15 @@
+Round: 2
+Policy: distillation
+
+[Rationale A1] | agent=1
+Activate Client Selector (selection_value=4) to exclude low-CPU clients (CPU=3), reducing Straggler effect and improving Total Round Time. Enable Heterogeneous Data Handler to address non-IID data (3 clients) and improve Val F1 (0.5366), leveraging New Data arrivals. Communication Time (mean=29.86s) and Training Time (mean=9.93s) are already decreasing; avoid Message Compressor overhead for now. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A2] | agent=2
+Activate Client Selector with selection_value=3 to exclude 2 lower-CPU clients (CPU=3) and retain 3 high-CPU clients (CPU=5), reducing Straggler effect and improving Total Round Time. Enable Message Compressor to address high communication time (mean 29.86s, max 64.06s) despite model size (CNN 16k). Enable Heterogeneous Data Handler due to 3 non-IID clients and JSD=0.1467 to mitigate data heterogeneity and improve Val F1 (0.5366, +0.2353 delta). Prioritize performance gains while maintaining at least 2 active clients. CS=ON; MC=ON; HDH=ON.
+
+[Rationale A3] | agent=3
+Activate Client Selector with selection_value=3 to exclude low-CPU clients (CPU=3) and reduce Training Time by leveraging faster 5-CPU clients. Turn on Heterogeneous Data Handler to address 3 non-IID clients and improve Val F1 (0.5366) despite increased local computation. Communication Time (29.863s) is not critical yet, so Message Compressor remains OFF. Recent metrics show decreasing Training Time (-17.390s) and Total Round Time (-138.460s) support these choices. CS=ON; MC=OFF; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector (selection_value=3) to exclude low-CPU clients (CPU=3) and reduce Straggler effect, leveraging the observed 17.4s training time reduction and 10.5s communication time improvement from prior rounds. Enable Heterogeneous Data Handler to address 3 non-IID clients with JSD=0.147 (down from 0.348), aiming to lift Val F1 from 0.537 (up 0.235) while maintaining 2+ active clients (3 CPUs=5 remain). Deactivate Message Compressor as communication time (mean=29.9s) is not yet a dominant bottleneck, and model size (CNN 16k) is moderate. CS=ON; MC=OFF; HDH=ON.
+

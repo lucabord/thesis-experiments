@@ -1,0 +1,14 @@
+Round: 7
+Policy: distillation
+
+[Rationale CS] | role=CS
+The client_selector is turned ON with selection_value=3 to exclude the two low-CPU clients (CPU=3) while keeping three high-CPU clients (CPU=5) active. This reduces training time (which increased by +5.86s last round) and mitigates the straggler effect, as clients with 3 CPUs had consistently slower training times (min=6.2s vs max=47.86s). While excluding clients may reduce data diversity, the current Val F1 is improving (+0.0009) and round time decreased (-43.3s), suggesting the benefit outweighs the risk. Confidence is 0.7 due to the trade-off between performance gains and potential model diversity loss.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Communication time increased by +8.18s (mean=24.51s, range 1.93-59.36s) despite MC being active previously. The model (MLP) may not be large enough to justify compression overhead, which could contribute to rising training time (+5.85s mean). Disabling MC reduces computational overhead, potentially offsetting the communication time cost (risk vs. reward). CS=ON with selection_value=3 excludes 2 low-CPU clients (CPU=3) to keep 3 high-CPU clients (CPU=5) while maintaining 2+ active clients per round.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+Heterogeneous Data Handler (HDH) is kept active to address persistent non-IID data in 3 clients (IDs 1,2,4) with JSD=0.2200, which may still hinder convergence despite recent Val F1 improvements (+0.0009). Since data_persistence_per_client includes 'New Data' for 3 clients, non-IID data patterns might evolve, requiring HDH to maintain mitigation. Disabling HDH risks stagnation in Val F1 (current 0.7434) given the mix of non-IID/IID clients. Confidence=0.7 balances evidence of marginal F1 gains and the ongoing need for non-IID handling. CS=ON; MC=ON; HDH=ON.
+

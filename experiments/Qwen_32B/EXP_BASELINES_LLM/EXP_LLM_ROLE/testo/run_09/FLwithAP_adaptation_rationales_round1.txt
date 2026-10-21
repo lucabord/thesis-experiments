@@ -1,0 +1,14 @@
+Round: 1
+Policy: role
+
+[Rationale CS] | role=CS
+Client Selector is activated to exclude low-CPU clients (CPU=3) and leverage the 3 high-CPU clients (CPU=5) to reduce training time. Training Time shows a max of 33.63s and a trend slope of +6.81s per round, indicating potential stragglers; eliminating 2/5 clients should accelerate rounds without risking system failure (3 clients remain active). Selection_value=3 is the smallest safe threshold (CPU>3 includes 3 clients) that meets the guardrail requiring ≥2 active clients. All other patterns remain unchanged from previous state. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Current communication time (mean 18.69s, max 41.45s) remains a significant bottleneck despite decreasing trends. Activating Message Compressor will reduce data exchange overhead without prior computational penalties, as model size (MLP) suggests moderate parameters. Testing MC aligns with communication-time optimization goals while preserving training-time gains. MC=ON.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Enable Heterogeneous Data Handler (HDH) to address non-IID data distribution affecting 3 clients (clients 1, 2, 4). The presence of non-IID clients and the 'New Data' persistence strategy for 3 clients suggests potential data heterogeneity requiring mitigation. HDH's class reweighting/augmentation can improve global F1 despite local computation overhead, which is critical when non-IID clients outnumber IID ones (3:2). The current round's unknown F1 trajectory justifies testing HDH early to assess its impact on model convergence stability.
+CS=OFF; MC=OFF; HDH=ON
+

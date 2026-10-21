@@ -1,0 +1,14 @@
+Round: 6
+Policy: caching
+
+[Rationale CS] | role=CS
+Client Selector is activated to exclude the 3-CPU clients (CPU=3) by setting selection_value=3, ensuring only clients with CPU=5 (3 clients) remain active. This addresses the Straggler effect by leveraging higher-capacity clients, improving Total Round Time (-58.46s delta) and mitigating Training Time increases. The threshold is the smallest safe value that excludes at least one lower-CPU client while maintaining ≥2 active clients. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+The communication time mean has shown an increasing trend (+1.103s delta vs previous round) with a positive slope of 1.8. Recent rounds exhibit elevated communication shares (0.110 in r5), suggesting rising communication overhead as a bottleneck. For moderately sized models (AGNews + MLP), compression can reduce serialized gradient sizes without excessive CPU overhead, aligning with the trade-off balance between communication reduction and computational costs. This intervention tests whether mitigating the communication trend improves total round time stability. MC=ON; CS=OFF; HDH=OFF.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Three non-IID clients (1, 2, 4) persist with data_persistence_per_client='New Data', indicating ongoing data heterogeneity. The JSD=0.2200 confirms non-IIDness remains a challenge. Despite Val F1 improving (+0.0298), non-IID mitigation via HDH is critical to stabilize performance and address class imbalance from New Data batches. Previous HDH usage aligns with its role in early-round non-IID correction. HDH=ON preserves convergence gains while accommodating incoming non-IID data. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+

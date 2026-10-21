@@ -1,0 +1,15 @@
+Round: 4
+Policy: distillation
+
+[Rationale CS] | role=CS
+CPU=3 clients show slower performance (Training Time 43.13s in previous rounds vs 18.31s mean now). Activating client_selector with selection_value=3 excludes the 3-CPU clients while keeping three 5-CPU clients active (3 ≥ min 2 required). This addresses the Straggler effect: the last round saw Total Round Time decrease by 107.81s despite higher Training Time mean (+5.96s), likely due to parallelization benefits from excluding slower clients. Val F1 increased (+0.0145) and JSD remains at 0.21 (non-IID level), suggesting HDH remains effective. Confidence is 0.85 because metrics show clear total time improvement but moderate training time cost.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale MC] | role=MC
+Communication Time trend (5.50s slope) shows increasing bottleneck risk despite current mean (22.23s). Enabling MC despite small model (MLP) because communication max (55.98s) exceeds training time variance (23.52–35.43s), and trend indicates compounding overhead. MC might offset +5.97s training time delta via reduced sync delays, even at compression cost.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Heterogeneous Data Handler is kept active to address non-IID data (3/5 clients) and rising JSD (0.2100). Val F1 improved (+0.0145) despite increasing data heterogeneity, suggesting HDH's class balancing benefits outweigh its computational overhead. Data persistence shows 3 'New Data' clients, likely introducing batched non-IID updates that HDH can mitigate through reweighting/augmentation. JSD increase warrants continued handling of non-IID effects.
+CS=ON; MC=OFF; HDH=ON
+

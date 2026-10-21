@@ -1,0 +1,12 @@
+Round: 3
+Policy: caching
+
+[Rationale CS] | role=CS
+Keep client_selector ON with selection_value=3 to maintain three high-CPU clients (5>3) and avoid straggler effect, as last round showed reduced Total Round Time (-45.19s) despite Val F1 decrease. At least two clients (3 clients with CPU=5) will remain active. Prioritize round time gains while monitoring F1 for future adjustments. CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+The Message Compressor (MC) introduces computational overhead for small models like CNN 16k, which outweighs its benefits in reducing communication time. Recent metrics show increasing communication time (trend_slope +9.06s) but a small model size makes compression inefficient. Disabling MC avoids unnecessary overhead while monitoring communication time trends. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale HDH] | role=HDH
+Activate Heterogeneous Data Handler (HDH) to address non-IID data distribution and mitigate the impact of increased data heterogeneity (JSD=0.2733) on global model performance. Despite the recent Val F1 decline, HDH is necessary to handle 3 non-IID clients and 3 New Data clients, which likely exacerbate distributional shifts. HDH should improve generalization by balancing class distributions through augmentation or distillation. CS=ON; MC=ON; HDH=ON.
+

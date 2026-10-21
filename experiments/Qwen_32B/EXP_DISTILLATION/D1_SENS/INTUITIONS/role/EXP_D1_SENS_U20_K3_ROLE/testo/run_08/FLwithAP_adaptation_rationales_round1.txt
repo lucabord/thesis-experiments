@@ -1,0 +1,15 @@
+Round: 1
+Policy: distillation
+
+[Rationale CS] | role=CS
+The three 3-CPU clients (IDs 4,5) show max training times of 34.72s (last-round max) and significant variability (6.56–34.72s). Excluding them via selection_value=3 (the smallest safe threshold) reduces Straggler effects and preserves 3 active 5-CPU clients. This should stabilize round time and improve Val F1 by focusing training on higher-capacity devices;
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Communication time (mean=15.95s, max=34.58s) shows increasing trend (slope +7.57s) while constituting ~32% of total round time (49.06s). Message compression could reduce large payloads (34.58s) without overburdening clients with max CPU=5 cores. Model size isn't specified but variable communication suggests potential benefits for large models.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+3 non-IID clients are present (clients 1,2,4) with Val F1=0.3327, below typical baselines. HDH mitigates non-IID effects through class balancing/augmentation, improving convergence for heterogeneous data. Data_persistence includes 3 'New Data' clients with batched arrivals, requiring HDH to maintain performance consistency. Confidence=0.7 as F1 evidence suggests underperforming non-IID subset but lacks long-term trend validation.
+CS=OFF; MC=OFF; HDH=ON
+

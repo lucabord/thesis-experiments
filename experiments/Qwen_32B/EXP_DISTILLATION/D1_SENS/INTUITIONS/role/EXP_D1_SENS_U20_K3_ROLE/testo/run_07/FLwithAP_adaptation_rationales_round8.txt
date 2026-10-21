@@ -1,0 +1,15 @@
+Round: 8
+Policy: distillation
+
+[Rationale CS] | role=CS
+Set client_selector=ON with selection_value=3 to exclude 3-CPU clients while retaining all 5-CPU clients (3 clients). This is the smallest safe threshold that preserves at least two active clients and excludes lower-capacity devices. The current Val F1 improvement (+0.01) and reduced Total Round Time (-59.69s) validate excluding slower clients to mitigate straggler effects.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Communication time shows an increasing trend (slope=1.504s/round) and accounts for 24% of total round time (mean=26.54s). While MLP models are typically compact, persistent communication overhead and increasing deltas suggest potential gains from compression, especially if model gradients have high redundancy. Disabling compression risks amplifying this bottleneck as trends continue. Simultaneously, client selector retains high-CPU clients (CPU>4) to reduce straggler effects, aligning with rising training time deltas (+3.323s). No direct evidence against compression yet, so test reactivation despite marginal gains potential.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with 'New Data' arrivals. Heterogeneous Data Handler was active in the last round and contributed to a +0.01 Val F1 improvement. With ongoing non-IID data presence (JSD=0.2100), maintaining HDH is justified to adapt to new data batches while balancing local computation overhead. Enabling HDH aligns with non-IID mitigation requirements and avoids premature reliance on minimal configurations. HDH=ON
+CS=ON; MC=ON; HDH=ON
+

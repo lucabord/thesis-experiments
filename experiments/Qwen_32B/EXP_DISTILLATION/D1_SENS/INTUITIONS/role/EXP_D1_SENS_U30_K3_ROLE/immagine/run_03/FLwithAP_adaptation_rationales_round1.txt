@@ -1,0 +1,15 @@
+Round: 1
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate client_selector with selection_value=3 to exclude the two 3-CPU clients (slower hardware) while retaining three 5-CPU clients. The last-round training time ranged 6.09–59.92s (high variability), indicating straggler effects from slower clients. Excluding 3-CPU clients preserves 5-CPU clients' efficiency and avoids round-killing by ensuring ≥2 active clients (3 remaining).
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+The model size (CNN 16k) is small, where compression overhead may outweigh benefits. Communication times (mean 32.29s) are not strongly elevated, and min/max (8.1–60.32s) suggest heterogeneity but not a clear bottleneck. For small models, compression is less likely to improve communication efficiency. Keeping MC OFF avoids introducing decompression overhead.
+CS=OFF; MC=OFF; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Activate HDH to address non-IID clients (3 of 5) and 'New Data' (3 clients). The low Val F1 (0.3174) suggests non-IID data is severely impacting convergence. HDH's class reweighting/augmentation can mitigate data heterogeneity, especially with 3 clients having non-IID data and 3 with dynamic 'New Data' inputs. Activation is needed early to test its impact on F1. Confidence is moderate (0.7) due to lack of prior HDH metrics but strong presence of non-IID triggers. CS/MC kept as previous (OFF) for baseline comparison. CS=<OFF>; MC=<OFF>; HDH=<ON>.
+CS=OFF; MC=OFF; HDH=ON
+

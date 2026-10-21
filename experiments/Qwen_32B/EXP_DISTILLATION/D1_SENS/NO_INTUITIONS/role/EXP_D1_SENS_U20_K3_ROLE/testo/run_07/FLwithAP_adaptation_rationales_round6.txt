@@ -1,0 +1,13 @@
+Round: 6
+Policy: distillation
+
+[Rationale CS] | role=CS
+Current client CPUs are [5,5,5,3,3]. The smallest safe 'selection_value' that excludes 3-CPU clients while keeping ≥2 clients active is 3. This preserves 3 high-spec clients (CPU>3), mitigates the Straggler effect, and improves Total Round Time and Training Time without risking round failure. Previous CS was active; adjusting to this threshold maintains performance gains from round 6's significant Total Round Time reduction (-77.230 s). CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Recent communication time trends (last5_mean=22.66s, slope=+2.98s/round) indicate growing bottleneck despite last-round reduction. Enable MC to proactively reduce communication overhead before it overwhelms gains from client selection; prior OFF status and model size (MLP) suggest marginal compression cost justified by proactive mitigation.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+There are 3 non-IID clients in the system (clients 1, 2, 4) with data persistence including 3 'New Data' clients. This indicates ongoing non-IID data inputs that could benefit from HDH's class reweighting/augmentation to improve Val F1 (currently 0.7363). HDH was previously ON and given 3 non-IID clients remain active, maintaining it helps address data heterogeneity despite marginal validation gains. CS is kept ON with selection_value=3 (excludes 2 low-CPU clients per guardrails); MC is kept OFF as per previous config. CS=ON; MC=OFF; HDH=ON
+

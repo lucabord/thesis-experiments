@@ -1,0 +1,15 @@
+Round: 1
+Policy: distillation
+
+[Rationale A1] | agent=1
+Activate Client Selector (selection_value=3) to exclude low-CPU clients (3/3 CPUs) and reduce straggler impact on Total Round Time (mean Training Time=27.74s, max=61.92s). Enable Message Compressor to address high Communication Time (mean=42.20s, max=84.78s) despite small model size (CNN 16k), as communication overhead dominates. Activate Heterogeneous Data Handler due to 3 non-IID clients and low Val F1 (0.3038), which lags comparable IID runs. Prioritize testing all patterns in Round 1 to establish baseline performance tradeoffs before optimizing. CS=ON; MC=ON; HDH=ON.
+
+[Rationale A2] | agent=2
+Activate Client Selector (CS) with selection_value=3 to exclude low-CPU clients (CPU=3) and reduce Training Time (mean=27.74s, max=61.92s) by prioritizing high-CPU clients (3/5 clients active). Enable Heterogeneous Data Handler (HDH) to address non-IID data (3/5 clients non-IID) and improve Val F1 (0.3038), which is significantly lower than typical for non-IID scenarios. Avoid Message Compressor (MC) due to insufficient evidence of communication bottleneck (Communication Time mean=42.2s, decreasing trend) and risk of overhead for a moderate-sized CNN model. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A3] | agent=3
+Activate Client Selector with selection_value=3 to exclude low-CPU clients (CPU=3), reducing straggler impact on Training Time (min 6.87–max 61.92s). Enable Message Compressor to cut Communication Time (mean 42.2s, max 84.8s) despite model size (16k CNN), as high communication variance justifies compression. Turn ON Heterogeneous Data Handler for non-IID data (3 clients) and low Val F1 (0.3038), as early mitigation is critical for convergence. CS=ON; MC=ON; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector (selection_value=3) to exclude 2 low-CPU clients (CPU=3), reducing straggler impact on Training Time (mean=27.74s, max=61.92s) and Total Round Time (121.66s). Enable Message Compressor to address high Communication Time variance (min=9.21s, max=84.78s) despite recent low values, as model size (CNN 16k) is moderate. Turn on Heterogeneous Data Handler to address 3 non-IID clients (JSD=0.3480) and low Val F1 (0.3038), which requires mitigation of data heterogeneity. All patterns are activated to simultaneously optimize speed and accuracy. CS=<ON>; MC=<ON>; HDH=<ON>
+

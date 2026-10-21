@@ -1,0 +1,15 @@
+Round: 7
+Policy: caching
+
+[Rationale A1] | agent=1
+Val F1 decreased by -0.0125, indicating potential over-exclusion of lower-CPU clients. Activate Client Selector with selection_value=3 (minimum safe threshold) to retain high-CPU clients (3/5) while testing if excluding 3-CPU clients (which were already excluded at selection_value=4) is optimal. Turn OFF Message Compressor to reduce Training Time overhead (mean Training Time increased by +3.983s) despite higher Communication Time, as model size (CNN 16k) is small. Keep Heterogeneous Data Handler ON to address 3 non-IID clients and mitigate class imbalance, despite JSD=0.2867, as New Data persistence suggests ongoing non-IID challenges. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A2] | agent=2
+Val F1 decreased by 0.0125 in the last round despite active HDH, suggesting potential overhead from non-IID mitigation. Client Selector is kept ON with selection_value=3 (minimum safe threshold) to maintain three 5-CPU clients while excluding lower-spec ones, balancing diversity and performance. Message Compressor is turned OFF due to rising communication time (mean=38.273s) and small model size (CNN 16k), where compression overhead likely outweighs benefits. Heterogeneous Data Handler is turned OFF to eliminate local augmentation overhead (training time increased by +3.983s) and test if reduced heterogeneity (JSD=0.2867) or simpler training improves F1. CS=ON; MC=OFF; HDH=OFF
+
+[Rationale A3] | agent=3
+Val F1 has declined (-0.0125) despite reduced Total Round Time (-128.47s). This suggests client diversity loss from aggressive Client Selector (excluded low-CPU clients). Turn CS OFF to re-include all clients and restore model diversity. Message Compressor remains OFF: communication time increased (mean +2.287s) despite compression, indicating overhead outweighs benefits for small models (CNN 16k). Heterogeneous Data Handler is OFF: while non-IID clients exist, current F1 is suboptimal, and HDH's computational overhead may hinder convergence. Re-evaluate HDH if F1 stagnates. CS=OFF; MC=OFF; HDH=OFF
+
+[Coordinator Rationale] | role=Coordinator
+The majority decision to activate the Client Selector with `selection_value=3` and deactivate both the Message Compressor and Heterogeneous Data Handler is driven by the need to reduce Training Time and Total Round Time while managing computational overhead. The Client Selector excludes the two 3-CPU clients, mitigating the Straggler effect and aligning with the observed increase in Training Time mean. Deactivating the Message Compressor avoids the overhead of compression/decompression, which may have contributed to the recent rise in Training Time. Similarly, turning off the Heterogeneous Data Handler reduces local computation costs, even though non-IID clients exist, as the Val F1 decline suggests diminishing returns from its benefits. This configuration prioritizes efficiency over immediate accuracy gains, leveraging the reduced client count and eliminating resource-intensive patterns to stabilize performance.
+

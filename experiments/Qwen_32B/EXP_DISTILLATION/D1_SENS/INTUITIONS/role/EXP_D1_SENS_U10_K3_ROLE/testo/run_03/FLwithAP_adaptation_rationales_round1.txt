@@ -1,0 +1,14 @@
+Round: 1
+Policy: distillation
+
+[Rationale CS] | role=CS
+The system has three high-CPU clients (CPU=5) and two low-CPU clients (CPU=3). Activating CS with selection_value=4 retains three 5-CPU clients, avoiding straggler effects from the 3-CPU clients. This balances round time reduction while maintaining sufficient client diversity, given current Val F1 (0.3314) indicates room for improvement. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Communication time (mean 15.9s, max 34.3s) represents ~32% of total round time (48.87s). Enabling compression could mitigate communication overhead, especially for the 34.3s outlier. While MLP model size is unspecified, the non-IID distribution (3 clients) may increase update sizes. MC introduces minimal overhead if model is compact. Current communication metrics suggest moderate but consistent improvement potential, warranting cautious activation for testing.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+System has 3 non-IID clients and Val F1=0.3314 (critically low for AGNEWS). HDH mitigates non-IID class imbalance via augmentation/reweighting, which is essential when JSD=0.2920 indicates significant data distribution shifts. 3/5 clients have 'New Data' arriving per round, creating dynamic non-IID patterns that require ongoing handling. Given the high proportion of non-IID clients and marginal JSD, HDH activation is necessary to improve global model generalization despite computational overhead.
+CS=OFF; MC=OFF; HDH=ON
+

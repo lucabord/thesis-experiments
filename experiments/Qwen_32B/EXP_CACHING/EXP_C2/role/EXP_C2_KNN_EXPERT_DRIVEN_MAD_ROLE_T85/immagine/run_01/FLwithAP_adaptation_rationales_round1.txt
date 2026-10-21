@@ -1,0 +1,15 @@
+Round: 1
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=3 to exclude clients with CPU=3 (slowest) and retain three 5-CPU clients. This reduces Total Round Time (from 90.94s) by eliminating stragglers while maintaining ≥2 active clients (3 clients remain). Training Time mean/min/max (24.5s/5.7s/54.9s) indicates significant client variability that CS can mitigate. CS is kept ON to address observed high round time and heterogeneous CPU resources.
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Communication time (mean 29.95s, max 55.15s) dominates Total Round Time (90.94s), indicating a clear bottleneck. Enabling Message Compressor reduces communication overhead despite modest computational cost, as compression benefits outweigh small model size overhead. This addresses the observed high communication time without relying on untested assumptions about model-compression compatibility.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Enable HDH to mitigate non-IID data effects: 3/5 clients have non-IID data (IDs 1, 2, 4), contributing to low Val F1 (0.3201). HDH improves generalization via reweighting/augmentation, despite local computation overhead. JSD=0.3480 confirms significant heterogeneity requiring intervention. HDH was previously OFF and should be activated now to address performance degradation from non-IIDness.
+CS=OFF; MC=OFF; HDH=ON
+

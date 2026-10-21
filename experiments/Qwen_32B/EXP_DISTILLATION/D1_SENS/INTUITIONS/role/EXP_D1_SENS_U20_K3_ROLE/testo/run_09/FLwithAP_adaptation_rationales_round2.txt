@@ -1,0 +1,14 @@
+Round: 2
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate client_selector to exclude the 2 low-CPU clients (CPU=3) and retain 3 clients with CPU=5. This reduces training/round time by mitigating stragglers, while previous rounds showed training time increased by +8.033s when all clients were active. Selection_value=3 is the smallest safe threshold to exclude low-CPU clients while maintaining 3 active clients (≥2 required). Current CPUs [5,5,5,3,3] support this choice. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Recent communication time mean (19.04s) with max 41.57s suggests potential compression benefit. Although model type (MLP) is unspecified, high communication tail (41.57s) and trend slope (↑0.6s/round) justify testing MC overhead against potential bandwidth gains. Confidence moderate due to ambiguity in model size vs. client CPU constraints.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Enable Heterogeneous Data Handler (HDH) to address 3 non-IID clients and 'New Data' persistence. Non-IID data distribution (JSD=0.09) and the presence of clients with new data batches indicate potential benefits from mitigation strategies like class reweighting or augmentation. While Val F1 improved (0.732), its baseline remains suboptimal compared to 2 IID clients. HDH should test if synthetic data balancing accelerates convergence despite local computation overhead, particularly for non-IID clients with persistent class imbalances. Confidence is moderate due to ambiguous JSD trend (-0.2020) and unconfirmed HDH impact in prior rounds. HDH=ON; CS=OFF; MC=OFF.
+CS=OFF; MC=OFF; HDH=ON
+

@@ -1,0 +1,15 @@
+Round: 3
+Policy: distillation
+
+[Rationale CS] | role=CS
+Keep client_selector ON with selection_value=3 to exclude the two 3-CPU clients, retaining three 5-CPU clients. This mitigates the Straggler effect, as evidenced by the +16.37s Training Time mean delta (likely driven by low-CPU clients) and +6.94s Communication Time delta (suggesting communication bottleneck). The current Val F1 (0.6147) improved by +0.0781 since round 2, and Total Round Time decreased by 30.55s despite non-IID data (3/5 clients). Simulating selection_value=3 excludes exactly two clients (CPU=3) while keeping three active, satisfying the 'at least two clients' guardrail. This aligns with the observed performance trends and CPU distribution in config.json (CPUs=[5,5,5,3,3]).
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Communication time mean (35.06s) with a steep increasing slope (7.617) and recent high values (last 62.11s) suggest it is a clear bottleneck. Given model size (CNN 16k) is moderate, compression benefits likely outweigh computational overhead. Enable MC to reduce communication duration despite potential decompression costs. Confidence 0.85 due to strong communication time evidence.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Activate HDH to address 3 non-IID clients with rising JSD (0.2733) and 'New Data' persistence; non-IID data requires class balancing to improve generalization despite local computation overhead. Current Val F1 (0.6147) shows room for improvement given the high non-IID density and data heterogeneity.
+CS=ON; MC=ON; HDH=ON
+

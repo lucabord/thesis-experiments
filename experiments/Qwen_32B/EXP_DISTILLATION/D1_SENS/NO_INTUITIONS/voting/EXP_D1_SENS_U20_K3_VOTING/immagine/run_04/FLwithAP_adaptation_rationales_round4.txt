@@ -1,0 +1,15 @@
+Round: 4
+Policy: distillation
+
+[Rationale A1] | agent=1
+Activate Client Selector with selection_value=3 to exclude low-CPU clients (3) and include the three 5-CPU clients, reducing Total Round Time by mitigating stragglers. Keep Message Compressor OFF as the model size is small (CNN 16k) and Communication Time increase may not justify the overhead. Retain Heterogeneous Data Handler ON to address non-IID clients (3 clients) and support improving Val F1. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A2] | agent=2
+Activate Message Compressor to address rising communication time (mean +8.447s, slope +3.839). Client Selector (selection_value=3) retains three 5-CPU clients to reduce Straggler effect while excluding 3-CPU clients. Heterogeneous Data Handler remains ON to counter non-IID effects (3/5 clients) and New Data arrivals. Recent Val F1 improved by +0.0731, but JSD increased (delta +0.0100), justifying HDH to stabilize convergence. CS=ON; MC=ON; HDH=ON.
+
+[Rationale A3] | agent=3
+The system has 3 high-CPU clients (CPU=5) and 2 low-CPU clients (CPU=3). Activating the Client Selector with selection_value=3 ensures only the 3 high-CPU clients participate, reducing training and total round time while maintaining at least two active clients. Communication time is increasing (mean +8.45s), but Message Compressor is OFF due to small model size (CNN 16k), which likely negates compression benefits. Heterogeneous Data Handler remains ON to address 3 non-IID clients with rising JSD (delta +0.01), which is critical for improving convergence despite local computation overhead. Val F1 (0.5638) has improved over three rounds, suggesting current configurations are effective. CS=ON; MC=OFF; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector with selection_value=3 to retain high-CPU clients (CPU=5) and mitigate Straggler effect, as lower-CPU clients (CPU=3) contribute to increased Training Time (mean +7.54s) and Communication Time (mean +8.447s). Keep Message Compressor OFF since model size (CNN 16k) is small, and compression overhead may outweigh benefits. Maintain Heterogeneous Data Handler ON to address rising data heterogeneity (JSD=0.2833, +0.01 delta) from 3 non-IID clients with New Data, despite computational cost, as Val F1 (0.5638) shows improvement. CS=ON; MC=OFF; HDH=ON.
+

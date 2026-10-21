@@ -1,0 +1,15 @@
+Round: 1
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate Client Selector to exclude lower-CPU clients (CPU=3) and include the three 5-CPU clients (CPU>3). This reduces straggler effects from clients with max Training Time (35.88s) and Communication Time (46.65s), likely improving Total Round Time. Threshold t=3 is safe: 3 clients satisfy CPU>3 and 2 clients satisfy CPU<=3. Previous round metrics show high variability in training/communication times, suggesting slower clients hinder performance. The selection_value=3 is minimal yet excludes one group of clients without crashing the system (3 active clients >=2).
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Communication Time in last round had extreme outlier (46.65s max) and 44.26s in last client. While MLP model size is unspecified, high communication time variance justifies enabling Message Compressor to test its mitigation potential. The overhead of compression is acceptable given 61.56s Total Round Time suggests room for improvement.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+The presence of 3 non-IID clients and a low Val F1 (0.3360) suggests data heterogeneity is hindering convergence. Activating HDH will apply class reweighting/augmentation to mitigate non-IID effects, improving model accuracy despite the computational overhead. The JSD (0.2920) confirms significant data distribution divergence requiring mitigation. Confidence is moderate due to early-stage metrics but high non-IID prevalence.
+CS=OFF; MC=OFF; HDH=ON
+

@@ -1,0 +1,14 @@
+Round: 1
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate Client Selector to address the Straggler effect caused by low-CPU clients (CPU=3). Set selection_value=3 to exclude these two clients while retaining three 5-CPU clients, ensuring sufficient diversity and reducing Total Round Time and Training Time. This aligns with the observed CPU distribution and preserves system stability. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+The observed communication time mean is 16.086s with max 34.96s (last round), indicating a communication bottleneck. Message compression reduces data size for large models (MLP is non-trivial), and the communication time trend slope is increasing (6.86). Enabling MC will mitigate this bottleneck despite modest CPU overhead, as the MLP likely benefits from reduced message size without extreme computational costs. MC was previously OFF, but current communication time proportions justify activation.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Non-IID clients (3/5 total) with Val F1=0.3242 indicate severe data heterogeneity. Activate Heterogeneous Data Handler (HDH=ON) to mitigate class imbalance in non-IID subsets and improve global model generalization. JSD=0.2920 confirms non-IID conditions warranting HDH activation per system configuration guardrails.
+CS=OFF; MC=OFF; HDH=ON
+

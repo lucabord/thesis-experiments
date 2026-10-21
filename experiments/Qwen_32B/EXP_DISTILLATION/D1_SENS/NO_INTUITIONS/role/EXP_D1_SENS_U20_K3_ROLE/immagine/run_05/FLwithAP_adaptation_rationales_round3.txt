@@ -1,0 +1,14 @@
+Round: 3
+Policy: distillation
+
+[Rationale CS] | role=CS
+Client Selector (CS) is activated with selection_value=4 to exclude clients with CPU=3 (slowest group) while retaining three 5-CPU clients. This maintains ≥2 active clients per guardrail, reduces straggler impact (evidenced by -51.540s total round time delta), and avoids model diversity loss from over-exclusion. The threshold is safe (3 clients >4, 2 clients <=4). Previous CS=ON was effective, so it's kept active.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Communication time remains a bottleneck (mean 34.890s, trend slope +6.28) despite model size being moderate (16k parameters). Enabling MC could reduce communication overhead even for smaller models when current communication time shows persistent growth. The cost of recompression is acceptable compared to the potential gains in communication efficiency. MC was previously active and may still offer improvements. Re-enabling it tests whether compression can stabilize rising communication times.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Activate Heterogeneous Data Handler to address non-IID clients (3 out of 5), as evidenced by high JSD (0.2733) and New Data patterns. Non-IID clients are present, and Val F1 improvement requires mitigation of class imbalance effects. HDH was previously ON with measurable F1 gains, and reactivation is justified for ongoing non-IID data handling. CS=ON; MC=ON; HDH=ON
+

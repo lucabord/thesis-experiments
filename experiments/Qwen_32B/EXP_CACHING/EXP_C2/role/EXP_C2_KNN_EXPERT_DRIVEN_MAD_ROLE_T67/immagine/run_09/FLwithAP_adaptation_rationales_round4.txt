@@ -1,0 +1,14 @@
+Round: 4
+Policy: caching
+
+[Rationale CS] | role=CS
+Enable client_selector with selection_value=3 to exclude the two 3-CPU clients (lowest capacity) while retaining three 5-CPU clients. This mitigates the Straggler effect by removing slower clients, which should reduce Training Time (currently increased by +5.76 s) and stabilize Total Round Time (improved by -29.98 s). At least three clients (required minimum is two) remain active, ensuring a valid round. Using the smallest safe threshold (3) balances capacity exclusion with round viability.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+The communication time increased slightly (+0.440 s) in the last round, with a rising trend (slope +4.679). Enabling Message Compressor (MC) reduces communication overhead for the CNN 16k model, which is moderately large enough to benefit from compression despite decompression costs. MC has been previously active, and communication remains a bottleneck. Reusing MC maintains compression gains for bandwidth efficiency without excessive computational overhead. CS=ON; MC=ON; HDH=ON.
+
+[Rationale HDH] | role=HDH
+{"heterogeneous_data_handler":"ON","client_selector":"ON","message_compressor":"ON","selection_value":3,"rationale":"The Heterogeneous Data Handler (HDH) must remain ON to address the 3 non-IID clients (IDs 1, 2, 4) and mitigate their impact on the global model's convergence. While Val F1 shows marginal improvement (+0.0035) in the last round, the increasing JSD (delta +0.0100) indicates growing data distribution shifts, especially with 3 clients having 'New Data' persistence. Disabling HDH would risk exacerbating the non-IID effects given the system's 0.2833 JSD baseline. Even though HDH introduces local computation overhead, the current Val F1 (0.5281) remains significantly below the IID client baseline (0.84 in example 6) — justifying its continued use to balance class distributions. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=OFF; MC=OFF; HDH=OFF
+

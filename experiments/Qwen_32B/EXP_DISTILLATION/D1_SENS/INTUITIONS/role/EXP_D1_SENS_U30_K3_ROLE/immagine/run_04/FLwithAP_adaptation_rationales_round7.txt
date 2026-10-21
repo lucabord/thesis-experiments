@@ -1,0 +1,15 @@
+Round: 7
+Policy: distillation
+
+[Rationale CS] | role=CS
+Enable Client Selector with selection_value=3 to exclude lower-CPU clients (3) while retaining three high-CPU clients (5). This maintains at least two active clients and mitigates the Straggler effect, which aligns with the observed +4.017s increase in Training Time mean that could be reduced by removing slower clients. The system's Val F1 has shown a positive trend (+0.0092 delta), and excluding the two 3-CPU clients may improve round efficiency without harming diversity given three non-IID clients remain. CS=<ON>; MC=<OFF>; HDH=<ON>
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale MC] | role=MC
+Message Compressor (MC) reduces communication overhead, which has increased its share to 29.4% of total round time in round 6 (up from 16.3-16.7% in prior rounds). With CNN 16k model parameters, compression benefits outweigh computational overhead since communication mean (40.55s) now exceeds 30% of total round time. MC improves bottlenecked communication without excessive CPU penalties for moderate model sizes.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Enable HDH to address non-IID data from 3 clients (clients 1, 2, 4). With JSD=0.2867 and New Data persistence in 3 clients, mitigating distribution shifts remains critical for improving global F1. HDH has been used in previous rounds and current Val F1 (0.6192) shows marginal improvement despite non-IID conditions. Continued activation maintains stability in heterogeneous training.
+CS=ON; MC=OFF; HDH=ON
+

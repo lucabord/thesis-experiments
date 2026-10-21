@@ -1,0 +1,13 @@
+Round: 7
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate client_selector with selection_value=3 to exclude two low-CPU clients (CPU=3) while keeping three high-CPU clients (CPU=5). This maintains at least two active clients, reduces the Straggler effect, and aligns with improved Total Round Time (-44.62s delta) despite a slight Val F1 dip. The threshold is the smallest safe value (3) that excludes the 3-CPU clients. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time trend (slope +1.64 s/round) indicates growing bottleneck. Enable MC to counteract rising communication delays; compression benefits outweigh overhead given current communication proportions (last round: 18.7s mean). The communication share has increased steadily over recent rounds, making this a critical optimization opportunity. MC will reduce bandwidth usage without violating CPU constraints, as the active clients (CPU>3) remain at 3 high-spec clients. CS is kept active at selection_value=3 (minimum safe threshold) to preserve training stability. HDH is kept active to address non-IID clients [1,2,4]. CS=ON; MC=ON; HDH=ON.
+
+[Rationale HDH] | role=HDH
+Re-activate HDH to address non-IID clients (#1, #2, #4) and mitigate new data influx ('New Data' in 3/5 clients). HDH improves generalization by handling data heterogeneity, which is critical with dynamic non-IID data from batched clients. CS and MC are retained from previous AP. CS=<ON>; MC=<OFF>; HDH=<ON>.
+CS=ON; MC=OFF; HDH=ON
+

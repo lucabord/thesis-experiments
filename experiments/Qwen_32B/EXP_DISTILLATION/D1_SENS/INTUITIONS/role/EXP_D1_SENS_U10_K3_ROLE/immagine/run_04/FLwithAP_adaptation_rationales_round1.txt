@@ -1,0 +1,15 @@
+Round: 1
+Policy: distillation
+
+[Rationale CS] | role=CS
+Current CPU distribution [5,5,5,3,3] allows safe selection_value=3 to exclude 2 low-CPU clients while keeping 3 high-CPU clients active. This addresses observed straggler effect (training time range 7.25–59.5s) and communication time imbalance (12.06–60.6s) by prioritizing clients with faster computational resources. Choosing the smallest threshold (3 vs. 4) minimizes client exclusion while achieving straggler mitigation.
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+The last round's communication time (mean 34.16s, max 60.6s) is high relative to training time (mean 27.40s). Enabling Message Compressor (MC) could reduce communication time for the large model (CNN 16k). For small models MC often increases time, but here the high communication variance and max time suggest it's a bottleneck worth testing. No prior MC usage exists to evaluate effectiveness yet.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients (clients 1,2,4) with a JSD of 0.3480, indicating significant data heterogeneity. Activation of HDH is required to mitigate non-IID effects via class reweighting or augmentation. Current Val F1 (0.2844) is suboptimal compared to typical IID benchmarks. Historical absence of HDH usage (previously OFF) suggests this is a necessary first test despite computational overhead.
+CS=OFF; MC=OFF; HDH=ON
+

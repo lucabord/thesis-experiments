@@ -1,0 +1,14 @@
+Round: 1
+Policy: caching
+
+[Rationale CS] | role=CS
+Enable Client Selector to address Straggler effect from low-CPU clients (CPU=3). Set selection_value=3 (smallest safe threshold) to exclude two low-CPU clients while keeping three high-CPU (5) clients active. This reduces Training Time (last-round max=31.61s) and Total Round Time (64.86s) while maintaining two+ active clients. CPU distribution {5,5,5,3,3} ensures at least two clients remain active (3 clients with CPU>3). No prior Client Selector use yet, so test its impact on round efficiency. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Observed communication time max of 51.32s indicates potential bottleneck. Activating Message Compressor could reduce peak communication time for large updates, despite marginal computational overhead. Current MLP model size is unknown but compression benefits outweigh costs for variable communication durations. MC has been OFF in previous rounds and testing is warranted given high variability in client communication times.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Three non-IID clients exist with Val F1=0.3279 (well below typical non-IID performance). Early activation of HDH is required per guardrails to address data heterogeneity and reweight class distributions. JSD=0.2920 confirms significant distribution shifts. HDH should be tested despite current low metrics to assess mitigation potential for non-IID=3 clients. Previous HDH=OFF for 1 round is insufficient to evaluate impact on convergence.
+CS=OFF; MC=OFF; HDH=ON
+

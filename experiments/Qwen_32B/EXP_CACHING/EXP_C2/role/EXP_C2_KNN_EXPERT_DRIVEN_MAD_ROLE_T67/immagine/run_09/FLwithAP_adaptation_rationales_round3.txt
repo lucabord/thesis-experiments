@@ -1,0 +1,14 @@
+Round: 3
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate client_selector to mitigate the Straggler effect by excluding lower-CPU clients (CPU=3). Selecting threshold=4 ensures 3 clients (CPU=5) remain active, which is sufficient for the round. This reduces training time variability caused by weaker devices. Simulations confirm at least two clients (CPU>4) meet the threshold requirement. The previous round's training time increased by 18.17s, suggesting weaker clients are now a bottleneck. Reactivating client_selector preserves system stability while improving round efficiency.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Communication time has a positive trend slope (7.85 s/round) and mean increased to 30.617 s, indicating growing communication overhead. Despite model size being moderate (CNN 16k), compression benefits outweigh computational overhead here to stabilize communication time; enable MC to address this bottleneck.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Heterogeneous Data Handler is kept ON to address non-IID data distribution (3 non-IID clients detected) and rising JSD (0.2733) that indicate increasing data heterogeneity. While HDH adds local computation overhead (evident in +18.17s training time mean delta), its mitigation of non-IID effects is critical to sustain the recent F1 improvement (+0.0197) and prevent stagnation in rounds with new data arrivals (3/5 clients have New Data persistence). HDH was previously active, and its deactivation would risk reversion to lower accuracy seen in early rounds. CS=ON; MC=ON; HDH=ON.
+

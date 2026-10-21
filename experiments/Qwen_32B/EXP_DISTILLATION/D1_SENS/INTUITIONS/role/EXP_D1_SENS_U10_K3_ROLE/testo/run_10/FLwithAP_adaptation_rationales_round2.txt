@@ -1,0 +1,15 @@
+Round: 2
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate Client Selector to exclude 3-CPU clients (CPU=3) and retain 3 clients with CPU=5. This reduces training stragglers (evident from +6.07s Training Time mean delta when all clients were active). Training Time mean (23.97s) includes slower 3-CPU clients (min=11.44s vs max=40.33s), suggesting the Straggler effect impacts round efficiency. Selection_value=3 is the minimal safe threshold excluding all 3-CPU clients while keeping ≥2 clients (3 clients with CPU=5 remain). Confidence is 0.85 due to clear Training Time delta trends and high CPU heterogeneity.
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Current communication time (12.933s) is a moderate share of total round time (25%), and MC was previously inactive. Enabling MC could test if compression reduces communication further without harming training time, especially since model size (MLP) is unspecified but AGNews datasets can be large. Testing MC aligns with guardrail to avoid perpetual inactivity for critical patterns. MC=ON
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Enabling Heterogeneous Data Handler (HDH) to address 3 non-IID clients (IDs 1, 2, 4) in the system. The current Val F1 (0.7368) is improving but remains suboptimal compared to potential if non-IID effects are mitigated. HDH can improve generalization through augmentation/class reweighting. The JSD (0.09) suggests moderate heterogeneity remains. Activation is prudent given persistent non-IID clients and the need to test HDH impact despite recent F1 improvement. HDH=ON.
+CS=OFF; MC=OFF; HDH=ON
+

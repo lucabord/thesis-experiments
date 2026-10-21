@@ -1,0 +1,14 @@
+Round: 1
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate client_selector with selection_value=3 to exclude low-CPU clients (CPU=3), leveraging the 3 high-CPU clients (CPU=5). This reduces straggler effects, as 3 remaining clients ≥ threshold ensure robustness. Training Time (mean 16.412s) and Total Round Time (43.95s) may improve by avoiding slowest clients. CPUs [5,5,5,3,3] confirm 3 clients > 3, satisfying guardrails. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Enable Message Compressor to reduce communication time (mean=14.09s, max=30.29s) and mitigate variability across clients; compression benefits outweigh computational overhead given the observed communication bottleneck.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Activate HDH to mitigate non-IID data effects observed in 3 clients (IDs 1, 2, 4) with current Val F1 at 0.3197 (significantly lower than typical iid baselines). The non-IID clients exhibit data heterogeneity (JSD=0.2920) requiring class balancing or augmentation to improve generalization. Enabling HDH is critical for the first round to test its impact on convergence despite the local computation overhead, as 3/5 clients are non-IID and data_persistence_per_client includes 'New Data' arrivals.
+CS=OFF; MC=OFF; HDH=ON
+

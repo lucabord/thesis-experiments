@@ -1,0 +1,15 @@
+Round: 6
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate client_selector with selection_value=3 to exclude lower-CPU clients (3s) and retain 3 high-CPU clients (5s). This reduces straggler effects by prioritizing faster clients, aligning with observed training time increases and total round time improvements. At least two clients (three 5s) remain active, meeting safety requirements. Excluding 3s while keeping 5s optimizes performance for CPU heterogeneity.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Enable message_compressor to address increasing communication time. Recent rounds show a positive trend in communication time (slope +1.9925), indicating it is becoming a bottleneck. Keeping compression on may offset this trend by reducing data transfer overhead, though the model size is not specified as large. Confidence in this decision is moderate due to the positive slope and previous effectiveness of MC. MC=ON;
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients (IDs 1,2,4) and 3 clients with 'New Data' that receive batched arrivals. HDH is essential to mitigate non-IID effects and adapt to incoming heterogeneous data batches. While Val F1 shows marginal decline (-0.0021) over last 5 rounds, this suggests stabilization rather than deterioration. HDH remains critical for handling class imbalance in non-IID subsets, especially with JSD=0.2200 indicating moderate data divergence. Keeping HDH ON preserves accuracy while new data arrives in active clients (3/5). HDH=ON; confidence=0.75
+CS=ON; MC=ON; HDH=ON
+

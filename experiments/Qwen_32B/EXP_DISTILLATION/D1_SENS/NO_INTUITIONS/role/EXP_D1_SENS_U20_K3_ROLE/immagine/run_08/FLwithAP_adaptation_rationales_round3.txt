@@ -1,0 +1,14 @@
+Round: 3
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=3 to exclude 3-CPU clients while retaining all 5-CPU clients (3 active). This threshold is the smallest safe value that ensures at least two clients (three in this case) remain active, directly targeting the Straggler effect caused by lower-CPU clients. The 0.0007 Val F1 drop and +0.1267 JSD increase indicate potential data heterogeneity and training inefficiencies, which align with the need to maintain strong clients for faster convergence. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time shows a growing trend (slope +6.85 s/round) and mean increased to 36.83 s in the last round. Enabling MC would reduce this bottleneck, especially with a mid-sized CNN 16k model where compression benefits outweigh computational overhead. Previous MC activation in Round 2 already reduced communication time, validating its effectiveness here.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Activate heterogeneous_data_handler to address non-IID data in 3 clients (IDs 1,2,4) and rising JSD (now 0.2733, +0.1267 delta), which impairs global model generalization. The Val F1 stagnation (0.5433 with -0.0007 delta) despite new data arrivals (3 New Data clients) confirms the need for data heterogeneity mitigation. HDH improves convergence on non-IID data at the cost of local computation, but 3/5 non-IID clients warrant its activation to stabilize F1 gains.
+CS=ON; MC=ON; HDH=ON
+

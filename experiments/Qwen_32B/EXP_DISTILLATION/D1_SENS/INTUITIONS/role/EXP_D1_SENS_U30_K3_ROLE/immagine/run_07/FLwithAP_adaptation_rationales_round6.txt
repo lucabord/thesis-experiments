@@ -1,0 +1,14 @@
+Round: 6
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate client_selector=ON with selection_value=3 (smallest safe threshold) to exclude 2 clients with CPU=3 and retain 3 clients with CPU=5. This mitigates the Straggler effect: last-round Total Round Time improved (-158.800s), and Val F1 increased (+0.0143). Keeping 3 high-CPU clients balances throughput while maintaining model diversity. The threshold is valid (3 clients with CPU>3, 2 with CPU<=3).
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale MC] | role=MC
+Communication time shows an upward trend (slope +3.86 s/round) and constitutes 13.1% of total round time for CNN 16k; enabling MC addresses this bottleneck despite marginal model size. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with New Data, and JSD increased to 0.2900 (delta +0.0133), indicating rising data heterogeneity. HDH mitigates non-IID effects through class balancing and augmentation, which is critical when New Data batches arrive. Val F1 (0.6167) lags behind comparable IID runs (2/5 clients are IID), and HDH was previously active. Reactivating HDH aligns with guardrails requiring its use for non-IID clients with New Data and weak F1. CS=ON (selection_value=3) ensures at least two clients (CPU>3) remain active, avoiding straggler effects. MC=OFF as communication time (mean 34.47s) is not a dominant bottleneck. HDH=ON; confidence=0.7 balances F1 improvement needs against JSD trends. CS=ON; MC=OFF; HDH=ON.
+

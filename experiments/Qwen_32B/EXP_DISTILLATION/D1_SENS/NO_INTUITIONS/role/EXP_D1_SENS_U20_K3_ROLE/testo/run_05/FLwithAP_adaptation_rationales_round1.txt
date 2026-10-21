@@ -1,0 +1,14 @@
+Round: 1
+Policy: distillation
+
+[Rationale CS] | role=CS
+System has 3 clients with CPU=5 and 2 with CPU=3. Setting client_selector=ON with selection_value=3 excludes the 2 low-CPU (3) clients while keeping 3 high-CPU (5) clients active. This reduces the straggler effect from the 3-CPU clients, which likely contributed to the high Training Time max of 37.17s and Communication Time max of 46.03s in the first round. By prioritizing higher-CPU clients, we expect to lower Total Round Time and improve Val F1 as training becomes less bottlenecked by slower devices. The threshold is valid as it maintains exactly 3 eligible clients (CPU>3) and excludes at least one lower-CPU group. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Communication time (mean 20.97s, max 46.03s) is high with increasing trend (slope +10.21s/round). Enabling message_compressor to reduce communication overhead despite potential computational costs, as communication time currently dominates total round duration. Last3-mean communication time is 18.6s vs 60s total round time — optimization of this bottleneck is prioritized.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients (clients 1, 2, 4) contributing to data heterogeneity, which directly impacts the low Val F1 (0.336). Enabling HDH is critical to address non-IID class imbalances and improve global model generalization. Given the presence of New Data for 3 clients (further increasing data heterogeneity in future rounds), HDH should be activated early to stabilize training and improve convergence metrics. This aligns with the system's need to mitigate non-IID effects before they compound in later rounds.
+CS=OFF; MC=OFF; HDH=ON
+

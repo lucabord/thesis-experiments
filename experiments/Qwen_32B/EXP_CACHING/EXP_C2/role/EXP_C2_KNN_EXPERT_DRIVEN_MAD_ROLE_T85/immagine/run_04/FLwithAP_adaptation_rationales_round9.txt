@@ -1,0 +1,14 @@
+Round: 9
+Policy: caching
+
+[Rationale CS] | role=CS
+The Client Selector is kept active to address the Straggler effect from clients with CPU=3. By setting selection_value=3, we exclude the two 3-CPU clients while retaining three 5-CPU clients (minimum two required). This maintains computational diversity and reduces Total Round Time despite a marginal drop in Val F1. The selection_value=3 is the smallest valid threshold that preserves at least two high-CPU clients and aligns with historical performance improvements in round time. CS=ON; MC=OFF; HDH=ON
+
+[Rationale MC] | role=MC
+Communication Time has increased by +4.303 s in the last round with a rising trend slope (1.7976), indicating it is a growing bottleneck. Enabling Message Compressor (MC) would reduce communication overhead, which is justified given the model size (CNN 16k) and the rising proportion of communication time (recent rounds show 0.183–0.208 share). Although MC introduces compression/decompression overhead, the trade-off is acceptable here to counter the worsening communication bottleneck. CS is kept ON with selection_value=3 (valid threshold: CPU>3 ensures 3 clients remain active). HDH is retained ON due to 3 non-IID clients and recent Val F1 stagnation. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+{"client_selector":"ON","selection_value":3,"message_compressor":"OFF","heterogeneous_data_handler":"ON","rationale":"3 non-IID clients are present with Val F1=0.594 (down from 0.611 in r6) and JSD=0.2933 (up by +0.0033). HDH remains critical to mitigate non-IID data imbalance through augmentation/reweighting, as F1 stagnation and rising JSD indicate persistent class imbalance. Enabling HDH aligns with the 3 NON-IID clients' 'New Data' persistence, requiring ongoing mitigation for newly batched data. The overhead of HDH is justified given the F1 decline and presence of non-IID clients. CS=ON (selection_value=3) follows guardrails: excludes 2 CPU=3 clients while keeping 3 clients with CPU>3 active. MC is OFF per previous configuration. CS=<ON>; MC=<OFF>; HDH=<ON>.
+CS=OFF; MC=OFF; HDH=OFF
+

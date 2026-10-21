@@ -1,0 +1,13 @@
+Round: 7
+Policy: distillation
+
+[Rationale CS] | role=CS
+Keep client_selector ON with selection_value=3 to retain 3 high-CPU (5) clients while excluding 2 low-CPU (3) clients, preserving model diversity and mitigating straggler effects. Training time mean increased slightly (+4.34s) but total round time improved significantly (-111.07s), justifying continued exclusion of lower-CPU clients. Valid threshold as 3 clients have CPU > 3. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication Time has increased by +5.43s in last round and shows a trend slope of +2.46s/round. The previous round's max Communication Time (56.14s) indicates communication bottleneck. Message Compressor can reduce bandwidth usage without requiring large model parameters; enable it to test mitigation of rising communication times. Keep client_selector/HDH consistent with previous AP. CS=ON with selection_value=4 retains 3/5 5-CPU clients (5>4), maintaining 2+ active clients while filtering weaker 3-CPU clients. MC=ON; HDH=OFF. CS=ON; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Heterogeneous Data Handler is kept ON to address 3 active non-IID clients (IDs 1,2,4), which aligns with the system's non-IID distribution requirements. The last-round Val F1 (0.6256) shows a marginal improvement over the previous round (0.593) despite limited computational overhead from HDH. Given the presence of 'New Data' in 3 clients, HDH remains critical to mitigate emerging data heterogeneity. CS=<ON>; MC=<OFF>; HDH=<ON>.
+CS=ON; MC=OFF; HDH=ON
+

@@ -1,0 +1,14 @@
+Round: 1
+Policy: distillation
+
+[Rationale CS] | role=CS
+Clients with CPU=3 may cause the Straggler effect due to significantly slower Training Time (min=5.82s, max=58.26s). Activate Client Selector with selection_value=3 to retain three high-spec clients (CPU=5) while excluding two low-spec clients (CPU=3), improving Total Round Time consistency and reducing training time variability without violating the 2-client minimum threshold rule. CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+The current communication time has a mean of 35.036s with a max of 66.75s, indicating a bottleneck. Enabling Message Compressor can reduce communication time by compressing model updates. While the model size (CNN 16k) is modest, the high communication time justifies testing compression's trade-off of computational overhead for reduced network latency. This aligns with the guidance to activate MC when communication time is a clear bottleneck. CS=<OFF>; MC=<ON>; HDH=<OFF>
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+System has 3 non-IID clients and Val F1 is abysmally low at 0.3079. HDH must be activated early to mitigate non-IID data heterogeneity through class reweighting/augmentation. Data persistence shows 3 'New Data' clients (batched arrivals) which could exacerbate heterogeneity in future rounds. Enabling HDH aligns with guardrail requiring activation for non-IID clients when validation F1 is suboptimal. HDH was previously OFF in all 5 rounds, making this the first necessary test to address data distribution divergence.
+CS=OFF; MC=OFF; HDH=ON
+

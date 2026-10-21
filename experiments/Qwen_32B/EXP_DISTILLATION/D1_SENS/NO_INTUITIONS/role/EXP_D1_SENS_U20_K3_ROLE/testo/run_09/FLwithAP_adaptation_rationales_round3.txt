@@ -1,0 +1,15 @@
+Round: 3
+Policy: distillation
+
+[Rationale CS] | role=CS
+Observed CPU values [5,5,5,3,3] allow safe threshold selection. Set client_selector=ON and selection_value=3 to exclude 3-CPU clients (lowest 20% of capacity) while retaining 3 clients with full CPU capacity (5-CPU). This addresses the Straggler effect by prioritizing high-performance clients, which aligns with the -94.98s Total Round Time reduction in the last round and the -3.65s Training Time mean delta.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Communication time remains significant (mean 16.323s, max 39.01s) despite recent improvement. Message compression helps reduce communication payload size for MLP models while keeping training-time overhead manageable given current CPU resources; MC is retained to maintain communication efficiency benefits consistent with earlier rounds.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Non-IID clients (3/5) persist with increasing JSD (delta +0.11), indicating data heterogeneity impairs convergence. Enable HDH to apply class reweighting/augmentation to non-IID clients (IDs 1,2,4), which have 'New Data' that may introduce fresh imbalances. HDH can rebalance local class distributions during training despite its computational cost, as Val F1 (0.7315) lags behind potential for non-IID setups. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+

@@ -1,0 +1,15 @@
+Round: 6
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate client_selector with selection_value=3 to exclude 3-CPU clients while keeping 3 clients (CPU=5) active. This maintains at least two clients and reduces straggler effects, aligning with the observed 156.92s Total Round Time reduction in the last round. Prioritizing the smallest safe threshold (3 instead of 4) maximizes client exclusion of lower-capacity devices without risking underselection. CS was already active in previous AP and remains optimal for current CPU distribution.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Communication time is increasing (delta +2.13 s) despite being compressed, suggesting overhead may now outweigh benefits for small CNN 16k model. Disable Message Compressor to reduce compression/decompression overhead and stabilize training time. Last 5 rounds show rising communication time trend (slope +4.21 s), but model size remains small (16k parameters) where compression inefficiencies dominate. Keeping non-compressed communication reduces computational overhead while maintaining acceptable communication time for current model scale. MC=OFF
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+{"client_selector":"ON","selection_value":3,"message_compressor":"ON","heterogeneous_data_handler":"ON","rationale":"Heterogeneous Data Handler (HDH) is kept ON to address 3 non-IID clients with increasing JSD (0.2900, Δ+0.0133) despite Val F1 improving (0.6318, Δ+0.0079). HDH mitigates non-IID effects via data augmentation/reweighting, which is critical as JSD trends upward and 3/5 clients have 'New Data' requiring adaptation. Previous HDH activation (R5) was effective in stabilizing non-IID convergence, and its overhead is acceptable given round time improvements from client selector and compressor. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=OFF; MC=OFF; HDH=OFF
+

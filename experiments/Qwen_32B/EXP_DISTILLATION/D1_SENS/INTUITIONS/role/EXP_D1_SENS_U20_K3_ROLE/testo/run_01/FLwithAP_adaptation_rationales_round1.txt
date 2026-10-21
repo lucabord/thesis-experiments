@@ -1,0 +1,15 @@
+Round: 1
+Policy: distillation
+
+[Rationale CS] | role=CS
+CPU distribution shows three clients with 5 CPUs and two with 3 CPUs. Activating Client Selector with selection_value=3 ensures three 5-CPU clients remain active, avoiding round crashes. The 3-CPU clients may contribute to Straggler effect (observed Training Time min=7.52s vs max=38.4s). Excluding them could reduce Total Round Time. Confidence is moderate (0.75) due to single-round data (last round only) and uncertainty about whether F1 will improve after excluding 3-CPU clients.
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Communication Time (mean 15.58s, max 32.39s) dominates the Total Round Time (49s), indicating potential bottleneck. Enabling Message Compressor could reduce transmission overhead for model updates. Although MLP models are typically compact, high communication variance across clients (min 2.55s vs max 32.39s) suggests compression might balance load. Confident at 0.65 due to limited metrics (only 1 round) but existing communication disparity. MC=ON;
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Activate Heterogeneous Data Handler to address non-IID data (3/5 clients) and low Val F1 (0.3197). Non-IID clients with 'New Data' persistence suggest data heterogeneity requires mitigation for convergence. Class reweighting or augmentation will improve global model generalization on imbalanced distributions without compromising training stability.
+CS=OFF; MC=OFF; HDH=ON
+

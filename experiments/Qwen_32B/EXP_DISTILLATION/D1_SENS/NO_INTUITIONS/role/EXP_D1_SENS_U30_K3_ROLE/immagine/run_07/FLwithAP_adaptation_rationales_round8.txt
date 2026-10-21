@@ -1,0 +1,12 @@
+Round: 8
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=3 to exclude the two clients with CPU=3 while retaining three 5-CPU clients. This preserves at least two active clients (the minimum requirement) and leverages higher-capacity clients to reduce Total Round Time, which improved by -83.600s last round. The smallest safe threshold (3) was chosen per guardrails. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Message Compressor (MC) is turned ON to address the rising communication time (mean=48.99s, +9.533s delta) which is becoming a bottleneck. Despite the model size (CNN 16k) being moderate, the communication time trend slope (+2.18s/round) indicates persistent issues. Enabling MC may offset this by reducing data transfer overhead, even if it introduces marginal training time overhead (mean training time increased by +3.007s). This aligns with the rule to activate MC when communication time dominates. CS=ON; MC=ON; HDH=ON.
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with clear class imbalances (JSD=0.2900), which HDH is designed to mitigate. Although Val F1 improved slightly (+0.006) in the last round, the high JSD and presence of non-IID clients justify keeping HDH active to maintain convergence stability. HDH was previously ON and should be retained until validation metrics clearly plateau or degrade despite non-IID mitigation. The data persistence includes 'New Data' for 3 clients, indicating potential future heterogeneity that HDH will address. CS=ON; MC=OFF; HDH=ON.
+

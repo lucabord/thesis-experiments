@@ -1,0 +1,15 @@
+Round: 6
+Policy: distillation
+
+[Rationale CS] | role=CS
+The CPU distribution includes three clients with 5 CPUs and two with 3 CPUs. A selection_value=3 ensures only the highest-spec clients (5 CPUs) are retained, excluding 2 low-CPU clients while keeping 3 active (minimum 2 required). This aligns with the goal to mitigate stragglers, as evidenced by the Total Round Time reduction (-128.870s) and Val F1 improvement (+0.0282). Previous configurations with similar CPU distributions used selection_value=3, which proved effective in balancing performance and client diversity.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Communication time mean decreased by 4.2s in the last round, but its trend slope is +3.82s per round, indicating a growing bottleneck. Message compression remains beneficial for larger models (CNN 16k) to counteract rising communication overhead. Keeping MC=ON aligns with historical patterns where compression improved communication efficiency before the -4.2s anomaly in round 6. MC=ON
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+The presence of 3 non-IID clients (clients 1,2,4) and rising JSD (0.29) indicates increasing data heterogeneity. Heterogeneous Data Handler should be kept active to address non-IID effects, especially since Val F1 is still improving (+0.0282 in last round) despite JSD growth. The 3 non-IID clients with 'New Data' introduce new batched arrivals requiring ongoing mitigation. HDH's resource cost is justified here given the higher JSD and recent F1 gains, though confidence remains moderate due to uncertain long-term tradeoffs between computation overhead and accuracy benefits. HDH=ON; confidence=0.7.
+CS=ON; MC=ON; HDH=ON
+

@@ -1,0 +1,13 @@
+Round: 2
+Policy: distillation
+
+[Rationale CS] | role=CS
+Three clients have CPU=5, and two have CPU=3. Setting client_selector=ON with selection_value=3 excludes the two low-CPU clients (CPU=3) while retaining three high-CPU clients (CPU=5). This maintains the minimum two active clients and leverages higher-capacity devices to reduce Total Round Time and Training Time, as evidenced by recent deltas. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Communication Time mean (34.57s) is high with max 64.94s for some clients, despite model size being moderate (16k CNN). Trend shows slight increase (slope +0.69). Enable Message Compressor to mitigate communication time bottleneck; compression overhead is acceptable for this model size (16k parameters) given potential time savings.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Activate HDH to address non-IID clients (3 of 5) and mitigating class imbalance in New Data clients (3/5). Current Val F1 (0.4301) lags despite non-IID presence. Enabling HDH now can test its impact on convergence before data heterogeneity becomes more pronounced. HDH has been OFF in all prior rounds (config.previous_ap) while non-IID conditions persisted. JSD of 0.1467 suggests measurable data heterogeneity to justify activation. Selection of HDH balances potential accuracy gains against local computation overhead (mean Training Time 11.203s). CS=OFF; MC=OFF; HDH=ON
+

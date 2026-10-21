@@ -1,0 +1,15 @@
+Round: 2
+Policy: caching
+
+[Rationale A1] | agent=1
+Activate Client Selector with selection_value=3 to exclude two low-CPU clients (CPU=3), reducing Training Time (last round mean=8.863s) and Total Round Time (101.49s). Three high-CPU clients (5 CPUs) remain active, satisfying the guardrail of at least two clients. Enable Heterogeneous Data Handler to mitigate non-IID effects (3 non-IID clients present) and improve Val F1 (0.5301), leveraging class reweighting/augmentation for data heterogeneity. Message Compressor is OFF because Communication Time (mean=30.713s) is already reduced, and model size (CNN 16k) is moderate—compression overhead would outweigh benefits. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A2] | agent=2
+Activate Client Selector with selection_value=3 to exclude low-CPU clients (CPU=3), leveraging three high-CPU clients (CPU=5) to reduce Training Time (mean=8.863s, delta=-13.621s) and Total Round Time (101.49s). Enable Heterogeneous Data Handler to address 3 non-IID clients, improving Val F1 (0.5301) despite local computation overhead, given the critical non-IID data distribution. Message Compressor remains OFF as model size (CNN 16k) is moderate and communication time (mean=30.713s) has improved significantly in recent rounds. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A3] | agent=3
+Val F1 (0.53) is below baseline for non-IID clients. Activate HDH to mitigate class imbalance and non-IID effects. Client Selector ON with selection_value=4 (max safe threshold) excludes 3-CPU clients (n=2), leveraging 3 high-CPU clients to reduce straggler impact (last round training time range: 1.94–14.53 s). MC remains OFF as model size (CNN 16k) is small, and communication time (30.7 s) has decreased meaningfully in recent rounds (-8.087 s). HDH enables data augmentation to improve convergence on 3 non-IID clients. CS=ON; MC=OFF; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector (CS=ON, selection_value=3) to exclude low-CPU clients (CPU=3), reducing Straggler effect and improving Total Round Time (last round: 101.49s, down 96s). Keep Message Compressor OFF as communication time (mean 30.7s) is already decreasing and model size (CNN 16k) is moderate. Enable Heterogeneous Data Handler (HDH=ON) to address 3 non-IID clients with New Data arrivals, leveraging class reweighting to improve Val F1 (0.5301, +0.2263 delta). JSD (0.1467) remains elevated despite improvement, justifying HDH activation. Training Time mean (8.86s) shows consistent reduction (-13.62s delta), supporting CS exclusion of slower clients. CS=ON; MC=OFF; HDH=ON
+

@@ -1,0 +1,14 @@
+Round: 4
+Policy: distillation
+
+[Rationale CS] | role=CS
+CPU distribution shows 3 clients with 5 CPUs and 2 with 3 CPUs. Activating client_selector with selection_value=3 excludes the 2 low-CPU clients (3 CPUs) while keeping 3 high-CPU clients active. This reduces Training Time by eliminating stragglers, as evidenced by the last-round Training Time increase despite Total Round Time improvement. The threshold is the smallest safe value (3) that ensures at least two clients remain active. Excluding 3-CPU clients aligns with mitigating the Straggler effect and improving computational efficiency for the current round. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Last-round Communication Time mean (29.47s) with max (48.50s) suggests communication remains a bottleneck. With model size (CNN 16k) moderate, compression benefits likely outweigh overhead in this scenario. Enabling MC to reduce communication time and leverage potential gains from data transfer optimization.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients (1,2,4) and data_persistence_per_client indicates 3 clients are receiving 'New Data' in batches, increasing data heterogeneity (JSD rose by 0.01 in last round). HDH was previously ON but Val F1 decreased by 0.032 in last round. Given ongoing non-IID data distribution and new data arrivals, retaining HDH ON remains necessary to mitigate class imbalance effects and stabilize convergence despite marginal F1 degradation. HDH is critical for non-IID clients and should be kept active until F1 trends stabilize. CS=<ON>; MC=<OFF>; HDH=<ON>
+CS=ON; MC=OFF; HDH=ON
+

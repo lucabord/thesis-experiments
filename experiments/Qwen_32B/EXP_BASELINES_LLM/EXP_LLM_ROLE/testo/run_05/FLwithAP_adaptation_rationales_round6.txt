@@ -1,0 +1,13 @@
+Round: 6
+Policy: role
+
+[Rationale CS] | role=CS
+Current CPU distribution has 3 clients with CPU=5 and 2 with CPU=3. Setting client_selector=ON with selection_value=4 excludes clients with CPU<=4 (the 2 slower clients) while retaining 3 high-CPU clients, reducing straggler impact. This maintains at least 2 active clients (3 clients remain) and aligns with prior ON state for MC/HDH. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time remains a critical bottleneck (last round max 55.34s with upward trend slope +3.3). Enabling Message Compressor offsets this by reducing data transfer size, especially beneficial for clients with delayed or variable communication times. Previous compression usage aligns with observed gains in stabilizing communication overhead.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with 'New Data' batches likely introducing increasing heterogeneity. While Val F1 stagnates (0.7386), the non-IID subset requires HDH to mitigate class imbalance. The moderate JSD (0.26) confirms heterogeneity remains a challenge. Since HDH was previously activated and F1 remains suboptimal compared to potential, maintaining HDH helps address non-IID data drift from 'New Data' clients. The round time (149s) is acceptable for local computation overhead. CS=ON (t=3) and MC=ON retained from previous active patterns as per instructions. HDH=ON preserves mitigation of non-IID effects. CS=ON; MC=ON; HDH=ON
+

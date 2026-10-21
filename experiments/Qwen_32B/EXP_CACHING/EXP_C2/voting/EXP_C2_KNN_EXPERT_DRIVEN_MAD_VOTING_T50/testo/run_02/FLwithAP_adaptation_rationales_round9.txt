@@ -1,0 +1,16 @@
+Round: 9
+Policy: caching
+
+[Rationale A1] | agent=1
+The Client Selector is kept ON with selection_value=3 to exclude 3-CPU clients (clients 4 and 5) while retaining all 5-CPU clients (3 active clients), reducing straggler impact and improving Training Time. Message Compressor is activated due to rising Communication Time (slope +1.64) and high variability (min 9.24s vs. max 58.96s), which justifies the computational overhead for bandwidth savings. Heterogeneous Data Handler remains ON to address 3 non-IID clients and mitigate their class imbalance, despite a marginal Val F1 drop (-0.0038), as recent F1 trends (0.717→0.754) indicate HDH has already contributed to stabilization. Communication Time mean increased by +7.257s in the last round, confirming the need for MC. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale A2] | agent=2
+Activate Message Compressor to address increasing Communication Time (slope=+1.64s/round). Keep Client Selector ON with selection_value=3 to exclude low-CPU clients while maintaining three active clients, reducing Straggler effect. Deactivate Heterogeneous Data Handler to mitigate potential overhead contributing to Val F1 stagnation (−0.0038 delta), while testing MC’s impact on communication efficiency. CS=ON; MC=ON; HDH=OFF.
+
+[Rationale A3] | agent=3
+Activate Client Selector with selection_value=4 to exclude low-CPU clients (CPU=3) and retain all three 5-CPU clients, addressing the Straggler effect observed in the last round (Training Time mean increased +3.313s). Enable Message Compressor to reduce rising Communication Time (mean +7.257s, trend slope +1.64s/round) despite model size (MLP) being moderate. Keep Heterogeneous Data Handler active to maintain non-IID mitigation (3 clients) with stable JSD (0.21), ensuring continued improvement in global F1 despite marginal -0.0038 delta. Use last-round metrics for decisions. CS=ON; MC=ON; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+Val F1 decreased slightly (-0.38%) despite Total Round Time improvement (-56.6% delta), suggesting potential overfitting or non-IID challenges. Activate Client Selector with selection_value=4 to exclude 3-CPU clients (only 3 remain active), reducing straggler impact while preserving 3 high-CPU clients. Enable Message Compressor to counteract rising Communication Time (+7.26s mean) despite MLP's moderate size. Keep HDH ON to address 3 non-IID clients and maintain F1 stability, as JSD=0.21 indicates moderate heterogeneity. Recent F1 trend (0.717→0.754) shows marginal gains warranting continued HDH use. CS=ON; MC=ON; HDH=ON.
+

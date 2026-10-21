@@ -1,0 +1,16 @@
+Round: 1
+Policy: distillation
+
+[Rationale A1] | agent=1
+Val F1 (0.3251) is critically low, indicating poor model generalization likely due to 3 non-IID clients. Activate HDH to mitigate non-IID data effects. CPU distribution shows 3 clients with 5 CPUs (high-performance) vs 2 with 3 CPUs (lower). Activating CS with selection_value=3 excludes 3-CPU clients (2 clients) while keeping 3 high-CPU clients active, reducing Training Time (mean 20.97s) and Total Round Time (60s). MC remains OFF as communication time (mean 19.26s) is not a dominant bottleneck compared to training inefficiencies. CS=ON; MC=OFF; HDH=ON
+
+[Rationale A2] | agent=2
+Val F1 (0.3251) is critically low with non-IID clients (3/5) and high communication time (42.25s max). Activate CS with selection_value=3 to exclude 2x 3-CPU clients (lowest CPU group) and retain 3x 5-CPU clients, reducing straggler effect and improving training/round time. Enable MC to address high communication time (mean 19.26s) despite small model size, as per-round max is unusually high. Activate HDH to address non-IID data (3 clients) and low F1, improving global model generalization. All patterns are activated to address clear bottlenecks: non-IIDness (HDH), communication (MC), and stragglers (CS). CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+
+[Rationale A3] | agent=3
+Activate Client Selector (selection_value=3) to retain high-CPU clients (5x3=3) and exclude 3-CPU clients, reducing Training Time max (39.12s) and mitigating Stragglers. Enable Message Compressor to address rising Communication Time max (42.25s) and its increasing trend slope (9.43). Activate Heterogeneous Data Handler for 3 non-IID clients (JSD=0.292) to improve Val F1 (0.3251) and address data heterogeneity. All patterns are tested in Round 1 for initial performance optimization. CS=ON; MC=ON; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector (selection_value=3) to exclude low-CPU clients (CPU=3) and reduce Straggler effect, improving Total Round Time. Enable Message Compressor to address rising communication time (mean=19.26s, max=42.25s) despite small model size. Turn on Heterogeneous Data Handler to mitigate non-IID data (3 clients) and low Val F1 (0.3251). All patterns are activated to address bottlenecks and non-IID challenges while maintaining at least two active clients. CS=ON; MC=ON; HDH=ON.
+

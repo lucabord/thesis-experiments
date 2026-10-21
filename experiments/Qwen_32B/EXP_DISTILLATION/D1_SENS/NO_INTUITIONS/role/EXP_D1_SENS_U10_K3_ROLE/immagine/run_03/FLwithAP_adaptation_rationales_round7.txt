@@ -1,0 +1,14 @@
+Round: 7
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=3 to exclude the two clients with CPU=3 and retain three 5-CPU clients. This maintains sufficient client diversity while reducing Straggler impact on Training/Communication Times, as high-CPU clients (5) dominate computation. CPU threshold=3 ensures at least two clients remain active (three in this case), aligning with guardrails. Previous ON status and sustained Val F1 improvements (delta=+0.0471) suggest continuing this strategy to stabilize performance gains.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Disable Message Compressor as communication time (mean 43.2s) remains manageable without it. The marginal +1.1s increase in communication time is acceptable compared to potential compression overhead; MC benefits are weaker with moderate communication durations. Client Selector and HDH are retained at previous states as system requirements remain unchanged. CS=<ON>; MC=<OFF>; HDH=<ON>
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with 'New Data' persistence, indicating potential for ongoing heterogeneity that HDH can address. The global Val F1 (0.6513) remains suboptimal relative to non-IID benchmarks, and HDH was active in previous rounds with some improvement (JSD reduced to 0.2867). Keeping HDH ON maintains mitigation of class imbalance and non-IID effects without significant local training time increases (last-round Training Time mean = 47.567s). CS=ON with selection_value=3 preserves 3 high-CPU clients (5-CPU) while excluding 2 low-CPU clients (3-CPU), reducing straggler risk. MC=ON remains active from prior decisions. CS=ON; MC=ON; HDH=ON.
+

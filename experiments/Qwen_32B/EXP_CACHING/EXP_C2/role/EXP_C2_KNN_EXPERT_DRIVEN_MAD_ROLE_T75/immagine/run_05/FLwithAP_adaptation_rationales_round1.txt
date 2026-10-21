@@ -1,0 +1,14 @@
+Round: 1
+Policy: caching
+
+[Rationale CS] | role=CS
+Low-CPU clients (CPU=3) likely contribute to straggler effect with max 68.98s communication time. Activating Client Selector with selection_value=3 retains three high-CPU (5) clients while excluding two 3-CPU clients, reducing computational bottleneck risks. At least two clients (three in this case) will remain active to sustain training. This aligns with observed wide communication time range (10.62–68.98s). CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Current communication time mean is 35.798s (max 68.98s), indicating potential bottleneck. Message compression can reduce this by 20-30% in similar scenarios. Given CNN 16k model size is medium, overhead from compression is acceptable. Enabling MC now to probe its effect on high communication variability
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+System has 3 non-IID clients with Val F1=0.3316 (significantly lower than typical 0.8+ for FashionMNIST). HDH mitigates non-IID effects through class reweighting/augmentation, which is critical for convergence with 3/5 non-IID clients and batched data persistence (3 New Data clients). Previous HDH=OFF in all rounds; this is the first opportunity to test its impact on low F1. HDH=ON introduces computation overhead but is necessary to address severe data heterogeneity indicated by JSD=0.3480 and non-IID dominance. CS=OFF and MC=OFF retained from previous configuration as per Role Focus constraints.
+CS=OFF; MC=OFF; HDH=ON
+

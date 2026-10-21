@@ -1,0 +1,15 @@
+Round: 7
+Policy: distillation
+
+[Rationale CS] | role=CS
+Current CPU distribution [5,5,5,3,3] supports client_selector=ON with selection_value=3. This threshold excludes the two 3-CPU clients while keeping three 5-CPU clients active (minimum two required). Last-round metrics show Total Round Time reduced by -88.66s (strong benefit from reducing stragglers) despite Training Time increasing by +5.19s (trade-off for fewer clients). The smallest safe threshold (3) maximizes CPU-heterogeneity mitigation while preserving sufficient clients for model diversity. HDH and MC remain unchanged per previous AP and non-IID data persistence.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Current communication time mean (24.787s) with max 59.42s indicates a moderate bottleneck despite MC being active in the previous round. The +7.923s delta in communication time suggests marginal improvement potential for MC, but the +5.19s training time delta shows some overhead trade-off. With three clients having max CPU=5, enabling MC could still compress larger model updates effectively. The slight F1 improvement (+0.0010) and significant -88.66s total round time reduction support maintaining MC to balance communication overhead. MC is kept active due to fluctuating communication time trends.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Enable HDH due to 3 non-IID clients with New Data (data_persistence_per_client) indicating ongoing data heterogeneity. HDH mitigates non-IID effects via class reweighting/augmentation, which is critical when JSD=0.22 and new data batches arrive. The non-IID subset (clients 1,2,4) requires intervention to improve global model generalization, and HDH was previously active in round 6 with stable F1. Confidence=0.75 balances non-IID prevalence with acceptable F1 trend. HDH=ON; CS=ON; MC=ON
+CS=ON; MC=ON; HDH=ON
+

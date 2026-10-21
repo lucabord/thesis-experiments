@@ -1,0 +1,14 @@
+Round: 2
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=3 (CPU threshold) to exclude two low-CPU clients (3) and retain three high-CPU clients (5). This reduces Straggler effect by focusing on faster clients, as evidenced by last-round Training Time mean=10.08s (min 2.08s, max 16.82s). At least two clients (5-CPU) will remain active, satisfying the guardrail. The JSD=0.1467 and non-IID count=3 suggest potential data heterogeneity, but this round's primary focus is testing the impact of client CPU-based selection on round time metrics. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Communication time remains a measurable bottleneck (mean=29.6s) in last round despite training time improvements. Enabling MC will compress model updates for FashionMNIST's CNN model (moderate size), offsetting potential overhead by reducing communication costs. Historical communication time spikes (up to 64s in prior rounds) further justify this optimization. Last round communication time tail shows variability that compression could stabilize.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients, and Val F1 (0.5283) lags behind typical performance for similar setups. Heterogeneous Data Handler is critical to address data heterogeneity in non-IID clients, which are known to degrade global model accuracy. Enabling HDH now aligns with the rule to test its effect early when non-IID clients are present. The overhead of HDH (e.g., synthetic data generation) is acceptable given the current Val F1 stagnation and the need to stabilize convergence on non-IID data. HDH=<ON>.
+CS=OFF; MC=OFF; HDH=ON
+

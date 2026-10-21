@@ -1,0 +1,14 @@
+Round: 1
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate Client Selector to mitigate the Straggler effect by excluding two clients with CPU=3 (low-performance). The threshold t=3 ensures exactly three 5-CPU clients (CPU > 3) remain active, satisfying the guardrail of at least two active clients. This reduces Training Time variance (6.13s–59.39s in last round) and Total Round Time (107.53s) by eliminating slower clients. CS is preferred over HDH/MC since the current low Val F1 (0.3079) suggests non-IID data may require HDH, but training delays indicate immediate need to optimize device heterogeneity. CS=<ON>; MC=<OFF>; HDH=<OFF>.
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Communication Time (mean 36.68s) is high with significant variance (8.91–71.61s). With a CNN 16k model, compression can reduce bandwidth usage and stabilize communication delays. Enable MC to test if it mitigates this bottleneck despite potential compute overhead.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients (1,2,4) with data_persistence_per_client='New Data' in 3/5 clients, leading to frequent non-IID data arrivals. HDH is critical early in training to mitigate class imbalance and improve Val F1 (0.3079) by applying augmentation/reweighting. The high JSD (0.3480) confirms significant data heterogeneity. HDH remains beneficial despite computational overhead due to the presence of 3 non-IID clients and New Data dynamics. HDH=ON will target the most impactful non-IID subset first. CS=OFF; MC=OFF; HDH=ON.
+

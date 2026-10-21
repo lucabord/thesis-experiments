@@ -1,0 +1,13 @@
+Round: 1
+Policy: caching
+
+[Rationale CS] | role=CS
+The system has 3 high-CPU clients (5 CPUs) and 2 low-CPU clients (3 CPUs). Setting client_selector=ON with selection_value=3 excludes the 2 low-CPU clients while keeping all 3 high-CPU clients active. This reduces straggler impact on Training Time and Total Round Time while maintaining sufficient client diversity. The threshold is valid as it ensures at least two clients (3 with 5 CPUs) remain active and at least one client (2 with 3 CPUs) is excluded. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Last round's communication time (mean=20.92s, last=4.04s) shows inconsistent bottlenecks with a steep -9.98 trend slope indicating recent improvements. Given MLP model type (moderate size) and low recent communication overhead (last=4.04s), enabling Message Compressor would add unnecessary compression/decompression overhead without guaranteed benefits. Maintain OFF to avoid compounding computational costs on already declining communication durations.
+CS=OFF; MC=OFF; HDH=OFF
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with Val F1 at 0.3360, which is significantly lower than typical benchmarks for AGNEWS. Enabling HDH will mitigate non-IID data effects through class reweighting or augmentation, despite its local computation overhead, to improve global model generalization. HDH should be tested early in non-IID scenarios per guardrails. CS=OFF; MC=OFF; HDH=ON
+

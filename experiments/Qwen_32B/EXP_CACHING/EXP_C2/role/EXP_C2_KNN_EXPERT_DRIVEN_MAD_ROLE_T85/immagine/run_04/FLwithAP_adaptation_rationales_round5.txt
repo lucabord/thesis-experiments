@@ -1,0 +1,13 @@
+Round: 5
+Policy: caching
+
+[Rationale CS] | role=CS
+CPU per client is [5,5,5,3,3]. Setting selection_value=3 excludes clients with CPU=3 while keeping three high-CPU (5) clients active. This mitigates the Straggler effect by focusing on faster clients, leveraging the reduction in Total Round Time (-82.460s) from the last round while maintaining sufficient client diversity (3 clients remain). The threshold is the smallest safe value to exclude lower-CPU clients. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Message Compressor remains OFF as current communication time (mean 34.73s, -1.34s delta) is not a dominant bottleneck. With a 16k CNN model and recent communication share decreasing (0.175), compression overhead may outweigh benefits. Communication Time's increasing trend (slope +4.78) suggests potential future action but not critical now. MC was OFF in previous rounds and lacks strong evidence of necessity in this round. CS and HDH retained from previous state. CS=ON with selection_value=3 (safely excludes 2 clients with CPU=3 while keeping 3 clients with CPU=5 active). CS=<ON>; MC=<OFF>; HDH=<ON>.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+The Heterogeneous Data Handler (HDH) remains ON to address non-IID data in 3 clients. Val F1 improved (+0.0275) despite high JSD (0.2767), suggesting HDH mitigation is still beneficial. New Data persistence (3 clients) increases risk of fresh non-IID shifts, warranting continued HDH use. The 3 non-IID clients require sustained intervention until convergence to avoid accuracy degradation. HDH was previously active with positive trends, and deactivating it now could stagnate progress. CS=ON; MC=OFF; HDH=ON.
+

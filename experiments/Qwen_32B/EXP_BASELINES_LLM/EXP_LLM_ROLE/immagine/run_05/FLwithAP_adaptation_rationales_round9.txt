@@ -1,0 +1,12 @@
+Round: 9
+Policy: role
+
+[Rationale CS] | role=CS
+Activate Client Selector to exclude lower-spec clients (CPU=3) and reduce Straggler effect impact. The threshold selection_value=3 is the smallest safe value that excludes lower-CPU clients while keeping three 5-CPU clients active. This preserves at least two active clients and may improve Training Time and Total Round Time metrics. CS is kept ON to optimize for clients with higher CPU capacity, as observed in the system configuration. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time remains a significant bottleneck (mean 55.9s, max 88.5s) despite model size (CNN 16k). The current compression overhead is offset by the benefits of reduced communication latency given the multi-client network load. Enable MC to maintain efficiency in large round dynamics where bandwidth constraints are evident across three of five clients. CS=ON; MC=ON; HDH=ON.
+
+[Rationale HDH] | role=HDH
+The heterogeneous_data_handler (HDH) remains ON to address non-IID data distribution (3 non-IID clients), which is critical for improving Val F1 in the presence of class imbalance and data heterogeneity. Despite Val F1 stagnation in the last round, HDH is necessary to re-mitigate effects for clients with batched 'New Data' (3/5 clients), as repeated HDH application for persistent non-IID data is required per guardrails. Previous HDH=ON in r8 shows prior testing, but current F1 (0.678) lags behind comparable IID runs, justifying re-enabling HDH to reassess its impact without incurring round-time penalties from high-CPU exclusions. CS=ON; MC=ON; HDH=ON.
+

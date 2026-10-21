@@ -1,0 +1,13 @@
+Round: 2
+Policy: distillation
+
+[Rationale CS] | role=CS
+CPU distribution shows 3 clients with high-spec (CPU=5) and 2 with low-spec (CPU=3). Activating client_selector with selection_value=3 excludes low-CPU clients while maintaining at least 2 active clients. This mitigates the straggler effect observed in Training Time (mean=25.987s, max=44.570s) by prioritizing faster clients. Previous rounds showed training time increases despite total round time improvements, suggesting client heterogeneity in computation power impacts convergence. Selection_value=3 is the smallest safe threshold to remove the slowest clients without crashing the system. The non-IID data and New Data arrivals (3/5 clients) are handled separately by other patterns, which remain inactive as instructed. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Observed communication time mean of 15.93 s remains significant relative to training time (25.99 s). With AGNEWS model size and 46.09 s max communication time recorded, enabling MC will reduce data transfer overhead despite computational cost of compression; this directly addresses communication bottleneck potential in larger rounds. CS=OFF; MC=ON; HDH=OFF.
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients, and Val F1 (0.7213) remains lower than typical comparable IID runs. Activating HDH is critical to mitigate non-IID effects via class reweighting/augmentation, despite computational overhead, since New Data clients (3/5) suggest ongoing data heterogeneity that requires intervention.
+CS=OFF; MC=OFF; HDH=ON
+

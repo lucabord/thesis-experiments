@@ -1,0 +1,16 @@
+Round: 2
+Policy: caching
+
+[Rationale A1] | agent=1
+Activate Client Selector (selection_value=3) to exclude 3-CPU clients (2 clients) and retain 3 high-CPU clients (5-CPU), reducing Training Time (last-round mean 11.817s) and mitigating Straggler effect. Enable Heterogeneous Data Handler (HDH) to address 3 non-IID clients and improve Val F1 (0.5401), which remains low despite recent +0.2272 delta. HDH overhead is acceptable given round time improvements from CS. Message Compressor (MC) is OFF as model size (16k parameters) is small, and communication time (27.933s mean) is not a bottleneck. CS=ON; MC=OFF; HDH=ON
+
+[Rationale A2] | agent=2
+"
+CS=OFF; MC=OFF; HDH=OFF
+
+[Rationale A3] | agent=3
+Activate Client Selector to exclude low-CPU clients (3 CPUs), leaving 3 high-CPU (5 CPUs) clients active, reducing training/total time while meeting guardrails. Enable HDH to address non-IID data (3 clients) and improve Val F1. Avoid Message Compressor as communication time is not a clear bottleneck (mean 27.933s with recent delta -3.685s). Use selection_value=4 (safe threshold, 3 clients active). CS=ON; MC=OFF; HDH=ON
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector (CS=ON) with selection_value=3 to exclude low-CPU clients (CPU=3) and reduce Straggler effect, improving Total Round Time and Training Time. Enable Heterogeneous Data Handler (HDH=ON) to address non-IID data (3 clients) and boost Val F1. Message Compressor (MC=OFF) is deferred as communication time reductions are already positive (-3.685s delta) and model size (CNN 16k) may not justify compression overhead. Val F1 improved by +0.2272, but remains below typical IID baselines, warranting HDH for non-IID mitigation. CS=ON; MC=OFF; HDH=ON.
+

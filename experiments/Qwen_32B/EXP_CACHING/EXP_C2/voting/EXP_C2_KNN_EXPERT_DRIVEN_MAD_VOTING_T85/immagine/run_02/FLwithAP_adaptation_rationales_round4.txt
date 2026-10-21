@@ -1,0 +1,15 @@
+Round: 4
+Policy: caching
+
+[Rationale A1] | agent=1
+Activate Client Selector with selection_value=3 to exclude the two low-CPU clients (3 CPUs), keeping three high-CPU clients (5 CPUs) active. This reduces the Straggler effect, improves Total Round Time (recent delta -102s), and maintains model diversity with at least two active clients. Message Compressor remains OFF due to the small model size (16k parameters), where compression overhead likely outweighs communication benefits (current communication time is 47.954s mean). Heterogeneous Data Handler is kept ON to address non-IID data (3 clients) and improve Val F1 (0.5607, +0.0463 delta) despite increased training time (55.372s mean). New Data persistence in 3 clients justifies HDH retention to handle evolving non-IID patterns. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A2] | agent=2
+The 3-CPU clients (IDs 4,5) are excluded via CS=ON (selection_value=3), leaving 3 high-CPU clients to reduce Total Round Time (last round: -102.38s) while Val F1 improved by +4.63%. HDH remains ON to address non-IID clients (3/5 total) and New Data arrivals in 3/5 clients, mitigating data heterogeneity. MC stays OFF as communication time increase (Δ+11.0s) is moderate, and model size (CNN 16k) likely doesn’t benefit enough from compression to offset computational overhead. CS=ON with selection_value=3 ensures ≥2 active clients (3 clients remain) and aligns with CPU distribution constraints. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A3] | agent=3
+Activate Client Selector with selection_value=4 to exclude 3-CPU clients (keeping 3 clients with CPU=5) and reduce straggler effects, as Training Time increased significantly in the last round. Enable Message Compressor to counteract the rising Communication Time (mean=47.95s, +11s delta) despite a small model size, leveraging potential bandwidth savings. Maintain Heterogeneous Data Handler to address 3 non-IID clients and new data arrivals (data_persistence_per_client=New Data), ensuring mitigation of data heterogeneity as JSD decreased (-0.0293) but Val F1 (0.5607) remains below optimal. CS=ON; MC=ON; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+Val F1 improved by +0.0463 while Total Round Time decreased by 102s, indicating Client Selector (CS=ON, selection_value=3) effectively excludes low-CPU clients (CPU=3) without crashing the system (3 clients remain active). Communication Time increased slightly (+11s), but model size (CNN 16k) is small, making Message Compressor (MC=OFF) unnecessary. Heterogeneous Data Handler (HDH=ON) remains active to address 3 non-IID clients and New Data arrivals, as Val F1 is still below comparable IID runs. CS=ON; MC=OFF; HDH=ON.
+

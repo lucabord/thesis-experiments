@@ -1,0 +1,14 @@
+Round: 1
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate Client Selector to exclude low-CPU clients (CPU=3) and retain three 5-CPU clients, which reduces straggler effects and aligns with high Training Time max (59.71 s). Threshold selection_value=3 is minimal-safe: it excludes 3-CPU clients (2 units) while keeping 3 clients with CPU>3. This addresses JSD=0.3480 (moderate heterogeneity) without over-pruning. Confidence is high due to clear CPU distribution and compliance with guardrails (≥2 clients active). CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Communication Time accounts for 34% of Total Round Time (mean 33.59s vs. 99.03s total) with significant variance (8.76–64.63s). Given the model is a compact CNN (16k parameters) but communication costs are still high, enabling compression could reduce this bottleneck. Overhead from compression is acceptable since training time is decreasing (slope -8.33s). Moderate confidence due to lack of prior rounds for comparison.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Heterogeneous Data Handler (HDH) is activated to address the 3 non-IID clients (IDs 1,2,4) with observed JSD=0.3480. The current Val F1=0.3186 is significantly lower than typical iid baselines, suggesting non-IID data heterogeneity is impairing convergence. HDH's data augmentation/class reweighting will mitigate local data imbalance in non-IID clients (which have New Data). The tradeoff of increased local computation is acceptable given the round time trend (stable 99s) and the critical need to improve model accuracy on non-IID data. This aligns with guardrail guidance to enable HDH early when non-IID clients exist, even in the absence of strong prior evidence. CS=<OFF>; MC=<OFF>; HDH=<ON>
+CS=OFF; MC=OFF; HDH=ON
+

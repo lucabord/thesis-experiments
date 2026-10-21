@@ -1,0 +1,14 @@
+Round: 3
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate client_selector ON with selection_value=3 (smallest safe threshold) to exclude clients with CPU=3, maintaining 3 clients active (CPU>3=5). This balances the trade-off between excluding slower devices and preserving model diversity. The previous selection_value=4 was valid, but 3 is now preferred as the smallest safe threshold, aligning with guardrail requirements. Training Time mean is improving (-3.28s trend slope), and Total Round Time decreased (-29.99s) in the last round, supporting continued exclusion of lower-CPU clients. CS=<ON>; MC=<OFF>; HDH=<ON>.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale MC] | role=MC
+Communication time mean increased by +4.160 s in the last round, with a positive trend slope of +4.62 s. Enabling Message Compressor (MC) is critical to reduce communication overhead for large model updates, especially since 3/5 clients have New Data arrivals creating persistent non-IID patterns. The MLP model size is unspecified but should benefit from compression given the observed communication bottlenecks; this is a targeted test to evaluate its impact on communication time while maintaining non-IID mitigation via HDH. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with a rising JSD of 0.2000 (delta +0.11), indicating worsening data heterogeneity. The Heterogeneous Data Handler (HDH) was active in the previous round (where it was required) and should remain ON to mitigate non-IID effects through class reweighting/augmentation. Despite the computational overhead, the presence of 3 non-IID clients and the observed JSD increase justify maintaining HDH to stabilize Val F1 (which dropped marginally by -0.0044) and improve model convergence across heterogeneous data distributions. CS=ON; MC=OFF; HDH=ON.
+

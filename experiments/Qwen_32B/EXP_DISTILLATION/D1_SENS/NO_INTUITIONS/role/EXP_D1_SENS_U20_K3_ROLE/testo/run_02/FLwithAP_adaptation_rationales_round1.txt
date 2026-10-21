@@ -1,0 +1,14 @@
+Round: 1
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate the Client Selector to mitigate Straggler effects from low-CPU clients (CPU=3). Setting selection_value=3 excludes all 3-CPU clients while retaining three 5-CPU clients (minimum two required to avoid crashing). This reduces variability in Training Time (last-round min:6.6s vs max:35.73s) and Total Round Time (72.16s with high std in Training/Comm times). The threshold is valid per guardrails: 3 < max_cpu=5, and 3 clients remain active (CPU>3). CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Communication Time mean (25.18s) and max (57.51s) indicate a growing bottleneck with increasing trend slope (+12.52s). Enable Message Compressor to reduce communication overhead, which benefits large models like MLP and networks with high variance in client communication times. The current round's Total Round Time (72.16s) suggests communication is a significant constraint warranting mitigation.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with Val F1=0.3396 and JSD=0.2920. Data heterogeneity is high, and activating HDH is necessary to address non-IID effects through reweighting/augmentation. Enabling HDH early can mitigate distribution disparities and improve global model accuracy despite increased local computation, as this is a critical scenario for HDH per guardrail rules. HDH was previously OFF in the last 3 rounds but is required now due to non-IID prevalence and low F1. CS and MC remain as per previous round. HDH=ON; CS=OFF; MC=OFF. HDH=ON; MC=OFF. HDH=ON.
+CS=OFF; MC=OFF; HDH=ON
+

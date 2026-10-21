@@ -1,0 +1,13 @@
+Round: 1
+Policy: caching
+
+[Rationale CS] | role=CS
+The system has 3 clients with CPU=5 and 2 with CPU=3. Setting client_selector=ON with selection_value=3 excludes the 2 low-CPU clients (CPU=3) while keeping 3 clients active, reducing Total Round Time by mitigating the Straggler effect. Training Time mean/min/max was 24.054/5.660/52.670s, with 3 clients having Communication Time spikes (e.g., 74.83s). Excluding low-CPU clients improves round stability and performance. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Communication time accounts for 37.346 s (mean) per round, with high variability (min 8.24–max 74.83 s). This high communication time justifies enabling the Message Compressor to reduce data transfer overhead. While compression introduces CPU overhead, the potential gains in communication time outweigh the costs given current metrics. CS=OFF; MC=ON; HDH=OFF.
+
+[Rationale HDH] | role=HDH
+Activate heterogeneous_data_handler to mitigate non-IID data effects: 3 non-IID clients exist with Val F1=0.3013 (low for round 1), and JSD=0.3480 indicates heterogeneity. HDH improves generalization via augmentation/class reweighting, which is critical for non-IID FashionMNIST clients with New Data persistence patterns. Previous rounds had no mitigation for data heterogeneity, and early activation is prudent despite computational overhead.
+CS=OFF; MC=OFF; HDH=ON
+

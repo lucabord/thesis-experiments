@@ -1,0 +1,10 @@
+Round: 8
+Policy: distillation
+
+[Rationale MC] | role=MC
+Maintain client_selector=ON with selection_value=4 (keeps 3 high-CPU clients) as CPU=3 clients are excluded. Message_compressor is kept OFF because the current CNN 16k model's small size likely offsets communication time benefits with compression overhead. Heterogeneous_data_handler is retained ON to address non-IID clients (3/5) and recent Val F1 degradation (-0.0374).
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients and 3 clients with 'New Data', which increases data heterogeneity and degradation in Val F1 (-0.0374). The Heterogeneous Data Handler (HDH) was previously active but Val F1 stagnated. However, non-IID data persists (3 clients) and JSD increased, warranting HDH to mitigate non-IID effects through class reweighting/augmentation. The client_selector remains ON with selection_value=4 (from previous round) as it excludes the 2 clients with CPU=3 while keeping 3 clients active (valid under guardrails). Message Compressor stays OFF as communication time is not a dominant bottleneck (Comm share ~14.1%). Re-enabling HDH is necessary to stabilize convergence with new data arrivals in non-IID clients. CS=ON; MC=OFF; HDH=ON.
+

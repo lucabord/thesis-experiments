@@ -1,0 +1,14 @@
+Round: 2
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate Client Selector to exclude clients with CPU=3 (lowest capacity) and retain three 5-CPU clients. This reduces Total Round Time and Training Time by leveraging higher-capacity clients while ensuring at least two active clients (three in this case) for system stability. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Communication time remains a significant component (mean 31.18s), and trend analysis shows gradual increase (slope +0.5075). Enabling MC would reduce communication overhead for the CNN 16k model without excessive computational cost. Last 3 rounds' communication time (39.85s) supports this decision. CS/HDH remain unchanged from previous OFF state per task constraints.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Activate heterogeneous_data_handler (HDH) to address data heterogeneity caused by 3 non-IID clients (1, 2, 4) and high JSD (0.1467). Non-IID clients require HDH to mitigate class imbalance and improve Val F1, which currently lags at 0.4314. The presence of 'New Data' in 3 clients suggests evolving data distributions that HDH can address via augmentation/distillation. This is the first round to test HDH's impact on convergence in non-IID settings. HDH=<ON>
+CS=OFF; MC=OFF; HDH=ON
+

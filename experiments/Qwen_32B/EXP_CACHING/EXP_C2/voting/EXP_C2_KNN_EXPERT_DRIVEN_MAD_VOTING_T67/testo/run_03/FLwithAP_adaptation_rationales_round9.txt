@@ -1,0 +1,16 @@
+Round: 9
+Policy: caching
+
+[Rationale A1] | agent=1
+Activate Client Selector with selection_value=3 to exclude low-CPU clients (CPU=3) and reduce training/round time. Enable Message Compressor to mitigate rising communication time (mean=24.477s, trend slope=+1.81s/round). Retain Heterogeneous Data Handler for non-IID clients (3/5 clients) to improve F1 convergence. Training time increase (delta +3.25s) and communication time bottleneck justify these optimizations. At least two clients (CPU=5) will remain active, satisfying guardrails. CS=ON; MC=ON; HDH=ON.
+
+[Rationale A2] | agent=2
+Activate Client Selector with selection_value=4 to exclude clients with 3 CPUs, leaving three high-CPU clients (5 CPUs) to reduce training time and total round time. Message Compressor remains OFF because communication time is moderately high but the MLP model size may not justify compression overhead. Heterogeneous Data Handler is kept ON to address non-IID data (3 clients) and mitigate class imbalance, as JSD=0.21 indicates persistent data heterogeneity. Val F1 shows minimal improvement but HDH remains necessary for non-IID mitigation. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A3] | agent=3
+Activate Client Selector with selection_value=3 to retain 3 high-CPU clients (CPU=5) and mitigate the Straggler effect from low-CPU clients (CPU=3), reducing Training Time and Total Round Time. Enable Message Compressor due to rising Communication Time (mean=24.48s, +3.56s delta), which now constitutes 24% of Total Round Time. Keep Heterogeneous Data Handler ON to address non-IID data (3/5 clients) and maintain F1 improvements (Val F1=0.7482, +0.001 delta). Avoid consecutive MC deactivation and leverage increasing communication costs. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector with selection_value=3 to exclude 3-CPU clients (CPU=3) and retain 3 high-CPU clients (CPU=5), mitigating the Straggler effect and reducing Training Time. Enable Message Compressor to address rising Communication Time (mean=24.48s, +3.56s delta) despite MLP model size, as communication overhead now dominates. Keep Heterogeneous Data Handler ON to address 3 non-IID clients and maintain Val F1 improvement (0.7482, +0.0010 delta). CS=ON; MC=ON; HDH=ON.
+

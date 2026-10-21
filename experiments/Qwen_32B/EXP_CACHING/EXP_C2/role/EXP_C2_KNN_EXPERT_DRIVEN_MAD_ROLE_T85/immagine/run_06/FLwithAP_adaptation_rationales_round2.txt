@@ -1,0 +1,13 @@
+Round: 2
+Policy: caching
+
+[Rationale CS] | role=CS
+The current CPU distribution [5,5,5,3,3] includes two slow clients (CPU=3). Activating the Client Selector with selection_value=3 excludes them while keeping three 5-CPU clients active, reducing Straggler effects. This improves Total Round Time (last delta -45.09s) and Training Time (-14.477s mean delta) by eliminating low-performance clients. The threshold is safe: CPU>3 includes at least two clients (all 5s). CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+The communication time mean (27.5 s) remains significant relative to the global round time (102.49 s). Enabling Message Compressor (MC) could reduce communication time, especially for clients with high max CommunicationTime (61.93 s), offsetting potential compression overhead. The CNN 16k model is moderately sized, making compression beneficial. MC was previously OFF, so testing its impact in this round is prudent. CS and HDH remain OFF per previous configuration. CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Activate HDH to address non-IID data distribution affecting 3/5 clients and potential class imbalance. The presence of non-IID clients with 'New Data' in data_persistence_per_client increases the need for data augmentation to balance class distributions. Although Val F1 improved from 0.301 to 0.5366, it remains suboptimal for non-IID settings. Enabling HDH can improve global model accuracy through reweighting/augmentation, with acceptable computational overhead given recent round time improvements (-45s total round time, -14s training time). The system retains at least 2 non-IID clients with active data streams for evaluation. HDH=ON; MC=OFF; CS=OFF.
+CS=OFF; MC=OFF; HDH=ON
+

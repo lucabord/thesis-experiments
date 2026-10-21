@@ -1,0 +1,15 @@
+Round: 2
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate Client Selector to exclude lower-CPU clients (CPU=3) and reduce Total Round Time. With CPUs {5,5,5,3,3}, selection_value=4 ensures 3 active clients (CPU>4) while excluding 2 clients (CPU<=4). This mitigates the Straggler effect from lower-CPU clients, leveraging the current 3 slower clients (CPUs=3) to improve training time and total round time. CS=<ON>; MC=<OFF>; HDH=<OFF>.
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Enable Message Compressor to address variable communication times (5.45–35.48 s range), reducing bottleneck impact for clients with high Comm Time. Compression overhead is justified as mean Training Time (26.63 s) exceeds mean Communication Time (16.13 s), and model size (MLP) is moderate. MC=ON; CS=OFF; HDH=OFF
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Enable HDH to address non-IID clients (3/5) and New Data persistence (3/5), which create shifting data distributions. HDH mitigates heterogeneity through augmentation or reweighting, improving global model generalization. While HDH adds local computation overhead, the Val F1 (0.7278) remains lower than optimal for non-IID scenarios, and JSD (0.0900) suggests residual data divergence. HDH is now activated to test its impact on convergence stability and accuracy improvement for non-IID clients with dynamic (New Data) datasets. HDH=ON.
+CS=OFF; MC=OFF; HDH=ON
+

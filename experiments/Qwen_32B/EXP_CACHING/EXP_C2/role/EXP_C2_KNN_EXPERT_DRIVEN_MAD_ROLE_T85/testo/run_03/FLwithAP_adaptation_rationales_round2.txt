@@ -1,0 +1,15 @@
+Round: 2
+Policy: caching
+
+[Rationale CS] | role=CS
+Current CPU distribution has 3 clients with 5 CPUs and 2 with 3. A selection_value=3 excludes the 3-CPU clients while keeping 3 clients active (minimum 2 required). This mitigates stragglers by prioritizing high-CPU clients, which should reduce Total Round Time and Training Time given the observed 47s round time improvement and 5.9s training time increase when excluding lower-CPU devices. Val F1 has increased significantly, suggesting performance gains are possible by focusing on high-performance clients.
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Communication Time mean (18.207 s) and max (43.55 s) indicate a bottleneck. The trend slope for communication time (0.4525) shows gradual increase over rounds. Since communication time exceeds 30% of Total Round Time (58.73 s), enabling MC reduces this proportion even with moderate model size (MLP), aligning with Example 3's rationale for compression when communication is a bottleneck. MC adds overhead but directly targets the highest round time contributor.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with potential data heterogeneity (JSD=0.09) and 'New Data' batches arriving for 3 clients, increasing distribution shifts. HDH mitigates non-IID effects through augmentation/reweighting, which is critical for improving Val F1 (currently 0.7259) despite computational overhead. Previous HDH was OFF, but non-IID clients require testing its impact early in training.
+CS=OFF; MC=OFF; HDH=ON
+

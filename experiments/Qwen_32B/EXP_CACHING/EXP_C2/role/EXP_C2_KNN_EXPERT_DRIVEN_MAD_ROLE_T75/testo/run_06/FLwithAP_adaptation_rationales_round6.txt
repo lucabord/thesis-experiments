@@ -1,0 +1,13 @@
+Round: 6
+Policy: caching
+
+[Rationale CS] | role=CS
+Current client CPUs [5,5,5,3,3] show two tiers. Selection_value=3 excludes only 3-CPU clients (lowest tier), retaining three 5-CPU clients. This reduces straggler impact by focusing on higher-capacity devices, which should improve Total Round Time and Training Time consistency. Simulating CPU>3 threshold confirms at least two active clients (three in this case). Keeping CS active maintains performance gains from previous rounds. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Enable Message Compressor to reduce rising communication time (current mean=19.86s, trend +2.72s/round) despite computational overhead. The increasing communication proportion (last round=45.53s) and large CPU pool (5-CPU clients) suggest compression benefits outweigh decompression costs. Communication share remains critical (0.16 in last round) to justify activation. MC was previously OFF despite clear communication bottlenecks, violating guardrail norms to test patterns when conditions persist. CS=ON; MC=ON; HDH=ON.
+
+[Rationale HDH] | role=HDH
+The Heterogeneous Data Handler (HDH) is kept active to address the 3 non-IID clients (IDs 1, 2, 4) and the presence of 3 clients with 'New Data' indicating batched arrivals. HDH mitigates non-IID effects through augmentation or reweighting, which remains necessary for stabilizing convergence on heterogeneous data. Previous activation aligns with system requirements for non-IID mitigation, and disabling it without observing F1 stagnation would risk worsening generalization. CS is kept ON with selection_value=3 (safe threshold ensuring at least two clients remain active), while MC remains OFF. CS=<ON>; MC=<OFF>; HDH=<ON>
+CS=ON; MC=OFF; HDH=ON
+

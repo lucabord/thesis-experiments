@@ -1,0 +1,13 @@
+Round: 9
+Policy: caching
+
+[Rationale CS] | role=CS
+CPU-per-client distribution [5,5,5,3,3] contains clear low-spec clients (CPU=3) and high-spec clients (CPU=5). Activating Client Selector with selection_value=3 excludes only the 3-CPU clients while retaining three 5-CPU clients, satisfying the two-active-clients minimum. This reduces Straggler effect risks and aligns with the observed +3.910 s Training Time mean delta from excluding slower devices. The Val F1 remains stable with a +0.0516 delta, justifying exclusion of 3-CPU clients for performance gains. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication Time mean increased by +0.203s and trend_slope=+2.69s indicates upward trend. Current model (CNN 16k) is moderate in size, and communication time proportion (23.1% in last round) suggests compression could yield net gains. Enabling MC to reduce payload size, especially as high-CPU clients (5 CPU) can handle compression overhead better. Previous MC was OFF for several rounds, but increasing comm time necessitates testing compression benefits despite potential CPU overhead.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Heterogeneous Data Handler remains ON to address non-IID clients (3/5 total) and mitigate their class imbalance. Despite marginal JSD increase (+0.0033), the presence of 'New Data' clients necessitates ongoing mitigation of data heterogeneity. Val F1 improved by +0.0516 in last round, supporting continued HDH activation for class reweighting/augmentation. CS=ON; MC=OFF; HDH=ON.
+

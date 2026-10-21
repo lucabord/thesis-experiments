@@ -1,0 +1,13 @@
+Round: 3
+Policy: caching
+
+[Rationale CS] | role=CS
+The Val F1 dropped slightly (-0.0055), but Total Round Time decreased significantly (-28.94s). The current CPU distribution shows three high-capacity clients (5 CPUs) and two weaker clients (3 CPUs). Activating the Client Selector with selection_value=3 excludes the two 3-CPU clients while retaining three 5-CPU clients, balancing round time optimization with minimal client exclusion. This threshold is the smallest safe value that excludes lower-CPU clients without crashing the system. CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+The Message Compressor introduces compression/decompression overhead that may outweigh communication savings for small models like MLPs. With communication time mean=22.37s and a +0.327s delta, the marginal gain from compression is unlikely to justify the computational cost for current model size and client CPU capabilities. Disabling MC preserves local computation resources where training time is improving (slope -3.43) while communication remains within manageable ranges. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with data_persistence='New Data' arriving in later rounds, and JSD increased to 0.20 (delta +0.11), indicating growing data heterogeneity. Activate HDH to apply class reweighting/augmentation for non-IID clients, despite local computation overhead, as the presence of New Data and non-IID clients necessitates mitigation of distribution skew to improve Val F1. HDH was previously ON, and its resource cost is acceptable given the higher priority of stabilizing F1 over minimizing Training Time. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+

@@ -1,0 +1,17 @@
+Round: 2
+Policy: caching
+
+[Rationale A1] | agent=1
+Activate Client Selector with selection_value=3 to exclude the two low-CPU clients (CPU=3) and retain three 5-CPU clients. This reduces Straggler effects and aligns with the observed +0.4016 Val F1 delta and -109.7s Total Round Time improvement. Communication Time is already decreasing (-4.468s) without overhead, so Message Compressor remains OFF. Heterogeneous Data Handler is deferred as Val F1 is improving and JSD=0.09 is low, though non-IID clients (3/5) and new data (3/5) suggest potential for later activation. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale A2] | agent=2
+Activate Client Selector (CS=ON, selection_value=3) to exclude 3-CPU clients (CPU ≤3) and retain three 5-CPU clients, reducing Training Time (+6.667s last round) and Total Round Time (-109.7s delta). Enable Heterogeneous Data Handler (HDH=ON) to mitigate non-IID data (3 clients) and boost Val F1 (0.7295, +0.4016 delta). Communication Time (mean 18.07s, -4.468s delta) is improving, so Message Compressor remains OFF. CS=ON ensures ≥2 clients (3 active) with CPUs > threshold. CS=<ON>; MC=<OFF>; HDH=<ON>.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale A3] | agent=3
+Activate Client Selector with selection_value=3 to exclude lower-CPU clients (CPU=3), leveraging stronger 5-CPU clients for faster training (training time improved from 15.5s → 22.2s but still has potential). Non-IID data (3 clients) motivates HDH to address class imbalance via augmentation/distillation. MC remains OFF because communication time decreased (-4.47s) and MLP model size is small (compression overhead likely outweighs benefits). Val F1 improved by +0.40, but HDH could further mitigate non-IID effects. CS=<ON>; MC=<OFF>; HDH=<ON>.
+CS=ON; MC=OFF; HDH=ON
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector (selection_value=3) to exclude low-CPU clients (CPU=3) and reduce Training Time variability, leveraging the 3 high-CPU clients (CPU=5) for faster convergence. Enable Heterogeneous Data Handler to address 3 non-IID clients and improve Val F1 stability, especially with 3 clients receiving New Data. Message Compressor remains OFF as communication time already improved (-4.468s mean delta) without compression. CS=ON; MC=OFF; HDH=ON.
+

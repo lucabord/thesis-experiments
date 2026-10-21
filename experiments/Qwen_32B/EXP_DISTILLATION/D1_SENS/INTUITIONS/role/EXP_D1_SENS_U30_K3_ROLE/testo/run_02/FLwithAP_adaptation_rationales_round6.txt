@@ -1,0 +1,15 @@
+Round: 6
+Policy: distillation
+
+[Rationale CS] | role=CS
+The system has 5 clients with CPUs [5,5,5,3,3]. Setting client_selector=ON and selection_value=3 excludes the 2 clients with 3 CPUs while keeping 3 clients with 5 CPUs active. This reduces the straggler effect by eliminating slower clients, aligning with the observed +184.98s reduction in Total Round Time and the trend of improving Val F1 (+0.0298). At least 2 clients remain active, satisfying safety guardrails. The Training Time mean increased slightly (+5.623s), but excluding 3-CPU clients improves scalability for future rounds.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Current communication time mean=15.603s with max=33.170s, showing moderate variability. Recent trend slope for communication time is +1.83s/round, but absolute values remain below 16s mean. Since MC was already active in previous rounds (per 'previous_ap'), now disabling it to test if compression overhead can be avoided without sacrificing communication time. Current communication share (0.056) is minimal compared to earlier rounds (0.094→0.118), suggesting compression benefits may be diminishing. MC should be cycled off when communication time is no longer a bottleneck; threshold for activation is not reached.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+Enable HDH to address non-IID data distribution (3 non-IID clients with New Data arrivals in 3/5 clients). The JSD=0.22 indicates moderate data heterogeneity requiring mitigation. Recent Val F1 (0.7472) shows improvement over baseline rounds with non-IID clients active. Given 3 non-IID clients and persistent data heterogeneity, HDH activation remains justified to maintain F1 score growth potential despite computational overhead. HDH was previously ON and Val F1 improved by +0.0298 in last round.
+CS=ON; MC=ON; HDH=ON
+

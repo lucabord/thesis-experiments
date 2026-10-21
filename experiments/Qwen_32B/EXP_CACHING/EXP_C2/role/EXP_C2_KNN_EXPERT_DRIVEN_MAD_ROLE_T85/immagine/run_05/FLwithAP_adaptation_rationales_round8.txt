@@ -1,0 +1,14 @@
+Round: 8
+Policy: caching
+
+[Rationale CS] | role=CS
+CPU values [5,5,5,3,3] allow selection_value=3 to exclude low-CPU clients (3) while keeping 3 high-CPU clients (5). This maintains at least two active clients and optimizes Total Round Time by mitigating the Straggler effect. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time remains a growing bottleneck (mean=46.223 s, +2.193 s delta) and accounts for ~30% of total round time (155.810 s). With 3 non-IID clients and communication share at 19.4% (r7), Message Compressor can reduce payload size while CNN 16k model benefits from reduced transmission overhead. Current 5-CPU clients (3 excluded by CS=ON, selection_value=3) maintain parallel processing capacity. MC is reactivated after 2 consecutive rounds OFF to probe mitigation potential against rising communication costs.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Activate HDH to mitigate non-IID effects across 3/5 clients with persistent New Data arrivals. Recent JSD increase (0.2900) and 3 non-IID clients with New Data confirm ongoing data heterogeneity. Previous HDH activation coincided with +0.0118 Val F1 improvement, warranting continued mitigation until convergence stabilizes. HDH=ON;
+CS=ON; MC=OFF; HDH=ON
+

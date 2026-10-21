@@ -1,0 +1,13 @@
+Round: 3
+Policy: distillation
+
+[Rationale CS] | role=CS
+cpu_per_client shows 3 low-CPU clients (CPU=3). Selecting threshold=3 excludes these while retaining 3 high-CPU clients (CPU=5) to avoid Straggler effect. This maintains at least two active clients (CPU>3), aligns with the smallest safe value, and leverages recent Total Round Time improvement from reduced client workload. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time mean increased (+5.780s) and trend_slope is +5.0757s, indicating rising communication costs. Enabling MC compresses large model updates (AGNEWS dataset with non-IID clients), which should offset this growth by reducing message sizes, despite minor computational overhead. Last round's MC usage aligns with this strategy.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients, and Val F1 decreased (-0.0079) while JSD increased (+0.1100) in the last round, indicating growing data heterogeneity. Heterogeneous Data Handler (HDH) is critical here to mitigate non-IID effects via data augmentation or reweighting, especially with 3 non-IID clients and persistent data diversity (JSD=0.2000). The 3 New Data clients (3/5) suggest dynamic non-IID arrivals in future rounds, further justifying HDH activation for now. HDH has been ON previously but was kept ON due to high non-IID density and F1 stagnation. CS=ON, MC=ON follow previous AP, and selection_value=3 excludes 2 clients (CPU=3) while retaining 3 clients (CPU=5) per guardrails. CS=ON; MC=ON; HDH=ON.
+

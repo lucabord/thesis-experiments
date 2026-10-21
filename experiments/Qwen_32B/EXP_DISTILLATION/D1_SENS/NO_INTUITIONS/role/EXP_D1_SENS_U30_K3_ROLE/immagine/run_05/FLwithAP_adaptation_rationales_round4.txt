@@ -1,0 +1,13 @@
+Round: 4
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=3 to exclude clients with CPU=3 (weaker devices), reducing Straggler effect and Total Round Time. The threshold ensures three 5-CPU clients remain active, maintaining redundancy. Recent Total Round Time improved by -94.95s, but Training Time mean rose by +8.617s—this suggests non-optimal client mix. Excluding low-CPU clients aligns with CPU heterogeneity (3 vs 5), addressing root cause of variability. Minimum safe threshold (3) preserves at least two clients while removing one slower client. CS=ON; MC=ON; HDH=OFF.
+
+[Rationale MC] | role=MC
+Keep message_compressor ON to leverage communication time reductions observed in prior rounds (31.73s mean, -3.387s delta). Model size (CNN 16k) remains small enough that compression overhead is justified given the current 15.5% communication time proportion and upward communication time trend slope (6.135s). The CNN's moderate complexity strikes a balance where compression benefits outweigh computational costs.
+CS=ON; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Activate HDH to address growing non-IID heterogeneity (3/5 clients + rising JSD=0.2833) and potentially stabilize Val F1, which has only modestly improved (0.5754) despite New Data arrivals. The non-IID clients have unknown baseline performance, but their presence and persistent data heterogeneity justify testing HDH early to mitigate class imbalance. The computational overhead is acceptable given the large model size (CNN 16k) and marginal communication time reduction from MC. CS and MC are retained from previous AP as their benefits (reducing Stragglers and large model overhead) remain relevant. CS=ON; MC=ON; HDH=ON.
+

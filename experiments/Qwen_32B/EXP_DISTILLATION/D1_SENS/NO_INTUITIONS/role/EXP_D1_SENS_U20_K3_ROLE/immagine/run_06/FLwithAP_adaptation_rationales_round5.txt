@@ -1,0 +1,14 @@
+Round: 5
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate client_selector with selection_value=3 to exclude 3-CPU clients and retain three 5-CPU clients, mitigating the Straggler effect while preserving redundancy. CPU=3 is the smallest safe threshold that ensures only the slower clients are excluded (leaving three active clients). This aligns with the observed Total Round Time reduction in previous rounds and addresses the increased Training Time mean (delta +6.46s). CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time is increasing (mean=34.455s, trend slope=+3.06s) but remains lower than training time (mean=41.99s). Disabling Message Compressor reduces computational overhead while communication share has fallen to 10.9% of total round time. For moderate models (CNN 16k), compression benefits appear marginal relative to overhead costs at current communication loads. Keep other patterns as in previous round.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+Activate HDH to mitigate non-IID effects from 3 non-IID clients and 3 New Data clients introducing heterogeneity. Current JSD=0.2767 indicates significant data distribution imbalance, and Val F1=0.6082 lags behind optimal performance for non-IID FashionMNIST datasets. HDH provides class reweighting/augmentation needed for non-IID clients [1,2,4] despite training time overhead, given 3 clients have New Data arriving in later rounds. Last round showed F1 improvement (+0.0263) but still requires HDH to address persistent data heterogeneity (JSD=0.2767). Previous HDH=ON configuration produced positive F1 trend (r1=0.301→r5=0.6082) warranting continuation.
+CS=ON; MC=ON; HDH=ON
+

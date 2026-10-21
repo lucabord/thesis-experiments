@@ -1,0 +1,14 @@
+Round: 6
+Policy: caching
+
+[Rationale CS] | role=CS
+The system has 3 clients with CPU=5 and 2 with CPU=3. A selection_value=3 ensures only high-CPU clients (5) are active, maintaining >2 clients. This mitigates Straggler effects from lower-CPU devices (3s), reduces training/round time by excluding slower clients, and aligns with prior improvements in Val F1 and Total Round Time. CS is kept active per previous ON state and system conditions. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication Time mean increased by +6.627s and has a positive trend slope (+2.388). Model is small (MLP) likely making compression overhead harmful. Disabling Message Compressor reduces computational overhead tradeoff for small model while communication bottlenecks persist. Keep client_selector and HDH from previous AP. CS=<ON>; MC=<OFF>; HDH=<ON>
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+Non-IID clients are present (3 clients) and data_persistence_per_client indicates 'New Data' for 3 clients, suggesting evolving data heterogeneity. HDH addresses non-IIDness via augmentation/distillation, which is critical for improving global model accuracy (Val F1=0.7377 remains suboptimal despite slight delta increase). Even with computational overhead, HDH is essential for long-term F1 stability in non-IID scenarios.
+CS=ON; MC=ON; HDH=ON
+

@@ -1,0 +1,15 @@
+Round: 4
+Policy: caching
+
+[Rationale A1] | agent=1
+Val F1 stagnates (-0.0015 delta), but Total Round Time improved (-160s delta). Client Selector (CS) remains ON with selection_value=4 to retain 3 high-CPU clients (5 CPUs), minimizing Training Time (+4s delta) while avoiding stragglers. Message Compressor (MC) is activated to counteract rising Communication Time trend (+3.66 slope), despite small current delta (-0.463s). Heterogeneous Data Handler (HDH) is kept ON to address non-IID data (3 clients) and New Data arrivals (3 clients), despite marginal F1 drop, as JSD increased (+0.01), indicating persistent data heterogeneity. CS=ON; MC=ON; HDH=ON
+
+[Rationale A2] | agent=2
+The Client Selector is kept ON with selection_value=3 to exclude low-CPU clients (CPU=3) and retain three high-CPU clients (CPU=5), reducing Straggler effect impact on Total Round Time (64.95s) and Training Time (mean=27.99s). Message Compressor remains OFF as communication time (mean=16.17s) is already low and MLP model size suggests minimal compression gains. Heterogeneous Data Handler is kept ON to address 3 non-IID clients with rising JSD (0.21), despite slight Val F1 decline (0.73), as it supports convergence on heterogeneous data. Last-round metrics show communication time reduced (delta=-0.46s) but max communication time (37.17s) and training time (max=35.99s) remain outliers, suggesting selective client exclusion and HDH are justified. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A3] | agent=3
+The CPU-per-client distribution [5,5,5,3,3] justifies a higher selection_value=4 to exclude the two 3-CPU clients (straggler mitigation). The Val F1 is stable (small -0.0015 delta), but Training Time mean rose by +4.03s due to slower clients. Excluding 3-CPU clients aligns with the 3:2 client ratio (5-CPU:3-CPU), ensuring at least two clients remain active. Heterogeneous Data Handler remains ON due to 3 non-IID clients and JSD=0.21 (non-IID evidence). Message Compressor stays OFF since Communication Time mean decreased (-0.463s) and trend slope is positive but not critical. CS=ON; MC=OFF; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+The Val F1 slightly decreased (-0.0015) while Training Time increased (+4.033s), suggesting potential over-reliance on high-CPU clients. Lowering the Client Selector threshold to 3 (smallest safe value) maintains 3 active clients (CPUs=5) but preserves flexibility to re-include lower-CPU clients if needed. HDH remains ON to address non-IID data (3/5 clients) and rising JSD (0.21). MC stays OFF as communication time improvements are marginal (mean=16.17s) and compression overhead risks outweigh benefits. Last-round metrics indicate training time is the primary bottleneck, not communication. CS=ON; MC=OFF; HDH=ON.
+

@@ -1,0 +1,15 @@
+Round: 4
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=4 to exclude clients with CPU=3 (two clients) and retain three clients with CPU=5. This reduces Straggler effect by leveraging higher-capacity clients, potentially lowering Total Round Time while preserving model diversity given 3 non-IID clients. At least two clients (CPU>4) remain active, satisfying guardrails.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale MC] | role=MC
+The communication time has shown a growing trend (trend_slope +4.144) and current mean (36.6s) exceeds previous rounds, suggesting communication is becoming a bottleneck. The CNN 16k model size is moderate, so compression benefits likely outweigh overhead here. Activating MC to reduce communication time while maintaining performance. MC was previously off but rising metrics justify testing its effect now.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Activate Heterogeneous Data Handler to address 3 non-IID clients and rising JSD (0.2833), which indicates increasing data heterogeneity. Current Val F1 (0.5534) shows marginal improvement but remains below baseline levels for non-IID scenarios. Enabling HDH will apply class reweighting/augmentation to mitigate non-IID effects despite local computation overhead, since 3/5 clients have non-IID data and 3 clients have 'New Data' batches requiring ongoing handling. Heterogeneous data persists across rounds, warranting continued HDH activation. CS=<ON>; MC=<OFF>; HDH=<ON>.
+CS=ON; MC=OFF; HDH=ON
+

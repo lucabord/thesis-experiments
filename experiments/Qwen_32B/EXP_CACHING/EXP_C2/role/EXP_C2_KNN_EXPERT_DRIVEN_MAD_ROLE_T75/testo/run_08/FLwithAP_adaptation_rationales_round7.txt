@@ -1,0 +1,13 @@
+Round: 7
+Policy: caching
+
+[Rationale CS] | role=CS
+Exclude low-CPU clients (CPU=3) to mitigate Straggler effect, as their inclusion likely increases Total Round Time and Training Time. CPU=3 is the smallest safe threshold that excludes lower-CPU clients (2 clients excluded) while keeping 3 clients (CPU>3). Recent rounds show Val F1 stagnation but Total Round Time decreased when selecting higher CPUs, suggesting potential for further optimization. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time increased by +7.705s in the last round, indicating a bottleneck. Enabling Message Compressor can reduce this by compressing model updates, despite potential overhead, as the MLP model size may justify the trade-off. CS and HDH states are retained from previous AP. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients and new data is arriving for 3 out of 5 clients. Heterogeneous Data Handler mitigates non-IID effects, which is critical for improving Val F1 on this mixed dataset. Despite a marginal F1 drop in the last round, the presence of non-IID data and New Data clients suggests HDH remains necessary to address class imbalance and data heterogeneity. Enabling HDH aligns with the guardrail to activate it early for non-IID clients and when new data arrives. CS=ON; MC=OFF; HDH=ON.
+

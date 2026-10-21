@@ -1,0 +1,15 @@
+Round: 3
+Policy: distillation
+
+[Rationale A1] | agent=1
+Activate Client Selector with selection_value=3 to exclude 3-CPU clients (only 5-CPU clients remain), mitigating the Straggler effect and reducing Total Round Time by 139.75s in the last round. Disable Message Compressor because the model (CNN 16k) is small, and compression overhead likely outweighs benefits (Communication Time increased by +7.68s despite MC being ON in the previous round). Keep Heterogeneous Data Handler ON to address 3 non-IID clients and high JSD (0.2733), as it improves Val F1 despite local computation overhead. Training Time mean (29.86s) and Communication Time mean (33.44s) suggest room for optimization. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A2] | agent=2
+Val F1 improved slightly (+0.0196), but JSD increased significantly (+0.1267), indicating worsening non-IID effects. Activate Client Selector at selection_value=4 to exclude the 3-CPU clients (2 clients), retaining 3 high-CPU clients (5-CPU) to mitigate Straggler effect and reduce Training Time max (49.58s → likely lower). Message Compressor is turned OFF due to rising Communication Time mean (+7.68s) likely caused by compression overhead on small models (CNN 16k). Keep Heterogeneous Data Handler ON to address non-IID data (3 clients) and JSD 0.2733. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A3] | agent=3
+Activate Client Selector with selection_value=3 to exclude low-CPU clients (CPU=3), maintaining three high-CPU clients (CPU=5) for reduced Training Time (29.863s) and Total Round Time (-139.75s delta). Deactivate Message Compressor due to small model size (CNN 16k), where compression overhead likely outweighs communication benefits. Keep Heterogeneous Data Handler active to address high JSD (0.2733) and 3 non-IID clients, despite training time increase, to ensure F1 progress (0.5337). CS=ON; MC=OFF; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector with selection_value=3 to exclude low-CPU clients (CPU=3) and retain three high-CPU clients (CPU=5), reducing Training Time variability. Disable Message Compressor to avoid compression overhead, as Communication Time (mean=33.44s) is not the dominant bottleneck given Total Round Time reduction. Keep Heterogeneous Data Handler ON to address rising JSD (0.2733) and non-IID data (3 clients), which may improve Val F1 despite local computation costs. CS=ON; MC=OFF; HDH=ON.
+

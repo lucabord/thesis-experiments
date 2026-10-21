@@ -1,0 +1,15 @@
+Round: 6
+Policy: distillation
+
+[Rationale A1] | agent=1
+Val F1 decreased (-0.0050) and JSD increased (+0.0133), indicating non-IID effects are worsening. Client Selector was previously ON but excluding 3-CPU clients may reduce model diversity, harming F1. Turning CS OFF includes all clients to improve generalization despite higher Training Time (mean +4.333s). HDH remains ON to address non-IID clients (3 of 5) and New Data persistence (3 clients). MC stays OFF as model size (CNN 16k) is small, and compression overhead may outweigh benefits. CS=OFF; MC=OFF; HDH=ON.
+
+[Rationale A2] | agent=2
+Val F1 decreased (-0.005) despite Total Round Time improvement (-175s). Client Selector (CS) previously excluded 3-CPU clients, but Val F1 stagnation suggests reduced model diversity harms convergence. Disable CS to include all clients and preserve diversity. Enable Message Compressor (MC) to address increasing Communication Time mean (+2.86s) despite small model size (16k CNN), as communication proportion (10.7%) is moderate. Keep HDH ON to mitigate non-IID effects (3/5 clients) with acceptable training overhead. MC activation balances communication gains vs. computational cost. CS=OFF; MC=ON; HDH=ON
+
+[Rationale A3] | agent=3
+Val F1 has decreased (-0.0050) despite improved Total Round Time, indicating potential model diversity loss from over-relying on high-CPU clients. Deactivating the Client Selector (ON → OFF) will include all 5 clients to reintroduce data diversity from the 3 non-IID clients and 2 clients with Same Data, potentially improving F1. JSD increased (0.2900) with new data arriving (3/5 clients have 'New Data'), so HDH (already ON) remains active to handle non-IIDness. Communication Time is not a critical bottleneck (mean=34.3s) for the small CNN 16k model, so MC remains OFF. Client Selector is OFF to include all clients while avoiding straggler risks from delayed devices (has_delay_clients=True). CS=OFF; MC=OFF; HDH=ON
+
+[Coordinator Rationale] | role=Coordinator
+Val F1 decreased slightly (-0.0050) with CS=ON, suggesting client exclusion may harm model diversity. Turning CS OFF includes all clients (CPU=3 and 5) to preserve non-IID data representation. MC remains OFF as model size (CNN 16k) is small, and communication time increase (+2.863s) is marginal. HDH stays ON to address non-IID data (3 clients) and rising JSD (0.2900), which requires mitigation for convergence. CS=OFF; MC=OFF; HDH=ON
+

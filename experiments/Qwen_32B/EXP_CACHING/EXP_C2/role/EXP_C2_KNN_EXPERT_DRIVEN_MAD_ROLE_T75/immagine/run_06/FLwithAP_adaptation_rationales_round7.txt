@@ -1,0 +1,13 @@
+Round: 7
+Policy: caching
+
+[Rationale CS] | role=CS
+Clients with CPU=3 are excluded via client_selector=ON and selection_value=3, leaving 3 clients (CPU=5) active. This maintains ≥2 active clients while mitigating stragglers (CPU=3 clients). The Total Round Time improved (-64.2s) and Training Time increased modestly (+2.4s) in the last round, suggesting exclusion of low-CPU clients helps reduce straggling without catastrophic performance loss. The smallest safe threshold (3) is selected to avoid over-exclusion while maintaining system stability. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Recent communication times (mean=38.43s, max=57.74s) remain high despite a marginal last-round improvement. The trend_slope=+3.24s/round shows communication time is increasing. Given the CNN model size and the presence of 3 'New Data' clients, compression is likely to offset growing communication overhead without severely impacting training time (which increased by +2.417s in the last round). Test MC=ON to verify communication reduction potential, as communication currently accounts for ~21% of total round time. CS=ON (prev value=3) and HDH=ON retained as per system requirements.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Non-IID clients (3 out of 5) with New Data persistence require HDH to mitigate class imbalance and data heterogeneity. Val F1 (0.6269) shows marginal improvement but remains below optimal for non-IID scenarios. Enabling HDH will apply class reweighting/augmentation to non-IID clients (IDs 1,2,4), improving global model generalization despite computational overhead. Training time remains acceptable (mean 44.35 s). HDH should be tested again in later rounds if F1 stagnates. CS=ON; MC=OFF; HDH=ON.
+

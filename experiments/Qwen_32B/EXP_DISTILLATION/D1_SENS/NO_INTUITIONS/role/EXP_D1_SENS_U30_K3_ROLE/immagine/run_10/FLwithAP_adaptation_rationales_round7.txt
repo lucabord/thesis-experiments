@@ -1,0 +1,12 @@
+Round: 7
+Policy: distillation
+
+[Rationale CS] | role=CS
+CPU values [5,5,5,3,3] allow selection_value=3 as the smallest safe threshold to exclude lower-CPU clients (3s). At least two clients (three 5-CPU clients) remain active. Keeping CS ON reduces straggler effects from weaker clients, optimizing Total Round Time while preserving minimal diversity. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+The Communication Time mean increased by +5.347s despite Message Compressor being ON, indicating its overhead outweighs compression benefits for the moderately sized CNN 16k model. Disabling MC will remove this computational overhead and likely stabilize communication times, aligning with the pattern's guardrail to avoid activation when gains are marginal. MC=OFF; other patterns remain as previous. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale HDH] | role=HDH
+Non-IID clients (3 clients) and New Data persistence indicate ongoing data heterogeneity. HDH improves F1 for non-IID clients by mitigating class imbalance. Previous activation showed +0.0185 F1 delta despite high JSD (0.2867). Clients with New Data will receive more imbalanced data in future rounds, necessitating HDH to maintain F1 progress. HDH is kept ON as system conditions still justify non-IID mitigation. CS=ON; MC=ON; HDH=ON.
+

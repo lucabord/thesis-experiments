@@ -1,0 +1,15 @@
+Round: 5
+Policy: caching
+
+[Rationale CS] | role=CS
+Client Selector is activated to exclude lower-CPU clients (CPU=3) and retain clients with CPU>3 (5,5,5). This addresses the Straggler effect by reducing training time and total round time, as lower-CPU clients likely contribute to delays (has_delay_clients=True). Selection_value=3 is the smallest safe threshold to exclude the 3-CPU clients while ensuring at least two active clients. CS=<ON>; MC=<OFF>; HDH=<ON>.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale MC] | role=MC
+Recent communication time mean (73.02 s) remains elevated despite a small model (CNN 16k) and Client Selector active. Enabling Message Compressor would reduce payload size, lowering communication overhead. The computational cost is acceptable given the high communication proportion and potential bandwidth constraints. This is consistent with observed 7.677 s reduction in communication time since last round, suggesting room for further optimization.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Non-IID clients (3/5) persist with JSD=0.2767 and 'New Data' batches in 3 clients, which could exacerbate data heterogeneity. Heterogeneous Data Handler must remain ON to address non-IID data through augmentation/reweighting, even with marginal F1 delta (-0.0045), as the 3 non-IID clients outweigh the 2 IID ones and require continuous mitigation of class imbalance. HDH was ON in prior rounds when F1 improved (r1:0.304→r4:0.613), justifying its retention for maintaining this trajectory.
+CS=ON; MC=OFF; HDH=ON
+

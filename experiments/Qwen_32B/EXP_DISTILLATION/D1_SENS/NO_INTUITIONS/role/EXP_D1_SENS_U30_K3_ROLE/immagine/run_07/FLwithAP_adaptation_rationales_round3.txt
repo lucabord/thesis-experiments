@@ -1,0 +1,12 @@
+Round: 3
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=3 to exclude 3-CPU clients (CPU=3) while keeping three 5-CPU clients active. This preserves >2 clients, reduces training communication bottlenecks, and leverages stronger hardware to improve Val F1, which has increased by 8.7% over the last round. The threshold is the smallest safe value that meets guardrail requirements. CS=ON; MC=OFF; HDH=ON
+
+[Rationale MC] | role=MC
+The message compressor remains OFF because the current model (CNN 16k) is small, and compression overhead likely outweighs benefits for reducing communication time. Communication time has recently decreased (-6.350s delta) without compression, suggesting no urgent bottleneck. Activation would add unnecessary computational costs that could negate gains. MC=OFF aligns with guidelines for small model sizes. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients (clients 1,2,4) with New Data persistence, indicating ongoing data heterogeneity. HDH was previously active and contributed to Val F1 improvement (+0.0874 delta). Given the high JSD (0.2733) and non-IID dominance, maintaining HDH is critical to address class imbalance and improve generalization. While HDH introduces local computation overhead, the recent Val F1 trajectory (0.5175) suggests its benefits outweigh costs in this context. CS=ON; MC=OFF; HDH=ON.
+

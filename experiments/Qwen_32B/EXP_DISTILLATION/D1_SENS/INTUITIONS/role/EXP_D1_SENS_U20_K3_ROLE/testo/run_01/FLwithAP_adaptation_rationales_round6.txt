@@ -1,0 +1,14 @@
+Round: 6
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=3 to exclude the two clients with CPU=3 (lowest capacity) while retaining the three high-CPU clients (CPU=5). This minimizes straggler effects without risking under-minimum client counts. Observed in the last round, Training Time improved (mean +7.33s) alongside a 107s reduction in Total Round Time, validating capacity-based pruning. Confidence is high due to sufficient active clients and clear performance gains in prior rounds. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Message Compressor (MC) remains active to reduce communication time (mean=16.14 s), as communication shares (12.3%) indicate it is a moderate bottleneck. While last-round communication time improved (-6.19 s), the 5-round trend (+3.23 s/slope) suggests persistent overhead that MC can mitigate. Compression benefits scale with model size; although MLP isn't explicitly 'large', the CPU=5 clients can afford decompression costs. Disabling MC risks regression in communication metrics as data persistence (3 New Data clients) may increase payload size in future rounds. Confidence=0.65 balances historical trend uncertainty with current resource availability.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Non-IID data persistence remains active (3/5 clients with 'New Data') and current JSD=0.22 indicates moderate heterogeneity. HDH is essential to address class imbalance and improve global model generalization for non-IID clients (#1,2,4). Prior activation in Round 5 showed marginal F1 improvement (+0.0119), suggesting HDH remains valuable despite resource overhead. New data batches require continuous non-IID mitigation.
+CS=ON; MC=ON; HDH=ON
+

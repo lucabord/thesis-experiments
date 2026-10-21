@@ -1,0 +1,14 @@
+Round: 4
+Policy: distillation
+
+[Rationale CS] | role=CS
+Client Selector is kept active to exclude clients with CPU=3 (lowest-tier) while maintaining 3 active clients (CPU=5). This preserves round stability while reducing Straggler effects, as evidenced by the recent Total Round Time improvement (-83.76s). The threshold 3 is the minimal safe value to exclude lower-CPU clients without crashing the system. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+The Message Compressor (MC) is activated to address the rising trend in communication time (slope +4.207 s/round) and its historically high variability (max 44.49 s in last round). Enabling MC could mitigate potential future bottlenecks despite moderate current communication time (14.707 s mean). The MLP model size is unknown, but prior evidence suggests MC benefits large models; testing it now aligns with proactive optimization for increasing communication demands. Client Selector remains ON (selection_value=3 to exclude CPUs ≤3, retaining 3 clients) and HDH stays ON per previous configuration. MC=ON.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Enable Heterogeneous Data Handler to address non-IID data from 3 of 5 clients (clients 1, 2, 4), which aligns with the observed JSD increase (+0.0100) indicating heightened data heterogeneity. With 3 non-IID clients and Val F1 stagnation at 0.7232, HDH is critical for class balancing and improving convergence on non-IID subsets. The previous round's marginal F1 decline (-0.0028) reinforces the need to revisit HDH despite prior activation, as non-IID impacts are still evident.
+CS=ON; MC=OFF; HDH=ON
+

@@ -1,0 +1,14 @@
+Round: 2
+Policy: role
+
+[Rationale CS] | role=CS
+Activate Client Selector to mitigate the Straggler effect from low-CPU clients (CPU=3). Setting selection_value=3 excludes only the two 3-CPU clients while retaining all three 5-CPU clients (minimum two required). This should reduce Training Time variability (current max 71.48s vs min 8.42s) and Total Round Time (166.20s) by eliminating slow devices, while preserving sufficient client diversity for model training. CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Communication Time (mean=37.358s, max=66.09s) suggests potential bottleneck; enable MC to reduce data volume in transit, which is cost-effective given modest model size (CNN 16k) and observed variability in client-side communication times. No prior use of MC justifies a single test round to assess impact on communication efficiency.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Activate HDH to address non-IID data in 3 of 5 clients (clients 1,2,4) with JSD=0.32. The low Val F1 (0.2844) stagnating across rounds suggests data heterogeneity is impeding convergence. Given 3 non-IID clients with 'New Data' persistence introducing ongoing heterogeneity, early HDH activation via class reweighting/augmentation is justified despite local computation overhead. This aligns with guardrail requirements to test HDH when non-IID clients are present.
+CS=OFF; MC=OFF; HDH=ON
+

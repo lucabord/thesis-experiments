@@ -1,0 +1,13 @@
+Round: 7
+Policy: distillation
+
+[Rationale CS] | role=CS
+The Client Selector (CS) is activated with selection_value=3 to exclude low-CPU clients (3 CPUs) and retain three high-CPU clients (5 CPUs). This reduces the Straggler effect, improving Total Round Time (-96.250 s last round) while maintaining at least two active clients (guardrail satisfied). The Val F1 slightly improved (delta +0.0034), and JSD decreased (-0.0033), supporting continued exclusion of slower clients. Selection_value=3 is the smallest safe threshold to maintain two active clients. Confidence: 0.85 due to strong Total Round Time gains. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication Time mean is 41.147s (increasing by +0.393s from previous round) with a trend slope of +3.64s/round, indicating growing bottleneck. Model size is 16k parameters (moderate), where compression benefits outweigh overhead for larger models. Communication proportion is 17-19% of Total Round Time, making MC a valuable optimization. Confidence is moderate due to training time trade-offs, but communication efficiency is critical here. MC is kept active based on prior effectiveness.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients, which may hinder convergence. Enabling Heterogeneous Data Handler (HDH) is critical to address non-IID effects via class reweighting/augmentation. Recent Val F1 (0.6198) remains below ideal levels, and while JSD decreases (-0.0033), heterogeneity still persists (JSD=0.2867). HDH was active in the previous round (r6), and turning it off risks stagnation of F1 metrics. With 3 'New Data' clients, non-IID effects might reemerge in later rounds, making proactive HDH activation prudent. Confidence is moderate (0.75) as F1 gains are marginal, but non-IID presence alone necessitates handling to prevent long-term underperformance. CS=ON; MC=ON; HDH=ON.
+

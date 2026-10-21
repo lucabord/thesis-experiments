@@ -1,0 +1,15 @@
+Round: 8
+Policy: distillation
+
+[Rationale CS] | role=CS
+Set client_selector=ON with selection_value=3 to exclude clients with CPU=3 while keeping 3 clients with CPU=5 active. This maintains at least two clients (exactly 3 in this case) and reduces training slowdowns from lower-CPU devices. The CPU distribution {5,5,5,3,3} ensures selection_value=3 is valid under guardrails (excludes 2 clients, retains 3). Training time increased by +4.45s in last round, suggesting potential improvement via client pruning.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale MC] | role=MC
+Communication time remains moderate (mean=18.65s) and model (MLP) is not large-scale; enabling Message Compressor would add compression/decompression overhead that likely offsets any gains. Maintain MC=OFF to prioritize training/round efficiency over marginal communication savings. Latest communication time trends (-0.153s delta) suggest current bandwidth use is stable without compression.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients (clients 1,2,4) with New Data persistence, requiring HDH to mitigate non-IID effects. HDH was previously active (round 8 Val F1=0.7518, +0.0096 delta), and JSD decreased by 0.01, suggesting early effectiveness. Deactivating HDH might risk F1 stagnation or decline in later rounds with batched New Data arrivals. Maintain HDH to support convergence on heterogeneous data.
+CS=ON; MC=OFF; HDH=ON
+

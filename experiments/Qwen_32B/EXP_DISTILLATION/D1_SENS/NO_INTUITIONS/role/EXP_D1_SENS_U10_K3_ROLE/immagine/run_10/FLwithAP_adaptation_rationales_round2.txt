@@ -1,0 +1,14 @@
+Round: 2
+Policy: distillation
+
+[Rationale CS] | role=CS
+Current CPU distribution [5,5,5,3,3] allows selection_value=3 to exclude two low-CPU (3) clients while keeping three 5-CPU clients active. This reduces Straggler effect impact by prioritizing higher-capacity devices, aligning with significant improvements in Val F1 (+0.2067) and reduced Training/Communication Times (-16.049s/-13.459s) observed in the last round. Minimum safe threshold was selected to maintain at least two clients while excluding underperforming ones. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Current communication time (21.577s mean) is moderate and not clearly bottlenecking overall round time (80.84s total). With a CNN 16k model of moderate size, the computational overhead of compression would likely outweigh communication benefits. Keeping MC OFF avoids unnecessary CPU costs. MC=OFF;
+CS=OFF; MC=OFF; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Activate HDH to address the 3 non-IID clients in the system configuration. Non-IID data is confirmed by data_distribution_counts and JSD=0.1467, which indicate moderate heterogeneity. HDH mitigates class imbalance through reweighting or augmentation, improving global model F1 on heterogeneous data. Even though JSD decreased from previous rounds, 3 clients still require HDH to balance data divergence. Previous rounds had HDH=OFF, so testing its impact on convergence is necessary despite local computation overhead. HDH activation aligns with guardrails for non-IID scenarios.
+CS=OFF; MC=OFF; HDH=ON
+

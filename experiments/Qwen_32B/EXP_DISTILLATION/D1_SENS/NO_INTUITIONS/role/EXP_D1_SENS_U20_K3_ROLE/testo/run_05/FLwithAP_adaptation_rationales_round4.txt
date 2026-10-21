@@ -1,0 +1,13 @@
+Round: 4
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate client selector with selection_value=4 to retain only the three high-CPU clients (CPU=5) while excluding the two low-CPU clients (CPU=3). This threshold ensures at least two active clients and leverages higher processing power to reduce training and total round time, as evidenced by the prior round's F1 improvement and reduced round time. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time remains variable (min 2.16s to max 39.98s), and despite recent reductions, the trend slope shows increasing communication demands over rounds. Enabling Message Compressor can mitigate future communication bottlenecks without overloading high-CPU clients (selected via CS). Previous rounds with large communication spikes (e.g., 50.37s) suggest proactive compression benefits. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Enable Heterogeneous Data Handler (HDH) to mitigate non-IID effects: 3 non-IID clients exist with rising JSD (0.210) and 3 clients have 'New Data' persistence (batched arrivals may worsen non-IIDness). HDH improves global F1 despite training overhead by addressing class imbalance and non-IID divergence. Last-round Val F1 (0.7408) shows marginal improvement but remains suboptimal compared to 2 IID clients (0.717 baseline). HDH was previously ON (Round 3) and should be reactivated to stabilize non-IID convergence. CS=ON (selection_value=3) with 3+ clients above threshold preserves diversity while reducing stragglers; MC=OFF maintains minimal config. CS=ON; MC=OFF; HDH=ON.
+

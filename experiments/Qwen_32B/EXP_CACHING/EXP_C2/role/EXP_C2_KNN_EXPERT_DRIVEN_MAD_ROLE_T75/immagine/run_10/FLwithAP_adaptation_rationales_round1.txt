@@ -1,0 +1,15 @@
+Round: 1
+Policy: caching
+
+[Rationale CS] | role=CS
+The system has three clients with low CPU (3) and two clients with higher CPU (5). Activating CS with selection_value=3 excludes the two 3-CPU clients while retaining three 5-CPU clients (satisfying the two-client minimum). This reduces straggler impact given the wide training time range (5.93–54.01s) and high total round time (99.41s). The threshold aligns with the guardrail of preferring the smallest safe value to exclude lower-CPU clients.
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Current communication time mean is 34.44s with max 67.21s, and its trend_slope shows increasing duration. For a model of moderate size (CNN 16k), enabling MC could reduce communication overhead without overwhelming clients. The computational cost of compression is acceptable given the communication bottleneck, especially in the first round where baseline metrics can be established. Testing MC ON here is strategic to assess its net benefit on round efficiency.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+System has 3 non-IID clients with Val F1=0.3079 and JSD=0.3480 indicating severe data heterogeneity. HDH is required to mitigate non-IID effects through augmentation/reweighting to improve global model generalization despite computational overhead; this is critical for early-round remediation when F1 is well below baseline.
+CS=OFF; MC=OFF; HDH=ON
+

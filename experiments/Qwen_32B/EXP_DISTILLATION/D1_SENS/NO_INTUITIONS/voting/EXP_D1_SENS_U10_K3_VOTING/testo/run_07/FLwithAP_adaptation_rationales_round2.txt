@@ -1,0 +1,15 @@
+Round: 2
+Policy: distillation
+
+[Rationale A1] | agent=1
+Activate Client Selector with selection_value=4 to exclude 3-CPU clients (3 instances), leveraging 3 high-CPU clients to reduce Training Time (mean=27.06s) and mitigate Straggler effects. Enable Message Compressor to address Communication Time increase (mean=23.01s, +5.48s delta), as higher communication overhead justifies compression despite model size. Activate Heterogeneous Data Handler to address 3 non-IID clients and New Data persistence (3/5 clients), improving F1 convergence. Recent F1 improved by +39.56% but remains below baseline (0.734 vs. 0.338), so HDH testing is justified. CS=ON; MC=ON; HDH=ON.
+
+[Rationale A2] | agent=2
+Activate Client Selector with selection_value=4 to exclude low-CPU (3) clients, reducing training time variance and straggler effects. Enable Heterogeneous Data Handler to address non-IID data (3 clients) and improve Val F1, which is still below optimal (0.734). Communication Time (mean=23.01s) isn't critically high, so Message Compressor remains OFF to avoid unnecessary overhead. Previous round's Total Round Time dropped by 147s, suggesting straggler mitigation via CS could further improve efficiency. HDH is activated despite computational cost, as non-IID clients (3/5) require intervention, and Val F1 has room for improvement. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A3] | agent=3
+Activate Client Selector (selection_value=4) to exclude the 2 clients with CPU=3 (weakest clients), reducing Straggler effect and improving Total Round Time while keeping 3 high-CPU clients active. Non-IID data remains present (3 clients), so enable Heterogeneous Data Handler to address class imbalance and improve Val F1, despite local computation overhead. Message Compressor is OFF because MLP model size is small, and communication time is moderate (mean=23.013s), avoiding unnecessary compression overhead. Last-round Val F1 improved significantly (+0.3956), but non-IID clients still underperform. HDH will mitigate non-IID effects, while CS ensures faster clients drive training. CS=ON; MC=OFF; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector with selection_value=3 to exclude 3-CPU clients (2 clients) and retain 3 high-CPU clients (5-CPU), mitigating Straggler effect and improving Total Round Time. Keep Message Compressor OFF as MLP model size likely doesn't justify compression overhead. Enable Heterogeneous Data Handler to address 3 non-IID clients and reduce JSD (0.09) while Val F1 (0.734) remains suboptimal for non-IID data. CS=ON; MC=OFF; HDH=ON.
+

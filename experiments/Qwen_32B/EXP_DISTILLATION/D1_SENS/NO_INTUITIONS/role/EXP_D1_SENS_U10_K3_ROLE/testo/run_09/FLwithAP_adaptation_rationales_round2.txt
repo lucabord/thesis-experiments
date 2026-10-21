@@ -1,0 +1,13 @@
+Round: 2
+Policy: distillation
+
+[Rationale CS] | role=CS
+System has 3 clients with high CPUs (5) and 2 with lower CPUs (3). Activating CS with selection_value=3 excludes the 2 lowest-CPU clients while preserving 3 active clients (safe threshold). This reduces Straggler impact given observed Training Time max=44.450s and Communication Time max=45.460s from round 2. Last round's Val F1 improved by +0.4069 while Total Round Time dropped by -109s, suggesting performance gains from excluding slower clients. CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Current communication time mean (19.263s) with 0.58s upward slope remains low; compression overhead would likely outweigh benefits for moderate-sized MLP model. No urgent bottleneck necessitates Message Compressor activation at this stage.
+CS=OFF; MC=OFF; HDH=OFF
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with dynamic 'New Data' persistence, indicating ongoing class distribution shifts. Activating Heterogeneous Data Handler (HDH) is critical to address non-IID effects early when Val F1 (0.732) is still improving but below optimal. Non-IID clients (3/5) and high JSD (0.09) in round 2 confirm persistent heterogeneity despite improvements. HDH mitigates data imbalance and accelerates convergence on non-IID data. Keeping HDH=OFF would neglect resource allocation to address the core non-IID challenge in this 3:2 non-IID-to-IID ratio configuration. CS=OFF; MC=OFF; HDH=ON.
+

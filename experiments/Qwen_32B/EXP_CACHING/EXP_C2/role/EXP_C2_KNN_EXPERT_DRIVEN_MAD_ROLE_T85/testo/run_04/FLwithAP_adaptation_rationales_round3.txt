@@ -1,0 +1,15 @@
+Round: 3
+Policy: caching
+
+[Rationale CS] | role=CS
+CPU=3 clients may cause Straggler effect and high Communication Time (mean 11.947s, max 27.570s). Activate Client Selector with selection_value=4 to exclude CPUs ≤4 (only low-CPU clients) while keeping 3 active (CPUs>4). This preserves at least 2 clients, reduces Training Time (mean -6.230s) and Communication Time (mean -3.557s) while maintaining 3 clients for model diversity. Total Round Time improved by -47.610s in last round, suggesting further gains by eliminating slowest clients.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+The Message Compressor (MC) introduces computational overhead for compression/decompression that could outweigh benefits for the current model size (MLP on AGNEWS). Recent communication time trends (slope +4.77s/round) suggest rising bottlenecks, but MC's trade-offs may not justify activation here. Disable MC for now to avoid unnecessary overhead while monitoring communication time spikes. MC=OFF.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+Enable HDH to address non-IID data imbalance and mitigate the recent 0.1100 JSD increase, which correlates with the Val F1 drop (delta -0.0091). With 3 non-IID clients (1, 2, 4) and 'New Data' clients (3 of 5), data heterogeneity remains acute. HDH's class reweighting/augmentation is critical to stabilize convergence before round 3's F1 (0.7187) degrades further.
+CS=ON; MC=ON; HDH=ON
+

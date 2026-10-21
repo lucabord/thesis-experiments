@@ -1,0 +1,15 @@
+Round: 1
+Policy: distillation
+
+[Rationale CS] | role=CS
+Current CPU distribution {5,5,5,3,3} has 3 high-CPU clients. Activating Client Selector with selection_value=3 excludes low-CPU clients (3) while retaining 3 active clients, reducing training time and total round time by mitigating the straggler effect. This maintains system stability with ≥2 active clients. CS=<ON>; MC=<OFF>; HDH=<OFF>.
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Communication time has a positive trend slope (+10.405) with a max of 45.87s in the last round. Enabling Message Compressor can mitigate this bottleneck by reducing communication overhead for large model updates, especially for clients with high communication times. Previous rounds show increasing communication durations, making MC a justified test to assess compression benefits. MC is activated to address this observed trend. CS=<OFF>; MC=<ON>; HDH=<OFF>
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+System has 3 non-IID clients with Val F1=0.3398 (low for AGNEWS), JSD=0.2920 (moderate heterogeneity). HDH mitigates non-IID effects via reweighting/augmentation, which is critical to improve global model generalization when >50% clients are non-IID. Data_persistence=New Data for 3 clients implies increasing non-IIDness over rounds, making HDH especially valuable. Though HDH increases local computation (observed Training Time max=37.65s), the potential F1 gains outweigh this overhead in early rounds. This is first round with HDH OFF, so initial activation is necessary to test its impact on convergence. CS=OFF since CPUs are mostly 5/3 and MC=OFF as communication time (mean 20.74s) isn't currently a bottleneck. HDH=ON.
+CS=OFF; MC=OFF; HDH=ON
+

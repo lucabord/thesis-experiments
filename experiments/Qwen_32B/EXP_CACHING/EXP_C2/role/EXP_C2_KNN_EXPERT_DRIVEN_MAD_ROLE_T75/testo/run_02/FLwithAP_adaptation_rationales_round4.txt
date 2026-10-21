@@ -1,0 +1,15 @@
+Round: 4
+Policy: caching
+
+[Rationale CS] | role=CS
+Client Selector is kept ON with selection_value=3 to exclude low-CPU clients (CPU=3) while retaining the three 5-CPU clients. This maintains two active clients (exceeding the minimum) and reduces Total Round Time by eliminating stragglers without crashing the system. The threshold is the smallest valid value that achieves client pruning.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale MC] | role=MC
+Communication time remains high (mean=23.65s, max=57.71s) with an increasing trend (slope=+5.55). Enabling Message Compressor offsets this bottleneck by reducing payload sizes, despite the computational cost, as communication time is critical for large models and non-IID data. The benefit outweighs the marginal training overhead given the current communication dominance. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Non-IID clients (3) and New Data persistence in 3 clients indicate persistent data heterogeneity (JSD=0.21, rising). Keeping HDH=ON is critical to apply class reweighting/augmentation for convergence on evolving non-IID data; Val F1 remains low (0.74) despite HDH=ON in prior rounds, but round times are acceptable (83s vs prior 128s). HDH must remain ON to counteract increasing JSD and non-IID data persistence from New Data clients. CS=<ON>; MC=<OFF>; HDH=<ON>
+CS=ON; MC=OFF; HDH=ON
+

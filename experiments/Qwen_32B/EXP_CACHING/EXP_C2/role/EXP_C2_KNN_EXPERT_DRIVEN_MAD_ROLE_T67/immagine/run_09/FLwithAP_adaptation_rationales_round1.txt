@@ -1,0 +1,14 @@
+Round: 1
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=3 to exclude clients with CPU=3 (2 clients) and retain 3 clients with CPU=5. This mitigates the Straggler effect by prioritizing higher-capacity clients, which should reduce Training Time (current max=59.6 s) and Total Round Time (102.65 s) while maintaining at least two active clients. The threshold is safe as at least two clients (three in this case) have CPU > 3, and one client (two in this case) has CPU <= 3. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Communication Time in the last round had a mean of 35.332 s and a maximum of 67.09 s, indicating potential bottlenecks. Enabling the Message Compressor can reduce communication time by compressing model updates, especially beneficial for clients with high communication delays. While there is computational overhead, the high variation in communication times justifies testing compression to optimize total round time. MC is activated to probe its impact on reducing communication duration.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients (IDs 1, 2, 4) with Val F1=0.3120, significantly lower than expected for FashionMNIST. HDH is required to mitigate non-IID data heterogeneity through class reweighting/augmentation. Enabling HDH is critical early in training to address the immediate accuracy gap, despite potential local computation overhead. Data persistence shows 3 clients with 'New Data', suggesting ongoing non-IID challenges warrant HDH activation.
+CS=OFF; MC=OFF; HDH=ON
+

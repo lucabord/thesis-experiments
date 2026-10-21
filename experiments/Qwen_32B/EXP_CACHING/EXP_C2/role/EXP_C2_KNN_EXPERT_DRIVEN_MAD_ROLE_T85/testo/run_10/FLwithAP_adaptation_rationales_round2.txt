@@ -1,0 +1,15 @@
+Round: 2
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=3 to exclude the two clients with CPU=3 while keeping three clients with CPU=5 active. This removes potential stragglers (CPU=3) and preserves at least two active clients, aligning with CPU distribution [5,5,5,3,3] and improving Total Round Time by excluding slower devices. CS=<ON>; MC=<OFF>; HDH=<OFF>
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+The Message Compressor should be activated to reduce communication time, which was the second-largest contributor to round duration (mean 19.77s, max 44.2s in last round). The MLP model size likely allows compression benefits to outweigh decompression overhead. This tests whether further reductions in communication time (which recently dropped by 7.26s) can improve global efficiency without excessive training tradeoffs. Current CPU capacity (3/5 clients at 5 CPUs) supports handling decompression workload.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Activate Heterogeneous Data Handler to address 3 non-IID clients (IDs 1,2,4) and the observed JSD (0.0900). Non-IID data requires localized data balancing via augmentation/class reweighting to improve global generalization. This aligns with the presence of New Data persistence in 3 clients, which may benefit from HDH's mitigation strategies. Previous OFF status with non-IID data present constitutes a valid reason to enable HDH now to test its impact on model convergence and F1 improvement beyond the current 0.7368 baseline. HDH=ON; MC=OFF; CS=OFF.
+CS=OFF; MC=OFF; HDH=ON
+

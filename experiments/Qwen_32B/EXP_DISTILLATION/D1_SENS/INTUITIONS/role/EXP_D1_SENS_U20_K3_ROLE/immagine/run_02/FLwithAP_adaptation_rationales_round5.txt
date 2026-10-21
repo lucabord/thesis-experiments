@@ -1,0 +1,15 @@
+Round: 5
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=3 to exclude 2 lower-CPU clients (CPU=3) and retain 3 higher-CPU clients (CPU=5). This reduces Training Time variance (last round mean=41.3s vs prior 34.35s) and leverages faster hardware to mitigate stragglers, despite a slight Val F1 dip (-0.0015). The Total Round Time dropped significantly (-208s) in the last round, validating hardware-driven selection. The selection_value=3 is minimal and safe, ensuring 3 active clients (CPU>3) while excluding weaker devices. CS=<ON>; MC=<OFF>; HDH=<ON>.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale MC] | role=MC
+Message Compressor (MC) is activated to address the communication bottleneck. Last-round communication time (76.97s) remains high despite a recent -5.167s delta. The 0.7 confidence reflects moderate support: while MC adds computational overhead, the 76.97s comm time is still a significant portion of the 112.4s total round time. Historical data shows increasing communication time trends (slope 5.216s), and enabling MC could mitigate this. With 3 non-IID clients and a CNN 16k model (not excessively large), compression benefits outweigh overhead risks in this round. MC is turned ON to test its effect on stabilizing communication time, aligning with prior edge-case logic for non-trivial models.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+3 non-IID clients (clients 1,2,4) with New Data persistence (3/5 clients) require HDH to mitigate class imbalances. Val F1 (0.6117) remains suboptimal despite previous HDH usage (prior 5 rounds). HDH historically improves non-IID convergence (JSD=0.2767). Keep HDH ON to address persistent data heterogeneity and New Data arrivals in 60% of clients. Data heterogeneity remains unambiguous (non_iid_clients=3).
+CS=OFF; MC=OFF; HDH=ON
+

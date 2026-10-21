@@ -1,0 +1,15 @@
+Round: 3
+Policy: distillation
+
+[Rationale CS] | role=CS
+Current CPU distribution shows 3 clients with CPU=5 and 2 with CPU=3. Setting client_selector=ON with selection_value=4 excludes the 2 CPU=3 clients while retaining 3 CPU=5 clients (>=2 required). This mitigates the Straggler effect by removing low-CPU clients contributing to increased Training Time (mean=26.9s, range 17.7-44.3s). The threshold is valid as exactly 2 clients (CPU=3) have CPU<=4 and 3 clients (CPU=5) have CPU>4. Recent Training Time delta increased by +17.3s, suggesting inclusion of slower clients is dragging performance. CS=ON with threshold=4 preserves diversity while optimizing for Total Round Time (-108.7s delta) and Training Time improvements. CS=<ON>; MC=<OFF>; HDH=<ON>
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale MC] | role=MC
+Enable Message Compressor to reduce communication time, which has increased significantly in recent rounds (mean 34.69s) with a positive trend slope (7.71s/round). While the CNN 16k model is small, the observed communication time growth justifies compression; overhead is acceptable for potential reduction of ~10-20% in communication duration based on baseline thresholds. MC is activated after 3 rounds of being OFF to test its impact on the current rising communication bottleneck.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Activate HDH to address increasing data heterogeneity (JSD=0.2733, +0.1267 delta) caused by 3 non-IID clients (IDs 1,2,4) with 3 New Data clients receiving batched data. HDH mitigates non-IID effects through class reweighting/augmentation, which is critical to counteract rising JSD while maintaining the Val F1 improvement from last round (+0.0747). HDH was previously ON and is reactivated here to handle persistent non-IID conditions and new data persistence patterns. CS=<ON>; MC=<OFF>; HDH=<ON>.
+CS=ON; MC=OFF; HDH=ON
+

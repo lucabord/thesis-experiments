@@ -1,0 +1,13 @@
+Round: 8
+Policy: caching
+
+[Rationale CS] | role=CS
+System has 5 clients with CPUs [5,5,5,3,3]. A selection_value=3 excludes only clients with CPU=3 (lowest subset) while keeping 3 high-CPU clients active. This reduces training time and total round time by mitigating straggler effects from lower-CPU clients. Val F1 shows marginal improvement despite increased training time (+6.87s mean), indicating hardware heterogeneity remains a bottleneck. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication Time mean increased by +1.350s in the last round and shows an upward trend (slope +2.14s/round). Enabling Message Compressor (MC) is necessary to counteract rising communication costs, especially with a large model (AGNEWS) and variable client latencies. MC reduces communication overhead despite minor computational penalties, aligning with the observed trend of increasing communication proportions. This decision tests MC's impact on mitigating the rising communication time bottleneck. CS and HDH states are retained from previous configuration per role focus. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+The Heterogeneous Data Handler remains ON due to the presence of 3 non-IID clients and 3 clients with 'New Data' that may introduce fresh non-IID patterns in future rounds. Keeping HDH active ensures mitigation of class imbalance and improved convergence on non-IID data, despite increased local computation. The last 3 rounds show stable Val F1 growth (0.723→0.747) suggesting HDH benefits are being realized. With JSD=0.21 (delta -0.01) indicating moderate heterogeneity remains, HDH remains justified. CS=ON (selection_value=3) from previous round keeps 3 high-CPU clients (5,5,5) active to avoid stragglers; MC=OFF as per previous state. CS=ON; MC=OFF; HDH=ON.
+

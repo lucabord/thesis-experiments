@@ -1,0 +1,15 @@
+Round: 4
+Policy: distillation
+
+[Rationale CS] | role=CS
+CPU-per-client distribution [5,5,5,3,3] allows client_selector=ON with selection_value=3 to exclude two lower-spec clients (CPU=3) while retaining three high-spec clients (CPU=5). This maintains at least two active clients and aligns with previous AP where CS was ON, preserving the round time reduction trend observed in last-round (Total Round Time -173.670s delta). CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+The Message Compressor was previously ON but is turned OFF this round to avoid unnecessary compression overhead for an MLP model on AGNEWS. The model size likely remains small, making MC's computational cost outweigh communication benefits. The communication time trend (slope +5.35) shows gradual increase, but this is manageable without MC given low model size. Turning MC off preserves computational efficiency while training times (mean 33.12s) remain stable. CS and HDH are retained per previous configuration for straggler mitigation and non-IID handling. MC=OFF
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients (IDs 1,2,4) with increased JSD (0.21, +0.01 delta) indicating rising data heterogeneity. With 3 non-IID clients and 2 new data-persistent clients in the system, maintaining HDH=ON is critical to address class imbalance effects via reweighting/augmentation. Previous round showed acceptable training overhead (mean training time +4.08s) despite HDH, justifying continued use to improve generalization; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+

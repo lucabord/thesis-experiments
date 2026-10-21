@@ -1,0 +1,14 @@
+Round: 2
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=3 to exclude the 3-CPU clients (slower devices) and retain 3 clients with 5 CPUs. This reduces straggler impact: last-round Training Time (9.637s) is already lower than prior rounds (mean=27.118s), and activating CS may further compress total round time. The threshold excludes 2 clients while maintaining at least 3 active clients (CPU>3), aligning with the guidance to prefer the smallest safe value. Val F1 increased by 0.0889 in this round, suggesting marginal gains are possible by prioritizing higher-CPU clients. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Recent communication time (26.080 s avg) remains significant relative to training (9.637 s avg), with a positive trend slope (0.265) suggesting growing bottleneck. For CNN 16k models, compression reduces message size non-linearly. Enabling MC now can preemptively address potential future communication bottlenecks. Last-round communication delta (-11.414 s) shows current efficiency but slight upward trend warrants mitigation.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients and 3 clients with 'New Data' (batched arrivals). HDH should be activated early to address non-IID data heterogeneity and improve Val F1 (currently 0.4205 despite having 3/5 non-IID clients). The JSD (0.1467) remains relatively high for non-IID data, indicating continued need for mitigation. Enabling HDH now can test its impact on balancing class distributions before new non-IID data batches arrive in later rounds. Previous rounds without HDH show Val F1 is still suboptimal (0.332→0.4205) but has room for improvement through targeted data augmentation.
+CS=OFF; MC=OFF; HDH=ON
+

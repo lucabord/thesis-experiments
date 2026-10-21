@@ -1,0 +1,12 @@
+Round: 9
+Policy: distillation
+
+[Rationale CS] | role=CS
+The system has 3 clients with CPU=5 and 2 clients with CPU=3. Setting selection_value=3 excludes the 2 low-CPU clients (CPU=3) while keeping the 3 high-CPU clients (CPU=5) active. This maintains at least 2 active clients as required and reduces Straggler effect impact on Total Round Time, which decreased by -132.110s in last round despite increased Training/Communication Time per client. Keeping client_selector ON continues optimizing for Total Round Time by leveraging higher-capacity clients. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Message Compressor introduces CPU overhead for small models (CNN 16k). With communication time trend slope increasing and non-IID clients present, disabling MC avoids compression costs while training time (59.38s ± 6.2s) remains manageable. Last 3 rounds show communication time rose from 38.47s → 60.16s despite MC being ON in previous rounds, suggesting marginal ROI on compression for this model size. Communication time mean delta (+6.97s) is now positive despite MC being ON in last round. Keeping MC OFF aligns with observed diminishing returns for small models. CS is kept ON with selection_value=4 to exclude 3-CPU clients (leaves 3 clients active) while HDH remains ON to address 3 non-IID clients. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with data persistence as 'New Data' and a JSD of 0.2933 (up from previous rounds), indicating increased distribution divergence. Enabling HDH remains critical to address non-IID data heterogeneity through augmentation or reweighting, despite local computation overhead. Previous HDH activation showed marginal F1 improvement (r7: 0.626 with HDH active vs. stable 0.84 for IID clients). Keeping HDH active supports convergence while 3 non-IID clients persist with incoming data. CS=ON; MC=ON; HDH=ON
+

@@ -1,0 +1,13 @@
+Round: 4
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=3 to exclude lower-CPU clients (CPU=3) and retain the three 5-CPU clients. This reduces training time variability caused by straggler clients, as the last round showed increased Training Time (mean +5.913 s) and communication time skew. Excluding two 3-CPU clients maintains at least three active participants, balancing round time reduction with sufficient client diversity. CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Communication time has a rising trend (slope +4.211s) and recent communication share is moderate (0.143). Enable MC to mitigate increasing communication overhead despite small model compression costs. MC reduces bandwidth usage without severe computational penalties here. The last round’s communication time reduction (-3.570s) validates potential benefits of maintaining compression.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+The presence of 3 non-IID clients and JSD=0.21 (increasing from 0.20) indicates persistent data heterogeneity. HDH mitigates non-IID effects through augmentation and reweighting, which is critical for stabilizing Val F1. The slight F1 decline (-0.0028) may reflect worsening non-IID alignment with new data batches (3/5 clients have New Data). Enabling HDH maintains model generalization on evolving non-IID distributions without overloading clients (3 active clients with CPU>4 remain). CS=ON; MC=ON; HDH=ON.
+

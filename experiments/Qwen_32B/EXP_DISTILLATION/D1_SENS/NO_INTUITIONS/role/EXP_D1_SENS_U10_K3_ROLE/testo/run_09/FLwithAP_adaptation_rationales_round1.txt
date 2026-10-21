@@ -1,0 +1,13 @@
+Round: 1
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate Client Selector to exclude low-CPU clients (3) and retain three 5-CPU clients. This mitigates the Straggler effect by removing clients with max Training Time (36.39s) and Communication Time (41.89s) from the previous round. With three non-IID clients present, reducing round variability through hardware-based client selection could stabilize Val F1 (0.3251) and minimize Total Round Time (57.06s) by leveraging faster devices. CPU threshold 3 ensures ≥2 clients remain active while excluding the 2 slowest clients. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+The current Communication Time (mean=18.93s, max=41.89s) with a rising trend slope (+7.875) indicates it is a bottleneck. Enabling Message Compressor (MC) is justified to reduce communication overhead, as high communication duration dominates the round. Even if compression introduces minor CPU overhead, the potential reduction in communication time (critical for 38.92s last round) outweighs the cost for this round. MC is tested as a probe under current high-communication-load conditions. CS=OFF; MC=ON; HDH=OFF.
+
+[Rationale HDH] | role=HDH
+System has 3 non-IID clients with data_persistence=New Data for 3/5 clients, leading to high JSD=0.2920 and Val F1=0.3251. Enable HDH to address non-IID data heterogeneity and improve model generalization. This is the first round to activate HDH to test its mitigation effect on non-IID class imbalances before new data arrives in later rounds. HDH=ON; CS=OFF; MC=OFF.
+CS=OFF; MC=OFF; HDH=ON
+

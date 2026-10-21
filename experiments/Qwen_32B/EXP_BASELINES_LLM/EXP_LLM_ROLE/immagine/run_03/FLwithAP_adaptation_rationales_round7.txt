@@ -1,0 +1,13 @@
+Round: 7
+Policy: role
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=3 to exclude the two lowest-CPU clients (3 CPUs) while keeping three 5-CPU clients active. This reduces training and round times by mitigating straggler effects from weaker devices. The threshold meets the requirement of leaving ≥2 clients (3 clients remain) and excludes at least one lower-CPU group (2 clients excluded). Recent metrics show stagnant Val F1 (0.6023), but hardware-based selection remains valid for performance optimization. CS=<ON>; MC=<OFF>; HDH=<OFF>.
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Communication time accounts for ~21.9% of total round time and shows an increasing trend (+3.57s slope). Enabling Message Compressor will reduce bandwidth usage for model updates, mitigating this bottleneck despite the marginal computational overhead, as the CNN 16k model benefits from compression. CS=ON; MC=ON; HDH=OFF.
+
+[Rationale HDH] | role=HDH
+Activate HDH to address 3 non-IID clients (IDs 1,2,4) with current JSD=0.3200 and stagnant Val F1=0.6023. HDH mitigates data heterogeneity through augmentation/distillation, which is critical here given non-IID distribution (3 out of 5 clients) and recent evidence (delta F1=+0.0000) showing no improvement in global accuracy despite training progress. Since data_persistence_per_client includes 3 New Data clients receiving batched data arrivals, HDH can help stabilize model convergence on non-IID batches. This decision follows the guardrail requiring HDH activation at least once early in training when non-IID clients are present. CS=ON; MC=OFF; HDH=ON.
+

@@ -1,0 +1,14 @@
+Round: 6
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate Client Selector to exclude clients with CPU=3 (the two slowest clients) by setting selection_value=3. This ensures at least three clients (CPUs=5) remain active, reducing Training Time variance (min 34.42s vs. max 53.39s in last round) and Total Round Time (123.800s in last round). Selection_value=3 is the smallest threshold that excludes the lowest-CPU clients while preserving at least two active clients. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Message Compressor is OFF because the model (16k parameters) is small, and communication time has shown a positive trend slope (+3.196875), indicating increasing overhead. Compression overhead likely outweighs benefits for small models, and recent communication time increased (+3.257 s) despite MC being ON in the previous round. Prioritize avoiding unnecessary computational overhead. CS=<ON>; MC=<OFF>; HDH=<ON>.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+Activate Heterogeneous Data Handler (HDH) to address the 3 non-IID clients and the increasing Jensen-Shannon Divergence (JSD=0.29). Despite HDH's computational overhead, the presence of non-IID data with New Data persistence (3 clients) necessitates its use to mitigate distribution shifts and improve model generalization. Val F1 remains suboptimal (0.62) compared to similar IID runs, justifying HDH reactivation to test its impact on convergence under heterogeneity. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+

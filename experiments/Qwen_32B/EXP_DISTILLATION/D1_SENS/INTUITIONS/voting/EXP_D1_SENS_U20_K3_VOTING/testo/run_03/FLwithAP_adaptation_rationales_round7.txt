@@ -1,0 +1,15 @@
+Round: 7
+Policy: distillation
+
+[Rationale A1] | agent=1
+Activate Client Selector with selection_value=3 to exclude low-CPU (3) clients, reducing straggler effects. Training Time increased, but Total Round Time improved by -1.94s. HDH remains ON as Val F1 improved (+0.0069) despite overhead. MC stays OFF: Communication Time decreased naturally without compression, and MLP model size likely minimizes compression benefits. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A2] | agent=2
+Activate Client Selector with selection_value=3 to exclude two low-CPU clients (CPU=3) while keeping three high-CPU clients (CPU=5) active. This balances round efficiency with client diversity. HDH is kept active to address non-IID data (3 clients), as Val F1 improves slightly despite increased Training Time. Communication Time is decreasing, so MC remains OFF to avoid compression overhead. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A3] | agent=3
+Client Selector ON with selection_value=3 excludes low-CPU clients (3 clients with CPU=5 remain active), mitigating straggler effects while preserving diversity. Message Compressor remains OFF as MLP model size likely avoids compression overhead, and communication time mean (22.3s) is not yet a critical bottleneck. Heterogeneous Data Handler is kept ON to address 3 non-IID clients and New Data arrivals, leveraging class balancing for non-IID mitigation. Training time increased (+5.55s), but round time improved (-1.94s). CS=ON; MC=OFF; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+Client Selector remains ON with selection_value=3 to exclude low-CPU clients (CPU=3) and retain three high-CPU clients (CPU=5), reducing training/round time while maintaining at least two active clients. Message Compressor stays OFF as communication time improvements are marginal (mean=22.3s, delta=-1.97s) and model size isn't large enough to justify compression overhead. Heterogeneous Data Handler remains ON to address 3 non-IID clients with JSD=0.22, leveraging its proven impact on Val F1 (+0.0069 delta). Selection_value=3 is the smallest safe threshold excluding lower-CPU clients while keeping three active (CPU>3). CS=ON; MC=OFF; HDH=ON.
+

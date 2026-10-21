@@ -1,0 +1,14 @@
+Round: 3
+Policy: distillation
+
+[Rationale CS] | role=CS
+Current CPU distribution [5,5,5,3,3] has two distinct groups. Setting client_selector=ON with selection_value=3 excludes the two 3-CPU clients while retaining three 5-CPU clients. This reduces Training Time (-5.313s mean) and Total Round Time (-54.130s) despite a minor Val F1 dip (-0.0055), as higher-CPU clients dominate performance. The threshold is safe: three eligible clients (CPU>3) and one excluded (3<=3). CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Recent communication time (53.69 s) remains high but previous MC activation showed marginal benefits (mean communication time increased slightly). With 3 non-IID clients and acceptable training time improvements (-5.313 s mean delta), the overhead of compression may now outweigh its benefits for this MLP model. Disable MC to avoid computational overhead and prioritize recent trends favoring reduced communication time.
+CS=OFF; MC=OFF; HDH=OFF
+
+[Rationale HDH] | role=HDH
+The presence of 3 non-IID clients and a JSD increase of +0.1100 indicate escalating data heterogeneity. Reactivating HDH is critical to mitigate non-IID effects through class reweighting or augmentation, which may improve Val F1 stability even with current marginal F1 degradation (-0.0055). Data persistence has 3 'New Data' clients, suggesting potential for compound heterogeneity in future rounds.
+CS=ON; MC=ON; HDH=ON
+

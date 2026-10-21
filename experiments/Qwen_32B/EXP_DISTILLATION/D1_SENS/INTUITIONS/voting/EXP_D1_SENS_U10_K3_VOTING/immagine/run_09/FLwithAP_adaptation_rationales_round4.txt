@@ -1,0 +1,16 @@
+Round: 4
+Policy: distillation
+
+[Rationale A1] | agent=1
+Activate Message Compressor to reduce communication time (mean=32.297s) despite small model size, as communication share has decreased to 0.107. Maintain Client Selector with selection_value=3 to exclude low-CPU clients (3 CPUs) and mitigate Straggler effect, which improved Total Round Time by -165.32s. Keep Heterogeneous Data Handler ON to address 3 non-IID clients and rising JSD (0.2833), as Val F1 is improving (0.5274) despite higher Training Time (mean=34.887s). CS=ON; MC=ON; HDH=ON.
+
+[Rationale A2] | agent=2
+Client Selector is kept active with selection_value=3 (smallest safe threshold) to exclude 3-CPU clients and maintain three 5-CPU clients. This mitigates the Straggler effect, reducing Total Round Time (-165.32s) despite increased Training Time (mean=34.887s). Heterogeneous Data Handler remains ON to address 3 non-IID clients and their increasing JSD (0.2833, +0.0100). Message Compressor is OFF because the model (CNN 16k) is small, and its compression overhead would likely outweigh benefits for Communication Time (mean=32.297s). CS=<ON>; MC=<OFF>; HDH=<ON>.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale A3] | agent=3
+Activate Client Selector with selection_value=3 to exclude lower-CPU clients (CPU=3) and reduce training/round time while keeping 3 high-CPU clients active. Message Compressor remains OFF as model size (CNN 16k) is small, and compression overhead may outweigh benefits. Heterogeneous Data Handler stays ON to mitigate non-IID effects (3 non-IID clients, JSD=0.2833), leveraging class reweighting/augmentation for New Data arrivals (3 clients). Training Time mean increased (+6.72s) but Total Round Time improved (-165s), balancing performance gains. CS=ON; MC=OFF; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector (CS=ON, selection_value=3) to exclude low-CPU clients (CPU=3) and reduce Training Time by leveraging high-CPU clients (CPU=5). Keep Message Compressor OFF as communication time trends are stable and model size (16k) is moderate. Maintain Heterogeneous Data Handler ON to address 3 non-IID clients and mitigate data heterogeneity (JSD=0.2833), despite marginal Val F1 gains, as non-IID data persists and new data arrivals (3/5 clients) may benefit from reweighting/augmentation. CS=ON; MC=OFF; HDH=ON.
+

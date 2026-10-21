@@ -1,0 +1,13 @@
+Round: 3
+Policy: distillation
+
+[Rationale CS] | role=CS
+CPU=3 clients (n=2) risk straggler effect despite recent round time improvements. Activating client_selector with selection_value=3 keeps three 5-CPU clients active (ensuring ≥2 clients remain), aligns with smallest-safe-threshold guardrail, and prioritizes high-performance hardware to stabilize Val F1 despite its recent drop. This threshold is the lowest possible that excludes the 3-CPU clients without risking a system crash. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time mean (38.03s) increased by +5.67s vs last round despite MC being active, and communication time trend slope is sharply positive (+9.17s/round). For a moderate-sized CNN 16k model, the computational overhead of compression likely outweighs benefits here, especially as the 3-CPU clients (with lower capacity) might amplify processing delays. Disabling MC could reduce this overhead, even if communication time slightly increases, as the compression trade-off isn't justified by current metrics. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients (clients 1,2,4) with rising JSD (delta +0.1267) and Val F1 is declining (-0.0156). HDH should be reactivated to address non-IIDness, particularly since 3/5 clients have 'New Data' indicating dynamic data arrivals that exacerbate heterogeneity. While HDH was previously on, the marginal F1 decline (-0.0156) and increasing JSD suggest its benefits might now outweigh computational costs given the growing data divergence. Recent communication time increases (delta +5.673s) also imply non-IID handling is needed to improve aggregation efficiency. The 0.6 confidence reflects ambiguous evidence: HDH adds computation but is necessary for high non-IID scenarios.
+CS=ON; MC=ON; HDH=ON
+

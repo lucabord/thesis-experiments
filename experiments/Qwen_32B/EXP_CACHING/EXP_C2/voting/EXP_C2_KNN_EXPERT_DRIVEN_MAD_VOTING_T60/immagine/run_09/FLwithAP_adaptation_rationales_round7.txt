@@ -1,0 +1,15 @@
+Round: 7
+Policy: caching
+
+[Rationale A1] | agent=1
+Val F1 decreased (-0.0038) and JSD remains high (0.2867), suggesting model diversity is compromised by excluding low-CPU clients (CS ON). Turning off CS re-includes non-IID client 4 (CPU=3) to improve global F1. Enable MC to address rising communication time (mean +10.447s, slope +2.317) despite small model size; test its impact. Keep HDH ON to persistently mitigate non-IID data (3/5 clients) and stabilize F1. CS=OFF; MC=ON; HDH=ON.
+
+[Rationale A2] | agent=2
+Activate Client Selector (selection_value=3) to exclude 3-CPU clients (2 clients) and retain 3 5-CPU clients, reducing training/round time bottlenecks while meeting the 2+ clients guardrail. Enable Message Compressor to address rising communication time (mean=44.28s, trend +2.3s/round) despite small model size (CNN 16k), as communication time now dominates round time (146.78s total). Keep Heterogeneous Data Handler ON to mitigate non-IID effects (3/5 clients non-IID, JSD=0.2867) despite marginal F1 decline (0.6027, Δ-0.0038), as HDH remains critical for new data batches (3 clients with New Data). CS=ON; MC=ON; HDH=ON
+
+[Rationale A3] | agent=3
+Activate Client Selector (CS=ON, selection_value=3) to retain three high-CPU clients (CPU=5) and reduce Total Round Time by excluding two low-CPU clients (CPU=3), mitigating straggler effects. Enable Message Compressor (MC=ON) to address rising communication time (mean=44.28s, +10.45s delta) and reduce its proportion of total round time. Keep Heterogeneous Data Handler (HDH=ON) to address non-IID data (3 clients) and improve global F1, despite a marginal Val F1 drop (-0.0038), as JSD improved (0.2867) and HDH is critical for non-IID scenarios. CS=ON; MC=ON; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector (selection_value=3) to exclude low-CPU clients (CPU=3) and reduce Straggler effect, addressing increased Training/Communication Time. Enable Message Compressor to counteract rising communication overhead (mean +10.45s) despite model size. Keep Heterogeneous Data Handler ON to maintain mitigation of non-IID effects (3/5 clients) and stabilize Val F1, which declined slightly (-0.38%). Prioritize throughput gains from CS/MC while preserving model quality via HDH. CS=ON; MC=ON; HDH=ON.
+

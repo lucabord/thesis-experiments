@@ -1,0 +1,12 @@
+Round: 4
+Policy: distillation
+
+[Rationale CS] | role=CS
+Client Selector remains ON with selection_value=3 to exclude the two 3-CPU clients while keeping three 5-CPU clients active. This maintains at least two active clients, mitigates the Straggler effect by excluding lower-capacity clients, and aligns with the observed improvement in Total Round Time (-66.630s) and Training Time (mean delta +6.167s) from the previous round. The Val F1 (+0.0145) suggests marginal gains, justifying continued exclusion of slower clients without risking model diversity. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication Time mean (22.38s) remains volatile with max 56.12s, and the 5-round trend shows rising communication duration (+5.565s/slope). Enabling Message Compressor mitigates this bottleneck for larger model updates; the MLP's moderate size allows compression benefits without excessive overhead. CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+3 non-IID clients (clients 1,2,4) require Heterogeneous Data Handler (HDH) to mitigate data heterogeneity effects. Previous activation improved Val F1 by +0.0145 despite JSD remaining at 0.2100, showing ongoing non-IID impact. Since 3 clients have New Data (batched arrivals), HDH remains critical to handle evolving non-IID distributions in later rounds. Must keep HDH ON to maintain progress in non-IID settings. CS=ON; MC=OFF; HDH=ON.
+

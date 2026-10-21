@@ -1,0 +1,15 @@
+Round: 5
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate client_selector=ON with selection_value=4 to exclude the 3-CPU clients while retaining 3 active 5-CPU clients. The recent Total Round Time improved significantly (-172s delta), but Training Time increased slightly. Excluding low-spec clients reduces straggler impact despite the F1 dip (0.7174) since communication time dropped (-7.813s mean delta). At least 3 clients remain active (CPUs>4), satisfying the minimum 2-client guardrail. JSD rose (0.2200), but HDH is already enabled to address non-IID effects.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Disable MC to avoid consecutive rounds and reduce computational overhead. Last-round communication time (14.4s mean) is below 15% of Total Round Time (64.45s), suggesting it isn't a bottleneck. Communication share (9.4%) and improving delta (-7.8s) indicate compression benefits are diminishing. Applying MC sparingly per guidelines is better when trend_slope > 0.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+Non-IID clients (3/5) and reduced Val F1 (0.7174, -0.0267) suggest data heterogeneity is harming performance. Re-enabling HDH addresses this by balancing class distributions via augmentation or distillation. The recent JSD increase (0.22) confirms heterogeneity persistence. Prior testing with HDH ON (previous 3 rounds) showed marginal F1 benefits in rounds 2-4 (peaking at 0.744), but recent stagnation may require reapplication given the 3 non-IID clients with 'New Data' inflating heterogeneity. Heterogeneous_data_handler=ON. HDH=YES
+CS=ON; MC=ON; HDH=ON
+

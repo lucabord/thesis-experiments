@@ -1,0 +1,13 @@
+Round: 6
+Policy: caching
+
+[Rationale CS] | role=CS
+Current CPU distribution shows two slowest clients (CPU=3) causing potential straggler effects. Setting selection_value=3 excludes these while retaining three high-CPU clients (CPU=5) to maintain round viability. This threshold complies with the guardrail requiring at least two clients above the threshold and one below it. Prior rounds with client_selector ON showed reduced Total Round Time (-69.42s) and increased Val F1 (+0.0118) despite higher Training Time (+3.037s). Keeping client_selector ON continues addressing hardware heterogeneity. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+The model (CNN 16k) is relatively small, and communication time increased by 3.253s despite MC being ON in previous rounds. The communication time mean is 32.823s (last round) with a rising trend slope of +2.73/slope, suggesting compression overhead may outweigh benefits. Disabling MC removes computational overhead while maintaining sufficient total round time improvements via active CS (selecting 3/5 high-CPU clients) and HDH for non-IID mitigation. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale HDH] | role=HDH
+HDH is kept ON to address the 3 non-IID clients and rising JSD (0.2900) in the current configuration. Non-IID clients with 'New Data' arriving persist, warranting mitigation of distribution skew to stabilize Val F1 improvements. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+

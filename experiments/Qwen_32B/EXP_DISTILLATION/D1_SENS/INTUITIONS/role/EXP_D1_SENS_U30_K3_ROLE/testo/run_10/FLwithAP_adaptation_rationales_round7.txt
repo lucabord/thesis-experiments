@@ -1,0 +1,15 @@
+Round: 7
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate CS to exclude 3-CPU clients (CPU=3) and retain 3 clients with CPU=5. This reduces straggler effects while maintaining at least two active clients. The smallest safe threshold (3) ensures CPU > t includes three clients. Training time increased slightly, but total round time decreased significantly in last round. Prioritize resource allocation to higher-CPU clients for faster training. CS=<ON>.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale MC] | role=MC
+Message compressor is activated to mitigate rising communication time (trend slope +1.396) and high max communication time (39.08s). The MLP model size warrants compression despite potential overhead, as communication time remains a significant proportion (18.18s mean). Historical evidence shows communication time is a growing bottleneck, and compression could offset increasing data transmission demands without severe training time penalties given the previous round's Total Round Time improvement (84.87s).
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Non-IID clients (3 of 5) persist with data heterogeneity (JSD=0.22). Recent Val F1 improved slightly (+0.0068) with HDH ON in prior rounds. HDH remains critical to mitigate non-IID effects, especially with batched New Data arriving for 3 clients; keeping it active preserves accuracy gains.
+CS=OFF; MC=OFF; HDH=ON
+

@@ -1,0 +1,15 @@
+Round: 1
+Policy: distillation
+
+[Rationale CS] | role=CS
+The low Val F1 (0.3038) and high Training Time variability (6.46–62.6 s) suggest straggler clients (CPU=3) are causing delays. Activate Client Selector with selection_value=4 to retain three 5-CPU clients (CPU>4) and reduce Total Round Time by excluding slower 3-CPU clients. This aligns with guardrails: two+ clients remain active, threshold is derived from observed CPUs. Training and communication times show significant max outliers for 3-CPU clients (62.6 s, 84.32 s) supporting this decision.
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Message Compressor (MC) is activated to address communication time (42.524s mean, 84.32s max) which constitutes 34.5% of Total Round Time (123.09s). With 5 clients and CNN 16k model, compression benefits outweigh potential overhead. Last Communication Time of 84.32s (max in tail) indicates clear bottleneck; MC reduces data size during transmission, directly lowering this metric.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with Val F1=0.3038, significantly lower than typical baselines. Heterogeneous Data Handler is required to mitigate non-IID data effects and improve global model accuracy through data augmentation and class balancing. Data persistence includes 3 New Data clients, suggesting ongoing data heterogeneity that HDH can address. Low confidence (0.8) reflects the need for verification while addressing severe non-IID performance degradation.
+CS=OFF; MC=OFF; HDH=ON
+

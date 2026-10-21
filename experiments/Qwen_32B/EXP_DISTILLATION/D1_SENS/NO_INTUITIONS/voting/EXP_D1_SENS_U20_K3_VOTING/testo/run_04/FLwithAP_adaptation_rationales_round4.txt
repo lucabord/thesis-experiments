@@ -1,0 +1,16 @@
+Round: 4
+Policy: distillation
+
+[Rationale A1] | agent=1
+Val F1 has declined (-0.0102) while JSD increased (+0.0440), indicating worsening non-IID effects. The Heterogeneous Data Handler (HDH) must remain ON to address this data heterogeneity. Client Selector (CS) is turned OFF to include all clients, as excluding lower-CPU clients (CPU=3) may reduce model diversity and harm F1. Message Compressor (MC) is OFF due to rising communication time (+8.122s) and small model implications (AGNEWS dataset). Prioritizing F1 stability over time metrics given the non-IID context. CS=OFF; MC=OFF; HDH=ON.
+
+[Rationale A2] | agent=2
+Activate Client Selector with selection_value=4 to exclude 3-CPU clients (only 3 clients active), reducing Training Time max from 52.99s to potentially lower values while preserving 3 active clients. Deactivate Message Compressor as Communication Time mean increased (+8.12s) despite compression overhead. Deactivate Heterogeneous Data Handler to reduce local computation overhead (Training Time mean increased +15.965s) while F1 stagnates; non-IID mitigation can be retested later. CS=ON; MC=OFF; HDH=OFF. CS=<ON>; MC=<OFF>; HDH=<OFF>.
+
+[Rationale A3] | agent=3
+Client Selector is activated with selection_value=3 (CPU threshold) to exclude the 2 low-CPU clients (CPU=3), reducing straggler effects and Total Round Time. Message Compressor is turned OFF because the communication time increased by +8.12s despite compression, likely due to MLP model's small size and compression overhead. Heterogeneous Data Handler is turned OFF since Val F1 dropped (-0.0102) despite non-IID clients (3/5) and New Data (3/5), indicating HDH's local computation overhead may not be justified by marginal accuracy gains. Recent Training Time min-max (12.06–52.99s) suggests high variance that CS helps mitigate. CS=<ON>; MC=<OFF>; HDH=<OFF>
+CS=ON; MC=OFF; HDH=OFF
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector with selection_value=3 to exclude 2 low-CPU clients (CPU=3), reducing Training Time variability and Total Round Time (last round Total Round Time dropped by 82s). Deactivate Message Compressor as Communication Time increased (+8.12s) despite compression, suggesting overhead outweighs benefits. Deactivate Heterogeneous Data Handler to avoid local computation overhead, as Val F1 stagnated (-0.0102 delta) and JSD increased, but non-IID clients are already being tested in prior rounds. CS=ON; MC=OFF; HDH=OFF
+

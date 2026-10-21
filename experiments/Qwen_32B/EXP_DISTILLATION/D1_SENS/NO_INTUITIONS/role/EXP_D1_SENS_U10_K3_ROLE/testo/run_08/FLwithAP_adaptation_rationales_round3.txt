@@ -1,0 +1,14 @@
+Round: 3
+Policy: distillation
+
+[Rationale CS] | role=CS
+The CPU_per_client distribution includes three clients with CPU=5 and two with CPU=3. Setting client_selector=ON with selection_value=3 excludes the two low-CPU clients while keeping three clients active (ensuring >2 minimum). This mitigates stragglers given the observed Training Time range (min=18s, max=29s) and Total Round Time improvement from the previous round (delta=-123s), as stronger clients complete faster and reduce aggregate delays. Simulating CPU>3 confirms at least three active clients. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication Time mean (22.247s) shows a rising trend (+5.460s delta vs previous round) with significant variance (min=2.41s, max=57.22s). Message Compressor remains ON to offset rising communication overhead, as increased model transmission costs now outweigh CPU gains from compression. MC is kept active as communication time trends upward (slope +4.987) and non-IID clients require sustained mitigation.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Keep heterogeneous_data_handler=ON to address 3 non-IID clients with data persistence='New Data', which introduces fresh non-IID batches each round. The rising JSD (0.20) and Val F1 drop (-0.0079) indicate ongoing distributional challenges requiring class reweighting/augmentation to stabilize global model generalization across heterogenous client data.
+CS=ON; MC=ON; HDH=ON
+

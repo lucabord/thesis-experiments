@@ -1,0 +1,14 @@
+Round: 1
+Policy: distillation
+
+[Rationale CS] | role=CS
+The system has 3 clients with 5 CPUs and 2 with 3 CPUs. Enabling CS with selection_value=3 excludes the 3-CPU clients (lowest-performing) while preserving 3 active clients. This reduces Straggler effect by eliminating clients with max 6.69–58.5s training time variance. Last-round Val F1=0.32 (low for round 1) suggests non-IID data (3/5 clients) may require mitigation in later rounds, but HDH remains inactive for now to isolate CS impact. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+The observed communication time (mean=31.672s, min=10.15s, max=57.83s) suggests meaningful variance across clients. Enabling Message Compressor (MC) could reduce this time for the large CNN 16k model without causing excessive compression/decompression overhead, as communication time remains a notable bottleneck in the last round. MC is activated despite prior inactivity to test its potential impact on reducing communication duration.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Activate Heterogeneous Data Handler to address the 3 non-IID clients indicated in the configuration. The current Val F1 (0.32) is notably lower than typical iid baselines, suggesting data heterogeneity is impeding convergence. Enabling HDH will apply class balancing/augmentation to mitigate non-IID effects and improve global model accuracy, despite the computational overhead. Last-round metrics confirm this is a necessary adjustment given the poor initial performance.
+CS=OFF; MC=OFF; HDH=ON
+

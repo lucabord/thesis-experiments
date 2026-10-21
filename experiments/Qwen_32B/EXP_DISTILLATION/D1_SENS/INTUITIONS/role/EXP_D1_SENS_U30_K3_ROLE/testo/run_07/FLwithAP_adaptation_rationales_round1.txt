@@ -1,0 +1,15 @@
+Round: 1
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate client_selector (CS=ON) with selection_value=3 to exclude 2 low-CPU clients (CPU=3) and retain 3 high-CPU clients (CPU=5). Training time min-max in last round (7.22–36.5s) indicates severe straggler effect from low-CPU clients. Keeping only 5-CPU clients reduces max training time from 36.5s (last round) to at most 12.04s (observed max for 5-CPU clients in the TrainingTime_s tail), improving round time predictability. At least two 5-CPU clients (IDs 0,1,2) exceed selection_value=3, satisfying guardrails. Client diversity remains sufficient (3 active clients) while mitigating straggler-induced latency.
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+High communication time variance (min 2.23s to max 37.91s) suggests compression could reduce outliers. AGNEWS-MLP model size is ambiguous, but enabling MC might alleviate communication bottlenecks without excessively increasing training overhead. Confidence weighted toward ON due to significant communication time skew.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Non-IID clients (3/5 clients) are present with Val F1 at 0.3384 (well below typical baseline for AGNEWS). HDH must be activated to mitigate non-IID data effects through class reweighting/augmentation. Data_persistence shows 3 'New Data' clients which may introduce ongoing heterogeneity. HDH activation is critical for convergence improvement despite computational overhead. Confidence is high but not perfect due to limited round history. HDH is kept OFF in previous_ap but must be tested now per guardrails.
+CS=OFF; MC=OFF; HDH=ON
+

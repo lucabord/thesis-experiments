@@ -1,0 +1,15 @@
+Round: 2
+Policy: distillation
+
+[Rationale CS] | role=CS
+The two low-spec clients (CPU=3) are causing training time variability (max 41.05 s vs. mean 24.2 s) and contributing to the Straggler effect. Activating client_selector with selection_value=3 excludes these clients while keeping three high-CPU (5) clients active. This reduces training time heterogeneity and total round time by eliminating the slowest devices. The safe threshold balances performance gains with client diversity (3 clients remain), and Val F1 (0.7213) shows no stagnation yet. Confidence is moderate (0.85) due to potential risks of reduced model diversity, but metrics strongly favor the selection.
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Communication time (4.09s) remains low with MC=OFF, and model size (MLP) is small where compression benefits are minimal. Enabling MC would add unnecessary overhead for marginal gains. Last round's communication time improved without compression (-5.137s delta). No strong evidence to activate MC.
+CS=OFF; MC=OFF; HDH=OFF
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with 'New Data' persistence, indicating potential data heterogeneity. HDH is designed to mitigate non-IID effects through class reweighting/augmentation. Although the last round showed JSD=0.09 (reduced heterogeneity), activating HDH early aligns with the documented pattern to address non-IID data in training. The Val F1 (0.7213) remains below typical benchmarks for AGNEWS, suggesting further generalization improvements could benefit from HDH's mitigation strategies.
+CS=OFF; MC=OFF; HDH=ON
+

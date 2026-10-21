@@ -1,0 +1,12 @@
+Round: 3
+Policy: distillation
+
+[Rationale A2] | agent=2
+Activate Client Selector with selection_value=3 to exclude low-CPU clients (CPU=3) and mitigate Straggler effect, improving Training Time and Total Round Time. Deactivate Message Compressor due to rising Communication Time mean (+2.68s) and potential overhead outweighing benefits for MLP model. Keep Heterogeneous Data Handler ON to address increased JSD (0.2000) and non-IID data (3 clients), despite Val F1 dip, as new data (3/5 clients) may require re-balancing. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A3] | agent=3
+Val F1 decreased by -0.0162 and JSD increased to 0.2000, indicating data heterogeneity challenges. Client Selector remains ON with selection_value=3 to exclude low-CPU clients (CPU=3) while maintaining 3 active clients. Message Compressor is turned OFF due to rising communication time (+2.683s) likely offsetting compression benefits for small MLP models. Heterogeneous Data Handler is OFF as Val F1 stagnated despite HDH being active in the previous round, and communication time overhead from HDH might have contributed to JSD increase. Further testing of HDH is deferred until non-IID clients show clearer performance gaps versus IID clients. CS=ON; MC=OFF; HDH=OFF
+
+[Coordinator Rationale] | role=Coordinator
+The majority decision activates the Client Selector with selection_value=3 to exclude the two low-CPU clients (CPU=3), leveraging their higher computational capacity to reduce Training Time (mean decreased by 3.65s) and mitigate the Straggler effect. Message Compressor is turned OFF due to the marginal increase in Communication Time (mean +2.68s) and potential computational overhead, as the model size isn't explicitly large. Heterogeneous Data Handler is OFF to avoid its local computation overhead, given the recent Val F1 decline (-0.0162) and JSD increase (+0.11) suggest non-IID challenges, but HDH’s benefits are deferred for later rounds when New Data arrivals might necessitate it. The selection_value=3 is valid as it retains three clients (CPU=5) and excludes two (CPU=3), adhering to the guardrail of at least two active clients. CS=ON; MC=OFF; HDH=OFF.
+

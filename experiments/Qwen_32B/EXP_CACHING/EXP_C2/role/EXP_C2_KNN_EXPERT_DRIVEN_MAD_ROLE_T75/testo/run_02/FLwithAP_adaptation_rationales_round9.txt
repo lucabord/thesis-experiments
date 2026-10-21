@@ -1,0 +1,15 @@
+Round: 9
+Policy: caching
+
+[Rationale CS] | role=CS
+System configuration shows three clients with CPU=5 and two with CPU=3. Setting client_selector=ON with selection_value=3 excludes the two low-CPU clients while retaining three high-CPU clients (>=5), satisfying the safety guardrail (>=2 active clients). This mitigates Straggler effect risks given the recent Val F1 stagnation (-0.0038 delta) and rising training times (mean +4.510s).
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Communication time mean increased by +8.103 s with MC previously ON, suggesting compression overhead outweighs benefits for a small MLP model. Disabling MC will reduce computational overhead, which may stabilize training time and prevent communication time escalation.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+Keep heterogeneous_data_handler ON to address 3 non-IID clients with New Data persistence. The slight Val F1 drop (-0.0038) in the last round does not yet justify disabling it, as non-IID data remains present and the system hasn't shown clear evidence that HDH is ineffective. Continuing HDH maintains mitigation of class imbalances and improves convergence on heterogeneous data distributions. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+

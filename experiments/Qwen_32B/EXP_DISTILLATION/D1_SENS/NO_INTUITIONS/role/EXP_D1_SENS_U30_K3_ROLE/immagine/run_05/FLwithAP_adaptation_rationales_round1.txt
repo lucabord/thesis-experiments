@@ -1,0 +1,15 @@
+Round: 1
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate Client Selector to mitigate the Straggler effect caused by low-CPU clients (CPU=3). Selection_value=3 excludes the two 3-CPU clients while retaining three 5-CPU clients, ensuring at least two active clients. High Training Time max (63.6s) and Total Round Time (108.98s) suggest straggler impact. This reduces training time overhead from slower devices without crashing the system. CS=<ON>; MC=<OFF>; HDH=<OFF>
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Communication time varies significantly (min 9.16s vs max 72.49s), suggesting potential bottleneck. Model is CNN 16k (moderate size). MC can reduce high communication times for some clients without overwhelming small models; enable to test benefit. MC=ON
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Enable Heterogeneous Data Handler to address the 3 non-IID clients (1,2,4) and low Val F1 (0.3316). NON-IID data distribution with JSD=0.3480 indicates significant heterogeneity requiring mitigation. Data_persistence_per_client shows 3 'New Data' clients which may benefit from HDH's data balancing strategies (augmentation/reweighting). Since HDH was OFF in previous rounds and non-IID clients are present, activating it now aligns with guardrail requirements to test its impact on improving global model accuracy. HDH=ON; CS=OFF; MC=OFF.
+CS=OFF; MC=OFF; HDH=ON
+

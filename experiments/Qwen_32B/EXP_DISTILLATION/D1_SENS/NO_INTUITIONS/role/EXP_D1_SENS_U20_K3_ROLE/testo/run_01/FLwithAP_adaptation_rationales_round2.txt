@@ -1,0 +1,14 @@
+Round: 2
+Policy: distillation
+
+[Rationale CS] | role=CS
+CPU=3 clients (2 clients) may cause straggler effects. Activate client_selector with selection_value=3 to retain only 5-CPU clients (3 clients), reducing Training Time variance (last round: Training Time min 12.06s, max 42.45s) while maintaining ≥2 active clients. This preserves compute power for stable training, aligning with improved Val F1 (+0.4085) from prior round where slower clients were active. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Communication time increased by +4.183s in the last round, with a positive trend slope. Enabling Message Compressor (MC) could offset this by reducing bandwidth-intensive model updates. Despite MLP's moderate size, the observed communication overhead suggests MC benefits outweigh decompression costs at this stage. MC is activated to test its impact on stabilizing communication time before consecutive rounds. MC=ON
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Enable Heterogeneous Data Handler (HDH) to address non-IID data in 3 out of 5 clients. The current Val F1 (0.7282) shows improvement but JSD (0.09) still indicates significant data heterogeneity. HDH mitigates non-IID effects through class reweighting/augmentation, which is critical for convergence stability. With 3 non-IID clients and 3 'New Data' clients, HDH can adaptively balance class distributions in batches. Prioritize HDH early to establish robust convergence foundations. HDH=ON; CS=OFF; MC=OFF.
+CS=OFF; MC=OFF; HDH=ON
+

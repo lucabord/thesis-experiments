@@ -1,0 +1,13 @@
+Round: 4
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=3 to exclude clients with CPU=3 while keeping three high-CPU clients (CPU=5) active. This mitigates the Straggler effect by prioritizing faster devices, reducing Total Round Time. The threshold is the smallest safe value that ensures at least two clients (three in this case) remain eligible and excludes the two slower clients. Last-round Training Time increased, but this strategy maintains sufficient client diversity while targeting performance gains over future rounds. CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Communication Time max (37.46s) and recent tail (39.11s) indicate a growing bottleneck despite compression already being active. Maintain MC=ON to sustain current communication overhead reduction (mean=16.21s) given MLP model size and increasing data persistence (3/5 clients with New Data). Slight training time increase (+4.87s) is offset by critical communication gains; MC remains essential here.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients (IDs 1, 2, 4), and JSD (0.2100) indicates moderate data heterogeneity. HDH mitigates non-IID effects through class reweighting/augmentation, which is critical here to improve Val F1 stability and global model generalization. The slight Val F1 drop (-0.0015) and rising JSD (+0.0100) justify reactivating HDH, especially since 3 clients have 'New Data' (batched arrivals) that may reintroduce distribution shifts. HDH=ON aligns with the system's high non-IID proportion (3/5) and guards against underrepresentation in non-IID training. CS=ON (selection_value=4) keeps 3 clients (CPUs=5), avoiding underpowered devices. MC=ON remains from previous configuration. HDH=ON; CS=ON; MC=ON. CS=ON; MC=ON; HDH=ON.
+

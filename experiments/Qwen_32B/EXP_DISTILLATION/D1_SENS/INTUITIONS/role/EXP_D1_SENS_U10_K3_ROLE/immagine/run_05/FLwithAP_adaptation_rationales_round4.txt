@@ -1,0 +1,14 @@
+Round: 4
+Policy: distillation
+
+[Rationale CS] | role=CS
+The system has 3 clients with CPU=5 and 2 with CPU=3. Setting selection_value=3 excludes the 3-CPU clients while keeping 3 active clients (minimum 2 required). Recent metrics show Total Round Time decreased (-72.33s) and Val F1 improved (+1.15%), indicating the client_selector positively impacts performance. Training Time increased slightly (+5.11s), but overall round time benefits justify keeping the selector active. Simulation confirms 3 clients remain active (CPU>3). Confidence is moderate due to Training Time trade-off.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale MC] | role=MC
+Enable Message Compressor to test its effect on communication time, which remains a notable proportion of total round time (28% in last round). While the communication time mean decreased by -2.970s from the previous round, its trend slope (+5.817) suggests gradual growth over rounds. For the moderate CNN 16k model, compression could reduce bandwidth usage without excessive overhead, especially as the previous round's communication time max (58.53s) indicates potential for optimization. Since MC was OFF in prior rounds but communication time is not yet negligible, a single trial activation balances testing and caution. CS/HDH remain unchanged per guardrail constraints. MC=ON; CS=OFF; HDH=OFF. CS=OFF; MC=ON; HDH=OFF.
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients, and the JSD increased to 0.2833 in the last round, indicating higher data heterogeneity. While Val F1 improved slightly, persistent non-IIDness (3 clients) and the presence of 3 'New Data' clients (which may introduce additional heterogeneity) warrant keeping HDH active. HDH mitigates class imbalance in non-IID data, which is critical when JSD trends upward despite marginal F1 gains. Reassessing later is acceptable if F1 stagnates, but current metrics justify retaining HDH.
+CS=ON; MC=OFF; HDH=ON
+

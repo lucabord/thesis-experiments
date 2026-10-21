@@ -1,0 +1,13 @@
+Round: 4
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate Client Selector to mitigate Straggler effect by excluding lower-CPU clients (3). Selection_value=3 (smallest safe threshold) keeps 3 clients with CPU=5 active while excluding 2 clients with CPU=3. This maintains at least two active clients, reduces Total Round Time (-81s), and allows Val F1 to improve (+0.0148) despite rising JSD (0.2833). CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Message Compressor (MC) is kept OFF for this round. The model (CNN 16k) is relatively small, and the overhead from compression/decompression would likely outweigh communication time benefits. Current Communication Time (mean 31.96 s, min–max 9.62–58.28 s) is within acceptable bounds for this round, especially with 3 high-CPU clients (CPU=5) active due to the Client Selector threshold=3. Previous rounds show MC has been OFF while maintaining decreasing communication time (delta -2.927 s). For small models, compression typically harms net efficiency. The communication share (17.9% of round time) is not extreme enough to justify the computational penalty of MC. CS=<ON>; MC=<OFF>; HDH=<ON>.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+Activate HDH to mitigate non-IID data effects in 3/5 clients with growing JSD (0.2833). Non-IID clients include those with 'New Data' arrivals requiring mitigation; HDH remains critical for class balancing despite recent F1 gains (0.5793) as heterogeneity persists. CS=ON; MC=OFF; HDH=ON
+

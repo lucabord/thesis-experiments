@@ -1,0 +1,15 @@
+Round: 4
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate client_selector with selection_value=3 to exclude 2 low-CPU clients (CPU=3) while keeping 3 high-CPU clients (CPU=5) active. This addresses straggler effects from slower clients (CPU=3) given their higher training time (mean/min/max: 28.023 / 23.900 / 36.050 s) and large CPU heterogeneity (3 vs 5). The threshold satisfies guardrails (≥2 clients remain active, at least one client excluded).
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Enable Message Compressor to address recent spikes in communication time (last round: 52.89s) and a positive trend slope (+5.093). Despite a short-term communication time reduction (-6.697s delta in this round), the upward trend and high outliers indicate compression is still beneficial. Compressing MLPerceptron model updates should mitigate the straggler effect during communication-heavy rounds. MC is kept active to test its mitigating effect on the observed communication variability. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Enable HDH to address non-IID clients (3/5) and rising JSD (0.2100). Non-IID data requires mitigating class imbalances and distribution drift, especially with 3 clients on 'New Data' streams. Prior HDH=ON showed marginal F1 (0.7277) but F1 delta -0.0063 suggests slight degradation. Keep HDH active to test iterative impact on non-IID convergence, balancing higher JSD against F1 stability. Confidence=0.6 due to ambiguous F1 trends and need for controlled HDH reapplication with new data arrivals.
+CS=ON; MC=ON; HDH=ON
+

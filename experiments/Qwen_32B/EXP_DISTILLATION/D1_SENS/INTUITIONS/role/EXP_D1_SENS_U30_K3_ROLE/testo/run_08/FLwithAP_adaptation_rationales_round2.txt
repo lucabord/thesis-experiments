@@ -1,0 +1,14 @@
+Round: 2
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate client_selector with selection_value=3 to exclude low-CPU clients (CPU=3) and retain three high-CPU clients (CPU=5). This mitigates the straggler effect, aligns with the observed 65s reduction in Total Round Time, and ensures at least two active clients. Confidence is moderate due to increased Training Time mean (26.367s) compared to previous rounds. CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Communication time mean is 16.797s with a max of 38.04s, but the model is an MLP (not large). Enabling MC would add overhead without clear communication bottleneck; keeping it OFF avoids unnecessary computation. MC=OFF is consistent with small model size where compression benefits are minimal.
+CS=OFF; MC=OFF; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Activate Heterogeneous Data Handler to address 3 non-IID clients and New Data persistence (3 clients). The JSD of 0.09 indicates moderate data heterogeneity requiring mitigation. While Val F1 improved by 0.4095, non-IID clients still need HDH to balance class distributions, especially with New Data clients receiving batched updates in later rounds. The computational overhead is acceptable given the 3 non-IID clients and current round time improvements.
+CS=OFF; MC=OFF; HDH=ON
+

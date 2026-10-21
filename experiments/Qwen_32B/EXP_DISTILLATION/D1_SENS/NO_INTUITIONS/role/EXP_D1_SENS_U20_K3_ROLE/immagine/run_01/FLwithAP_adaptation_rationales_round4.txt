@@ -1,0 +1,15 @@
+Round: 4
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=4 to exclude clients with CPU=3. This leaves three high-CPU clients (CPU=5) active, mitigating the Straggler effect and potentially reducing Training Time (mean 35.36s) by eliminating slow clients. At least two clients (3 total) will remain active, satisfying the safety guardrail. Previous rounds show increasing Training Time and Total Round Time, suggesting lower-CPU clients are contributing to delays. CS was previously ON in Round 4, and reactivation aligns with observed CPU-based performance bottlenecks.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Message compressor remains ON to address high communication time (mean=36.99s, +0.773s delta) despite model size. Compression offsets communication overhead in large network loads, though model size (16k params) suggests moderate benefit. Recent communication share (30.6%) justifies maintaining MC to stabilize communication bottleneck.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Heterogeneous Data Handler remains active to address 3 non-IID clients and rising JSD (0.2833), which indicates persistent data heterogeneity. The system has 3 non-IID clients with 'New Data' persistence, suggesting batched non-IID data arrivals that HDH's augmentation/distillation can mitigate. Recent Val F1 is 0.5952 (delta +0.0566), showing progress but still below baseline potential. Keeping HDH ON supports improved convergence on non-IID data without excessive overhead since Training Time mean is 35.360s (within acceptable limits). HDH was previously active and its benefits for non-IID mitigation are well-documented. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+

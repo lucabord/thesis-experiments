@@ -1,0 +1,15 @@
+Round: 8
+Policy: caching
+
+[Rationale CS] | role=CS
+CPU distribution shows 3 high-CPU (5) clients and 2 low-CPU (3) clients. Setting client_selector ON with selection_value=3 ensures only high-CPU clients are active (3 clients remain), optimizing Training Time by mitigating the Straggler effect while maintaining at least two active clients. Last round's Training Time mean increased by 3.313s, suggesting lower-CPU clients may be slowing progress. Excluding them aligns with the system's observed CPU heterogeneity.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+The current model size (CNN 16k) is small, and communication time (37.797s mean) is moderate. Message compression introduces unnecessary computational overhead for minimal communication gains in this regime. Communication time increases slightly (+1.693s) but remains non-critical compared to training time (48.177s mean). Disable MC to avoid wasting resources on compression/decompression for small models.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+Heterogeneous Data Handler is kept ON due to the presence of 3 non-IID clients and recent Val F1 improvement (0.6537, +0.0260 delta). The non-IID clients with New Data require ongoing mitigation of class imbalance and data heterogeneity. HDH has demonstrated effectiveness in prior rounds and remains necessary for stabilizing convergence on non-IID subsets while maintaining acceptable local computation overhead. HDH=ON.
+CS=ON; MC=ON; HDH=ON
+

@@ -1,0 +1,14 @@
+Round: 9
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=3 to exclude low-CPU clients (CPU=3) while keeping three 5-CPU clients active. This maintains sufficient client diversity (3/5 clients) and addresses the Straggler effect by prioritizing faster clients. Recent Total Round Time improved (-45s) despite a minor F1 dip, suggesting capacity constraints remain relevant. Choosing 3 (min safe threshold) balances exclusion of weaker clients with preservation of adequate participation. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Message Compressor has been ON for three consecutive rounds while communication time trend slope (+1.9028s/round) shows persistent increases despite compression. With CNN 16k (small-to-moderate model size), compression overhead likely outweighs benefits. Temporarily disabling MC may reduce computational overhead from compression/decompression, potentially reversing the communication time upward trend. This aligns with guidelines that compression should be applied sparingly and only when communication bottlenecks are clear. Testing MC=OFF allows observing if communication time stabilizes or decreases. CS=ON and HDH=ON are retained from previous configuration. CS=<ON>; MC=<OFF>; HDH=<ON>.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+Activate HDH to mitigate non-IID effects, as 3/5 clients have NON-IID data and JSD=0.2933 indicates significant heterogeneity. Despite a small Val F1 drop (-0.0044), HDH is critical to address increasing non-IIDness (JSD +0.0033) and improve convergence for batched data (3 clients have New Data). The computational overhead is acceptable given the 5-CPU clients' capacity.
+CS=ON; MC=ON; HDH=ON
+

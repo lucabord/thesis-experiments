@@ -1,0 +1,12 @@
+Round: 4
+Policy: caching
+
+[Rationale CS] | role=CS
+Client Selector is activated to exclude lower-CPU clients (CPU=3) and retain 3 high-CPU clients (CPU=5). This minimizes straggler effects while maintaining at least two active clients. Selection_value=3 is the smallest safe threshold that excludes the two 3-CPU clients without violating guardrails. CPU distribution {5,5,5,3,3} confirms validity. CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+The communication time mean increased by +10.893s in the last round despite MC being active in previous rounds, suggesting diminishing returns or overhead dominance. The CommunicationTime_s trend slope is +2.934s, indicating persistent growth. Given the model type (MLP) and CPU resources (max 5), the marginal benefit of compression likely no longer offsets decompression overhead. Temporarily disabling MC allows assessing baseline communication efficiency before potential re-enabling in later rounds if metrics justify. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale HDH] | role=HDH
+Non-IID clients (3 out of 5) are present with a JSD of 0.2020, indicating notable data heterogeneity. The Val F1 has decreased by 0.0241 despite HDH being active in the previous round, suggesting potential under-optimization. Keeping HDH ON is critical to address the imbalance and class distribution issues in non-IID clients (IDs 1, 2, 4) to improve global model convergence. CS=ON and MC=ON are retained as per prior configuration to maintain performance optimizations against stragglers and communication costs. CS=ON; MC=ON; HDH=ON
+

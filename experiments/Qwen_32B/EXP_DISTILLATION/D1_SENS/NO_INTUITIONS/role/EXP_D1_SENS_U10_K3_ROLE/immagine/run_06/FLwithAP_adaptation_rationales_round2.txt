@@ -1,0 +1,15 @@
+Round: 2
+Policy: distillation
+
+[Rationale CS] | role=CS
+Client Selector is activated with selection_value=3 to exclude clients with CPU=3 while retaining all 5-CPU clients (3 eligible, ≥2 required). This addresses the Straggler effect by removing slower clients, reducing Training Time (last-round mean=9.59s) and Total Round Time (95.07s). Previous rounds showed 5-CPU clients had min/max Training Time of 1.89–15.71s vs 6.75–52.31s with 3-CPU clients in round 1, confirming performance stratification. Excluding the 2 lowest-CPU clients aligns with the pattern’s benefit-to-overhead ratio for this CPU distribution. CS=<ON>; MC=<OFF>; HDH=<OFF>.
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Model size is small (16k parameters), and communication time mean is declining (-10.220s delta, 28.300s mean). Compression overhead may outweigh benefits for small models. MC should be reserved when communication time is a clear bottleneck; current metrics do not justify activation. Keep message_compressor OFF. MC=OFF.
+CS=OFF; MC=OFF; HDH=OFF
+
+[Rationale HDH] | role=HDH
+3 non-IID clients (IDs 1,2,4) show data heterogeneity (JSD=0.1467) with Val F1=0.5369 still below ideal levels. HDH addresses non-IID effects via augmentation/reweighting, which is critical here since 60% of clients are non-IID. Despite potential computational overhead, the observed +0.2356 Val F1 delta in this round suggests initial progress but still suboptimal performance merits HDH activation to further mitigate data imbalance. HDH=ON
+CS=OFF; MC=OFF; HDH=ON
+

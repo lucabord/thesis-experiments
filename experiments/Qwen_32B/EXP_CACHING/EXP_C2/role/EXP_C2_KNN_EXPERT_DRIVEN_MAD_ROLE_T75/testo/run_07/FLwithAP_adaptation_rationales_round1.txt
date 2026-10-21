@@ -1,0 +1,14 @@
+Round: 1
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate Client Selector to exclude slower clients (CPU=3) by setting selection_value=3, retaining three high-CPU clients (CPU=5). This reduces straggler impact on Total Round Time (51.95s) and Training Time (mean 18.85s with max 35.93s). Maintains at least two active clients (three in this case) while prioritizing faster devices. Previous APs were OFF, but current CPU heterogeneity justifies enabling CS to address observed performance bottlenecks. CS=<ON>; MC=<OFF>; HDH=<OFF>
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Communication time (mean=17.40 s) remains significant, and high variance (min=2.43, max=37.76) suggests potential for reduction. Enabling MC could mitigate this while model size (MLP) may benefit from compression. No CPU-based exclusion is needed as CS remains OFF to preserve all clients. MC is activated to probe its impact on communication time reduction without prior constraints. CS=OFF; MC=ON; HDH=OFF.
+
+[Rationale HDH] | role=HDH
+Activate Heterogeneous Data Handler to address 3 non-IID clients causing poor Val F1 (0.3384). With 3/5 clients having non-IID data and new data arriving in batches (data_persistence_per_client=New Data for 3 clients), HDH's data augmentation and reweighting can mitigate distribution shifts and improve model generalization despite increased local computation overhead. This is a critical early intervention to test HDH's impact on non-IID convergence.
+CS=OFF; MC=OFF; HDH=ON
+

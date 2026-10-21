@@ -1,0 +1,15 @@
+Round: 6
+Policy: distillation
+
+[Rationale CS] | role=CS
+Client Selector is kept ON with selection_value=3 to exclude two low-CPU clients (CPU=3) and retain three high-CPU clients (CPU=5). This mitigates the Straggler effect by leveraging faster hardware, aligning with the recent 110.620s reduction in Total Round Time. The threshold ensures at least two active clients (three in this case) while excluding at least one lower-CPU client, satisfying guardrail requirements. CS=<ON>; MC=<OFF>; HDH=<ON>.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale MC] | role=MC
+Communication time has a positive trend (slope +3.85) and recently peaked at 70.77s in last round, indicating it's becoming a bottleneck. Model size (CNN 16k) is moderate, making compression benefits plausible. Enabling MC would reduce communication payload without excessive overhead; MC=ON
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients (clients 1,2,4) with data_persistence=New Data for 3 clients, creating ongoing data heterogeneity. The JSD increased from 0.2767 to 0.2900, confirming rising distributional divergence. HDH mitigates non-IID effects through augmentation/distillation, which is critical here as the current Val F1 (0.6117) remains suboptimal despite 3 non-IID clients and 3 'New Data' clients. Keeping HDH=ON maintains class reweighting/augmentation to counterbalance distribution shifts from batched data arrivals (3/5 clients). CS=<ON>; MC=<OFF>; HDH=<ON>.
+CS=ON; MC=OFF; HDH=ON
+

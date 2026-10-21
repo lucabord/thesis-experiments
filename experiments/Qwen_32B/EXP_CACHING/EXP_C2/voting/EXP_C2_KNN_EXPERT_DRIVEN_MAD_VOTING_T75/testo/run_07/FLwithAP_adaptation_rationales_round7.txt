@@ -1,0 +1,15 @@
+Round: 7
+Policy: caching
+
+[Rationale A1] | agent=1
+Activate Client Selector (selection_value=3) to exclude low-CPU clients (CPU=3) and reduce Straggler effect, improving Total Round Time and Training Time. Turn Message Compressor OFF to avoid consecutive rounds and test if communication overhead is justified given the MLP model's small size. Enable Heterogeneous Data Handler to address 3 non-IID clients and mitigate class imbalance, as Val F1 stagnated in recent rounds despite reduced JSD. CS=ON; MC=OFF; HDH=ON
+
+[Rationale A2] | agent=2
+Activate Client Selector with selection_value=3 to exclude low-CPU clients (CPU=3), leveraging high-CPU clients (CPU=5) to reduce Straggler effect. Deactivate Message Compressor after previous activation to avoid consecutive overhead, as communication time already improved (-6.865s delta). Enable Heterogeneous Data Handler to address 3 non-IID clients and improve Val F1 (0.7385), given persistent data heterogeneity (JSD=0.22). CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A3] | agent=3
+Activate Client Selector (selection_value=3) to exclude 2 low-CPU clients (CPU=3), reducing Training Time and Total Round Time by prioritizing 3 high-CPU clients (CPU=5). Keep Message Compressor ON as Communication Time remains a bottleneck (mean 15.217s) despite recent improvements. Enable Heterogeneous Data Handler to address 3 non-IID clients and improve Val F1, which has shown consistent gains (+0.0305) but remains suboptimal relative to 2 IID clients. Testing HDH is critical given the high non-IID client count and New Data persistence. CS=ON; MC=ON; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+"client_selector":"ON","message_compressor":"OFF","heterogeneous_data_handler":"ON","selection_value":3 "rationale":"Activate Client Selector (selection_value=3) to exclude 2 low-CPU clients (CPU=3), reducing Training Time (mean=42.03s) and Total Round Time (74.56s). Enable HDH to address 3 non-IID clients with improving Val F1 (0.7385, +0.0305 delta). Disable MC as Communication Time (mean=15.217s) is already optimized with recent -6.865s delta. CS=ON; MC=OFF; HDH=ON."
+

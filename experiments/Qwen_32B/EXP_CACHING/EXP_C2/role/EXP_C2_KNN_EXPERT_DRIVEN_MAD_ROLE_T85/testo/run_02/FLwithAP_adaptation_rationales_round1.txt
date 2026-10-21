@@ -1,0 +1,13 @@
+Round: 1
+Policy: caching
+
+[Rationale CS] | role=CS
+The current system has clients with CPUs [5,5,5,3,3]. Activating Client Selector with selection_value=3 ensures three high-CPU clients (5) remain active while excluding two low-CPU clients (3). This addresses the Straggler effect by reducing training and communication time variability. At least two clients will remain active (three in this case), satisfying guardrails. The threshold is the smallest safe value that excludes lower-CPU clients without crashing the round. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Message Compressor remains OFF because the last round's communication time (1.63s) is extremely low, and the 3-round average (4.24s) suggests diminishing overhead for compression. Enabling MC here would add unnecessary CPU cost for marginal gains. CS/HDH follow previous state per task constraints. MC=OFF.
+CS=OFF; MC=OFF; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Activate HDH to address the 3 non-IID clients (JSD=0.2920) and low Val F1 (0.3396). HDH mitigates class imbalance and heterogeneity through augmentation or reweighting, which should improve global model generalization. Since 3/5 clients are non-IID and F1 lags significantly, HDH is critical for stabilizing convergence. Keeping HDH ON in early rounds aligns with its intended use for non-IID data scenarios. CS=OFF; MC=OFF; HDH=ON.
+

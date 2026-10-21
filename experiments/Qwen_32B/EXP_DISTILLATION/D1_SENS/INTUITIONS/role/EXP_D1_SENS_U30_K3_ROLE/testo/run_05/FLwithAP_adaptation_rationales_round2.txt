@@ -1,0 +1,14 @@
+Round: 2
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate client_selector to exclude lower-CPU clients (CPU=3) and retain three 5-CPU clients, which should reduce Total Round Time by mitigating the straggler effect. The last-round metrics show a 118.27s decrease in Total Round Time and a 0.3853 increase in Val F1, suggesting client heterogeneity is a bottleneck. Selection_value=3 is the smallest safe threshold to exclude two 3-CPU clients while keeping ≥2 clients active. Confidence is high due to strong round-time improvements and presence of 3 non-IID clients with New Data, but client_selector focus alone justifies exclusion here. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+The communication time trend shows an upward slope (0.57s/round), indicating growing importance of compression. Although last-round communication time was low (4.29s), the 3-day mean (15.56s) and historical max (46.4s) suggest enabling MC to mitigate potential bottlenecks. The MLP model size is moderate, balancing compression benefits against overhead. Confidence: 0.65 (moderate)
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Enable HDH to address the 3 non-IID clients in the system. Despite JSD decreasing to 0.09 (last round), non-IID data remains present, and HDH was inactive in previous rounds. This pattern is essential for mitigating class imbalance in non-IID scenarios and improving global F1 convergence. The current Val F1 (0.7213) is +0.3853 higher than previous rounds, but further gains may require HDH to stabilize performance on non-IID data. Confidence is moderate (0.75) due to improving F1 but untested HDH impact. HDH=ON; CS=OFF; MC=OFF.
+CS=OFF; MC=OFF; HDH=ON
+

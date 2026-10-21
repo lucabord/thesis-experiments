@@ -1,0 +1,12 @@
+Round: 6
+Policy: caching
+
+[Rationale CS] | role=CS
+Client Selector is kept active to mitigate Straggler effect from 3-CPU clients (IDs 3-5). Using selection_value=3 (the smallest safe threshold) excludes two 3-CPU clients while keeping three 5-CPU clients active. Last-round metrics show Total Round Time decreased by 72.65s and Val F1 improved by 1.62%, validating the strategy to prioritize higher-CPU clients. This maintains system stability (≥2 active clients) while optimizing performance. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Message Compressor remains OFF for MLP (small model size) as compression overhead may outweigh communication gains. Current communication time (mean=14.99s) is low and reduced by 5.6s last round, making MC unnecessary for immediate bottleneck mitigation. Recent 3-round trend shows communication time decreased (r4:13.6% → r5:14.4% of total round time), supporting minimal MC impact here. CS=ON/selection_value=3 (excluding 2x3-CPU clients while keeping 3x5-CPU clients active) was active last round; HDH=ON remains for 3 NON-IID clients with New Data (3/5). Last-round only. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale HDH] | role=HDH
+The Heterogeneous Data Handler is kept ON to continue addressing non-IID data (3/5 clients are non-IID) and improve global model generalization. Recent Val F1 improved by +0.0162 despite non-IID clients, indicating HDH contributes positively. Given new data persistence in 3/5 clients, HDH remains necessary to balance class distributions. CS=ON (selection_value=4) keeps 2 high-CPU clients active without crashing the system; MC=OFF as communication time improvement is ambiguous in last 5 rounds. CS=ON; MC=OFF; HDH=ON.
+

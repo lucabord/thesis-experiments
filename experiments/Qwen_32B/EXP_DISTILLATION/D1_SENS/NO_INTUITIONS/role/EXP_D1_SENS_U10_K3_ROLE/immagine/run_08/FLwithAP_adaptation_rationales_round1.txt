@@ -1,0 +1,14 @@
+Round: 1
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=3 to exclude two low-CPU clients (CPU=3), retaining three high-CPU clients (CPU=5). This reduces straggler effects from slower clients, addressing high Training Time (mean=25.64s, max=56.56s) and skewed client capacities (3/5 clients at CPU=3/5). The threshold meets safety rules (≥2 clients above threshold) while prioritizing minimal exclusion. CS=<ON>; MC=<OFF>; HDH=<OFF>
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+The current model (CNN 16k) is relatively small, and the communication time mean is 31.3s with a max of 58.29s. While communication time is high, the model size likely limits the benefits of compression. Given the model's small parameter count, the computational overhead from compression would likely outweigh the savings in communication time. Keeping message_compressor OFF avoids unnecessary overhead while preserving training efficiency.
+CS=OFF; MC=OFF; HDH=OFF
+
+[Rationale HDH] | role=HDH
+3 non-IID clients (IDs 1,2,4) and a global Val F1 of 0.3129 (far below typical F1 on FashionMNIST) suggest non-IID data is causing poor convergence. HDH is explicitly designed to handle non-IIDness through reweighting/augmentation, which can improve generalization despite increased local computation. Since this is round 1 and HDH was OFF in previous APs, activating it now will test its impact on stabilizing training in the presence of heterogeneous clients. HDH is needed here as non-IID clients constitute 60% of the system (3/5) with significant data drift in 3 clients (New Data). CS/MC remain in previous OFF state as their activation criteria (CPU diversity, high communication time) are not urgent. CS=OFF; MC=OFF; HDH=ON
+

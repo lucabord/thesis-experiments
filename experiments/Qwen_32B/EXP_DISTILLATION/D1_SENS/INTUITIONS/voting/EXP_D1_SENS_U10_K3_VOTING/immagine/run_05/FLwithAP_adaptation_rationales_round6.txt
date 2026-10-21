@@ -1,0 +1,13 @@
+Round: 6
+Policy: distillation
+
+[Rationale A1] | agent=1
+Val F1 decreased (-0.0178) and JSD increased (+0.0273), indicating non-IID challenges. Client Selector ON with selection_value=3 retains 3 high-CPU clients (CPU=5) to mitigate stragglers while ensuring at least two active clients. Message Compressor remains OFF due to small model size (CNN 16k) and communication time not being a dominant bottleneck (mean=43.9s, ~24% of total round time). Heterogeneous Data Handler stays ON to address non-IID data (3 clients) and rising JSD, despite the F1 dip, as it is critical for long-term convergence on heterogeneous data. CS=ON; MC=OFF; HDH=ON
+
+[Rationale A2] | agent=2
+Val F1 decreased (0.6086) and JSD increased (0.3040), indicating non-IID issues and data heterogeneity. HDH is kept ON to mitigate non-IID data effects. Client Selector is activated with selection_value=4 to exclude low-CPU clients (CPU=3), reducing Straggler effect impacts. Training Time max was 93.680 s in last round, likely caused by 3-CPU clients. Excluding them via CS may lower max training time and improve Total Round Time. Message Compressor remains OFF as model size (CNN 16k) is small, and compression overhead would outweigh communication gains. HDH is retained despite overhead to address persistent non-IID challenges, as 3/5 clients are non-IID with 'New Data' arrivals. CS=<ON>; MC=<OFF>; HDH=<ON>
+CS=ON; MC=OFF; HDH=ON
+
+[Coordinator Rationale] | role=Coordinator
+Val F1 decreased (-0.0178) despite reduced Total Round Time (-178.32s), indicating potential overfitting from excluding 3-CPU clients. Re-include them via selection_value=3 (smallest safe threshold) to restore model diversity while maintaining at least two active clients. HDH remains ON to address non-IID data (3/5 clients) and JSD=0.3040. MC stays OFF as communication time increase (+3.006s) is marginal and model size (CNN 16k) is small. CS=ON; MC=OFF; HDH=ON.
+

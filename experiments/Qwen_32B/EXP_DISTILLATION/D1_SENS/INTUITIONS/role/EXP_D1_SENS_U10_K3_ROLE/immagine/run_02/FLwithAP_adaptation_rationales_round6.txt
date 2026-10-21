@@ -1,0 +1,13 @@
+Round: 6
+Policy: distillation
+
+[Rationale CS] | role=CS
+Val F1 has declined (-0.0033) and JSD increased (0.2900), suggesting non-IID effects may not be fully addressed despite HDH being active. Excluding 3-CPU clients via Client Selector has not yielded F1 improvements while introducing round-time volatility (Total Round Time +19.74s). Including all clients may restore model diversity and stabilize convergence. Previous ON state with selection_value=4 was unable to halt F1 decline, so deactivating CS allows testing whether broader client participation improves generalization at the cost of round-time tradeoffs. CS=OFF; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Message Compressor likely introduces overhead with small CNN 16k model. Communication time increased by +5.63s and trend slope shows rising communication time despite compression (slope=+2.55). For small models, compression often adds CPU overhead without bandwidth gains. Turning OFF MC to reduce this overhead aligns with model size characteristics, though we retain compression in past rounds for comparison. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale HDH] | role=HDH
+System has 3 non-IID clients (IDs 1,2,4) with rising JSD (0.29) and marginal Val F1 decline (0.6056, -0.0033). With 'New Data' clients (3/5) present, HDH mitigates non-IID impacts through reweighting/augmentation. Previous HDH=ON rounds showed partial F1 recovery potential (e.g., 0.612→0.609) despite computational costs. Enabling HDH aligns with high non-IID density (60% clients) and persistent class imbalance risks. Confidence reflects moderate F1 decline vs. strong non-IID indicators.
+CS=ON; MC=ON; HDH=ON
+

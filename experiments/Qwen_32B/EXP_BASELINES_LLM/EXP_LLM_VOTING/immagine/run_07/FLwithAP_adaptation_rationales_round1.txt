@@ -1,0 +1,15 @@
+Round: 1
+Policy: voting
+
+[Rationale A1] | agent=1
+Activate Client Selector with selection_value=3 to exclude 3-CPU clients (lowest spec) and retain 3 clients with 5-CPU, reducing Straggler effect impact on Training Time (mean=30.88s, max=73.75s). Enable Message Compressor to address high Communication Time (mean=40.57s, max=69.27s) despite model size (CNN 16k). Turn on Heterogeneous Data Handler due to 3 non-IID clients and 'New Data' persistence requiring mitigation of data heterogeneity. Previous all-OFF configuration lacks optimization for communication and non-IID effects. CS=ON; MC=ON; HDH=ON
+
+[Rationale A2] | agent=2
+Activate Client Selector with selection_value=3 to exclude 2 low-CPU (3) clients, reducing Training Time (last round max 73.75s) and Total Round Time. Enable Message Compressor to cut high Communication Time (mean 40.57s, max 69.27s), which is increasing (trend +12.85). Turn on Heterogeneous Data Handler to address 3 non-IID clients (IDs 1,2,4) and improve Val F1 stability. CS=ON; MC=ON; HDH=ON.
+
+[Rationale A3] | agent=3
+1. **Client Selector (ON, 3):** Exclude low-CPU clients (CPU=3) to mitigate Straggler effect. Three clients (CPU=5) remain, reducing Total Round Time and Training Time. 2. **Message Compressor (ON):** High communication time (mean 40.57s, max 69.27s) justifies compression to offset overhead, especially with large CNN 16k model. 3. **Heterogeneous Data Handler (ON):** 3 non-IID clients require mitigation of class imbalance. Data persistence with 'New Data' in 3 clients suggests HDH could help balance synthetic data generation for non-IID updates. CS=ON; MC=ON; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector (selection_value=3) to exclude 3-CPU clients (2 clients) and reduce Straggler effect, improving Training Time (last round max=73.75s) and Total Round Time (130.61s). Enable Message Compressor to address high Communication Time (mean=40.57s, max=69.27s) despite potential overhead, as model size (CNN 16k) suggests moderate benefits. Turn on Heterogeneous Data Handler to mitigate non-IID data (3 clients) and improve Val F1, given data_persistence includes New Data arrivals. All patterns are activated to address bottlenecks in training/communication times and non-IID challenges. CS=ON; MC=ON; HDH=ON.
+

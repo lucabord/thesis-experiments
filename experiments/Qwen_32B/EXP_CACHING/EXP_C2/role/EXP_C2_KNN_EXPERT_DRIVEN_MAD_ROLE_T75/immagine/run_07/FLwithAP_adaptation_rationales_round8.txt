@@ -1,0 +1,13 @@
+Round: 8
+Policy: caching
+
+[Rationale CS] | role=CS
+The CPU distribution includes 3 high-spec clients (CPU=5) and 2 low-spec (CPU=3). To exclude the low-spec clients without crashing the system, set selection_value=3 (smallest threshold ensuring ≥2 active clients). This activates the 3 high-CPU clients while keeping the round viable, potentially reducing Training Time (which increased by +3.08s last round) and mitigating straggler effects from low-CPU clients. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Communication Time mean increased by +10.897 s in the last round despite MC being active, indicating compression overhead outweighs benefits for the CNN 16k model. Disable MC to reduce CPU overhead and assess impact on Training Time (which rose by +3.077 s). Communication Time trend slope remains positive (1.89 s/round), suggesting sustained overhead from compression. Turning MC OFF aligns with historical data where small models (n/2, n) show worsening comm time under compression. CS=ON with selection_value=3 excludes 2 low-CPU clients (CPU=3) while keeping 3 high-CPU clients (CPU=5) active. HDH=ON remains active to mitigate 3 non-IID clients. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale HDH] | role=HDH
+Non-IID clients (3 out of 5) with New Data and rising JSD (0.2900, +0.0033) indicate persistent data heterogeneity degrading global model accuracy (Val F1 dropped to 0.6032). Re-enable HDH to mitigate non-IID effects through class reweighting/augmentation, especially as three non-IID clients include New Data batches which could amplify distribution shifts. HDH was previously active but F1 remains suboptimal; resuming it is critical to test if recent data changes require renewed intervention. CS=ON; MC=ON; HDH=ON.
+

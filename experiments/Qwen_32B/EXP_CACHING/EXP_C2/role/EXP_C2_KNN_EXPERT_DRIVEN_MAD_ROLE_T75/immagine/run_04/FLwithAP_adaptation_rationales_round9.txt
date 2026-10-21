@@ -1,0 +1,12 @@
+Round: 9
+Policy: caching
+
+[Rationale CS] | role=CS
+Val F1 has decreased by -0.0139 in the last round, suggesting that current exclusion of lower-CPU clients (CPU=3) may be harming model diversity and global accuracy. Disabling client_selector will include all 5 clients (3 with CPU=5 and 2 with CPU=3) to balance training and maintain performance. This addresses the observed F1 stagnation while respecting the requirement to keep at least two active clients. CS=OFF; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+The communication time is increasing (delta +4.040s) with a mean of 41.950s and max 56.750s, indicating a growing bottleneck. For the CNN 16k model, compression benefits outweigh overhead costs as the communication share (0.215) is significant. Enabling Message Compressor reduces transmission size, directly lowering communication time without excessive CPU cost on medium-sized models. Recent communication time trends (slope +1.84s) justify proactive compression to counteract rising durations. CS=ON; MC=ON; HDH=ON.
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with new data arrivals (3/5 clients), and JSD increased to 0.2933. Despite a Val F1 dip, HDH must be re-enabled to address non-IID data heterogeneity from New Data streams, especially as 3 clients receive data batches. The overhead is justified by the need to stabilize model convergence on shifting non-IID distributions. CS=ON; MC=ON; HDH=ON
+

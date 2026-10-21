@@ -1,0 +1,13 @@
+Round: 7
+Policy: distillation
+
+[Rationale CS] | role=CS
+CPU distribution shows 3 clients with 5 CPUs and 2 with 3 CPUs. Selecting clients with CPU>3 (value=3) activates the 3 high-CPU clients while excluding the 2 lower-CPU clients, preserving at least two active clients. This mitigates the Straggler effect by removing slower clients, addressing the +15.38s Total Round Time increase and +4.55s Training Time mean delta. Choosing the smallest safe threshold (3) maximizes client inclusion without including low-CPU stragglers. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time (mean 39.813s) shows a steep upward trend (+2.28/slope) despite previous compression being ON. With 3 non-IID clients and the 3-CPU clients (59.39-60.71s comm time) contributing 40% of communication load, MC remains critical for bandwidth-constrained scenarios. Enable to maintain communication efficiency as model complexity/traffic grows; last3 communication trends (34.576s→52.26s) confirm rising necessity. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+The presence of 3 non-IID clients (clients 1, 2, 4) necessitates HDH activation to mitigate data heterogeneity. Val F1 (0.6531) remains lower than the peak in round 5 (0.676) despite recent improvements, suggesting further convergence challenges from non-IID data. HDH's local data augmentation helps balance class distributions, improving global model generalization. This is supported by 3 'New Data' clients, which could exacerbate non-IID effects in future rounds. Keeping HDH active ensures mitigation of distribution shifts, especially as 3 out of 5 clients have persistent non-IID data. CS=ON; MC=ON; HDH=ON. CS=<ON>; MC=<ON>; HDH=<ON>.
+

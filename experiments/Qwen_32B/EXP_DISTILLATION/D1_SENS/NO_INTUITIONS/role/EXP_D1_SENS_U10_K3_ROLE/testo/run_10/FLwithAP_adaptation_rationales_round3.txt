@@ -1,0 +1,14 @@
+Round: 3
+Policy: distillation
+
+[Rationale CS] | role=CS
+Client Selector is kept ON to mitigate straggler effects from 3-CPU clients (CPU=3). Selection_value=3 ensures only high-CPU clients (CPU>3, i.e., 5-CPU clients) are selected, maintaining at least three active clients (vs previous 3) while retaining flexibility to adjust if Val F1 trends reverse. The threshold remains safe as three clients meet CPU>3, and two clients (CPU=3) are excluded to enforce exclusion. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Message Compressor adds decompression overhead outweighing benefits for MLP models. Recent communication time increased despite MC being ON, indicating compression overhead harms performance. Disable MC to avoid compressing small MLP updates and let total round time improvements from Client Selector take effect. Last-round communication time trend suggests decompression overhead dominates. CS=<ON>; MC=<OFF>; HDH=<ON>.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+Non-IID clients are present (3 of 5) with recent JSD increase (0.2000) and Val F1 drop (-0.0196). HDH mitigates non-IID effects through class reweighting or augmentation, which is critical with new data arrivals (3 clients marked 'New Data'). Reactivate HDH to address data heterogeneity and stabilize Val F1. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+

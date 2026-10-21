@@ -1,0 +1,12 @@
+Round: 4
+Policy: distillation
+
+[Rationale CS] | role=CS
+Client Selector is kept active to exclude 3-CPU clients and reduce Straggler effects. CPUs [5,5,5,3,3] validate selection_value=3 (excludes 2 clients while keeping 3 active). This maintains minimal client count (3 ≥ 2) and targets CPU-based performance improvement; previous activation had valid impact on round time reduction. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+The communication time mean (14.68s) remains non-trivial relative to total round time (64.20s). Enabling Message Compressor could further reduce communication time while leveraging current CPU capacity (3 clients with 5-CPU remain active). Although MLP models are compact, the client-level communication time variance (min=2.67s vs max=31.77s) suggests potential for compression benefits, especially for slower clients. MC introduces computational overhead but is justified by the significant communication time reduction in Round 3 (from 54.0s to 14.68s) and historical trends. Activating MC for this round probes its net impact on total round time while maintaining client_selector=ON and hdh=ON as configured. CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Activate HDH to address non-IID data imbalance as three non-IID clients (1,2,4) receive New Data batches. The increased JSD (0.21) confirms heightened data heterogeneity, and HDH’s class balancing techniques are needed to improve Val F1 (which recently declined by -0.0063). Even with HDH’s computational cost, mitigating non-IIDness is critical for global model stability when new data arrives. CS=ON; MC=OFF; HDH=ON.
+

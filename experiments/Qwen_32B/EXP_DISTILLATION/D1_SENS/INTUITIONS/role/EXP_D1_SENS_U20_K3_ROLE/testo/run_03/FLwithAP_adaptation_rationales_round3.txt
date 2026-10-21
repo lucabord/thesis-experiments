@@ -1,0 +1,14 @@
+Round: 3
+Policy: distillation
+
+[Rationale CS] | role=CS
+The client_selector is kept active with selection_value=3, the smallest safe threshold that excludes lower-CPU clients (3 CPUs) while retaining 3 clients (5 CPUs). The last round showed Total Round Time decreased by 95s and Training Time improved by 3.5s, supporting continued exclusion of 3-CPU clients. The CPU distribution ([5,5,5,3,3]) ensures at least two clients (three) remain active, satisfying the guardrail. Val F1 increased marginally but stably. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+The communication time mean (18.887s) decreased marginally (-0.687s) from previous rounds, and the model (MLP) is likely small enough that compression overhead would outweigh benefits. Disabling MC reduces computational overhead for clients with lower CPUs (CPU=3), which aligns with current CPU thresholds (selection_value=4). The last3_mean for communication time shows a rising trend (19.57s), but the last5_mean is stable (19.18s). Since MC adds decompression overhead for modest gains on small models, turning it OFF is justified. Confidence reflects moderate uncertainty due to limited data points.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+Activate HDH to address the 3 non-IID clients (IDs 1,2,4) with increased JSD (0.20) indicating persistent data heterogeneity. The presence of 'New Data' in 3/5 clients suggests ongoing non-IID data arrivals requiring mitigation. Val F1 (0.726) is stable but marginal gains demand HDH to counterbalance class distribution imbalances from non-IID subsets. Confidence=0.7 reflects clear non-IID presence but suboptimal F1 delta (+0.0001). HDH remains essential to sustain accuracy amid new non-IID batches.
+CS=ON; MC=ON; HDH=ON
+

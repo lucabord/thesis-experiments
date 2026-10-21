@@ -1,0 +1,14 @@
+Round: 7
+Policy: caching
+
+[Rationale CS] | role=CS
+The CPU distribution includes three clients with 5 CPUs and two with 3 CPUs. Activating CS with selection_value=3 excludes the two 3-CPU clients (slowest) while keeping three 5-CPU clients active, ensuring at least two clients remain to avoid crashing. This maintains training efficiency by reducing Straggler effect impacts on Total Round Time (last round decreased by 60.37s) and Training Time (mean +3.12s) while preserving sufficient client diversity. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication Time has shown a consistent upward trend (+4.497s in last round) with mean=37.287s. Enabling MC would compress model updates (beneficial for moderate CNN 16k size) to reduce communication bottleneck. Recent Communication Time spikes and 2.27s/s positive slope justify compression despite potential decompression overhead. MC was previously active and maintaining it preserves continuity in addressing the rising communication costs.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Activate Heterogeneous Data Handler (HDH) to mitigate non-IID effects from 3 clients with data imbalance. Despite computational overhead, HDH improves global model accuracy (Val F1=0.6228), especially as 3 clients have New Data persistency requiring ongoing non-IID mitigation. HDH was previously active and F1 improved by +0.0064 with decreasing JSD, justifying continued activation despite 3.123s increase in training time.
+CS=ON; MC=ON; HDH=ON
+

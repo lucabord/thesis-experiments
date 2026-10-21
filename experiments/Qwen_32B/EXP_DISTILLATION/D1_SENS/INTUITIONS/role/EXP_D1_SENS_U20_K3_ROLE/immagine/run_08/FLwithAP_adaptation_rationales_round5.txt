@@ -1,0 +1,15 @@
+Round: 5
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate client_selector with selection_value=3 to exclude the two low-CPU (3) clients while keeping three 5-CPU clients active, mitigating the Straggler effect and reducing Total Round Time. The smallest safe threshold (3) ensures maximal client exclusion while maintaining at least two active clients. The last round showed a 206s reduction in Total Round Time with previous client_selector=ON, justifying its reactivation. Confident due to strong historical correlation between client_selector=ON and Total Round Time reduction, and validity of selection_value=3 in the observed CPU distribution.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Communication time (35.44s mean) accounts for ~30% of total round time (116.44s). With model size CNN 16k (modest), compression overhead may outweigh benefits. Last 3 rounds show communication time mean stabilizing (33.50s) with last round at 35.44s. For small models, compression typically adds CPU cost without significant time savings. Disabling MC reduces client-side CPU load while maintaining recent communication time gains. Last 5 rounds show training time mean decreasing (-2.98s trend), making it less critical to prioritize communication reductions. MC has been ON for last 3 rounds without clear communication time improvements.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+The presence of 3 non-IID clients and JSD=0.2767 indicates data heterogeneity requires mitigation. HDH addresses non-IID effects through class balancing/augmentation, which is critical given the current 3:2 non-IID-to-IID ratio. Val F1 improved marginally (+0.0252) in the last round, but remains below ideal levels for a mix of IIs/non-IID clients. Keeping HDH ON supports convergence despite computational overhead, especially with 3 'New Data' clients introducing ongoing data shifts. Further optimization may require HDH tuning.
+CS=ON; MC=ON; HDH=ON
+

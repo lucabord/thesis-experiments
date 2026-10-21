@@ -1,0 +1,15 @@
+Round: 2
+Policy: distillation
+
+[Rationale A1] | agent=1
+Activate Client Selector with selection_value=4 to exclude low-CPU clients (CPU=3), reducing straggler impact on Training Time (mean=10.29s) and Total Round Time (84.37s). Enable Heterogeneous Data Handler to address 3 non-IID clients (JSD=0.1467) and improve Val F1 (0.5146) by mitigating non-IID effects. Defer Message Compressor as Communication Time (23.73s) is already lower than previous rounds and model size (CNN 16k) doesn't justify compression overhead. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A2] | agent=2
+Activate Client Selector with selection_value=3 to exclude low-CPU clients (CPU=3), leveraging 3 high-CPU clients (CPU=5) to reduce Training Time (-16.443s delta) and Total Round Time (-192.13s delta). Communication Time (23.73s) is not yet a bottleneck; defer Message Compressor for now. Enable Heterogeneous Data Handler to address 3 non-IID clients and improve Val F1 (0.5146) despite HDH overhead, as data persistence includes 'New Data' for 3 clients. Last-round Val F1 improved by +0.2067; HDH is expected to further mitigate non-IID effects. CS=ON; MC=OFF; HDH=ON
+
+[Rationale A3] | agent=3
+Activate Client Selector with selection_value=3 to exclude clients with CPU=3 (two clients), reducing straggler effects and improving Total Round Time (mean Training Time 10.293s, delta -16.443s). Defer Message Compressor since communication time (23.730s) is already decreasing despite model size (CNN 16k). Enable Heterogeneous Data Handler to address non-IID clients (3 out of 5) and improve F1 (delta +0.2067). Last-round metrics show communication time improvement but non-IID imbalance persists. CS=ON; MC=OFF; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector (CS=ON, selection_value=3) to exclude low-CPU clients (CPU=3) and reduce Straggler effect, leveraging 3 high-CPU clients (CPU=5) for faster training. Keep Message Compressor OFF as communication time (23.73s) is already reduced and model size (CNN 16k) is small. Enable Heterogeneous Data Handler (HDH=ON) to address non-IID data (3 clients) and improve Val F1 (0.5146), which remains lower than comparable IID runs. Training time (10.29s) and communication time (23.73s) have sufficient headroom for HDH overhead. CS=ON; MC=OFF; HDH=ON
+

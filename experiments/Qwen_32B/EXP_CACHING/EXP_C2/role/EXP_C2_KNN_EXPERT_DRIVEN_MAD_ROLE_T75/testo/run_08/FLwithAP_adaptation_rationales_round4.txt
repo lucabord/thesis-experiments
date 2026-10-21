@@ -1,0 +1,13 @@
+Round: 4
+Policy: caching
+
+[Rationale CS] | role=CS
+The current system configuration includes 3 high-CPU (5) clients and 2 low-CPU (3) clients. To mitigate the Straggler effect by excluding slower clients while ensuring at least two active clients, the smallest safe selection_value is 3. This excludes the 2 low-CPU clients (CPU=3) and retains all 3 high-CPU clients (5 > 3). The last round showed a Total Round Time reduction and stable Val F1 despite marginal F1 degradation (delta -0.0003), suggesting client exclusion remains beneficial. Continuing CS with selection_value=3 maintains performance gains and avoids over-reliance on low-CPU clients. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Recent Communication Time mean (17.427 s) is lower than the last 3-round average (22.74 s), but the max remains elevated (58.02 s). Enabling Message Compressor maintains compression benefits for average clients while mitigating communication bottlenecks, as compression overhead is justified by the model's moderate size and the 18.8% communication share. MC=ON; CS=ON; HDH=ON. CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system includes 3 non-IID clients with increasing JSD (0.2100, +0.0100), indicating rising data heterogeneity. HDH is necessary to mitigate non-IID effects via class reweighting/augmentation, especially with 3/5 clients having 'New Data' that introduces ongoing heterogeneity. Despite computational overhead, HDH improves global F1 on non-IID data and the current Val F1 (0.734) hasn't yet stabilized, suggesting continued need for mitigation. HDH=ON; CS=ON; MC=ON.
+CS=ON; MC=ON; HDH=ON
+

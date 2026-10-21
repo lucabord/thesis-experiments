@@ -1,0 +1,13 @@
+Round: 6
+Policy: distillation
+
+[Rationale CS] | role=CS
+Current CPU distribution [5,5,5,3,3] indicates 3 high-CPU clients (CPU=5) and 2 low-CPU clients (CPU=3). Setting client_selector=ON with selection_value=3 excludes the 2 low-CPU clients (CPU=3) while keeping 3 high-CPU clients active. This reduces client count to mitigate the Straggler effect, aligning with historical improvements in Total Round Time (-88.38s delta) and recent Training Time trends (trend_slope = -1.95s). The threshold ensures at least two active clients (3 clients >3), maintaining system viability. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Observed communication time mean is 32.18s (up +3.51s vs prior round), but communication remains <50% of total round time. For CNN 16k parameters, compression overhead likely outweighs benefits given small model size. Disable MC to preserve computational resources for non-IID mitigation via HDH and client selection (CPU=5 clients active). Previous MC use correlated with communication time increase (slope +3.49s/round), suggesting marginal returns for current model size. MC is kept OFF; CS=ON with selection_value=4 (excludes CPU=3 clients); HDH=ON from prior config.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+The presence of 3 non-IID clients and increasing JSD (0.2900) indicates growing data heterogeneity. Re-activating Heterogeneous Data Handler is necessary to address class imbalances and improve Val F1, which remains suboptimal at 0.6015 despite recent improvements. HDH’s overhead is justified as current Total Round Time (137.270s) shows acceptable efficiency post-optimization. CS=ON; MC=ON; HDH=ON.
+

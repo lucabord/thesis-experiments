@@ -1,0 +1,13 @@
+Round: 5
+Policy: distillation
+
+[Rationale CS] | role=CS
+CPU values [5,5,5,3,3] show slow clients (3) that could contribute to the Straggler effect. Set client_selector=ON and selection_value=3 to exclude all 3-CPU clients (min 3) while keeping all 5-CPU clients active. This reduces client count from 5 to 3, mitigating slow stragglers. selection_value=3 is the smallest safe threshold that excludes the lower-CPU subset while preserving 3 active clients (CPU=5) ≥2 min threshold. Previous round shows Total Round Time decreased by -119.32s when selector was active, confirming its benefit. CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Disable MC to avoid compression overhead. Communication time mean increased (+6.58s) despite MC being ON, and trend slope is +3.16/s (rising). For moderate model size (CNN 16k), compression overhead likely outweighs benefits. Turn OFF MC to stabilize communication time. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale HDH] | role=HDH
+System has 3 non-IID clients (clients 1,2,4) and Val F1 of 0.612 remains suboptimal despite prior HDH activation. High JSD (0.2767) indicates persistent data heterogeneity requiring mitigation. HDH must remain ON to address non-IID effects through class reweighting/augmentation, even with local computation overhead, since this is the core mechanism for improving global model generalization on heterogeneous data. New Data clients (3/5 clients) introduce ongoing data distribution shifts that HDH can actively balance. Previous rounds showed HDH delivered marginal F1 improvements while maintaining acceptable round times.
+CS=OFF; MC=ON; HDH=ON
+

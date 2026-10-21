@@ -1,0 +1,15 @@
+Round: 6
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=3 to exclude two low-CPU clients (CPU=3), preserving three high-CPU clients (CPU=5) and reducing Straggler effect impact. This threshold meets guardrail requirements (at least two clients >3) and aligns with last-round improvements in Total Round Time (-70s). Maintains at least two active clients while targeting CPU-based optimization.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Communication time (mean 35.693s) remains a bottleneck with increasing trend (slope +2.4) despite Total Round Time reduction. Enabling MC is justified to reduce communication overhead for larger CNN models, especially with rising communication durations. MC's computational cost is acceptable here since model size is moderate (16k parameters) and communication accounts for 16% of total time.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients (IDs 1, 2, 4) with data_persistence=New Data, indicating batched non-IID data arrivals. The JSD (0.29) remains moderate, and Val F1 (0.6146) lags behind comparable IID runs. HDH was previously ON and should be reactivated to mitigate non-IID effects via class balancing/augmentation. While HDH adds local computation overhead, the marginal Val F1 improvement (+0.0158 in last round) justifies its use. Confidence=0.75 balances the need for HDH against training time increases (mean +4.007s vs. last round). CS=ON and MC=ON are retained from previous AP as safe defaults. CS=ON with selection_value=3 excludes 2 lowest-CPU clients (CPUs=3) while keeping 3 clients active (CPUs=5). HDH=<ON>. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+

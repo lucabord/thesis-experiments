@@ -1,0 +1,15 @@
+Round: 3
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=4 to exclude 3-CPU clients (slowest) while keeping three 5-CPU clients active. Last-round metrics show increased Training Time (mean +18.91s) but decreased Total Round Time (-51.01s) compared to previous rounds, suggesting Straggler effect mitigation could still yield improvements. JSD remains high (0.2733), but non-IID clients are already covered by active HDH. Confidence moderate (0.75) due to mixed delta signals (F1 improved, JSD increased).
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale MC] | role=MC
+Communication Time mean (36.29s) increased by +7.757s vs previous round, with a positive trend slope (7.74s/round). Model is CNN 16k (moderate size). Enabling Message Compressor (MC) could reduce communication overhead, though computational cost must be balanced. Last-round communication time max (73.51s) suggests significant bottleneck. MC activation is probed to assess trade-off, as round time improvement potential outweighs small model compression overhead.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with a recent JSD increase of +0.1267, indicating worsening data heterogeneity. HDH is critical for non-IID scenarios to apply class reweighting/augmentation, as client training remains stable (Training Time mean 28.643s) and Val F1 is still improving (+0.0090) despite heterogeneity. Keeping HDH ON (previously active) is optimal for convergence stabilization. The selection_value=3 ensures at least two clients (CPU>3) remain active for redundancy.
+CS=ON; MC=OFF; HDH=ON
+

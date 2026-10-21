@@ -1,0 +1,15 @@
+Round: 1
+Policy: caching
+
+[Rationale A1] | agent=1
+Activate Client Selector with selection_value=3 to exclude low-CPU clients (CPU=3) and reduce Training Time (mean 24.2s) and Total Round Time (99.33s). Enable Message Compressor to mitigate high Communication Time (mean 30.736s, max 57.93s) for large model updates. Activate Heterogeneous Data Handler to address non-IID data (3 clients) and low Val F1 (0.3174). CS=ON; MC=ON; HDH=ON.
+
+[Rationale A2] | agent=2
+Activate Heterogeneous Data Handler (HDH) to address non-IID data (3/5 clients) and low Val F1 (0.3174). Enable Client Selector (CS) with selection_value=4 to exclude 3-CPU clients (only 3 clients remain active), reducing max Training Time (52.51s) and Total Round Time (99.33s). Avoid Message Compressor (MC) as communication time (mean 30.7s) is not dominant, and model size (CNN 16k) is small. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A3] | agent=3
+Activate Client Selector (selection_value=4) to exclude 3-CPU clients (clients 4-5) and retain 3 high-CPU clients (5-CPU), reducing Training Time (mean=24.2s) and mitigating straggler effects. Enable Message Compressor to cut Communication Time (mean=30.74s) as model size (CNN 16k) is moderate but communication overhead is significant. Turn on Heterogeneous Data Handler to address 3 non-IID clients (IDs 1,2,4) and improve Val F1 (0.3174) by balancing non-IID data. All patterns aim to accelerate convergence and stabilize metrics. CS=ON; MC=ON; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector (selection_value=4) to exclude 3-CPU clients (CPU<=4) and retain 3 high-CPU clients (CPU=5), reducing Straggler effect and improving Total Round Time. Enable Message Compressor to mitigate high Communication Time (mean=30.7s, max=57.9s) despite model size (CNN 16k), as communication overhead is a clear bottleneck. Activate Heterogeneous Data Handler to address 3 non-IID clients and low Val F1 (0.3174), which requires mitigation of data heterogeneity. All patterns are activated to address distinct bottlenecks: CS for hardware diversity, MC for communication, HDH for non-IID data. CS=ON; MC=ON; HDH=ON.
+

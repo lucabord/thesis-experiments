@@ -1,0 +1,14 @@
+Round: 1
+Policy: distillation
+
+[Rationale CS] | role=CS
+The two clients with CPU=3 are likely causing straggler effects given their lower training/communication times (min 6.09s vs 11.66s for others). Activate Client Selector with selection_value=3 to exclude them while keeping three 5-CPU clients active, which satisfies the guardrail of at least two clients and may reduce total round time from current 99.82s by eliminating lower-CPU stragglers. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Communication time (32.712s mean, 61.09s max) is a significant bottleneck with increasing trend (12.17s). Enable MC to reduce communication overhead. Model size (CNN 16k) is moderate, and communication time benefits outweigh compression overhead in this scenario. MC was previously inactive but is now activated to test improvement.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with 'New Data' arrivals, indicating significant data heterogeneity. HDH is under-tested (previously OFF) while Val F1 is unacceptably low at 0.3174. For non-IID setups, HDH is essential to mitigate distribution skew through class reweighting or augmentation. Even with local computation overhead, the potential F1 improvement justifies activation in early rounds. HDH=ON aligns with both the system's non-IID profile and the need to boost poor validation performance.
+CS=OFF; MC=OFF; HDH=ON
+

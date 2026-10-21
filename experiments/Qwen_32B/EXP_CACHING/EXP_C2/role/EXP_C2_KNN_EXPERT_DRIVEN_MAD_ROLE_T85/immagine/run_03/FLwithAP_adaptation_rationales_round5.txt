@@ -1,0 +1,13 @@
+Round: 5
+Policy: caching
+
+[Rationale CS] | role=CS
+The CPU values are [5,5,5,3,3], and max_cpu=5. Setting client_selector ON with selection_value=3 excludes the two 3-CPU clients while keeping three 5-CPU clients active (≥2 required). This reduces the risk of stragglers from lower-CPU clients, aligning with the observed trend of decreasing Total Round Time (-34.380s) despite a slight increase in Training Time (+4.9s). The threshold is the smallest safe value that excludes lower-CPU clients without crashing the system. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Message compressor (MC) is turned OFF. While communication time remains significant (mean 30.98s), its trend slope (3.18) indicates persistent growth with MC enabled. For the moderate CNN 16k model, compression overhead likely outweighs benefits as seen in the last-round 3.357s communication delta increase. Disabling MC avoids computational overhead while relying on Client Selector (ON, selection_value=3) to maintain high-CPU clients and reduce straggler impact.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+Activate HDH to address the 3 non-IID clients and improve Val F1, which remains lower than comparable IID runs despite a slight delta of +0.0231. The presence of 'New Data' in 3 clients and non-IID data persistence warrants mitigating data heterogeneity through class reweighting/augmentation. HDH was previously ON and aligning with its active state in the prior round ensures continuity in addressing non-IID effects. CS=ON; MC=ON; HDH=ON
+

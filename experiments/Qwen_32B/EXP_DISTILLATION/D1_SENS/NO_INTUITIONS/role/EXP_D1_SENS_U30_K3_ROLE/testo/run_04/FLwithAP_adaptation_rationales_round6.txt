@@ -1,0 +1,13 @@
+Round: 6
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate client_selector to exclude low-CPU clients (3) and retain high-capacity 5-CPU clients, reducing Training Time and mitigating Stragglers. With CPUs [5,5,5,3,3], selection_value=3 ensures exactly three 5-CPU clients remain active (min 2 required). This aligns with Total Round Time reduction and stabilizes training efficiency. CS=ON; MC=ON; HDH=OFF.
+
+[Rationale MC] | role=MC
+Communication Time mean is increasing (23.15s, +2.47 slope), indicating growing bottleneck. Message Compressor is already ON and should be retained to mitigate rising communication overhead, as it reduces transmission costs for large model updates in non-IID settings. No evidence communication compression has harmed performance yet. MC remains critical for stabilizing communication time. CS=ON (prev) kept active; HDH=OFF (prev). CS=ON; MC=ON; HDH=OFF.
+
+[Rationale HDH] | role=HDH
+Non-IID clients (3 of 5) present with Val F1=0.7421. HDH mitigates non-IID effects through augmentation/distillation, improving generalization despite local computation overhead. Recent F1 trend (+0.0144) and JSD=0.22 confirm data heterogeneity. Data persistence includes 3 'New Data' clients, necessitating proactive handling of emerging non-IID patterns. Prior HDH inactivity limits evidence, but current round shows no prohibitive time overhead (Training Time mean=45.99s) to justify testing HDH's impact. CS=ON, MC=ON retained from previous configuration per guardrail instruction. HDH=ON.
+CS=ON; MC=ON; HDH=ON
+

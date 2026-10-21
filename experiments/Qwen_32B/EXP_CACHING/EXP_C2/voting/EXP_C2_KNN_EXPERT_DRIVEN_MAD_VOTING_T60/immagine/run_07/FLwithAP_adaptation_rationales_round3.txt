@@ -1,0 +1,16 @@
+Round: 3
+Policy: caching
+
+[Rationale A1] | agent=1
+Activate Client Selector (CS) with selection_value=3 to exclude low-CPU clients (CPU=3), retaining three high-CPU clients (CPU=5) and reducing Training Time and Total Round Time. Keep Message Compressor (MC) ON to sustain communication time reductions observed in the last round (-4.320s delta), despite the model size (CNN 16k) being moderate. Maintain Heterogeneous Data Handler (HDH) ON to address non-IID data (3 clients) and the rising JSD (0.2733), which indicates increasing data heterogeneity. Val F1 improved by +0.0854, suggesting HDH's mitigation of non-IID effects is beneficial. CS=ON; MC=ON; HDH=ON.
+
+[Rationale A2] | agent=2
+Activate Client Selector (CS) with selection_value=3 to include all high-CPU clients (5,5,5) while excluding 3-CPU clients, reducing straggler impact. Deactivate Message Compressor (MC) to avoid overhead since model size is moderate and communication time improved in the last round. Keep Heterogeneous Data Handler (HDH) ON to address 3 non-IID clients and recent F1 gains from HDH in prior rounds. Training time increased slightly but Val F1 improved by +0.0854, suggesting HDH overhead is justified. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A3] | agent=3
+Activate CS with selection_value=4 to exclude lower-CPU clients (CPU=3), reducing straggler effects while keeping 3 high-CPU clients active. MC remains ON to maintain reduced communication time (mean=26.66s) despite high last-round spike (71.51s), leveraging prior benefits from Round 2. HDH is ON due to 3 non-IID clients and rising JSD=0.2733, which requires mitigation via class reweighting/augmentation to improve Val F1 (0.5168). All patterns were active previously, so decisions are based on sustaining prior optimizations. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+
+[Coordinator Rationale] | role=Coordinator
+Current configuration shows improved Total Round Time (-167s) and reduced Communication Time (-4.32s), but Training Time increased (+15.85s). Client Selector (ON, selection_value=3) retains 3 high-CPU clients (5-CPU), avoiding stragglers while maintaining diversity. Message Compressor (ON) sustains communication gains despite model overhead. Heterogeneous Data Handler (ON) addresses 3 non-IID clients and rising JSD (0.2733). Selection_value=3 is the smallest safe threshold to exclude 2 low-CPU clients (3-CPU) while keeping ≥2 active clients. Recent Val F1 improved (+0.0854) despite non-IID challenges, justifying continued HDH use. CS=ON; MC=ON; HDH=ON.
+

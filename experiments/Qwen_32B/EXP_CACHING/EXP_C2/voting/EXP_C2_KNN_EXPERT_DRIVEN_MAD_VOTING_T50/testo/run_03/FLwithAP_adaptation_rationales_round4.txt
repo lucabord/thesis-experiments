@@ -1,0 +1,16 @@
+Round: 4
+Policy: caching
+
+[Rationale A1] | agent=1
+CPU heterogeneity (5/3) suggests Client Selector remains beneficial to mitigate Straggler effect. Selection_value=3 excludes 3-CPU clients (valid threshold: 3 < 5, >3 for 3-CPU clients). Val F1 dip (-0.0028) and increased JSD (+0.01) indicate non-IID challenges; HDH stays ON to maintain class balance. Communication Time mean improved (-3.613s) with MC OFF, and model (MLP) is small, so MC overhead likely outweighs benefits. Training Time increased (+4.46s) but Total Round Time dropped (-139s) with 3 high-CPU clients active. Prioritize stability over including 3-CPU clients for now. CS=<ON>; MC=<OFF>; HDH=<ON>.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale A2] | agent=2
+Exclude low-CPU clients (CPU=3) using Client Selector with selection_value=3 to maintain three high-CPU clients (CPU=5), improving Total Round Time while preserving diversity. Message Compressor remains OFF as communication time trends show mixed benefits (last-round spike at 43.93s may indicate anomalies, but overall mean decreased). Heterogeneous Data Handler is turned OFF to test if non-IID mitigation overhead is outweighing benefits, given marginal F1 decline (-0.0028) and acceptable round time reductions. System has 3 non-IID clients with New Data; HDH may be re-enabled later if F1 stagnates. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale A3] | agent=3
+Activate Client Selector with selection_value=3 to exclude the two low-CPU clients (CPU=3), reducing Training Time and Total Round Time. The previous round's Val F1 dip (-0.0028) is marginal and could be noise; excluding weaker clients aligns with mitigating the Straggler effect. Deactivate Message Compressor (MC) as Communication Time mean (13.737s) decreased from prior rounds, and enabling MC risks adding unnecessary overhead for MLP on this dataset. Deactivate Heterogeneous Data Handler (HDH) temporarily despite 3 non-IID clients, as its prior activation coincided with a Val F1 decline and increased JSD (0.2100). The drop in Val F1 (-0.0028) and higher JSD suggest HDH may have introduced local computation overhead without sufficient accuracy gains. Reconsider HDH if new non-IID data arrives (3 clients with 'New Data'). CS=ON; MC=OFF; HDH=OFF
+
+[Coordinator Rationale] | role=Coordinator
+Maintain CS=ON with selection_value=3 to retain three high-CPU clients (5,5,5), reducing straggler effects and preserving Total Round Time improvements. HDH is turned OFF to avoid computational overhead from data augmentation, as Val F1 shows marginal decline (-0.0028) and JSD increase (+0.01) may not justify HDH's cost. MC remains OFF since Communication Time is already decreasing (-3.613s) without compression. Prioritize client diversity by keeping at least three active clients while addressing non-IID data through alternative strategies. CS=ON; MC=OFF; HDH=OFF
+

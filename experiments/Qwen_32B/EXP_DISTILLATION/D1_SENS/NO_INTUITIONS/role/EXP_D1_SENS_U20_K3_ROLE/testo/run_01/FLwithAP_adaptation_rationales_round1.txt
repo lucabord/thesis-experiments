@@ -1,0 +1,14 @@
+Round: 1
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate Client Selector to mitigate Straggler effect by excluding 3-CPU clients. Selection_value=3 is the smallest safe threshold (CPU>3: 3 clients; CPU<=3: 2 clients). This reduces Training Time (min 6.88s vs max 37.87s) and stabilizes Total Round Time while keeping 3 active clients. Previous global metrics (Val F1=0.3197, JSD=0.2920) suggest marginal non-IID effects, but Client Selector prioritizes speed over initial diversity. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Communication Time (mean=14.95s, max=31.59s) dominates total round time (47.26s). The trend slope of Communication Time is +6.15s/round, indicating worsening bottlenecks. Enable Message Compressor to reduce data exchange overhead despite potential compression costs, leveraging large model size (MLP) and non-IID data distribution. MC=ON addresses rising communication costs.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Activate HDH to address 3 non-IID clients (IDs 1,2,4) with data imbalance; current Val F1 of 0.3197 is suboptimal for the given dataset and distribution, requiring intervention to mitigate non-IID effects through class reweighting or augmentation. HDH is necessary to improve generalization when non-IID data is present.
+CS=OFF; MC=OFF; HDH=ON
+

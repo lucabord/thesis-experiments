@@ -1,0 +1,13 @@
+Round: 3
+Policy: caching
+
+[Rationale A1] | agent=1
+The Client Selector is kept ON with selection_value=3 to exclude low-CPU clients (CPU=3), leaving three 5-CPU clients active. This reduces Training Time (-3.207s) and Total Round Time (-108.240s) while maintaining at least two active clients. Message Compressor is turned OFF to mitigate the +3.49s communication time increase, as the model (MLP) may not benefit from compression given its size. Heterogeneous Data Handler is kept ON to address the 3 non-IID clients and rising JSD (0.2000), which likely impacts Val F1 (-0.0196). HDH remains active to counteract non-IID effects despite mixed results, as three clients have New Data requiring ongoing mitigation. CS=<ON>; MC=<OFF>; HDH=<ON>
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale A2] | agent=2
+Val F1 decreased (-0.0196) while Heterogeneous Data Handler (HDH) was active, suggesting limited benefit. HDH is turned OFF to avoid local computation overhead. Communication Time increased (+3.490s) despite Message Compressor (MC) being active, indicating compression overhead outweighs benefits for this model size. MC is deactivated to reduce communication overhead. Client Selector (CS) remains ON with selection_value=3 to exclude 3-CPU clients, maintaining three high-CPU clients (5-CPU) and improving Training Time (-3.207s) and Total Round Time (-108.240s). JSD increased (+0.1100) but non-IID clients remain in the system, so HDH will be re-evaluated if new non-IID data arrives. CS=ON; MC=OFF; HDH=OFF
+
+[Coordinator Rationale] | role=Coordinator
+Val F1 decreased (-0.0196) despite reduced Total Round Time (-108s) and Training Time (-3.2s), suggesting over-exclusion of lower-CPU clients (3 CPUs excluded) may harm model diversity. Keep CS=ON with selection_value=3 to maintain 3 active clients (CPUs=5) while avoiding excessive exclusion. Disable MC to reduce communication overhead (Comm Time increased +3.49s) and avoid compression costs. Disable HDH temporarily to isolate its impact on F1, as non-IID clients (3/5) and rising JSD (0.20) suggest potential need for re-evaluation in later rounds. CS=ON; MC=OFF; HDH=OFF
+

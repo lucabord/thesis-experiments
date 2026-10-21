@@ -1,0 +1,14 @@
+Round: 5
+Policy: distillation
+
+[Rationale CS] | role=CS
+System has 3 clients with CPU=5 and 2 clients with CPU=3. Setting selection_value=3 excludes the 2 clients with CPU=3, ensuring at least 3 active clients. This reduces the Straggler effect by excluding lower-capacity clients, which may lower Training Time (which increased this round) and improve Val F1 stability. The threshold is the smallest safe value that preserves 3 active clients, aligning with CS guardrails. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Message compressor was previously active, but recent communication time trends show a slight increase (slope +3.57s) despite decreasing communication share (0.115). Given the moderate CNN 16k model size and diminishing returns from compression overhead, disable MC to avoid unnecessary computational overhead while maintaining sufficient communication time efficiency. This decision aligns with guardrail guidance to occasionally disable patterns when marginal benefits are outweighed by overhead. MC=OFF.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system still has 3 non-IID clients (clients 1, 2, 4), and data_persistence indicates that clients 2 and 4 receive new data in each round. Heterogeneous Data Handler mitigates non-IID effects and improves global model accuracy by balancing class distributions. Although Val F1 has improved in recent rounds, the presence of new non-IID data in later rounds (via 'New Data') requires HDH to prevent performance degradation. Deactivating HDH risks losing its benefits on non-IID convergence acceleration, especially when new data increases heterogeneity over time. HDH remains critical for maintaining accuracy gains on non-IID subsets. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+

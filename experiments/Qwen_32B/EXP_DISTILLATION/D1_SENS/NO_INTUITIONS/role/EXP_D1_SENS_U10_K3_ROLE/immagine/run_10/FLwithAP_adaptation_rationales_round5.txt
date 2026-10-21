@@ -1,0 +1,14 @@
+Round: 5
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=3 to exclude the two low-CPU clients (CPU=3) while retaining three 5-CPU clients. This maintains at least two active clients (three total), aligns with the system's requirement to avoid crashes, and mitigates Straggler effect by prioritizing higher-CPU resources. Recent metrics show improved Val F1 (+0.0744) and reduced Total Round Time (-53.190 s) when excluding low-CPU clients, justifying continued use. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Disable Message Compressor to reduce computational overhead. Current communication time increase (delta +2.527s) suggests compression's benefits may be outweighed by small model size (CNN 16k). Turning off MC removes decompression latency while retaining reduced communication time from previous rounds.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+Keep HDH active to address 3 non-IID clients with data_persistence_per_client='New Data'. Non-IID class imbalances still require mitigation as JSD (0.2767) remains non-trivial and Val F1 (0.6719) lags behind comparable IID scenarios. Data reweighting/augmentation from HDH remains critical to maintain convergence progress on heterogeneous data streams, especially for newly rejoining non-IID clients [1,2,4]. HDH=ON; MC=ON; CS=ON
+CS=ON; MC=ON; HDH=ON
+

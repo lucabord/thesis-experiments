@@ -1,0 +1,15 @@
+Round: 6
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=3 to exclude two clients with CPU=3, retaining three 5-CPU clients. This mitigates the Straggler effect, reduces Training Time variance (from min 35.710s to max 59.570s in last round), and preserves model diversity by keeping at least two active clients. The threshold is valid as three clients (CPUs >3) and two clients (CPUs <=3) meet guardrail requirements.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+The model (CNN 16k) is small, reducing MC's benefit from communication savings. Increased communication time (mean=34.510s, trend slope +2.62) is non-critical, so disabling MC avoids unnecessary overhead. Confidence=0.7 reflects uncertainty in small-model MC trade-offs. CS=<ON>; MC=<OFF>; HDH=<ON>.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+The presence of 3 non-IID clients and a JSD of 0.29 indicates significant data heterogeneity requiring mitigation. HDH improves global model accuracy by addressing class imbalance in non-IID data, which aligns with the observed moderate Val F1 (0.6168) and increasing JSD trend. Keeping HDH ON maintains its balancing effect despite local computation overhead, as Training Time (43.947s ±23.86) remains stable and Val F1 shows incremental improvement. Confidence is moderate (0.75) due to ongoing metrics rather than a clear breakthrough.
+CS=ON; MC=ON; HDH=ON
+

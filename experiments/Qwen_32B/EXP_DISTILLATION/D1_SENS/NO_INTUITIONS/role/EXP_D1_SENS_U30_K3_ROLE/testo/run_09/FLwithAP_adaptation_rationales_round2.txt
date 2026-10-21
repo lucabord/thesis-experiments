@@ -1,0 +1,15 @@
+Round: 2
+Policy: distillation
+
+[Rationale CS] | role=CS
+CPU distribution shows 3 clients with 5 CPUs and 2 with 3 CPUs. Setting client_selector=ON with selection_value=3 excludes the 3-CPU clients, reducing straggler impact. Training Time min–max (13.45–50.87 s) indicates significant client speed disparities. Excluding 3-CPU clients should improve Total Round Time without crashing the system (3 clients remaining).
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Communication time mean (19.503s) has a high max (46.330s) and recent delta shows marginal increase (+0.611s). Given 3 non-IID clients and potential MLP model size, activating MC can reduce communication overhead even if it introduces moderate decompression cost, as training time is already stable with a mean of 29.227s. MC=ON tests potential bottleneck relief without violating non-IID mitigation guardrails.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Activate HDH to mitigate non-IID data effects (3/5 clients are non-IID). With JSD=0.0900 and Val F1=0.7320 lagging behind typical F1 of comparable IID runs, HDH is needed to rebalance class distributions and improve generalization. The data persistence includes 3 New Data clients, suggesting ongoing non-IID challenges require HDH intervention.
+CS=OFF; MC=OFF; HDH=ON
+

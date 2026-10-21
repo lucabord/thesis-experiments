@@ -1,0 +1,13 @@
+Round: 6
+Policy: distillation
+
+[Rationale CS] | role=CS
+CPU distribution shows three clients with CPU=5 and two with CPU=3. Setting selection_value=4 excludes the two lower-CPU clients while keeping three high-CPU clients active, balancing performance gains from reducing stragglers against maintaining sufficient model diversity. This threshold adheres to the guardrail of retaining at least two active clients. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Message Compressor (MC) is OFF because the model size (CNN 16k) is small, and compression overhead likely outweighs benefits for communication time. Recent communication time (mean=39.643s) is not critically high, and MC is rarely used in prior rounds. No strong evidence forces activation. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale HDH] | role=HDH
+The Heterogeneous Data Handler is kept active because the system has 3 non-IID clients, and the global Jensen-Shannon Divergence (JSD=0.29) indicates significant data heterogeneity. Activation of HDH is necessary to mitigate non-IID effects via class reweighting or augmentation, especially as 3 clients (1,2,4) have non-IID data and 'New Data' persistence introduces fresh heterogeneity in later rounds. Val F1 remains below ideal levels (0.6096) despite HDH, requiring continued use to stabilize convergence. CS=ON with selection_value=3 ensures at least 2 high-CPU clients (5-CPU) remain active, avoiding crashes while addressing the Straggler effect. MC=OFF as communication time (39.643s mean) is not a severe bottleneck for this model. CS=<ON>; MC=<OFF>; HDH=<ON>.
+CS=ON; MC=OFF; HDH=ON
+

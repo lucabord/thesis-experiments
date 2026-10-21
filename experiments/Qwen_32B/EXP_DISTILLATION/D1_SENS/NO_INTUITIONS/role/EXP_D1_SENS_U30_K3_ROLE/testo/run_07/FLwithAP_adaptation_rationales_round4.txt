@@ -1,0 +1,14 @@
+Round: 4
+Policy: distillation
+
+[Rationale CS] | role=CS
+CPU distribution includes 3 high-spec (5 CPUs) and 2 low-spec (3 CPUs) clients. Excluding low-spec clients via CS=ON with selection_value=3 maintains 3 active clients while removing potential stragglers. This addresses the recent 5.623s Training Time increase and ensures faster convergence for the 5-CPU subset, which historically show 6.93–53.47s variability. The selection_value=3 is the smallest valid threshold to exclude 3-CPU clients while keeping ≥2 clients active. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Enable MC to address the recent communication time spike (+3.690 s) and rising trend (slope=+2.933). Despite small model size (MLP), the outlier 31.72 s communication delay in last round justifies testing compression to mitigate network bottlenecks. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+The presence of 3 non-IID clients and an increasing JSD (0.2100, +0.0100) indicates persistent data heterogeneity. Enabling HDH mitigates non-IID effects via augmentation/distillation, improving global model generalization. Recent Val F1 (0.7459) is improving but trails typical performance for non-IID runs. Given 3 'New Data' clients, HDH is critical to handle evolving data distributions. Activation aligns with guardrails for non-IID configurations. CS=ON; MC=ON; HDH=ON.
+

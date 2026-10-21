@@ -1,0 +1,13 @@
+Round: 8
+Policy: distillation
+
+[Rationale CS] | role=CS
+Val F1 has slightly decreased (-0.0040) while client_selector=ON, suggesting that excluding lower-CPU clients (CPUs=3) might have reduced model diversity more than mitigated stragglers. JSD=0.29 (increasing) and 3/5 clients with non-IID data indicate data heterogeneity persists. Turning client_selector OFF will include all clients (CPU=5,5,5,3,3) to improve model generalization despite potential straggler effects, prioritizing Val F1 over Total Round Time. CS=OFF; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time mean increased by 10.687s and has shown a positive trend (2.14s/round), but model size (CNN 16k) may not justify compression overhead. Disable MC to avoid counterproductive compression on moderate-sized models where decompression costs might exceed communication savings, especially with CPU-heterogeneous clients. Recent compression benefits are ambiguous given the rising trend despite previous activation. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale HDH] | role=HDH
+Activate HDH to address non-IID clients (3 of 5) and improve Val F1, which declined (-0.0040) despite previous HDH use. Non-IID clients with 'New Data' suggest data shifts require mitigation. HDH's overhead is justified by poor convergence (JSD=0.29) and round 8 Val F1 (0.6047) lags behind earlier non-IID benchmarks (r6:0.627). Re-enable HDH to test reweighting/augmentation impact on generalization, even if training time may increase.
+CS=ON; MC=ON; HDH=ON
+

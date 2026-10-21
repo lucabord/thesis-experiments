@@ -1,0 +1,15 @@
+Round: 4
+Policy: distillation
+
+[Rationale A1] | agent=1
+Activate Client Selector (CS) with selection_value=3 to exclude lower-CPU clients (CPU=3) while keeping three 5-CPU clients active, improving Total Round Time and Training Time. Deactivate Message Compressor (MC) to avoid consecutive rounds (last round MC was ON) and mitigate potential overhead trade-offs, as Communication Time recently decreased (-3.25 s). Keep Heterogeneous Data Handler (HDH) ON due to 3 non-IID clients and new data persistence, despite Val F1 stagnation, to maintain mitigation of data heterogeneity. Recent JSD increase (0.01) and 3 non-IID clients justify HDH activation. CS=ON; MC=OFF; HDH=ON
+
+[Rationale A2] | agent=2
+Activate Client Selector with selection_value=4 to exclude low-CPU clients (3), reducing Training Time (mean=29.45s) and mitigating the Straggler effect. Communication Time remains low (mean=14.75s), so Message Compressor stays ON to maintain gains. Heterogeneous Data Handler is OFF due to marginal Val F1 (-0.0028) and high Training Time overhead; non-IID clients (3) are addressed by excluding weaker clients (CPU=3) via CS. Recent Total Round Time (-299.69s) and Communication Time (-3.25s) improvements justify current configuration. CS=ON; MC=ON; HDH=OFF.
+
+[Rationale A3] | agent=3
+Activate Client Selector with selection_value=4 to exclude 2 lower-CPU clients (CPU=3), reducing Straggler effect impact. Communication Time (14.747s) is already low with 3 clients in New Data (batched updates), so Message Compressor is deactivated to avoid unnecessary overhead. Heterogeneous Data Handler is OFF as Val F1 (0.7232) declined slightly despite 3 non-IID clients, and JSD increase (0.2100) may require more targeted mitigation. Last3 Training Time mean (21.88s) shows declining trend, suggesting CPU-homogeneous selection helps. CS=ON; MC=OFF; HDH=OFF
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector with selection_value=3 to exclude low-CPU clients (CPU=3) and reduce Straggler effect, improving Total Round Time. Deactivate Message Compressor as Communication Time is already low (mean=14.747s) and recent delta shows improvement without it. Deactivate Heterogeneous Data Handler to avoid local computation overhead, despite non-IID clients, as Val F1 remains stable (delta=-0.0028) and JSD increase is marginal. Prioritize reducing Training Time (mean=29.453s, +7.577s delta) by removing HDH overhead. CS=ON; MC=OFF; HDH=OFF.
+

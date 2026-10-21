@@ -1,0 +1,14 @@
+Round: 1
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=3 to exclude two low-CPU clients (CPU=3), leveraging the three higher-CPU (5) clients. This aligns with the guideline to prefer the smallest safe threshold (3 vs 4) that maintains ≥2 active clients while excluding lower-CPU stragglers. CPU distribution [5,5,5,3,3] confirms three clients >3, satisfying the guardrail of at least two active clients. Excluding weaker clients should reduce Training Time (mean=17.97s, max=34.18s) and Total Round Time (59.23s) by mitigating stragglers without starving the round (59.23s is flat-trending, indicating potential for improvement). CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Communication time mean is 20.13s with max 44.94s, indicating a bottleneck. Enabling MC can reduce communication overhead for large model updates, though slight training time overhead is acceptable given the current high communication proportion. MC is ON based on this analysis.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Activate HDH to address non-IID data (3 out of 5 clients) and low Val F1 (0.3398). Non-IID clients have persistent heterogeneity (JSD=0.2920), requiring HDH to balance class distributions and improve global model generalization. HDH is kept OFF in previous rounds but must be tested now to mitigate non-IID effects. HDH=<ON>
+CS=OFF; MC=OFF; HDH=ON
+

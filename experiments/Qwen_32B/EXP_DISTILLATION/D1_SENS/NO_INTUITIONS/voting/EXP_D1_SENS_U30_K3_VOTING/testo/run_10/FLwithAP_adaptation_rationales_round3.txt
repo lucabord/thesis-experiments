@@ -1,0 +1,15 @@
+Round: 3
+Policy: distillation
+
+[Rationale A1] | agent=1
+Val F1 decreased slightly (0.7172) but Total Round Time improved significantly (64.66s). Communication Time increased (16.913s), so disable Message Compressor to reduce overhead. Keep Client Selector ON (selection_value=4) to maintain 3 high-CPU clients, ensuring faster rounds. Heterogeneous Data Handler remains ON to address increased JSD (0.2000) from non-IID clients with New Data. Disabling MC aligns with MLP's smaller size and recent Communication Time trends. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A2] | agent=2
+Val F1 decreased despite improved training and total round times, suggesting exclusion of lower-CPU clients (via Client Selector) may have harmed accuracy by omitting non-IID data. Turn OFF Client Selector to include all clients and preserve model diversity. Communication Time increased, indicating Message Compressor overhead may outweigh benefits for this model size; disable it. Heterogeneous Data Handler remains ON to address non-IID data and rising JSD. CS=OFF; MC=OFF; HDH=ON.
+
+[Rationale A3] | agent=3
+The 3-CPU non-IID client (ID 4) was excluded by setting selection_value=3, preserving three 5-CPU clients to avoid stragglers. Val F1 declined despite reduced round time, suggesting diversity loss from excluding non-IID clients. However, JSD increased (0.11) due to 3 New Data clients, warranting HDH=ON to mitigate non-IIDness. MC=OFF to counteract its communication time penalty (+3.58s) and reduce compression overhead on the AGNEWS MLP. CS=ON is kept active with the minimal threshold to balance performance and diversity. CS=ON; MC=OFF; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector with selection_value=3 to retain three high-CPU clients (CPU=5) and exclude two low-CPU clients (CPU=3), reducing Straggler effect impact on Training Time (mean -3.817s) and Total Round Time (-199.97s). Disable Message Compressor as communication time increased (+3.58s) despite compression, suggesting overhead outweighs benefits. Keep Heterogeneous Data Handler ON to address rising JSD (+0.11) and non-IID data (3 clients), which correlates with Val F1 decline (-0.0196). CS=ON; MC=OFF; HDH=ON.
+

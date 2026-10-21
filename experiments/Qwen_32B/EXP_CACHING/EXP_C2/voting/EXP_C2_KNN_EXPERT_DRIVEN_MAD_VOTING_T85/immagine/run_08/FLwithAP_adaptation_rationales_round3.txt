@@ -1,0 +1,15 @@
+Round: 3
+Policy: caching
+
+[Rationale A1] | agent=1
+The Client Selector is kept ON with selection_value=4 to exclude lower-CPU clients (3) and maintain three high-CPU clients (5), reducing training and round time. Message Compressor is turned OFF because the model (CNN 16k) is small, and compression overhead outweighs benefits, as seen in increased communication time. Heterogeneous Data Handler remains ON to address non-IID data and new data persistence, despite a modest F1 gain, as JSD remains high. CS=ON; MC=OFF; HDH=ON
+
+[Rationale A2] | agent=2
+Client Selector is kept active to exclude lower-CPU clients (CPU=3) and mitigate straggler effects, which improved Total Round Time by -73.92s. Message Compressor is turned OFF since communication time is increasing (trend +6.4s) and model size (CNN 16k) likely adds compression overhead. Heterogeneous Data Handler remains ON to address non-IID data (3 clients, JSD=0.2733) and ensure convergence despite marginal F1 gains. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A3] | agent=3
+Client Selector is activated with selection_value=4 to exclude 3-CPU clients (only 5-CPU clients remain active), reducing Training Time and Total Round Time by mitigating the Straggler effect. Message Compressor is turned OFF to avoid overhead from compression (model size is moderate, and communication time increased in the last round). Heterogeneous Data Handler is kept ON to address non-IID data (3 clients) and improve Val F1 (0.5445) despite the local computation cost. Recent data persistence (3 New Data clients) suggests potential for HDH to adapt to evolving data. CS=ON; MC=OFF; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector with selection_value=4 to exclude low-CPU clients (CPU=3), reducing training and total round time while maintaining at least three active clients. Deactivate Message Compressor to avoid compression overhead, as communication time increased despite compression in the last round. Keep Heterogeneous Data Handler ON to address non-IID data (3 clients) and high JSD (0.2733), which requires mitigation for better generalization. Recent Val F1 (0.5445) shows marginal improvement but remains low, justifying HDH retention. CS=ON; MC=OFF; HDH=ON.
+

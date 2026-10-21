@@ -1,0 +1,13 @@
+Round: 7
+Policy: distillation
+
+[Rationale CS] | role=CS
+Client Selector is kept ON to exclude low-CPU clients (CPU=3), retaining three high-CPU clients (CPU=5) to mitigate the Straggler effect. Selection_value=3 is the smallest safe threshold ensuring at least two active clients (three active, three >3), reducing Training Time and Total Round Time. Last-round metrics show a +5.28s Training Time mean increase but -125.58s Total Round Time delta, justifying stricter CPU filtering for performance gains. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Recent communication time trends show marginal increases (slope +3.06) but remain a small proportion (15%) of total round time (136s). With client_selector active to reduce stragglers and training time already rising slightly (+5.28s), disabling MC avoids additional compression overhead. Model size (CNN 16k) is moderate, so compression benefits are unlikely to outweigh training penalties at current communication levels. MC=OFF preserves training efficiency without severe communication bottlenecks. CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+Deactivate Heterogeneous Data Handler to test its impact on training efficiency. The last-round Val F1 (0.5941) is marginally declining despite 3 non-IID clients and New Data arriving in 3/5 clients, suggesting HDH may have limited benefits at this stage. Keeping it OFF allows evaluating whether the model can stabilize without additional computational overhead. JSD (0.2867) remains moderate, and the recent F1 trend shows minor improvements in earlier rounds (0.602 → 0.5941). Reassessing HDH's necessity avoids unnecessary training delays, especially with 3/5 clients already under non-IID stress. The existing configuration (CS=ON with selection_value=3, MC=ON) already reduces training time (last3 mean=46.26s) and communication time (last3 mean=39.42s), which may outperform HDH's local reweighting/augmentation overhead. Reintroduce HDH=ON if Val F1 plateaus below comparable IID benchmarks (noted as 0.84-0.87 for some clients in similar setups). HDH=OFF; CS=ON; MC=ON.
+CS=ON; MC=ON; HDH=OFF
+

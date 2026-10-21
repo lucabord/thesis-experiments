@@ -1,0 +1,13 @@
+Round: 8
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=3 to exclude two low-CPU clients (CPU=3) and retain three high-CPU clients (CPU=5). This reduces straggler impact, improves Total Round Time (-123.3s delta), and maintains system stability with ≥2 active clients. Safe threshold: 3 excludes the two 3-CPU clients while 3+2=5 high-CPU clients remain, meeting guardrail requirements. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Disable Message Compressor due to rising communication time trend (1.54 s/round). While compression reduces message size, its computational overhead appears to outweigh benefits in this round. The communication time mean (17.603 s) is moderate and unlikely to justify compression overhead. Turning it off prioritizes avoiding additional computation costs. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale HDH] | role=HDH
+Activate HDH to address 3 non-IID clients and 'New Data' pattern across 3 clients. This aligns with system configuration (non_iid_clients=3, data_persistence_per_client=3xNew Data) and recent Val F1 stagnation (0.75 vs 0.753 at last round). HDH mitigates class imbalance in non-IID data with techniques like augmentation, which is critical for current setup. Even though Val F1 dropped slightly, the presence of non-IID data and high JSD (0.21) warrants testing HDH again to improve generalization. CS=ON with selection_value=3 (safe threshold excluding only 2x3-CPU clients while keeping 3x5-CPU clients active); MC=ON (copied from previous AP). HDH=ON. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+

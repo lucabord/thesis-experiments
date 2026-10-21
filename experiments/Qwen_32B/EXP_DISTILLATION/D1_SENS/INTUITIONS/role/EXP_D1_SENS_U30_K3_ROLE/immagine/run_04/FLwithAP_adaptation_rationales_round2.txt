@@ -1,0 +1,14 @@
+Round: 2
+Policy: distillation
+
+[Rationale CS] | role=CS
+The system has 3 high-CPU clients (5) and 2 low-CPU clients (3). Activating Client Selector with selection_value=3 excludes low-CPU clients while maintaining ≥2 active clients (3 clients remain). This addresses the Straggler effect and aligns with the observed 16.873s reduction in Training Time mean during the last round. The high CPU heterogeneity (5 vs 3) justifies excluding underperforming clients to improve round time, despite potential diversity tradeoffs. Confidence is moderate-high (0.8) due to strong CPU variation and positive recent training time trends. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Communication Time mean (26.757s) remains significant, and the trend slope is slightly positive (0.745), suggesting rising communication overhead. Enabling MC could reduce this bottleneck for a moderately sized CNN (16k parameters) without overwhelming overhead. The delta in Communication Time improved (-6.189s) but the trend indicates potential for further gains. Confidence is moderate as the benefit isn't extreme, but metrics justify testing MC.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Activate HDH to address non-IID data (3/5 clients), which is the primary cause of low Val F1 (0.489). HDH will mitigate data heterogeneity through augmentation or reweighting, improving generalization. The current JSD (0.1467) indicates moderate heterogeneity, and the 3 non-IID clients with 'New Data' persistence make HDH particularly relevant for maintaining consistent data quality. Testing HDH early (round 2) allows evaluation of its impact on convergence without long-term overhead concerns.
+CS=OFF; MC=OFF; HDH=ON
+

@@ -1,0 +1,16 @@
+Round: 1
+Policy: distillation
+
+[Rationale A1] | agent=1
+Activate Client Selector with selection_value=3 to exclude 3-CPU clients (only 5-CPU clients remain), mitigating the Straggler effect and reducing Training/Total Round Time. Enable Message Compressor to address high communication time (max=36.61s) despite potential overhead, as large model size (MLP) may benefit from compression. Enable Heterogeneous Data Handler to address non-IID data (3 clients) and low Val F1 (0.3384), as class reweighting/augmentation can improve convergence. CS=ON; MC=ON; HDH=ON.
+
+[Rationale A2] | agent=2
+Val F1 (0.3384) is critically low, suggesting non-IID data imbalance (3/5 clients) and training inefficiency. Activate Client Selector (selection_value=3) to exclude 2 low-CPU clients (3/5 CPUs), reducing Straggler effect (Training Time min–max 6.09–32.20 s). Enable Message Compressor to address high Communication Time variance (2.25–36.61 s) and reduce bottlenecks. Activate Heterogeneous Data Handler to mitigate non-IID effects (JSD=0.2920) and improve convergence. Prioritize immediate action given poor baseline F1 and 3/5 clients with New Data requiring adaptive handling. CS=ON; MC=ON; HDH=ON.
+
+[Rationale A3] | agent=3
+Val F1 (0.3384) is critically low for non-IID clients (3/5 clients). Activate HDH to mitigate non-IID effects and improve generalization. Enable Client Selector (selection_value=3) to exclude 2/5 low-CPU (3) clients, reducing straggler effect (max Training Time=32.20s vs 36.61 Communication Time). Enable MC to reduce high Communication Time (mean=17.162s, max=36.61s). All patterns are activated for their first round to test combined impact on Val F1 and Total Round Time. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+
+[Coordinator Rationale] | role=Coordinator
+Low Val F1 (0.3384) and high JSD (0.2920) indicate severe non-IID issues requiring HDH activation. Communication Time (mean 17.16s) is volatile with max 36.61s, justifying MC to reduce bottlenecks. Client Selector (selection_value=3) excludes 2 low-CPU clients (CPU=3) while keeping 3 high-CPU clients (CPU=5) to mitigate Straggler effect. All patterns are activated to address performance and accuracy simultaneously. CS=ON; MC=ON; HDH=ON
+

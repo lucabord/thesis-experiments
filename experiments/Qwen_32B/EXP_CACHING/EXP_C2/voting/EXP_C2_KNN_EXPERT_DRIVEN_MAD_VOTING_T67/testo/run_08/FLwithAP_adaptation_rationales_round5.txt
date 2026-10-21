@@ -1,0 +1,15 @@
+Round: 5
+Policy: caching
+
+[Rationale A1] | agent=1
+Activate Client Selector (CS=ON, selection_value=4) to exclude the two low-CPU clients (CPU=3), reducing straggler impact while maintaining three active clients (CPU=5). Enable Message Compressor (MC=ON) to counter the increasing communication time trend (slope +2.89s/round) and leverage larger model size (MLP). Keep Heterogeneous Data Handler (HDH=ON) active to address 3 non-IID clients and maintain F1 stability (current 0.7353), as JSD increased to 0.2200. Training time increased slightly (+6.98s), but CS and MC optimizations should offset this. CS=ON; MC=ON; HDH=ON.
+
+[Rationale A2] | agent=2
+Client Selector is kept ON with selection_value=3 to exclude low-CPU clients (CPU=3) and retain three 5-CPU clients, reducing straggler effects. Message Compressor remains OFF due to MLP's small model size and stable communication time. Heterogeneous Data Handler stays ON to address rising JSD (0.2200) and non-IID data (3 clients), supporting Val F1 stability (0.7353) despite overhead. Last3_mean TrainingTime (24.19s) and CommunicationTime (16.07s) justify current configuration. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A3] | agent=3
+Client Selector is activated to exclude low-CPU clients (3) and leverage faster clients (CPU=5), reducing Total Round Time (-134.9s) despite slight Training Time increase. Message Compressor remains OFF as Communication Time is already low (mean 14.41s) and not a bottleneck. Heterogeneous Data Handler stays ON to address non-IID data (3 clients) and mitigate JSD increase (now 0.2200). CS=ON; MC=OFF; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector with selection_value=3 to exclude low-CPU clients (CPU=3) and retain three high-CPU clients (CPU=5), reducing Training Time and Total Round Time while maintaining at least two active clients. Message Compressor remains OFF as Communication Time mean decreased slightly (-1.66s) without compression, and model size (MLP) likely small enough to avoid compression overhead. Heterogeneous Data Handler stays ON to address 3 non-IID clients and rising JSD (0.2200), mitigating data heterogeneity despite increased Training Time (mean +6.98s), as Val F1 improved slightly (+0.0013) and round times decreased significantly (-134.9s). CS=ON; MC=OFF; HDH=ON.
+

@@ -1,0 +1,14 @@
+Round: 6
+Policy: caching
+
+[Rationale CS] | role=CS
+Val F1 decreased after excluding lower-CPU clients (3s) via Client Selector. Re-including them could restore model diversity and stabilize Val F1, even if it increases Total Round Time. The previous selection_value=3 or 4 excluded all 3s, but Val F1 stagnation suggests a need to test broader client participation. Guardrails ensure at least two clients are active when OFF (all 5 clients are active). CS=OFF; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Evaluate Message Compressor (MC) impact on communication vs training time. Recent communication time mean increased to 17.5s but max is 58s; training time mean rose by 5.29s. For MLP models, compression overhead likely outweighs benefits. Disable MC to reduce computational overhead and improve training efficiency. MC=OFF
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with dynamic 'New Data' persistence, requiring HDH to mitigate non-IID effects and stabilize Val F1. HDH's class reweighting/augmentation counteracts data heterogeneity from batched client updates, improving generalization despite local computation overhead. Previous HDH use showed acceptable F1 stability (0.7332) compared to comparable rounds, justifying continued activation.
+CS=ON; MC=ON; HDH=ON
+

@@ -1,0 +1,12 @@
+Round: 9
+Policy: distillation
+
+[Rationale A1] | agent=1
+Client Selector is kept ON with selection_value=4 to exclude low-CPU clients (3) and retain 3 high-CPU clients (5), reducing Straggler effect impact. Message Compressor remains OFF since communication time (mean 44.31s) isn't a major bottleneck for small CNN models. Heterogeneous Data Handler is turned OFF to reduce local computation overhead (training time increased by +4.7s) despite non-IID clients, as Val F1 has declined (-0.0125) and recent F1 trends (r6:0.610→r9:0.5986) suggest diminishing returns from HDH. Prioritize CPU-based client selection to stabilize training time and avoid further HDH-induced overhead. CS=ON; MC=OFF; HDH=OFF
+
+[Rationale A2] | agent=2
+Val F1 decreased (-0.0125) but Total Round Time improved significantly (-340s). Client Selector remains ON with selection_value=3 to exclude low-CPU clients (CPU=3) while keeping 3 active clients (CPU=5), mitigating the Straggler effect. Message Compressor stays OFF: model size (CNN 16k) is small, and communication time increased slightly (+2.28s), but the overhead from compression would likely outweigh benefits. Heterogeneous Data Handler remains ON to address non-IID data (3 clients) and rising JSD (0.2933). Training time increased (+4.7s) but Total Round Time decreased, indicating CS benefits outweigh HDH overhead. CS=ON; MC=OFF; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+The last round saw a significant Total Round Time reduction (-340s) but Val F1 dropped (-0.0125). Client Selector (CS) was previously ON with selection_value=4, excluding 3-CPU clients. Keeping CS ON with selection_value=4 maintains three 5-CPU clients, reducing Straggler effects and preserving the recent Total Round Time gains. Message Compressor (MC) remains OFF as Communication Time mean increased slightly (+2.28s) but not critically. Heterogeneous Data Handler (HDH) is turned OFF to avoid local computation overhead, despite 3 non-IID clients, as Val F1 stagnation suggests limited benefit from HDH in this round. CS=ON; MC=OFF; HDH=OFF.
+

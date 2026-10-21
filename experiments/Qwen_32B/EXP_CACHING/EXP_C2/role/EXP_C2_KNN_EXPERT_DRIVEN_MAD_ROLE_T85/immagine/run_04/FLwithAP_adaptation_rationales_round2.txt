@@ -1,0 +1,15 @@
+Round: 2
+Policy: caching
+
+[Rationale CS] | role=CS
+CPU values are [5,5,5,3,3]. Selection_value=3 excludes the two 3-CPU clients while keeping three 5-CPU clients active (>=2 required). This reduces Straggler effect and should lower Total Round Time, as slower clients are excluded. The delta in Training Time (-17.659s) and Total Round Time (-50.7s) from previous rounds suggests capacity gains from pruning lower-CPU clients are possible without compromising minimum active clients. CS=<ON>; MC=<OFF>; HDH=<OFF>
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Current communication time (mean 27.27 s, max 57.01 s) shows significant client variation. Enabling Message Compressor mitigates this bottleneck by reducing payload sizes. While model size is moderate (16k parameters), the observed communication time delta (-5.887 s) and decreasing slope (0.6775) suggest continued benefits from compression. MC was previously OFF for 2 rounds, so testing activation is warranted given the 3/5 non-IID clients and 2/5 'New Data' clients in the system. This aligns with guardrails to periodically probe patterns with potential overhead but clear improvement opportunities.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Non-IID data distribution (3 clients) persists, and Val F1 remains suboptimal (0.4901). HDH is critical for addressing class imbalance in non-IID clients (IDs 1, 2, 4) and improving convergence. Previous patterns were all OFF, so testing HDH is necessary to evaluate its impact on F1. Even with JSD improvement, Val F1 lags behind comparable IID runs, justifying HDH activation.
+CS=OFF; MC=OFF; HDH=ON
+

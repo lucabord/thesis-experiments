@@ -1,0 +1,13 @@
+Round: 5
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=3 to exclude the two lowest-CPU clients (CPU=3) while retaining the three high-spec clients (CPU=5). This ensures at least two active clients remain (compliant with guardrails) and mitigates the Straggler effect, improving Total Round Time while maintaining Val F1 stability (+0.0045 delta last round). CPU analysis confirms 3-CPU clients can be excluded without crashing the system (three clients with 5 CPUs remain). CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+The communication time has a rising trend (+2.695 s/round) despite a minor last-round decrease (-0.390 s), indicating potential future bottlenecks. Enabling the Message Compressor mitigates this risk by reducing payload size, especially critical with non-IID clients (3/5) and variable per-client comm times (min–max: 2.32–34.17 s). While compression adds CPU overhead, the client selector already excludes low-CPU clients (CPU=3 threshold), leaving 3 high-CPU clients (CPU=5) to handle the extra load. This decision balances communication efficiency against computational costs. CS=ON; MC=ON; HDH=ON.
+
+[Rationale HDH] | role=HDH
+HDH should remain ON to address 3 non-IID clients in the system (clients 1,2,4) despite JSD increasing to 0.22. While Val F1 shows marginal improvement (+0.45%) over 5 rounds, the presence of New Data in 3/5 clients (data_persistence_per_client) suggests ongoing data heterogeneity. HDH mitigates class imbalance via augmentation/distillation, necessary when non-IID clients >IID (3>2). Training time remains acceptable (mean 32.9s) to tolerate HDH's computational overhead. The selection_value=4 maintains 3 high-CPU clients (CPUs=5) while excluding the 2 low-CPU clients (CPUs=3), ensuring at least two active clients. HDH is kept active as it's critical for non-IID mitigation and F1 remains below 0.75.
+CS=ON; MC=ON; HDH=ON
+

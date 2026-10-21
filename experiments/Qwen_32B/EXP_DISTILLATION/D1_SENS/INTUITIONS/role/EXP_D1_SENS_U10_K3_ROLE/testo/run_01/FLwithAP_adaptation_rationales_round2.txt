@@ -1,0 +1,14 @@
+Round: 2
+Policy: distillation
+
+[Rationale CS] | role=CS
+Clients with CPU=3 may be causing training slowdowns (Training Time mean increased by +6.64s in last round). Activating Client Selector with selection_value=3 excludes these 2 low-CPU clients while keeping 3 clients with CPU=5 (≥2 clients active as required). This should reduce Training Time and Total Round Time by eliminating stragglers without sacrificing model diversity given recent Val F1 improvement (+0.4085). Val F1 remains well above baseline despite non-IID data (3/5 clients), suggesting exclusion won't harm convergence. CPU threshold of 3 is minimal-safe and aligns with second_highest_cpu=5.
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Current communication time mean is 18.57 s/round with a +3.668 s delta from previous round. For MLP-based models (relatively compact size), compression overhead may outweigh benefits. MC is kept OFF to avoid unnecessary computational costs while communication time remains manageable.
+CS=OFF; MC=OFF; HDH=OFF
+
+[Rationale HDH] | role=HDH
+The presence of 3 non-IID clients and 3 'New Data' clients (data_persistence_per_client) suggests increasing heterogeneity over time. HDH mitigates non-IID effects through data augmentation and reweighting, which is critical for maintaining Val F1 (0.7282) as new data arrives. While Val F1 has improved significantly from 0.320 to 0.7282, the system has never used HDH, and retraining non-IID clients with class-aware adjustments could stabilize gains. The 0.09 JSD (reduced from prior rounds) shows some mitigation, but HDH’s local computation overhead is justified here since training times (mean 24.8s) are acceptable. Enabling HDH now tests its long-term impact on non-IID clients with 'New Data'. CS=OFF; MC=OFF; HDH=ON.
+

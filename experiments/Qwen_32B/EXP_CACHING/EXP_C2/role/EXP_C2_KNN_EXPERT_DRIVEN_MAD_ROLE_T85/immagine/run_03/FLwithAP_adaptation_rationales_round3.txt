@@ -1,0 +1,14 @@
+Round: 3
+Policy: caching
+
+[Rationale CS] | role=CS
+Three clients have 5 CPUs (5,5,5), while two have 3 CPUs. Setting selection_value=3 excludes the 3-CPU clients (CPU > 3) while keeping three 5-CPU clients active, satisfying the two-minimum-client guardrail. This reduces training time and total round time by mitigating the Straggler effect from lower-CPU devices; the smallest safe threshold that excludes slower clients is prioritized to optimize efficiency. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication Time (mean=31.9s, max=61.98s) is rising (trend slope +7.64s/round) with a high max value. Enabling MC reduces payload size to cut communication time, despite compression overhead. With model size (CNN 16k), MC's benefits likely outweigh computational cost at current communication loads. Current CPU distribution (5,5,5,3,3) supports safe Client Selector threshold 3. MC=ON; CS=ON; HDH=ON
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Activate heterogeneous_data_handler to address non-IID clients (3 of 5) and elevated JSD (0.2733). The rising JSD indicates worsening data heterogeneity that HDH's class reweighting and augmentation can mitigate. Despite marginal Val F1 improvement (+0.0234), non-IID clients have New Data in later rounds, justifying HDH reapplication to maintain convergence. HDH was previously active and should be retained to counteract compounding non-IID effects. CS=<ON>; MC=<OFF>; HDH=<ON>
+CS=ON; MC=OFF; HDH=ON
+

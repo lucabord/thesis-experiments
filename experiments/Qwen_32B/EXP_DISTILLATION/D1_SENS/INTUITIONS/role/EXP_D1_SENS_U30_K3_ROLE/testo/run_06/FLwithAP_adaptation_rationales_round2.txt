@@ -1,0 +1,15 @@
+Round: 2
+Policy: distillation
+
+[Rationale CS] | role=CS
+The CPU distribution [5,5,5,3,3] allows safe activation of Client Selector with selection_value=3, excluding low-CPU clients (CPU=3) while keeping three high-CPU clients (CPU=5) active. This reduces Straggler effect impact on Training Time (mean=25.203s) and Total Round Time (60.03s). Last-round metrics show significant Val F1 improvement (+0.4016) and reduced Total Round Time (-86.82s) compared to previous rounds, suggesting capacity exists to optimize further by eliminating stragglers without sacrificing model diversity. At least three clients will remain active with CPU>3, satisfying guardrails.
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Last-round communication time (18.950s mean) remains significant relative to total round time (60.03s). Model size is unspecified, but the 0.4016 Val F1 improvement suggests optimization potential. Message compression could reduce high-end communication outliers (max 44.76s) without relying on prior MC metrics (last round was MC=OFF). Non-IID clients may generate larger model updates, making compression beneficial despite potential overhead. MC was OFF in previous rounds; testing its impact is necessary for rounds with communication-dependent bottlenecks.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Enable HDH to mitigate non-IID effects in 3/5 clients (non_iid_clients=[1,2,4]) and address potential data heterogeneity from 'New Data' in 3 clients (data_persistence_per_client). Despite current JSD=0.09 (low), activating HDH early ensures robustness against increasing heterogeneity in future rounds as new data arrives. Val F1 shows improvement (delta +0.4016), but HDH remains relevant for long-term stability. Confidence is moderate due to mixed signals (low JSD vs non-IID client presence).
+CS=OFF; MC=OFF; HDH=ON
+

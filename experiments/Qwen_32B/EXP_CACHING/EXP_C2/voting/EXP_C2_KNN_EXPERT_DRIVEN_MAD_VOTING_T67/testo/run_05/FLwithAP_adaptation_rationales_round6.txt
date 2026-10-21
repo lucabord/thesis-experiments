@@ -1,0 +1,16 @@
+Round: 6
+Policy: caching
+
+[Rationale A1] | agent=1
+Activate Client Selector (selection_value=3) to exclude two 3-CPU clients, reducing Total Round Time and Training Time by avoiding stragglers. Deactivate Message Compressor (MC) since Communication Time (mean=21.08s) is not a critical bottleneck, and MLP model size may not benefit from compression overhead. Keep Heterogeneous Data Handler (HDH) ON for non-IID clients (3/5) to sustain Val F1 improvement (0.7432, +0.0046 delta) despite increased Training Time (mean=34.82s). Prioritize F1 over Training Time overhead for non-IID data handling. CS=<ON>; MC=<OFF>; HDH=<ON>
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale A2] | agent=2
+Client Selector is ON with selection_value=3 to exclude low-CPU clients (CPU=3), retaining three 5-CPU clients to reduce Straggler effect despite a marginal Training Time increase. Message Compressor remains ON to mitigate communication overhead (mean=21.08s), though its delta is minimal. Heterogeneous Data Handler stays ON to address non-IID data (3 clients) and sustain Val F1 improvement (0.7432, +0.0046), despite local computation overhead. CS=ON; MC=ON; HDH=ON.
+
+[Rationale A3] | agent=3
+Activate Client Selector with selection_value=4 to exclude 3-CPU clients (only 5-CPU clients active), reducing Straggler effect impact on Training Time (mean=34.817s) and Total Round Time (86.850s). Communication Time (mean=21.077s) remains stable with MC ON to mitigate high communication spikes (e.g., 51.880s max). HDH is kept ON to address non-IID data (3 clients) and maintain Val F1 improvement (+0.0046 delta). Training Time increased slightly but is offset by faster 5-CPU clients. CS=ON; MC=ON; HDH=ON
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector with selection_value=3 to exclude low-CPU clients (CPU=3) and retain three high-CPU clients (CPU=5), reducing straggler effects. Keep Message Compressor ON to mitigate communication bottlenecks (max CommTime=53.27s). Maintain Heterogeneous Data Handler ON to address non-IID data (3 clients) and improve Val F1 (0.7432, +0.0046 delta). Training Time increased slightly (+5.217s), but round time improved (-136.050s). CS=ON; MC=ON; HDH=ON.
+

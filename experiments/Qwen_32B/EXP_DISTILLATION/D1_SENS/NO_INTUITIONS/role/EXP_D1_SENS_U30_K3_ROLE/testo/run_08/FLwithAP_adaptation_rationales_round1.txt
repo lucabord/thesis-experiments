@@ -1,0 +1,14 @@
+Round: 1
+Policy: distillation
+
+[Rationale CS] | role=CS
+allows selection_value=3 (smallest safe threshold) to retain three high-CPU clients (5) while excluding two. This maintains at least two active clients (3 > threshold) and reduces Training/Total Round Time by prioritizing faster devices. No direct evidence of communication/data heterogeneity overhead necessitates MC/HDH activation yet."} CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Enable Message Compressor to reduce communication time (mean=16.45 s, max=34.87 s) which currently contributes ~33% of Total Round Time (50.49 s). Compression overhead for MLP is acceptable given the large communication proportion, and occasional activation avoids compounding overheads. No evidence yet that HDH is needed (Val F1=0.33 is low but JSD=0.292 indicates moderate non-IIDness). CS remains OFF as last-round metrics show no straggler effect in Training Time (max=40.94 s for CPU=5 clients). MC=ON
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Activate Heterogeneous Data Handler (HDH) due to presence of 3 non-IID clients with JSD=0.2920. The low Val F1 (0.3327) indicates poor model generalization caused by data heterogeneity. HDH is required to mitigate non-IID effects through class reweighting/augmentation, especially with 3 'New Data' clients introducing batched non-IID data arrivals. Last-round Val F1 is significantly worse than comparable IID runs, justifying HDH activation early in training. HDH was previously OFF across all rounds but is critical to address current data imbalance. HDH=ON; CS=OFF; MC=OFF
+CS=OFF; MC=OFF; HDH=ON
+

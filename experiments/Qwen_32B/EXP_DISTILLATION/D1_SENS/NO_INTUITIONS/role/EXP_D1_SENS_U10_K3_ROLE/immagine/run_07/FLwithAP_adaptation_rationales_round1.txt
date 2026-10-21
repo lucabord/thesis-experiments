@@ -1,0 +1,15 @@
+Round: 1
+Policy: distillation
+
+[Rationale CS] | role=CS
+Enable Client Selector to exclude 3-CPU clients (CPU=3) via threshold 3, retaining three 5-CPU clients. Training Time range (7.11–57.31s) and Total Round Time (109.78s) suggest Straggler effect from slower clients; excluding them reduces variance and potential delays while maintaining two+ active clients (n=3). Safe threshold 3 ensures ≥2 clients (5-CPU) remain active. CS=<ON>; MC=<OFF>; HDH=<OFF>.
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Current communication time (mean=32.87s, range 9.21–59.93s) is high with significant client-to-client variation. Enabling message compressor (MC) can reduce communication overhead for the CNN 16k model, where compression benefits typically outweigh computational costs. This is especially relevant given the presence of clients with high CPU resources (5 cores) to handle compression overhead, and the need to mitigate long-tail communication delays observed in this round.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with Val F1=0.3186 (significantly worse than typical for comparable IID runs). According to guardrails, HDH must be enabled early when non-IID clients exist to test mitigation of data heterogeneity. Despite computational overhead, the low accuracy and presence of non-IID data require activating HDH to evaluate its impact on F1 improvement. CS and MC remain at previous OFF state as their conditions aren't compelling in this round.
+CS=OFF; MC=OFF; HDH=ON
+

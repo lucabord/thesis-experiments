@@ -1,0 +1,12 @@
+Round: 4
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=3 to exclude clients with CPU=3 while keeping three 5-CPU clients active. This maintains at least two clients, reduces straggler impact, and aligns with improving Val F1 (last round: 0.5761, +3.08% delta). Training Time increased (+8.33s), but Total Round Time decreased (-75.96s), balancing efficiency and performance. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Message Compressor (MC) was previously ON but communication time trend slope is rising (+6.43s) despite last round's -4.273s delta. For small models (CNN 16k), compression overhead may outweigh benefits. Disable MC to eliminate computational overhead and prevent worsening communication time trends. Last 3 communication time mean: 34.48s vs last round's 29.77s suggests inconsistent benefits from MC. Disabling MC will remove decompression/compression costs without significant trade-offs for this moderate-sized model. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale HDH] | role=HDH
+Heterogeneous Data Handler is kept active to address persistent non-IID data across 3 clients and mitigate JSD (0.2833). Non-IID clients with 'New Data' updates (3/5 clients) require continuous balancing of class distributions to prevent generalization degradation. While Val F1 shows moderate improvement (+0.0308), maintaining HDH ensures adaptation to ongoing data shifts. CS=ON with selection_value=3 excludes low-CPU clients while preserving 3 high-CPU participants; MC=ON retains bandwidth benefits from prior rounds. CS=ON; MC=ON; HDH=ON
+

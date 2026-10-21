@@ -1,0 +1,15 @@
+Round: 1
+Policy: caching
+
+[Rationale A1] | agent=1
+CS=OFF; MC=OFF; HDH=OFF
+
+[Rationale A2] | agent=2
+1. Enable Heterogeneous Data Handler (HDH) to mitigate non-IID effects (3 non-IID clients present) and improve Val F1 from 0.3197. 2. Activate Client Selector (CS) with selection_value=3 to exclude 2 low-CPU clients (CPU=3), reducing Straggler effect and lowering Training Time (max=31.65s). This maintains 3 active clients (CPU=5) and aligns with guardrails. 3. Enable Message Compressor (MC) to reduce Communication Time (mean=14.36s, max=30.99s) despite potential overhead, as communication appears to be a bottleneck. All patterns are tested for first-round optimization of Val F1, Total Round Time, and Communication Time. CS=ON; MC=ON; HDH=ON.
+
+[Rationale A3] | agent=3
+Activate Client Selector (CS) with selection_value=3 to exclude 3-CPU clients (slowest) and reduce straggler effect. Enable Message Compressor (MC) to address high communication time variation (max 30.99s) and reduce bandwidth usage. Activate Heterogeneous Data Handler (HDH) to mitigate non-IID effects (3/5 clients) and improve Val F1 (0.3197, below acceptable baseline). Current training times show high variance (6.37–31.65s) from client heterogeneity, so CS+MC+HDH combination balances speed and accuracy while preserving at least 3 active clients. CS=ON; MC=ON; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector (selection_value=3) to exclude 2 low-CPU clients (CPU=3), reducing Training Time (mean 16.84s → potential improvement) and Total Round Time (44.32s). Enable Message Compressor to address high Communication Time (mean 14.36s, max 30.99s) despite small model overhead. Turn on Heterogeneous Data Handler to mitigate 3 non-IID clients (JSD=0.2920) and improve Val F1 (0.3197), which lags behind comparable IID runs. All patterns are activated to address bottlenecks in training/communication time and non-IID data challenges. CS=ON; MC=ON; HDH=ON.
+

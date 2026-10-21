@@ -1,0 +1,14 @@
+Round: 6
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate client selector with selection_value=3 to exclude 2 low-spec clients (CPU=3) and retain 3 high-spec clients (CPU=5). This aligns with the system's 3:2 CPU distribution and the requirement to exclude at least one client without crashing the round. The selection_value=3 is the smallest threshold that maintains 3 active clients (CPU>3) while excluding 2 lower-CPU clients, addressing the Straggler effect and improving training efficiency based on recent 140s total round time reduction. CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Message Compressor is retained to reduce communication time variability, which saw a 3.668s decrease in the last round despite a moderate CNN size. With 3 non-IID clients and fluctuating JSD (delta +0.05), persistent communication optimization remains beneficial. The model (16k parameters) is small but compression benefits outweigh overhead in this scenario due to bandwidth-saving needs for non-IID data heterogeneity.
+CS=OFF; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Activate HDH to address persistent non-IID data (3 clients) and rising JSD (0.2900, +0.05 delta). Non-IID clients with 'New Data' in data_persistence_per_client suggest evolving heterogeneity requires reweighting/augmentation. Previous HDH use (in prior rounds) showed marginal F1 improvement (+0.0423) despite increased JSD; need sustained HDH activation to counteract dynamic data imbalance.
+CS=OFF; MC=ON; HDH=ON
+

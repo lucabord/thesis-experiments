@@ -1,0 +1,15 @@
+Round: 7
+Policy: caching
+
+[Rationale A1] | agent=1
+Client Selector is kept active with selection_value=3 to exclude low-CPU clients (CPU=3) and reduce Total Round Time, which improved by -128s in the last round. Message Compressor is activated to address rising communication time (mean +11.15s delta) despite model size (CNN 16k) being moderate. Heterogeneous Data Handler remains ON due to 3 non-IID clients and marginal Val F1 improvement (+0.0129) despite local overhead, as data heterogeneity persists with JSD=0.2867. CS=ON; MC=ON; HDH=ON
+
+[Rationale A2] | agent=2
+Activate Client Selector with selection_value=3 to exclude low-CPU clients (CPU=3), retaining three 5-CPU clients and mitigating the Straggler effect. Message Compressor is OFF due to a small model size (CNN 16k) where compression overhead likely outweighs benefits. Heterogeneous Data Handler remains ON to sustain mitigation of non-IID effects, supported by JSD reduction (-0.0033) and Val F1 improvement (+0.0129) despite moderate training time increase. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A3] | agent=3
+Activate Client Selector with selection_value=4 to exclude low-CPU (3) clients and retain three high-CPU (5) clients, reducing straggler effects. Enable Message Compressor to counter the rising communication time (+11.15s) despite model size, as compression may offset overhead. Keep Heterogeneous Data Handler active to address 3 non-IID clients with New Data, leveraging its local augmentation to improve Val F1 (0.6181) despite JSD decline. CS=ON; MC=ON; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector with selection_value=3 to retain 3 high-CPU clients (CPU=5) and exclude lower-CPU clients (CPU=3), reducing Training Time variability. Enable Message Compressor to address rising Communication Time (mean +11.15s) despite model size (CNN 16k). Keep Heterogeneous Data Handler ON to maintain mitigation of non-IID effects (3 non-IID clients) and support Val F1 improvement (+0.0129). Recent Training Time mean increased (+4.31s), but excluding lower-CPU clients may stabilize it. Communication Time remains a bottleneck (mean 43.5s), so MC is justified. HDH is retained as Val F1 is still suboptimal (0.6181) and non-IID clients persist. CS=<ON>; MC=<ON>; HDH=<ON>.
+

@@ -1,0 +1,16 @@
+Round: 9
+Policy: caching
+
+[Rationale A1] | agent=1
+Client Selector remains ON with selection_value=3 to exclude 3-CPU clients (straggler mitigation) while keeping 3 high-CPU clients active. Message Compressor is OFF to avoid overhead worsening communication time (mean increased +2.165s with MC active). Heterogeneous Data Handler is OFF as JSD decreased (-0.04) indicating reduced data heterogeneity, and its overhead likely contributed to Val F1 stagnation. Training Time mean increased (+18.44s) despite client exclusion, suggesting non-IID handling via HDH may no longer be critical. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale A2] | agent=2
+Val F1 has declined (-0.0163) despite reduced Total Round Time, suggesting current client selection (excluding 3-CPU clients) harms diversity. Deactivate Client Selector to include all clients, improving model diversity and potential F1. Message Compressor increases Communication Time (+2.165s) for a small model (16k parameters), so disable it to reduce overhead. Keep Heterogeneous Data Handler active for non-IID clients (3/5) and New Data arrivals. CS=OFF; MC=OFF; HDH=ON.
+
+[Rationale A3] | agent=3
+Val F1 dropped by 0.0163 despite reduced Total Round Time (-78.87s). Non-IID clients (3/5) suggest HDH remains critical to mitigate data heterogeneity (JSD=0.25, delta=-0.04). Deactivating Client Selector (CS=OFF) includes all clients to restore model diversity lost from excluding lower-CPU (3) clients, which may stabilize F1. Message Compressor (MC=OFF) reduces communication overhead (slope=+1.96) as model size is moderate (16k). HDH=ON persists to address non-IID data. CS=<OFF>; MC=<OFF>; HDH=<ON>.
+CS=OFF; MC=OFF; HDH=ON
+
+[Coordinator Rationale] | role=Coordinator
+Val F1 declined (-0.0163) despite prior HDH activation, suggesting non-IID mitigation remains critical. Turning OFF CS preserves client diversity to counteract Val F1 stagnation, while disabling MC avoids compression overhead given modest communication time gains (mean +2.165s). HDH remains ON to address persistent non-IID data (3 clients) and New Data arrivals, aligning with the need to stabilize F1. Recent Training Time increases (+18.441s) suggest client inclusion benefits outweigh exclusion costs. CS=OFF; MC=OFF; HDH=ON
+

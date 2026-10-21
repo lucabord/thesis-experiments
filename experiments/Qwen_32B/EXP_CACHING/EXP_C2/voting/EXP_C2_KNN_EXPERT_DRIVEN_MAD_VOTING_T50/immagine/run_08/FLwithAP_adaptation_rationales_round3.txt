@@ -1,0 +1,15 @@
+Round: 3
+Policy: caching
+
+[Rationale A1] | agent=1
+The Client Selector is kept ON with selection_value=3 to exclude the two 3-CPU clients (lowest CPUs), reducing straggler effects and maintaining Total Round Time improvements (delta -75s). Despite a marginal Val F1 decrease (-0.0008), the high JSD (0.2733) and 3 non-IID clients justify keeping Heterogeneous Data Handler ON to address data heterogeneity. Message Compressor remains OFF as the model (CNN 16k) is small, and Communication Time increase (+9.9s) may not justify compression overhead. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A2] | agent=2
+Activate Client Selector (CS) with selection_value=3 to exclude 3-CPU clients (only 3 clients with CPU=5 remain active), reducing straggler impact given has_delay_clients=True. Communication Time increased (delta +9.903s) and JSD rose (delta +0.1267), indicating HDH remains necessary to mitigate non-IID data (3 clients). MC is kept OFF as model size (16k parameters) is moderate, and training time already increased (delta +15.653s). HDH is retained despite marginal Val F1 decline (-0.0008) to address rising data heterogeneity. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A3] | agent=3
+Activate Client Selector (CS) with selection_value=4 to exclude 3-CPU clients, reducing Training Time (last round mean +15.65s) and mitigating Straggler effects. Enable Message Compressor (MC) to counter rising Communication Time (slope +6.57 s/round) despite moderate model size (CNN 16k). Keep Heterogeneous Data Handler (HDH) ON to address 3/5 non-IID clients and JSD increase (+0.1267), even with marginal Val F1 decline (-0.0008). CS=ON; MC=ON; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector with selection_value=3 to exclude low-CPU clients (CPU=3) and retain 3 high-CPU clients (CPU=5), reducing training/round time while maintaining at least two active clients. Keep HDH ON to address non-IID data (3 clients) and mitigate JSD increase (0.2733). Avoid MC due to marginal communication time gains (mean=35.1s) and potential overhead on CNN 16k model. Val F1 (0.5432) remains suboptimal but HDH is already active; further optimization requires testing MC in later rounds if communication becomes a bottleneck. CS=ON; MC=OFF; HDH=ON
+

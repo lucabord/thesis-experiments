@@ -1,0 +1,13 @@
+Round: 3
+Policy: distillation
+
+[Rationale CS] | role=CS
+CPU per client distribution has 3 clients with 5 CPUs and 2 with 3 CPUs. Setting selection_value=3 excludes the 3-CPU clients (lowest 40% capacity) while maintaining 3 active clients (≥2 minimum). This mitigates the Straggler effect by removing clients with CPU=3 that likely contributed to +17.313s training time delta. The threshold complies with guardrails: 3 clients (5 CPUs) have CPU>3, and 2 clients (3 CPUs) have CPU≤3. Last-round Training Time min=18.31s suggests high-performing clients remain available for selection. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time (mean=35.58s) increased by +6.18s and exhibits a rising trend (slope=+7.86s), suggesting it is a growing bottleneck. Enabling message_compressor adds overhead but is justified for larger communication volumes. Given the 3 non-IID clients and data_persistence_per_client=New Data for 3 clients, maintaining compression supports potential future communication efficiency gains. CS=ON and HDH=ON are retained as per previous AP. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Activate HDH to mitigate non-IID data effects. System has 3 non-IID clients (1,2,4) with JSD=0.2733 (+0.1267 delta) indicating significant data heterogeneity. Val F1=0.6139 remains suboptimal for this high-heterogeneity setting; HDH improves convergence and generalization by handling class imbalance through augmentation/reweighting. Previous AP had HDH ON. HDH must be tested early for non-IID workloads regardless of round time tradeoffs. CS=ON; MC=ON; HDH=ON.
+

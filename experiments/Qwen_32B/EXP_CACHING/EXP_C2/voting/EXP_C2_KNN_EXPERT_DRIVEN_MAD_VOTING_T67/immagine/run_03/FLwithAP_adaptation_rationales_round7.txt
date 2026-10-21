@@ -1,0 +1,12 @@
+Round: 7
+Policy: caching
+
+[Rationale A2] | agent=2
+Activate Client Selector with selection_value=3 to exclude the two 3-CPU clients, mitigating the Straggler effect and reducing Total Round Time (observed -165s delta). Enable Message Compressor to address the increasing Communication Time mean (from 31.757s to 79.83s in last round) despite a 16k model size—its overhead is justified by the 1.527s recent delta and +3.786 trend slope. Retain Heterogeneous Data Handler to counteract rising JSD (0.3020) and stabilize Val F1, which dipped to 0.6055 despite non-IID clients (3/5). CS=ON; MC=ON; HDH=ON
+
+[Rationale A3] | agent=3
+Val F1 decreased slightly (from 0.624 to 0.6055) despite HDH=ON, suggesting possible overfitting to non-IID data. Deactivating Client Selector (CS=OFF) includes all 5 clients to improve model diversity and stabilize F1, as excluding 3-CPU clients (via CS=ON) risks underrepresentation. HDH remains ON to address non-IID data (3/5 clients are non-IID, JSD=0.302), though its effectiveness should be monitored. MC remains OFF since communication time (mean 43.884s) is not extreme for CNN 16k models. Client-level Training Time increased (+11.55s), but including more clients balances performance vs. accuracy tradeoffs. CS=OFF; MC=OFF; HDH=ON
+
+[Coordinator Rationale] | role=Coordinator
+Val F1 has declined (-0.0038) despite reduced Total Round Time (-165s), suggesting client diversity loss from Client Selector exclusion. Re-include lower-CPU clients to stabilize F1. Message Compressor remains OFF as communication overhead (mean 43.88s) is moderate for CNN 16k. HDH stays ON to address non-IID data (3 clients) and rising JSD (0.3020). CS=OFF; MC=OFF; HDH=ON
+

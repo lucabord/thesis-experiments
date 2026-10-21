@@ -1,0 +1,14 @@
+Round: 5
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate Client Selector to exclude low-CPU clients (CPU=3) and retain 3 high-CPU clients (CPU=5) by setting selection_value=4. This threshold ensures at least two clients (three in this case) remain active while reducing training/round time variance observed in deltas (+5s training time). The system configuration confirms three clients meet CPU > 4, satisfying guardrail requirements. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+The communication time is increasing (mean=36.103s, +5.810s delta) with a positive trend slope. Given the moderate model size (CNN 16k) and rising communication burden, enabling Message Compressor could reduce bandwidth usage without excessive computational overhead. MC was previously OFF but the increasing comm time warrants testing its impact here.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with heterogeneous data. The Heterogeneous Data Handler remains ON to mitigate non-IID effects, as this was the previous active configuration and non-IID clients are still present. The current Val F1 (0.6201) shows improvement over recent rounds, and HDH helps maintain this trend by addressing data heterogeneity through reweighting/augmentation. Turning it OFF would risk losing these benefits as non-IID clients (ID 1,2,4) continue to contribute data with batched persistence (3 clients have 'New Data'). CS=<ON>; MC=<OFF>; HDH=<ON>.
+CS=ON; MC=OFF; HDH=ON
+

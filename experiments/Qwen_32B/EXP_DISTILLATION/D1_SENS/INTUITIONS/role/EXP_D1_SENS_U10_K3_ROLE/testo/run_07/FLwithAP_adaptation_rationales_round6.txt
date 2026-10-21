@@ -1,0 +1,15 @@
+Round: 6
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=3 to exclude the two low-CPU clients (CPU=3) and retain three high-CPU clients (CPU=5). This reduces Straggler effects, aligns with the CPU distribution, and meets the guardrail of keeping at least two active clients. The previous round saw improved Val F1 (+0.0115) and reduced Total Round Time (-86.72s), supporting continued use of CS for performance optimization.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale MC] | role=MC
+Enable Message Compressor to address rising communication time trends (slope +2.985) despite recent -6.067s delta. Communication time (14.643s) comprises ~20.6% of Total Round Time (70.91s), indicating meaningful bottleneck. Model size is unmentioned, but New Data arrivals (3/5 clients) suggest growing data payloads. Compression benefits outweigh overhead here since 3 clients have CPU>3 (5,5,5) to handle compression tasks. Prioritize communication time reduction given increasing trend slope and 50.03s peak in last round.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Activate HDH to address 3 non-IID clients (1/2/4) with JSD=0.22. While Val F1=0.7363 improved by +0.0115 from the previous round, the presence of new data (3/5 clients) increases data heterogeneity risk. HDH was ON in the prior round, but its continued activation is warranted given persistent non-IID clients. The confidence is moderate (0.75) due to marginal Val F1 gains but necessary to prevent long-term convergence issues. CS=ON with selection_value=3 to keep at least 3 high-CPU clients active (CPUs [5,5,5]) while excluding 2 low-CPU clients (3,3), ensuring 2+ active clients as required. MC=OFF per prior state.
+CS=ON; MC=OFF; HDH=ON
+

@@ -1,0 +1,15 @@
+Round: 2
+Policy: caching
+
+[Rationale A1] | agent=1
+Activate Client Selector with selection_value=3 to exclude low-CPU clients (CPU=3) and reduce Training/Communication Time by leveraging faster clients (CPU=5). Enable Heterogeneous Data Handler to mitigate non-IID effects (3 clients) and improve Val F1 (0.5049) despite local computation overhead. Defer Message Compressor since model size (CNN 16k) is small and communication time (mean=30.68s) has recently decreased significantly (-6.514s). CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A2] | agent=2
+Activate Client Selector (CS=ON, selection_value=3) to exclude low-CPU clients (CPU=3), reducing Straggler effect and improving Total Round/Training Time. Enable Heterogeneous Data Handler (HDH=ON) to address 3 non-IID clients, which may lift Val F1 (0.5049) from non-IID underperformance. Message Compressor (MC=OFF) is deferred because Communication Time (mean 30.68s) is not yet a critical bottleneck and recent deltas show marginal improvement. CS=ON keeps 3 clients (CPU>3), satisfying the minimum 2-clients guardrail. HDH is activated despite computational overhead due to 3 non-IID clients and stagnant Val F1 despite positive delta (+0.1929). CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A3] | agent=3
+Activate Client Selector (CS) with selection_value=3 to exclude low-CPU clients (CPU=3), reducing Training Time (last-round mean=9.813 s) and Total Round Time (last=100.430 s). Enable Heterogeneous Data Handler (HDH) to address 3 non-IID clients (IDs 1,2,4) and improve Val F1 (0.5049), as data heterogeneity remains (JSD=0.1467). Message Compressor (MC) remains OFF since CNN 16k is small, and Communication Time mean (30.680 s) is already decreasing (-6.514 s delta). HDH is activated despite computational overhead to test its impact on Val F1 convergence. CS=ON; MC=OFF; HDH=ON
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector (CS=ON, selection_value=3) to exclude low-CPU clients (CPU=3) and reduce Straggler effect, leveraging 3 high-CPU clients (CPU=5) for faster training/communication. Enable Heterogeneous Data Handler (HDH=ON) to address 3 non-IID clients and improve Val F1 (0.5049) despite JSD=0.1467. Keep Message Compressor (MC=OFF) as Communication Time (mean=30.68s) is already reduced (-6.514s delta) and model size (CNN 16k) is small. CS=ON; MC=OFF; HDH=ON.
+

@@ -1,0 +1,14 @@
+Round: 4
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate client_selector with selection_value=3 to exclude the two clients with CPU=3, reducing Straggler effect impact. Three clients (CPU=5) will remain active, ensuring redundancy and improving Total Round Time by focusing training on high-CPU devices. This threshold is the smallest safe value that excludes lower-CPU clients while maintaining ≥2 active clients. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time shows an increasing trend (slope +3.93s) and recent mean 32.2s, indicating a bottleneck. Enabling MC compensates for rising communication overhead, especially as model updates grow. While compression adds computational cost, the moderate model size (CNN 16k) and clear communication trend justify its retention. MC was previously ON without catastrophic issues, and the communication share remains significant (13.6%). CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Enable heterogeneous_data_handler to address the 3 non-IID clients, which are causing higher data heterogeneity (JSD=0.2833). While HDH introduces local computation overhead, the rising JSD delta (+0.01) and suboptimal Val F1 (0.5496) indicate that non-IID mitigation is critical for convergence. HDH should be tested to verify its impact on improving generalization despite the 3 New Data clients. The risk of local overhead is justified given the higher diversity of non-IID data. HDH=ON;
+CS=ON; MC=ON; HDH=ON
+

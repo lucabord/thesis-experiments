@@ -1,0 +1,14 @@
+Round: 7
+Policy: distillation
+
+[Rationale CS] | role=CS
+The Client Selector is activated with selection_value=3 to exclude the two 3-CPU clients and retain the three 5-CPU clients. This addresses the Straggler effect (observed in rising Total Round Time +12.36s) while preserving at least two active clients. Training/Communication Times show min-max divergence (41.78–55.97s / 2.34–38.57s), indicating lower-CPU clients contribute to delays. Last round's Val F1 (0.7365) improved slightly, but round time trends (CommTime slope +1.52) suggest compression remains beneficial for stable communication overhead. HDH stays on to mitigate non-IID data (3/5 clients) and accommodate New Data persistence (3/5 clients). CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time remains elevated (last round: 31.48s) with a positive trend slope (1.519). Message compression (MC) is already active and aligns with historical context where MC was previously engaged to address communication bottlenecks. Maintaining MC=ON maintains consistency with prior mitigation of communication time growth while preserving system stability; the marginal computational overhead of compression is justified by the potential reduction in communication time for this MLP model.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Activate HDH to address non-IID data (3 of 5 clients) and New Data arrivals (3 clients), which may introduce distribution shifts. The non-IID clients (1,2,4) with class imbalance need HDH to improve convergence stability and global accuracy. While Val F1 is marginally improving (+0.0051), JSD remains static (0.22), suggesting persistent heterogeneity. HDH's local overhead is justified given 3 non-IID clients and the presence of 3 New Data clients whose incoming distributions could worsen non-IID effects in subsequent rounds. HDH has been previously used (ON in prior rounds), but its sustained activation is needed to handle ongoing data heterogeneity. CS=OFF, MC=ON (per prior) maintained from previous AP. CS=<OFF>; MC=<ON>; HDH=<ON>
+CS=OFF; MC=ON; HDH=ON
+

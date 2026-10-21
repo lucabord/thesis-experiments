@@ -1,0 +1,15 @@
+Round: 6
+Policy: distillation
+
+[Rationale A1] | agent=1
+Client Selector is kept ON with selection_value=3 to exclude low-CPU clients (CPU=3), maintaining three high-CPU clients (CPU=5) and reducing Straggler effect. This improves Total Round Time (-15.810s) despite increased Training Time (mean +5.333s), as communication time (mean 15.853s) dominates the round. Message Compressor remains OFF due to low communication time and small model size (MLP), where compression overhead would likely outweigh benefits. Heterogeneous Data Handler is retained ON to address 3 non-IID clients, supporting the observed +0.0119 Val F1 improvement and handling 3 clients with New Data. CS=ON; MC=OFF; HDH=ON
+
+[Rationale A2] | agent=2
+Client Selector remains ON with selection_value=4 to retain the 3 high-CPU clients (5 CPUs), avoiding straggler effects while maintaining sufficient client diversity. Message Compressor stays OFF as Communication Time is already low (mean=15.85s) for the small MLP model, where compression overhead might outweigh benefits. Heterogeneous Data Handler is kept ON to address the 3 non-IID clients with New Data, supporting Val F1 improvement (+0.0119) despite local computation trade-offs. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A3] | agent=3
+Activate Client Selector with selection_value=3 to exclude lower-CPU clients (CPU=3), retaining three high-CPU clients (CPU=5). This reduces Training Time and Total Round Time while maintaining at least two active clients. Message Compressor remains OFF as communication time decreased without it (-6.577s delta), and MLP models are small. Heterogeneous Data Handler is kept ON for non-IID clients (3/5) to improve Val F1 (0.7453) and mitigate data heterogeneity. CS=ON; MC=OFF; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector with selection_value=3 to include three 5-CPU clients while excluding two 3-CPU clients, reducing Straggler effect impact on Total Round Time (last round decreased by 15.810s). Keep Message Compressor OFF as Communication Time mean (15.853s) is already low and trend is increasing (slope +3.235), suggesting marginal gains from compression would be offset by computational overhead. Maintain Heterogeneous Data Handler ON to address 3 non-IID clients, as Val F1 improved by +0.0119 and JSD remains stable at 0.2200. CS=ON; MC=OFF; HDH=ON.
+

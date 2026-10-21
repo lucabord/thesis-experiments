@@ -1,0 +1,14 @@
+Round: 4
+Policy: distillation
+
+[Rationale CS] | role=CS
+Current CPU_per_client is [5,5,5,3,3]. Setting client_selector=ON with selection_value=4 excludes clients with CPU<=4 (i.e., the 3-CPU clients) while retaining three 5-CPU clients (CPU>4). This meets guardrail requirements to exclude at least one low-CPU client while keeping ≥2 active. Selection_value=4 is the smallest valid threshold that satisfies this, improving round time without crashing the system. Confidence is moderate-high (0.8) due to CPU distribution clarity and alignment with guardrails. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication Time mean is increasing (trend slope +5.219) with max 54.56s, indicating a bottleneck. Enabling Message Compressor (MC) reduces communication overhead at the cost of minor computational overhead, which is justified here to mitigate rising communication costs. MC was previously OFF, so testing it ON aligns with optimizing this metric. The confidence reflects strong evidence from the communication time trend but acknowledges potential trade-offs. MC=ON; CS=ON; HDH=ON.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+The presence of 3 non-IID clients (clients 1, 2, 4) with data persistence type 'New Data' in 3 clients suggests ongoing data heterogeneity. The Val F1 decline (-0.0180) and JSD increase (+0.0020) indicate the non-IID effect is still impacting convergence. HDH mitigates this through augmentation/class reweighting, which is critical for batched clients receiving new data (3/5 clients). Given the persistent non-IID configuration and weak F1 trend, HDH remains justified to test its impact on stabilizing performance.
+CS=ON; MC=OFF; HDH=ON
+

@@ -1,0 +1,15 @@
+Round: 9
+Policy: caching
+
+[Rationale CS] | role=CS
+CPU-per-client distribution shows three high-spec clients (CPU=5) and two low-spec (CPU=3). Activating CS with selection_value=3 excludes the two 3-CPU clients while keeping three 5-CPU clients active, reducing straggler effects and improving Total Round Time (currently 133.170s). This aligns with reduced Training Time min-max range (16.850–72.430s) observed in last-round metrics, where low-CPU clients likely caused outliers. Prior CS=OFF allowed straggler clients to extend round duration; excluding them maintains at least two active clients and enables better convergence via stronger contributors. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+The message compressor was previously ON but last-round communication time increased (+4.764 s) to 29.742s mean while training time decreased. This suggests compression overhead may now outweigh benefits given the current model/communication profile. Temporarily disabling MC avoids the computational cost of compression/decompression while monitoring if communication time stabilizes or decreases without it. CS remains OFF and HDH remains ON as in previous configuration.
+CS=OFF; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients and JSD increased by +0.0620 (now 0.2640), indicating worsening data heterogeneity. Val F1 (0.7046) decreased despite reduced Total Round Time. HDH has been previously ON and is critical for mitigating non-IID effects in 3/5 clients with new data persistence; re-enabling/keeping it ON is justified to address rising data divergence and stabilize F1. CS/MC remain at previous configuration. CS=<OFF>; MC=<ON>; HDH=<ON>
+CS=OFF; MC=ON; HDH=ON
+

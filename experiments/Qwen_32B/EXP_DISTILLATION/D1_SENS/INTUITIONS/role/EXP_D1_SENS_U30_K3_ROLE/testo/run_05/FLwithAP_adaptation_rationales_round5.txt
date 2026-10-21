@@ -1,0 +1,15 @@
+Round: 5
+Policy: distillation
+
+[Rationale CS] | role=CS
+Client CPUs are unevenly distributed (5,5,5,3,3). Activating client_selector with selection_value=3 ensures only 3 clients (CPU=5) are selected, avoiding Straggler effect. This threshold is the smallest safe value to exclude 2 lower-CPU clients while maintaining at least 3 active clients. Prior round saw Total Round Time drop by 140s despite increased Training Time, suggesting excluded clients were causing delays. Maintain this configuration to preserve performance gains; confidence is moderate due to slight Val F1 decline (-0.0022).
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+The communication time has shown a positive trend slope (2.926) and recent rounds exhibit spikes (e.g., 40.05s in last round). Given the model is an MLP (small model size), the overhead from compression/decompression likely outweighs communication savings. Disabling MC will eliminate this overhead while maintaining smaller communication size due to already low payload (delta of +5.65s suggests compression introduced latency). MC was kept active in previous rounds despite ambiguous benefits, so this experiment is warranted.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+The presence of 3 non-IID clients and increasing JSD (from 0.21→0.22) indicates worsening data heterogeneity. HDH addresses non-IID effects via augmentation/distillation, which should improve Val F1 stability despite slight current degradation. The 'New Data' clients (3/5) suggest new heterogeneous batches are arriving, requiring HDH re-activation to maintain global model generalization. 0.7 confidence due to marginal F1 decline but rising data divergence metrics.
+CS=ON; MC=ON; HDH=ON
+

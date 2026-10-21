@@ -1,0 +1,13 @@
+Round: 8
+Policy: distillation
+
+[Rationale CS] | role=CS
+CPU distribution [5,5,5,3,3] shows 3 clients with CPU=5. Setting selection_value=3 excludes 2 low-spec clients (CPU=3) while keeping 3 high-CPU clients active, preserving system stability. This reduces straggler effect impact and aligns with last-round Val F1 improvement (+2.66%). Keep client_selector ON as previously active; avoid lowering threshold further which would risk excluding viable clients. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Recent communication time trends show a decreasing mean (-2.123s delta last round) and stable model size (CNN 16k), indicating compression overhead is unnecessary. Disable MC to avoid computational overhead as communication time is not a persistent bottleneck. MC was previously active but current metrics suggest marginal benefit vs overhead. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale HDH] | role=HDH
+Enable HDH to address non-IID data (3 non-IID clients present) and improve global model generalization. Current Val F1 (0.646) is still lower than baseline trends (peaking at 0.64 in previous non-IID runs), and HDH is required to balance class distributions in these 3 non-IID clients. JSD remains high (0.29) with slight increase, reinforcing the need for HDH to counteract data heterogeneity. HDH should run persistently for non-IID clients in this dataset configuration. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+

@@ -1,0 +1,12 @@
+Round: 8
+Policy: caching
+
+[Rationale CS] | role=CS
+Client CPUs are {5,5,5,3,3}. Setting selection_value=3 excludes the two 3-CPU clients while retaining three 5-CPU clients, satisfying the guardrail of at least two active clients. This maintains computational efficiency by avoiding stragglers while preserving sufficient participation for diversity. The threshold is the smallest safe value to exclude lower-CPU clients. Previous rounds showed marginal Val F1 improvement with this selection, and total round time decreased by ~59s compared to round 7. Training time mean increased slightly but remains within acceptable bounds given the CPU exclusion. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication Time mean has trended upward (+2.61s/round) and last-round max reached 59.67s. Enabling Message Compressor could offset this rising bottleneck, especially with 3 non-IID clients requiring more data exchange. The MLP model size is unspecified but the increasing trend justifies testing compression despite potential compute overhead; recent communication cost improvements in rounds 4-6 were reversed in round 7 (comm share: 0.151 vs prior 0.107). CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Heterogeneous Data Handler (HDH) remains ON to address the 3 non-IID clients in the system. Despite JSD decreasing (-0.0100 delta), the presence of non-IID clients and 'New Data' arrivals necessitates continued use of HDH to maintain F1 stability (current 0.7462). Historical evidence shows HDH improved non-IID client F1 in prior rounds, and its deactivation could risk regression as new data batches arrive. The slight computational overhead is justified by the need to balance class distribution in heterogeneous settings. CS=ON; MC=OFF; HDH=ON.
+

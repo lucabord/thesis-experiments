@@ -1,0 +1,15 @@
+Round: 8
+Policy: distillation
+
+[Rationale A1] | agent=1
+Val F1 decreased (-0.0326) with current CS ON, indicating model diversity loss. Deactivate CS to include all clients and restore diversity. Enable MC to counteract rising communication time trend (slope +2.98). Keep HDH ON for non-IID clients (3/5) and New Data arrivals. CS=OFF; MC=ON; HDH=ON.
+
+[Rationale A2] | agent=2
+Val F1 has declined (-0.0326) despite HDH being active, and JSD increased (0.2900), indicating persistent non-IID challenges. Excluding lower-CPU clients (3s) via Client Selector may limit data diversity, as non-IID clients (1,2,4) include both high- and low-CPU devices. Re-including all clients (CS=OFF) balances diversity against straggler risks, while HDH remains ON to address non-IIDness. Training Time increased slightly but is stable; Communication Time benefits from natural reduction. CS=OFF; MC=OFF; HDH=ON.
+
+[Rationale A3] | agent=3
+The Val F1 dropped (-0.0326) despite HDH=ON, but JSD increased (+0.0033) indicates stronger non-IID effects requiring HDH to persist. Client Selector is activated with selection_value=4 to exclude the two 3-CPU clients (slower Training Time) while keeping three 5-CPU clients active, reducing Training Time (53.427 s → target 50%+ reduction). HDH remains ON to handle 3 non-IID clients and New Data arrivals. MC stays OFF as Communication Time mean (41.45 s) is already declining (-2.563 s delta) without overhead. CS=ON; MC=OFF; HDH=ON
+
+[Coordinator Rationale] | role=Coordinator
+The majority decision to turn OFF the Client Selector (CS) and keep the Heterogeneous Data Handler (HDH) ON while leaving the Message Compressor (MC) OFF is driven by the observed decline in Val F1 (-0.0326) despite reduced Total Round Time. Excluding lower-CPU clients (CPU=3) via CS may have reduced model diversity, worsening generalization on non-IID data (3/5 clients). Re-including these clients could improve Val F1 by restoring diversity, even at the cost of slightly higher Training Time. HDH remains ON to address non-IID data (3 clients) and rising JSD (0.29), which are critical for stabilizing accuracy. MC stays OFF because Communication Time (mean 41.45s) is already lower than prior rounds, and enabling it would add unnecessary computational overhead without clear benefits. CS=OFF; MC=OFF; HDH=ON.
+

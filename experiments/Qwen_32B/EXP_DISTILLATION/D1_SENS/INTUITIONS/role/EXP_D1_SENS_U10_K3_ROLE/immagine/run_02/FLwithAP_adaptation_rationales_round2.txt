@@ -1,0 +1,15 @@
+Round: 2
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate Client Selector to exclude low-CPU (3) clients and leverage high-CPU (5) clients. Last-round Training Time had min 2.48s vs max 17.24s, indicating straggler effect. Excluding 2 low-CPU clients (CPU=3) via selection_value=3 preserves 3 active clients (5-CPU) while reducing communication/round time. Confidence 0.85 based on clear delta in training time variance and JSD improvement. CS=<ON>; MC=<OFF>; HDH=<OFF>
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Enable message compressor to reduce communication time (mean=31.69s, range 4.90–72.29s) which remains a substantial portion of total round time. Given the CNN 16k model size is moderate and communication time has decreased by 10.02s from previous rounds, compression may provide incremental gains while mitigating network bottlenecks. Confidence is 0.7 due to moderate communication time metrics.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Enable Heterogeneous Data Handler to address 3 non-IID clients in the system (clients 1,2,4). The current Val F1 (0.53) lags behind typical FedAvg performance on FashionMNIST, and the JSD (0.1467) suggests moderate data heterogeneity. The presence of 3/5 non-IID clients with 'New Data' batches creates a strong case for mitigating distribution shifts through class reweighting or augmentation. While the F1 improved by +0.2262 in the last round, HDH could further stabilize convergence on non-IID clients without significantly impacting round time, given the low computational overhead indicated by the -50.98s Total Round Time delta. HDH=ON is preferred in early rounds to establish baseline performance on heterogeneous data.
+CS=OFF; MC=OFF; HDH=ON
+

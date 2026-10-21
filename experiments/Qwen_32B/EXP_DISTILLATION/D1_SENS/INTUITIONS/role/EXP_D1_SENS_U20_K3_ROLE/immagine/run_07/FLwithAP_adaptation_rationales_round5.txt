@@ -1,0 +1,14 @@
+Round: 5
+Policy: distillation
+
+[Rationale CS] | role=CS
+Enable client_selector with selection_value=3 to exclude two low-CPU (3) clients while keeping three 5-CPU clients active. This reduces straggler effects and aligns with the observed +5.553s increase in training time (suggesting slower clients impacted previous round). At least two clients (5-CPU) remain active, satisfying guardrails. Current system has 3/5 non-IID clients, but this decision focuses solely on client_selector optimization based on CPU distribution. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Message Compressor (MC) is activated to address the increasing Communication Time trend (slope +3.91s/round). Last round's Communication Time mean (38.55s) with max 70.36s indicates significant overhead, especially on clients with slower networks. Enabling MC reduces payload size, which offsets the upward communication time trend. Model size (CNN 16k) suggests moderate benefits, but the delta in communication time justifies testing compression. Risk of increased training time is offset by the potential to stabilize round time. MC is tested sparingly here to validate its effect.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients and 3 clients with 'New Data' (batched arrivals). This suggests ongoing data heterogeneity that HDH is designed to mitigate. Despite HDH being active in previous rounds, reactivating it here ensures local data balancing against new incoming non-IID data batches. The Val F1 shows a positive trend (+0.0533) but remains below potential for non-IID settings. HDH's local computation overhead is justified by the presence of persistent non-IID workloads. Confidence is 0.8 due to the clear need for data balancing but with room for further validation.
+CS=ON; MC=OFF; HDH=ON
+

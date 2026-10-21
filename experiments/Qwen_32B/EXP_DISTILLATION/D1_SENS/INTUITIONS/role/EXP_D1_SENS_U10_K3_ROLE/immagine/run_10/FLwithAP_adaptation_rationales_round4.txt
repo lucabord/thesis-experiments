@@ -1,0 +1,15 @@
+Round: 4
+Policy: distillation
+
+[Rationale CS] | role=CS
+Current CPU distribution includes three clients with 5-CPU and two with 3-CPU. Setting client_selector=ON with selection_value=3 excludes the two low-CPU clients while keeping three high-CPU clients active. This reduces straggler risk, as observed in last-round Training Time (mean=34.453s, max=54.220s), where lower-CPU clients likely contributed to slower execution. Previous rounds show Total Round Time decreased by 69.18s after activating CS, reinforcing the benefit of excluding underperforming clients. Simulating selection_value=3 confirms at least two active clients (5-CPU >3), ensuring system stability. The threshold is minimal yet effective in prioritizing faster clients.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Communication time increased slightly (+2.233s) despite MC being ON in previous rounds. Given CNN model size (16k parameters) and CPU heterogeneity, compression overhead likely outweighs benefits. Disabling MC may reduce computational overhead without significant communication time gains. Recent communication time trends (mean=33.253s, range 9.48-62.70s) suggest mixed impact from compression; disabling allows focusing on reducing local training bottlenecks instead.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+Activate heterogeneous_data_handler to address 3 non-IID clients (clients 1,2,4) and rising JSD (0.2833, +0.0100). The data_persistence_per_client has 3 clients with 'New Data', indicating ongoing batch arrivals that may exacerbate non-IID patterns. HDH improves generalization through reweighting/augmentation despite local overhead; required given Val F1 (0.5979) remains significantly lower than comparable IID runs (3 non-IID vs 2 IID clients). CS=ON (selection_value=3) ensures 3 clients with CPU>3 are active, and MC=ON follows previous config. HDH confidence=0.7 balances the need for mitigation against moderate computational overhead.
+CS=ON; MC=ON; HDH=ON
+

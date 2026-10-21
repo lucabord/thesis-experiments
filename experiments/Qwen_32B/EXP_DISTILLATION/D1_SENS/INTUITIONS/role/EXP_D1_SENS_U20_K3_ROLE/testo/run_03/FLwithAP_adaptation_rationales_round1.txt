@@ -1,0 +1,14 @@
+Round: 1
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate Client Selector to mitigate Straggler effect from 2 low-CPU clients (CPU=3). Set selection_value=3 (smallest safe threshold excluding CPUs=3 while keeping 3 clients active with CPU=5). Training Time max (37.9s) and min (7.57s) suggest CPU heterogeneity causes variability; excluding low-CPU clients will reduce max Training Time and improve Total Round Time. At least 2 clients (CPU=5) remain active to ensure round completion. CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Communication time (mean 16.78s, max 36.06s) represents ~32% of total round time (51.54s). Enabling MC introduces compression/decompression overhead but could reduce communication time for medium-sized MLP models where bandwidth is constrained. The threshold is set conservatively as current communication time isn't an extreme bottleneck, but testing MC might reveal whether benefits outweigh CPU costs. MC was OFF in all prior rounds, so this is a controlled experiment to probe its impact.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Enable Heterogeneous Data Handler (HDH) to address non-IID data distribution (3 non-IID clients with JSD=0.2920). The current global Val F1 (0.3314) is low compared to typical iid performance, indicating underperformance likely due to data heterogeneity. HDH mitigates class imbalances via augmentation/distillation, which is critical when non-IID clients contribute to training but have significant distribution shifts. With 3/5 clients marked non-IID and data_persistence including 3 'New Data' clients (potential for future non-IID data arrivals), proactive HDH activation improves model generalization despite computational overhead. This follows the explicit guardrail requiring HDH to be tested early when non-IID clients are present.
+CS=OFF; MC=OFF; HDH=ON
+

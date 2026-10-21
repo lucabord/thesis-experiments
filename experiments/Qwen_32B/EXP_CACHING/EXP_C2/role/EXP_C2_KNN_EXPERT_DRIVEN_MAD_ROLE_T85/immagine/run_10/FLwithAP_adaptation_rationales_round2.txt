@@ -1,0 +1,14 @@
+Round: 2
+Policy: caching
+
+[Rationale CS] | role=CS
+The current system configuration includes 3 clients with 5 CPUs and 2 clients with 3 CPUs. Enabling the Client Selector with selection_value=3 excludes the 3-CPU clients while keeping the 5-CPU clients active (3 clients), satisfying the requirement for at least two active clients. This mitigates the Straggler effect, which is critical given 'has_delay_clients'=true. Previous rounds show a strong reduction in Total Round Time (-69.76s) and Training Time (-14.75s mean), suggesting lower-CPU clients are stragglers. Excluding them should further reduce round time without destabilizing the system. Selection_value=3 is the smallest valid threshold to exclude lower-CPU clients while maintaining safety constraints. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Message Compressor remains OFF: recent communication time improvements (-12.281 s delta) and low model size (CNN 16k) suggest compression overhead would outweigh benefits. Avoiding unnecessary activation aligns with 'keep patterns OFF unless clear bottleneck' rule. MC=OFF.
+CS=OFF; MC=OFF; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Non-IID clients (3 out of 5) and JSD=0.1467 indicate persistent data heterogeneity. Activation of HDH is necessary to mitigate non-IID effects through class reweighting/augmentation, which should improve global model F1 despite local computation overhead. The previous rounds had HDH OFF while non-IID clients were active; this configuration is insufficient for non-IID scenarios.
+CS=OFF; MC=OFF; HDH=ON
+

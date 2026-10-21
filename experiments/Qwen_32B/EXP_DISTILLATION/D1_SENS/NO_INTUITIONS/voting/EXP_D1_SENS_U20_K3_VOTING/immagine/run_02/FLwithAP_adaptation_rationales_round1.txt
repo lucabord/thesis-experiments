@@ -1,0 +1,15 @@
+Round: 1
+Policy: distillation
+
+[Rationale A1] | agent=1
+Activate Client Selector with selection_value=3 to exclude 3-CPU clients and reduce Straggler effect impact on Training Time (mean=26.8s, max=60.7s) and Total Round Time (116.1s). Non-IID clients (3 of 5) with JSD=0.3480 and low Val F1=0.3038 justify enabling HDH to mitigate data heterogeneity. Communication Time mean=41.24s is moderate for a 16k CNN model, so Message Compressor remains OFF to avoid unnecessary overhead. Last-round metrics show training time skew (3x variation), and HDH is needed early to address non-IIDness. At least two 5-CPU clients (CPU>3) remain active, satisfying guardrails. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A2] | agent=2
+Enable Client Selector (selection_value=3) to include 3 high-CPU clients (CPU=5) and exclude 2 low-CPU clients (CPU=3), reducing training/communication time variability and mitigating stragglers. Disable Message Compressor (MC) as current communication time (mean=41.24s) isn't a critical bottleneck with model size (CNN 16k) and inconsistent client-level metrics. Enable Heterogeneous Data Handler (HDH) to address non-IID clients (3/5) and low Val F1 (0.3038), despite JSD=0.3480, given new data batches in 3 clients. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A3] | agent=3
+Activate Client Selector (selection_value=3) to exclude 3-CPU clients (CPU=3) and reduce Training Time (max=60.69s) and Total Round Time (116.1s). Enable Heterogeneous Data Handler (HDH) to address 3 non-IID clients (JSD=0.348) and low Val F1 (0.3038), as HDH mitigates non-IID effects. Message Compressor remains OFF since model size (CNN 16k) is moderate and communication time (mean=41.24s) is not extreme. CS=ON; MC=OFF; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector (selection_value=3) to exclude 2 low-CPU clients (CPU=3) and retain 3 high-CPU clients (CPU=5), reducing Training Time (mean 26.8s) and Total Round Time (116.1s) by mitigating the Straggler effect. Enable Heterogeneous Data Handler to address 3 non-IID clients with poor Val F1 (0.3038) and high JSD (0.3480), improving model generalization. Disable Message Compressor as the model (CNN 16k) is small, and Communication Time (mean 41.24s) shows decreasing trends, making compression overhead unnecessary. CS=ON; MC=OFF; HDH=ON.
+

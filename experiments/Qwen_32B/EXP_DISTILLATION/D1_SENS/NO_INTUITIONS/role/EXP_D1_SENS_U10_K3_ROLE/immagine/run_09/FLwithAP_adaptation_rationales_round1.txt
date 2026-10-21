@@ -1,0 +1,13 @@
+Round: 1
+Policy: distillation
+
+[Rationale CS] | role=CS
+The two clients with CPU=3 (indices 3,4) have training/communication times up to 52.57s/64.9s, potentially causing the Straggler effect. Activating Client Selector with selection_value=4 excludes them (CPU<=4), leaving three 5-CPU clients. This reduces max training/communication times and ensures at least two clients remain active. The current Val F1=0.3120 suggests poor convergence, which may improve with faster clients completing rounds more reliably. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Observed communication time maxima reach 64.90s (vs mean 33.96s), indicating potential bandwidth constraints despite small model size (CNN 16k). Enable message_compressor for this round to test if compression offsets overhead and reduces communication time as a bottleneck. MC has not been used previously, and the system lacks recent evidence to guide this decision. CS and HDH remain off per previous configuration to isolate MC's impact on metrics. CS=<OFF>; MC=<ON>; HDH=<OFF>
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Enable HDH for non-IID clients (3 of 5): current Val F1 (0.3120) is suboptimal for non-IID scenarios. Activation required to mitigate class imbalance and improve model generalization; 3 non-IID clients with New Data persistence suggests increasing heterogeneity over rounds. HDH is underutilized in previous rounds and is critical for stabilizing performance. CS=OFF; MC=OFF; HDH=ON.
+

@@ -1,0 +1,13 @@
+Round: 1
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=3 to exclude low-CPU clients (CPU=3) while keeping three 5-CPU clients active. This reduces Training Time variance and Straggler effect by leveraging homogeneous clients, potentially improving Total Round Time and Val F1. At least two clients (three in this case) remain active, satisfying the guardrails. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Message compression increases computational overhead for small models (CNN 16k). With communication time mean=33.6s and max=60.6s, no clear evidence that compression benefits outweigh costs; keep MC OFF until communication time becomes a stronger bottleneck. MC=OFF
+CS=OFF; MC=OFF; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Activate HDH to address non-IID clients (3 out of 5 clients) and low Val F1 (0.3201) in the first round. Non-IID data distribution with JSD=0.3480 suggests significant data heterogeneity requiring class reweighting/augmentation. Three clients have 'New Data' persistence, indicating batched data arrivals that benefit from HDH mitigation of distribution shifts. Despite HDH's computational overhead, current Training Time (mean 26.98s) and Communication Time (mean 33.60s) suggest capacity exists to absorb the cost. HDH was never previously tested, warranting immediate activation to test its impact on non-IID performance. CS=OFF; MC=OFF; HDH=ON.
+

@@ -1,0 +1,15 @@
+Round: 9
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=3 to retain three high-CPU clients (CPU=5) and exclude two low-CPU clients (CPU=3). This addresses the Straggler effect, as evidenced by the large Total Round Time reduction (-151.870s) and stable Val F1 increase (+0.0021) in the last round. At least three eligible clients remain (CPU>3), satisfying the guardrail of maintaining two active clients. This configuration aligns with the non-IID data distribution (3 non-IID clients) and the need to optimize for clients with New Data (3 out of 5).
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale MC] | role=MC
+Message Compressor is kept OFF. Recent communication time mean (20.493s) and decreasing trend (from 0.076 comm share) suggest communication is not the primary bottleneck. Model type (MLP) likely has modest size where compression overhead (compression+decompression) might outweigh benefits. Prior MC inactivation (previous_ap) was safe while round time improved significantly (-151.870s Δ). Testing MC now could risk margin gains from reduced training time (already +4.983s Δ). Confidence is moderate due to weak evidence for MC benefit in current regime (small model, low comm share, acceptable round time).
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients, and HDH has been active previously. Despite minimal F1 improvement (+0.0021) in last round, non-IID clients persist and HDH remains necessary to address their class imbalance and maintain convergence. Recent JSD (0.21) indicates ongoing data heterogeneity. Reactivating HDH aligns with guardrails for non-IID scenarios, especially with 'New Data' clients introducing potential shifts. HDH contributes a moderate 1.817s communication overhead but is critical for balancing non-IID data distribution. Last-round HDH usage shows no F1 degradation, justifying its reactivation.
+CS=ON; MC=OFF; HDH=ON
+

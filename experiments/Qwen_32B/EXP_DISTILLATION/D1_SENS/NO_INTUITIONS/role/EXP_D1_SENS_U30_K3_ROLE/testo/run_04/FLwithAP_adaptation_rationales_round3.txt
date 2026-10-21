@@ -1,0 +1,13 @@
+Round: 3
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=3 to exclude clients with CPU=3 (two clients) while retaining three 5-CPU clients. This addresses the Straggler effect, as lower-CPU clients may contribute to higher training/communication variance (observed JSD increase). The threshold is minimal and safe: at least two clients (3) exceed it, ensuring round stability. Last-round metrics show declining Val F1 (-0.0091) but significant Total Round Time improvement (-91s), suggesting a trade-off between accuracy and efficiency that this selection balances. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication Time mean (16.68s) remains significant, with per-client Communication Time min-max spread (2.63–35.77s) indicating sporadic bottlenecks. Model size (MLP) and data volume (AGNEWS) suggest compression benefits outweigh overhead for this round, especially with non-IID clients (3/5) requiring stable convergence. MC should stay ON to maintain reduced communication latency without excessive CPU overhead given current CPU-per-client distribution. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Non-IID data is present in 3 out of 5 clients, and Val F1 has declined (0.7187) compared to the previous round (0.7278). The JSD increased by 0.1100, indicating rising data heterogeneity. HDH mitigates non-IID effects via reweighting or augmentation, which is critical here. Disabling HDH could worsen convergence and accuracy. Even though HDH adds local computation overhead, the current metrics justify its activation to stabilize Val F1 and address data imbalance. HDH has already been used in recent rounds (previous_ap: ON), and its continued use aligns with the need to handle non-IID clients and incoming 'New Data' (3 clients have 'New Data'). Maintaining HDH improves generalization despite computational cost. CS=ON; MC=ON; HDH=ON.
+

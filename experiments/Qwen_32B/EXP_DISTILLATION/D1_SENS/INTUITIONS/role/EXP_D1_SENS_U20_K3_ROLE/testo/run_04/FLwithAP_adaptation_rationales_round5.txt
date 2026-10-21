@@ -1,0 +1,15 @@
+Round: 5
+Policy: distillation
+
+[Rationale CS] | role=CS
+Set client_selector=ON with selection_value=3 to exclude the two 3-CPU clients (lowest capability) while retaining three 5-CPU clients. This preserves ≥2 active clients, aligns with system CPU distribution {5,5,5,3,3}, and reduces round time without causing crash. Selection_value=3 is the smallest valid threshold that removes slowest clients. High confidence due to valid threshold adherence and clear Straggler effect mitigation benefits.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+The communication time mean (17.96s) has decreased by 3.58s from the previous round, but the trend slope (3.87s/round) indicates persistent upward pressure over time. Enabling MC offsets this trend by compressing model updates, which is critical for large models (MLP) and non-IID datasets (AGNEWS) where communication overhead scales with data heterogeneity. Last3 mean communication time (21.53s) shows MC could further reduce high outliers like the 52.75s in R4. Avoiding consecutive MC deactivations ensures sustained bandwidth optimization without overloading clients, as per guardrails.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+System has 3 non-IID clients with increasing JSD (0.22) and declining Val F1 (-0.0194 in last round). Heterogeneous Data Handler should remain active to address non-IID data heterogeneity, especially with 3/5 clients having New Data arrivals. Val F1 (0.7277) lags below round-4 level (0.747), suggesting persistent non-IID challenges. Keeping HDH active maintains local data augmentation to balance class distributions across non-IID clients 1,2,4. HDH=ON; CS=ON; MC=ON
+CS=ON; MC=ON; HDH=ON
+

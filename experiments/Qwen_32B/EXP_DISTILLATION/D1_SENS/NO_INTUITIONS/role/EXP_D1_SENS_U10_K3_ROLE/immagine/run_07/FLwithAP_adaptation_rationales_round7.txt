@@ -1,0 +1,14 @@
+Round: 7
+Policy: distillation
+
+[Rationale CS] | role=CS
+The system has three 5-CPU and two 3-CPU clients. The smallest safe threshold (3) excludes 3-CPU clients while keeping three active, reducing round and training times (last round’s Total Round Time decreased by 82.71 s). Though Val F1 slightly declined (-0.011), excluding lower-CPU clients mitigates the Straggler effect, which aligns with prioritizing performance gains over marginal accuracy drops at this stage. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Recent communication time mean increased to 37.413s (+5.15s delta) despite Message Compressor being ON previously. Given the CNN 16k model size is moderate, the computational overhead of compression may outweigh communication savings in this round. Temporarily disabling MC to test its impact on communication time trend while maintaining Total Round Time improvements. Last3 communication time mean is 32.26s, indicating marginal gains from compression may no longer justify its cost at current model scale. MC=OFF; CS=ON; HDH=ON.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+Non-IID clients (3 out of 5) and Val F1 decline (0.6032 in r7) suggest persistent data heterogeneity challenges. HDH was active in r6 (Val F1=0.614) but performance slightly regressed in r7. However, JSD=0.2867 remains high with 3 non-IID clients having New Data, requiring HDH to balance class distributions. Keeping HDH ON maintains mitigation efforts despite marginal F1 drop. CS=ON (selection_value=3) and MC=ON are retained from previous round based on system config prioritization.
+CS=ON; MC=ON; HDH=ON
+

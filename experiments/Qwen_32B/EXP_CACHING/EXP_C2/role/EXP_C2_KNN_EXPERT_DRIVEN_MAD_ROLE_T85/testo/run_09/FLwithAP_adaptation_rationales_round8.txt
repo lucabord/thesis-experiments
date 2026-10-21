@@ -1,0 +1,12 @@
+Round: 8
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=3 to exclude the two 3-CPU clients while retaining the three 5-CPU clients. This reduces training stragglers observed in Training Time mean/min/max (38.98s / 48.14s). Last-round Val F1 (0.7463) improved despite previous round’s 3-CPU participation, suggesting CPU exclusion can further reduce Training Time (currently 42.35s mean) without compromising accuracy. At least two clients (three in this case) have CPU>3, meeting guardrail requirements. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Enable Message Compressor to address increasing communication time trends (slope +2.52s/round) despite marginal last-round improvement (-0.223s mean), as communication still constitutes ~23.7% of total round time (22.727s/95.840s). Prioritize sustained bandwidth optimization over temporary gains, especially with 3 non-IID clients inflating data heterogeneity; CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Heterogeneous Data Handler is kept active to mitigate non-IID effects on 3 clients (non-iid_clients list) and balance class distributions. Despite JSD improving (-0.01), non-IID clients with 'New Data' (clients 1,2,4) suggest ongoing data heterogeneity; HDH remains necessary to stabilize global F1. CS=ON; MC=ON; HDH=ON. CS=<ON>; MC=<ON>; HDH=<ON>
+

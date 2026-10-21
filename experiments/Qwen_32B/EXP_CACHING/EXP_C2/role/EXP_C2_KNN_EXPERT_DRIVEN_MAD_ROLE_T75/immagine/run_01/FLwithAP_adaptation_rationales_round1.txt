@@ -1,0 +1,14 @@
+Round: 1
+Policy: caching
+
+[Rationale CS] | role=CS
+The system has 3 clients with CPU=5 and 2 with CPU=3. Activating Client Selector with selection_value=3 excludes the 3-CPU clients while keeping 3 active clients (CPU>3). This mitigates the Straggler effect by leveraging higher-capacity devices, reducing Training and Total Round Time. Simulated CPU filter: 3 clients (5,5,5) remain, satisfying the 'at least two active' requirement. This is the smallest safe threshold to exclude lower-CPU clients.
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Current communication time (mean 28.59s) is not a critical bottleneck for model size CNN 16k (small model), where compression overhead may outweigh benefits. Communication time has declining trend (-10.815) and last round value (9.3s) is low. No strong evidence to justify enabling MC for small models where compression costs outweigh communication savings. message_compressor=OFF.
+CS=OFF; MC=OFF; HDH=OFF
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients, and the current Val F1 (0.3201) is low compared to typical Federated Learning benchmarks. Given the presence of non-IID data and the need to improve global model generalization, activating the Heterogeneous Data Handler will help mitigate class imbalance and distribution shifts through augmentation/rewighting. This is critical early in training to prevent divergence. HDH=ON is justified despite computational overhead because the baseline accuracy is unacceptably poor, and the non-IID clients are already showing significant data heterogeneity (JSD=0.3480). CS=OFF; MC=OFF; HDH=ON.
+

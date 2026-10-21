@@ -1,0 +1,14 @@
+Round: 8
+Policy: distillation
+
+[Rationale CS] | role=CS
+CPU distribution [5,5,5,3,3] allows safe selection_value=3 to exclude 3 clients with CPU=3 while retaining 3 clients with CPU=5 (min 2 required). Recent Total Round Time dropped significantly (-116s) while keeping Client Selector ON, indicating it mitigates stragglers effectively. Training Time mean increased slightly but remains within acceptable bounds. JSD decreased, suggesting better model convergence from reduced client heterogeneity. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Recent communication time trend (slope +2.23) indicates increasing bottleneck. Disabling Message Compressor after previous ON rounds allows testing if overhead from compression (e.g., 51.27s max comm time) outweighs benefits. Current CPU-based client selection (3 clients active) and non-IID handling (3/5 clients) already mitigate stragglers and data skew without MC; optimize for training efficiency first. CS=<ON>; MC=<OFF>; HDH=<ON>
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+Non-IID clients (3/5) with 'New Data' in data persistence indicate potential for data heterogeneity. Keeping HDH=ON maintains mitigation of class imbalance via augmentation/distillation, improving global model convergence. Previous HDH=ON coincided with stable Val F1 increase (r7:0.745 → r8:0.7472) and reduced JSD (from 0.22 → 0.21). Despite marginal gains, HDH remains necessary to handle ongoing non-IID data arrivals in rounds with 'New Data' clients.
+CS=OFF; MC=OFF; HDH=ON
+

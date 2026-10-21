@@ -1,0 +1,13 @@
+Round: 2
+Policy: distillation
+
+[Rationale CS] | role=CS
+CPU per client [5,5,5,3,3] shows high-CPU clients (3×5) vs. lower-CPU (2×3). Setting CS=ON with selection_value=3 excludes the two 3-CPU clients while retaining three 5-CPU clients. This reduces the straggler effect by eliminating lower-performance clients, aligning with observed gains in training and communication time in prior rounds. Simulating with selection_value=3 ensures at least two clients (three in this case) remain active, satisfying the guardrail to prevent system crashes. The prior Val F1 improvement (+0.1927) and reduced round times (-107.67s) support experimenting with CS to further optimize performance. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Current communication time (28.92s mean) remains significant portion of total round time (98.15s). Enable message compressor to reduce communication time overhead for moderate CNN 16k model, leveraging recent communication time delta improvements while maintaining potential for further reductions.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Activate Heterogeneous Data Handler (HDH) to address non-IID data from 3 out of 5 clients (clients 1,2,4). Current Val F1 (0.5047) lags behind typical performance on non-IID data, and JSD (0.1467) indicates moderate heterogeneity. With 3 non-IID clients and 3 clients having 'New Data' (potential for evolving non-IID patterns), HDH's class reweighting/augmentation will mitigate distribution shifts. Despite HDH's computational overhead, recent Training Time improvements (slope = -3.22s/round) suggest sufficient capacity to handle additional local processing. Enabling HDH now aligns with guardrails requiring activation when non-IID clients are present, especially with new data arrivals in later rounds. CS=OFF; MC=OFF; HDH=ON.
+

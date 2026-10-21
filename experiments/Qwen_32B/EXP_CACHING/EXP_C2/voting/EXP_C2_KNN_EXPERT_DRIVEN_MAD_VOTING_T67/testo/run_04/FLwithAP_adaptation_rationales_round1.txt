@@ -1,0 +1,16 @@
+Round: 1
+Policy: caching
+
+[Rationale A1] | agent=1
+Activate Client Selector with selection_value=3 to exclude clients with CPU=3 (lower 2/5 clients), reducing Straggler effect and improving Training/Total Round Time. Enable Heterogeneous Data Handler to address 3 non-IID clients and low Val F1 (0.3242), which lags comparable IID runs. Message Compressor remains OFF since communication time (mean=15.3s) is not yet a clear bottleneck and model size is moderate (MLP). Training Time mean=16.46s shows room for improvement through client selection. CS=ON; MC=OFF; HDH=ON. CS=<ON>; MC=<OFF>; HDH=<ON>.
+
+[Rationale A2] | agent=2
+Activate Client Selector (selection_value=3) to exclude 2 low-CPU clients (CPU=3) and retain 3 high-CPU clients (CPU=5), reducing straggler effects in Training Time (mean 16.46s) and Total Round Time (46.48s). Enable Message Compressor to reduce communication variability (max 33.45s) despite model size uncertainty, as communication overhead dominates. Activate Heterogeneous Data Handler to address 3 non-IID clients and improve Val F1 (0.3242), which lags comparable IID runs. All patterns are tested this round to balance performance gains and overhead. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+
+[Rationale A3] | agent=3
+Activate Client Selector (selection_value=3) to exclude low-CPU clients (CPU=3), reducing training and communication time by retaining three 5-CPU clients. Enable Message Compressor (MC) to mitigate high communication time (mean=15.308s, max=33.45s). Activate Heterogeneous Data Handler (HDH) to address 3 non-IID clients (IDs 1,2,4) and low Val F1 (0.3242), improving convergence on non-IID data. CS=ON; MC=ON; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+The majority decision to activate Client Selector (CS), Message Compressor (MC), and Heterogeneous Data Handler (HDH) is justified as follows: - **CS=ON (selection_value=3)**: Excludes low-CPU clients (CPU=3) to mitigate the Straggler effect, reducing Training Time (mean=16.46s) and Total Round Time (46.48s). At least three clients (CPU=5) remain active, satisfying the guardrail of ≥2 clients. - **MC=ON**: Communication Time (mean=15.31s, max=33.45s) is a bottleneck. Enabling compression reduces overhead despite potential computational costs, as Training Time (mean=16.46s) can tolerate minor increases. - **HDH=ON**: 3/5 clients are non-IID (JSD=0.2920), and Val F1 (0.3242) is low. HDH addresses non-IID data heterogeneity, improving convergence and global model accuracy. CS=ON; MC=ON; HDH=ON.
+

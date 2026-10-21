@@ -1,0 +1,14 @@
+Round: 3
+Policy: distillation
+
+[Rationale CS] | role=CS
+System has 3 clients with CPU=5 and 2 with CPU=3. Setting selection_value=3 ensures only 5-CPU clients are active (3 clients ≥ threshold), optimizing Total Round Time by excluding slower 3-CPU clients while maintaining ≥2 active clients. This aligns with the observed has_delay_clients=True and high Training Time variability (min–max 17.74s–44.04s). CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Model size (CNN 16k) is small, where compression overhead would outweigh communication benefits. Disable MC to avoid CPU usage from compression/decompression, preserving training time improvements. Last-round communication time (mean=32.21s) shows a moderate increase but remains acceptable without compression. Message Compressor is turned OFF to avoid unnecessary CPU cost for small models.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+Activate Heterogeneous Data Handler to address non-IID data distribution (3 non-IID clients with JSD=0.2733) and improve Val F1 (0.5276 remains below optimal for FashionMNIST). With 3 clients receiving New Data, HDH's class balancing/augmentation will help mitigate data heterogeneity without overloading all clients. Despite computational overhead, Val F1 stagnation (+0.0330 delta) and high JSD growth (+0.1267 delta) justify this intervention for better generalization. CS=ON (selection_value=4) and MC=ON retained from previous AP to maintain low round time and communication efficiency. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+

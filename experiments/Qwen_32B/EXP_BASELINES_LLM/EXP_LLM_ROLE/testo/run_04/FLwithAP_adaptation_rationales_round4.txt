@@ -1,0 +1,13 @@
+Round: 4
+Policy: role
+
+[Rationale CS] | role=CS
+The Client Selector is activated to exclude clients with lower CPU (3) and retain three 5-CPU clients, mitigating the Straggler effect and reducing Total Round Time. With CPUs [5,5,5,3,3], selection_value=3 ensures at least two active clients while removing two low-spec clients. This aligns with historical training time variability (min 18.26s vs. max 30.14s) and communication delays (up to 30.89s). Previous rounds show no F1 degradation despite excluding lower-CPU clients, justifying continued activation. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Message Compressor remains ON to address high communication time variance (min 1.89s vs max 30.89s). Compression benefits clients with non-IID data and batched arrivals (3/5 clients have 'New Data'), aligning with the need to reduce communication overhead in a mixed-IID environment. Last 3 rounds show communication time mean at 13.46s, justifying continued compression for network efficiency despite moderate CPU capabilities (3/5 clients have 3 CPUs). MC overhead is acceptable given 5-CPU clients can handle additional computation. CS=ON; MC=ON; HDH=ON.
+
+[Rationale HDH] | role=HDH
+Non-IID clients ([1,2,4]) with data_persistence_per_client='New Data' require HDH to mitigate emerging class imbalance from new data batches. HDH is kept active to maintain stability during dynamic data arrivals, as disabling it risks regression in F1 when new non-IID data joins rounds.
+CS=ON; MC=ON; HDH=ON
+

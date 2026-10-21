@@ -1,0 +1,17 @@
+Round: 4
+Policy: caching
+
+[Rationale A1] | agent=1
+Activate Client Selector (selection_value=3) to exclude 3-CPU clients and retain 3 high-CPU clients (5-CPU), reducing Training Time variability (last3_mean=25.67s) and mitigating Straggler effects. Keep HDH=ON to address non-IID data (3 clients) and new data arrivals (3/5 clients). Avoid MC due to low communication time share (12% of Total Round Time) and risk of adding overhead. Val F1 decreased (-0.0338), but HDH remains critical for non-IID mitigation. CS=<ON>; MC=<OFF>; HDH=<ON>.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale A2] | agent=2
+Val F1 dropped (-0.0338) and JSD increased (+0.0100), indicating non-IID challenges. Keep Client Selector ON with selection_value=3 to maintain three 5-CPU clients (highest CPUs) and avoid stragglers, but exclude lower-CPU clients. Enable Message Compressor to reduce communication time (last round: 69.08s, slope +5.964). Keep Heterogeneous Data Handler ON to address non-IID data (3 clients) and adapt to New Data arrivals. Client Selector=ON; Message Compressor=ON; Heterogeneous Data Handler=ON.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale A3] | agent=3
+Activate Client Selector with selection_value=3 to exclude clients with CPU=3 (two low-spec clients), reducing Straggler effect and improving Training/Total Round Times. Keep Message Compressor OFF as communication time decreased (-7.037s) without it, and model size (CNN 16k) may not justify overhead. Maintain Heterogeneous Data Handler ON to mitigate worsening non-IIDness (JSD +0.01) and address new data arrivals (3 clients with 'New Data'), despite Val F1 dip (-0.0338), as round times are acceptable (-175.29s delta) and HDH is critical for non-IID clients. CS=ON; MC=OFF; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+Maintain client_selector=ON with selection_value=3 to retain three high-CPU clients (CPU=5) while excluding two low-CPU clients (CPU=3), balancing training efficiency and model diversity. HDH=ON remains active to address non-IID data (3 clients) despite Val F1 decline, as data heterogeneity (JSD=0.2833) persists. MC=OFF avoids overhead for small CNN 16k models where compression benefits are marginal. Recent Training Time increased (+6.5s) suggests lower-CPU clients may slow progress, but excluding them entirely risks overfitting to high-CPU clients. CS=ON with selection_value=3 is kept active from previous round. CS=ON; MC=OFF; HDH=ON
+

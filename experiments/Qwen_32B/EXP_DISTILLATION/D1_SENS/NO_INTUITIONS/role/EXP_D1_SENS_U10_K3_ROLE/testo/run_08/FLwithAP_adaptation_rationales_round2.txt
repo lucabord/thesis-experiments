@@ -1,0 +1,14 @@
+Round: 2
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate Client Selector to exclude 3-CPU clients (CPU=3) while keeping 3 clients with CPU=5 active. This reduces Straggler effect by discarding slower clients, lowers max training time (45.12s → expected reduction), and maintains at least two clients. Last-round Val F1 improved by +0.4095, and total round time dropped by -91.84s, indicating prior progress. Keeping selection_value=3 (minimum safe threshold) ensures minimal overhead while leveraging 5-CPU clients for faster training. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Communication time (16.787s mean) remains moderate relative to training time (26.027s mean). Enabling MC would add compression overhead without clear benefits for an MLP model on AGNews dataset (small model). Current communication time variation (min 5.310s, max 37.200s) shows no urgent bottleneck requiring compression.
+CS=OFF; MC=OFF; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Current configuration has 3 non-IID clients with Val F1=0.7422 (delta +0.4095). While F1 improved significantly, 3 non-IID clients with 'New Data' still require HDH to mitigate data heterogeneity. HDH adds computational overhead but is essential here due to persistent non-IID data. Activation will improve class balancing and potentially accelerate convergence for non-IID clients.
+CS=OFF; MC=OFF; HDH=ON
+

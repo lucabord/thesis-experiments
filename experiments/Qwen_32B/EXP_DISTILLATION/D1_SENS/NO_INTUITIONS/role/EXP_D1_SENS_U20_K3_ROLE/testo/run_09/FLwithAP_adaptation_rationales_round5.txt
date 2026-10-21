@@ -1,0 +1,15 @@
+Round: 5
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate Client Selector to exclude two low-CPU clients (CPU=3) by setting selection_value=3. This preserves three 5-CPU clients (minimum two required) while reducing training time variance from stragglers, as evidenced by the +5.913s mean training time increase in last round despite overall round time decreasing by 80s. The selection threshold is valid since exactly three clients (5-CPU) exceed it and two clients (3-CPU) meet it. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Message Compressor was previously ON but last-round Communication Time mean decreased (-0.570 s) while Training Time mean increased (+5.913 s), suggesting compression overhead may outweigh benefits. Disable MC to reduce computational overhead and assess if Training Time improves without sacrificing communication gains. MC=OFF
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+Non-IID clients (n=3) persist with moderate JSD (0.22), indicating unresolved data heterogeneity. Keeping HDH ON aligns with its role in mitigating non-IID effects via class reweighting/augmentation, which should stabilize the F1 trend (last round delta +0.0045) and improve global generalization for non-IID subsets. Earlier rounds showed HDH ON when non-IID clients were present (previous AP), so maintaining it preserves consistency in addressing distribution shifts. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+

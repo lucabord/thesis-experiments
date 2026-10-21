@@ -1,0 +1,15 @@
+Round: 6
+Policy: distillation
+
+[Rationale A1] | agent=1
+Activate Client Selector with selection_value=3 to retain 3 high-CPU clients (CPU=5), reducing Straggler effect and Training Time (mean=46.356s) while avoiding client exclusion risks. Enable Message Compressor to mitigate Communication Time mean increase (+9.022s) despite potential overhead, as communication now contributes 26.322s (22.4% of Total Round Time). Keep Heterogeneous Data Handler ON to address non-IID data (3 clients, JSD=0.25) and stabilize Val F1 (0.7098↓) despite training overhead. CS=ON; MC=ON; HDH=ON.
+
+[Rationale A2] | agent=2
+Val F1 decreased (-0.0156) and JSD increased (0.25), indicating non-IID challenges. Enable MC to reduce communication time (mean 26.3s, up +9.022s) and maintain CS=ON with selection_value=3 to exclude 3-CPU clients (clients 3,4), retaining three 5-CPU clients (clients 0,1,2). Keep HDH=ON to mitigate non-IIDness despite F1 dip, as 3 non-IID clients exist and new data is present. CS=ON; MC=ON; HDH=ON.
+
+[Rationale A3] | agent=3
+Activate Client Selector (CS=ON, selection_value=3) to exclude the two 3-CPU clients, ensuring only the three 5-CPU clients train, which reduces training time (mean 46.356s) by eliminating slow clients. Enable Message Compressor (MC=ON) to counteract the +9.022s communication time delta, leveraging compression to offset the rising communication costs for the MLP model. Keep Heterogeneous Data Handler (HDH=ON) active to address non-IID clients (3/5) and rising JSD (0.25), as HDH was previously used and new data batches (3 clients) may benefit from reweighting/augmentation. CS=ON; MC=ON; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+Val F1 decreased (-0.0156) despite Total Round Time improvement (-356.55s), suggesting non-IID challenges persist. Client Selector (CS=ON, selection_value=3) retains 3 high-CPU clients (CPU=5) to mitigate stragglers while preserving diversity. Message Compressor (MC=ON) addresses rising Communication Time (+9.02s) for large models. Heterogeneous Data Handler (HDH=ON) remains active to counter non-IID data (3/5 clients) and recent New Data arrivals (3 clients). Training Time increased (+14.3s) but CS exclusion of 3-CPU clients balances performance. CS=ON; MC=ON; HDH=ON
+

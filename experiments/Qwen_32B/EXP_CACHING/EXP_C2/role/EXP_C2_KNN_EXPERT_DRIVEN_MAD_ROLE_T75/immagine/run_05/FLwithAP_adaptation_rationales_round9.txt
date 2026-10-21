@@ -1,0 +1,13 @@
+Round: 9
+Policy: caching
+
+[Rationale CS] | role=CS
+The Client Selector is kept ON to mitigate the Straggler effect caused by low-CPU clients (3 vs. 5 CPUs). Setting selection_value=3 (smallest safe threshold) excludes the two 3-CPU clients while retaining three 5-CPU clients, ensuring at least two active clients. This reduces Training/Communication Time by leveraging higher-spec devices, despite the recent Val F1 drop, which may be attributed to non-IID data (addressed by HDH) rather than client capacity. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+The 'message_compressor' is turned OFF for this round because the model (CNN 16k) is relatively small, and the communication time (mean=47.05s) is not a critical bottleneck. The computational overhead of compression would outweigh potential benefits for small models. Last-round communication time increased slightly, suggesting marginal gains from compression. Prioritize reducing computational overhead for small models. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with new data persistence, indicating ongoing heterogeneity. The Heterogeneous Data Handler (HDH) is critical to address class imbalance and improve global model F1, as recent rounds show a sharp decline (-0.0672) in Val F1. Despite increased training time, HDH remains necessary to stabilize convergence and counteract non-IID effects from clients with 'New Data'. CS=ON; MC=ON; HDH=ON.
+

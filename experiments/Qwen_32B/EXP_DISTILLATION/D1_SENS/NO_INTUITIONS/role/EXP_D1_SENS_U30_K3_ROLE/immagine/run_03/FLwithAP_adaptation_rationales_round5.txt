@@ -1,0 +1,15 @@
+Round: 5
+Policy: distillation
+
+[Rationale CS] | role=CS
+Client Selector ON with selection_value=3 excludes two slowest clients (CPU=3), reducing Straggler effect. The remaining three 5-CPU clients preserve diversity while targeting lower Total Round Time and Training Time (current mean=42.023s with +7.467s delta vs last round). Threshold=3 is the smallest safe value allowing ≥2 active clients. This aligns with system config (5 clients with CPU=3/5) and historical training time trends (increasing mean from 25.89 to 34.556 in last 3 rounds), justifying exclusion of slower clients.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Communication time remains a bottleneck with a rising trend (slope +3.5s/round) and mean of 34.23s. Despite previous MC activity, the communication share increased from 0.086 to 0.086 in r4, showing no improvement. Re-enable MC to counteract the upward trend and reduce message sizes, which is critical given the 61.51s max observed communication time. CS=ON with selection_value=3 (safe threshold ensuring 3 CPU-5 clients remain active) and HDH=ON (copied from previous AP) are maintained as per initial configuration.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients (IDs 1,2,4) and JSD=0.2767 indicating significant data heterogeneity. Enabling HDH will mitigate non-IID effects via class reweighting/augmentation, which is critical for improving Val F1 from 0.6232. Current Val F1 shows steady improvement (+0.0251 delta) but remains suboptimal for 5 rounds. HDH's computational overhead is justified by the presence of non-IID clients and acceptable Total Round Time (-245s delta) from prior optimizations. CS=ON with selection_value=4 keeps 3 high-CPU clients (CPUs>4) active, avoiding round-crash risk while mitigating stragglers. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+

@@ -1,0 +1,13 @@
+Round: 3
+Policy: caching
+
+[Rationale CS] | role=CS
+The current CPU distribution [5,5,5,3,3] allows safe activation of the Client Selector with selection_value=3, which excludes the two 3-CPU clients (CPU >3 ensures only 5-CPU clients remain). This maintains three active clients (minimum two required) and aligns with observed improvements in Val F1 (+0.0045) and Total Round Time (-24.92s). The threshold 3 is the smallest safe value that excludes lower-CPU clients while preserving sufficient diversity. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time is a bottleneck (mean 21.7s with last-round spike of 44.78s). While Message Compressor (MC) was previously ON, its net effect shows an increased communication time trend (+6.11s slope) and a recent +2.033s delta. For small models like MLP, compression overhead may outweigh benefits. Turn MC OFF to probe whether removing this overhead improves communication time and overall round efficiency. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with high Jensen-Shannon Divergence (JSD=0.20) and ongoing new data arrivals ('New Data' in 3 clients). Activating HDH mitigates non-IID effects through class reweighting/augmentation, which is critical early in training when data heterogeneity is high. The JSD increased by 0.11 in the last round, suggesting worsened data skew, making HDH necessary to stabilize convergence. While HDH adds local computation overhead, the round time metrics (mean Training Time=22.29s) indicate sufficient capacity to absorb this overhead. Keeping HDH active aligns with the system's need to address data heterogeneity proactively in early rounds.
+CS=ON; MC=ON; HDH=ON
+

@@ -1,0 +1,15 @@
+Round: 3
+Policy: distillation
+
+[Rationale A1] | agent=1
+The Client Selector is kept ON with selection_value=3 to exclude 3-CPU clients, maintaining three active 5-CPU clients. This reduces Total Round Time (from 247s to 115s) by mitigating stragglers. Message Compressor remains OFF as the model (CNN 16k) is small, and communication overhead increase (+5.97s) is minimal. Heterogeneous Data Handler is kept ON to address 3 non-IID clients, which improved Val F1 from 0.301 to 0.6147. The selection_value=3 is the smallest safe threshold ensuring at least two clients (5,5,5) remain active. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A2] | agent=2
+Activate Message Compressor to address rising communication time (mean +5.973s, slope +7.934) despite small model size; communication overhead is now significant. Keep Client Selector ON with selection_value=4 (safe threshold for 3 clients with CPU=5) to maintain faster training (mean training time 28.013s, trend -7.157s/round) and reduce straggler effect. Retain Heterogeneous Data Handler to mitigate increased JSD (+0.1267) from non-IID clients (3/5) and sustain Val F1 improvement (+0.0781 from r2). CS=ON; MC=ON; HDH=ON.
+
+[Rationale A3] | agent=3
+Val F1 improved (+0.078) despite rising communication time (+5.97 s) and training time (+17.85 s). Non-IID clients (3 of 5) demand HDH for class reweighting. Enable Message Compressor to counter communication time growth (slope +7.93 s/round) with minimal overhead for model size (CNN 16k). Client Selector=ON with selection_value=4 retains 3 high-CPU clients (5 CPUs), mitigating stragglers while ensuring at least two active clients. Training time increase likely due to more non-IID data (JSD=0.2733) and higher client computation from HDH. CS=ON; MC=ON; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector with selection_value=4 to exclude low-CPU clients (CPU=3) and reduce Straggler effect, improving Training/Total Round Time. Enable Message Compressor to offset rising Communication Time (mean=35.45s, +5.97s delta) despite small model size, as communication remains a bottleneck. Keep Heterogeneous Data Handler ON to address high JSD (0.2733) and non-IID data (3 clients), leveraging recent F1 improvement (+0.0781) while new data arrives (3 New Data clients). CS=ON; MC=ON; HDH=ON
+

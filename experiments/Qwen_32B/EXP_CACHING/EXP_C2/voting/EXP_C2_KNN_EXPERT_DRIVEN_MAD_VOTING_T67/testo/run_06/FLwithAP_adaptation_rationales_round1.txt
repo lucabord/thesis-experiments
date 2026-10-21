@@ -1,0 +1,16 @@
+Round: 1
+Policy: caching
+
+[Rationale A1] | agent=1
+Val F1 (0.3279) is critically low, indicating poor global model performance. Three non-IID clients (60% of total) and high communication time (mean 22.45s, max 51.74s) suggest bottlenecks. Enable Client Selector (selection_value=3) to exclude 3-CPU clients (2 clients) and mitigate stragglers. Activate Message Compressor to reduce communication overhead for large model updates. Enable Heterogeneous Data Handler to address non-IID data imbalance. All three patterns address distinct bottlenecks in the first round. CS=ON; MC=ON; HDH=ON.
+
+[Rationale A2] | agent=2
+1. **Client Selector (CS=ON, 4):** Excludes low-CPU clients (3 CPUs) to mitigate stragglers. 3 clients (5 CPUs) remain, reducing training time variance (min 5.38s to max 29.82s) and total round time (65s). 2. **Message Compressor (MC=ON):** Communication time has high variability (min 1.77s to max 51.74s); compression reduces bandwidth-heavy updates. 3. **Heterogeneous Data Handler (HDH=ON):** 3/5 clients are non-IID with Val F1=0.3279, far below baseline for AGNEWS tasks. HDH addresses class imbalance via augmentation/distillation. CS=ON; MC=ON; HDH=ON
+
+[Rationale A3] | agent=3
+1. Client Selector (CS=ON, selection_value=4): Excludes 2 low-CPU clients (3) while keeping 3 high-CPU clients (5), reducing training time variability (min-max 5.38–29.82s → 5.38–29.82s for remaining 3 clients). Maintains at least two active clients (3 clients with CPU>4). 2. Message Compressor (MC=ON): Communication Time max=51.74s indicates network bottleneck. Enabling MC reduces bandwidth usage despite small model overhead (5 clients). 3. Heterogeneous Data Handler (HDH=ON): 3 non-IID clients (IDs 1,2,4) with Val F1=0.3279 (below expected for AGNEWS) and New Data persistence require mitigation of non-IID effects to improve accuracy. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector (selection_value=3) to exclude low-CPU clients (CPU=3) and reduce Straggler effect, improving Total Round Time and Training Time. Enable Message Compressor to address high communication time (mean=22.45s, max=51.74s) despite potential overhead. Turn on Heterogeneous Data Handler to mitigate non-IID data (3 clients) and low Val F1 (0.3279), as non-IID clients outnumber IID ones. All patterns are activated to address bottlenecks: CS=ON; MC=ON; HDH=ON.
+

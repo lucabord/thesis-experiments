@@ -1,0 +1,12 @@
+Round: 1
+Policy: distillation
+
+[Rationale CS] | role=CS
+The three clients with CPU=5 (5/5 clients) have CPU > 3, leaving exactly 3 active clients ≥ 2 minimum. Activating Client Selector with selection_value=3 excludes the 2 clients with CPU=3 (which may be stragglers given 6.75–52.31s Training Time range). This aligns with the observed 8.19–76.59s Communication Time range, which may benefit from reduced client participation. The threshold 3 is the smallest safe value to exclude weaker clients while keeping at least 2 active. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Message Compressor is kept OFF since model size (16k parameters) is small; compression overhead would outweigh communication time benefits. Current communication time (mean 38.52s) shows high variability (8.19–76.59s) but compression is unlikely to yield significant improvements for such a compact model. Focus should remain on mitigating non-IID effects via Heterogeneous Data Handler and Straggler effect via Client Selector. CS=OFF; MC=OFF; HDH=OFF.
+
+[Rationale HDH] | role=HDH
+Activate HDH to address non-IID data in 3 clients (IDs 1,2,4) and improve Val F1 (0.3013). Non-IID data presence and low global accuracy justify enabling HDH to mitigate class imbalance through reweighting/augmentation. Data persistence with New Data in 3 clients further supports HDH's relevance to handle evolving non-IID batches. CS=OFF; MC=OFF; HDH=ON.
+

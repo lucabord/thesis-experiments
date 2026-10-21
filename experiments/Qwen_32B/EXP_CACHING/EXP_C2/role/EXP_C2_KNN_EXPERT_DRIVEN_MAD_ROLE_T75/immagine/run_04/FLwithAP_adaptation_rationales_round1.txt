@@ -1,0 +1,13 @@
+Round: 1
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=3 to exclude the two 3-CPU clients while retaining the three 5-CPU clients. This reduces Training Time (current max 54.19s) and Total Round Time (89.97s) by eliminating slower clients. CPU threshold meets guardrails: three clients (CPU=5) remain active, and two are excluded (CPU=3). This addresses straggler effects in the last round's high Training Time variance (min 5.81s vs max 54.19s). CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Current communication time (mean 30.40s, range 8.14–56.99s) shows variability but no consistent bottleneck requiring compression. The model (CNN 16k) is relatively small, where compression overhead likely outweighs benefits. No recent rounds with MC=ON exist to compare, but baseline communication times do not necessitate activation yet. MC is kept OFF.
+CS=OFF; MC=OFF; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Non-IID clients (clients 1,2,4) comprise 60% of the system with Val F1=0.2844, significantly below typical baselines. Heterogeneous Data Handler (HDH) must be activated early to address data distribution skew through class reweighting/augmentation, improving global model convergence on non-IID datasets. Data_persistence_per_client=New Data for 3/5 clients implies ongoing data heterogeneity, making HDH a critical countermeasure. Enabling HDH introduces local computation overhead but is necessary to mitigate the severe non-IID effects degrading model performance. CS=OFF; MC=OFF; HDH=ON.
+

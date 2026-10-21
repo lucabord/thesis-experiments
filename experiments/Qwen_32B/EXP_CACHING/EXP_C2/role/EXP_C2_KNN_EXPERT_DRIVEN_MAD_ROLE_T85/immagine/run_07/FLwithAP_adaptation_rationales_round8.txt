@@ -1,0 +1,14 @@
+Round: 8
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate client_selector with selection_value=3 to exclude clients with CPU=3 while retaining three high-capacity clients (CPU=5). This maintains at least two active clients per guardrail and reduces Training Time (-18.18s mean delta in last round) by mitigating the straggler effect from lower-CPU devices. The previous round's Total Round Time decreased by 26.59s, indicating ongoing benefit from culling slower clients. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication Time mean increased by 13.55s with trend slope +2.04s/round, indicating clear bottleneck. Enabling MC to reduce data exchange overhead despite small model size (CNN 16k), as increasing communication proportion justifies the compression tradeoff. MC should mitigate rising communication costs in future rounds.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients, and the global Val F1 (0.6067) shows marginal improvement (+0.0051) while the JSD (0.2480) indicates moderate data heterogeneity. Heterogeneous Data Handler (HDH) was previously active and is kept ON to continue mitigating non-IID effects through data reweighting/augmentation, as this remains the primary strategy to improve model generalization under class imbalance. With 3 non-IID clients and 3 'New Data' clients, the need to address shifting non-IID distributions persists. Disabling HDH would risk further stagnation in Val F1. HDH is retained despite local computation overhead, as round time optimizations (via CS=ON, MC=OFF) already prioritize speed. CS=<ON>; MC=<OFF>; HDH=<ON>.
+CS=ON; MC=OFF; HDH=ON
+

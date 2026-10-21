@@ -1,0 +1,15 @@
+Round: 1
+Policy: distillation
+
+[Rationale CS] | role=CS
+Client Selector is activated to exclude clients with CPU=3 (lower-tier devices) and retain three clients with CPU=5. This reduces Training Time max (34.3s) from low-spec clients and mitigates Straggler effect without crashing the system (at least 3 clients remain active). Training Time mean is 18.17s, but min is 6.54s—excluding slower clients could improve convergence. The threshold of 3 is the smallest safe value that preserves three clients.
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Communication Time mean (14.9s) remains significant relative to Total Round Time (45.97s), with 2 clients exceeding 29s. Enabling MC can reduce high communication overhead for these clients while acceptable model size (MLP) balances compression overhead. Confidence is moderate due to trade-off between small model size (reduces MC benefit) and observed communication skew. MC is activated to test its impact on skewed communication times, aligning with guardrail guidance to probe patterns when bottlenecks exist.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Activate HDH to address 3 non-IID clients with Val F1=0.3197 (3x 'New Data' batches per round). Non-IIDness is confirmed by JSD=0.2920 and poor baseline performance. HDH is required early to mitigate class imbalance and data heterogeneity, even with local computation overhead. New Data persistence increases relevance of HDH for balancing class distributions. Confidence=0.85 reflects strong evidence for activation despite low round history.
+CS=OFF; MC=OFF; HDH=ON
+

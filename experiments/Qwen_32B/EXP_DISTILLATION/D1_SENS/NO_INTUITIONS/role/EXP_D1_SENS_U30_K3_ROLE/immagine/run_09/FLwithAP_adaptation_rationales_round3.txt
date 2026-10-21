@@ -1,0 +1,14 @@
+Round: 3
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=3 to exclude 3-CPU clients (weakest devices) while keeping all 5-CPU clients active. This addresses the Straggler effect by focusing training on higher-capacity devices, which should reduce Training Time variance and maxima (currently 46.55s) and lower Total Round Time. The threshold is the smallest safe value (per guardrails) that excludes only low-CPU clients and ensures at least three active clients. CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Communication Time mean increased by 1.317s (from 29.31 to 30.63) with trend slope 7.89s, indicating rising communication bottlenecks. For medium-sized CNN 16k models, compression reduces overhead from non-IID clients’ larger updates. Keeping MC ON mitigates this trend while remaining cost-effective for 5 clients. Last 3 rounds’ communication mean rose from 29.31s to 30.63s—compression remains justified. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Activate HDH to address non-IID data on 3 clients (IDs 1,2,4) and the new data batches (3/5 clients). The rising JSD (0.2733, +0.1267 delta) indicates worsening data heterogeneity, which HDH's augmentation/distillation can mitigate. Despite being active in previous rounds, HDH remains critical to address non-IID clients with new data arrivals and the persistently low Val F1 (0.5239) despite some recent improvements. HDH=ON;
+CS=OFF; MC=OFF; HDH=ON
+

@@ -1,0 +1,14 @@
+Round: 7
+Policy: distillation
+
+[Rationale CS] | role=CS
+The CPU distribution shows three high-spec clients (CPU=5) and two low-spec (CPU=3). Setting selection_value=3 excludes the two lower-CPU clients, reducing straggler effects and improving Training Time (which increased by +5.477 s in the last round). This aligns with the guardrail to prefer the smallest safe threshold (3) that excludes lower-CPU clients while keeping ≥2 active. Recent Val F1 stagnation (-0.003) suggests excluding slower clients may help stabilize performance. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Recent communication time mean (18.247s) shows a sharp upward trend (slope +1.63/s) with max values exceeding 40s. Communication now accounts for 21.2% of round time (r6), far exceeding baseline levels. For mid-sized models like MLPs, compression overhead becomes justified when communication time > 15-20% of total round time. Current metrics meet this threshold, making MC activation necessary to counteract communication bottleneck. MC reduces payload sizes, which will offset computational costs by lowering transmission latencies for bandwidth-constrained clients.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with new data arrivals (New Data: 3/5 clients). HDH mitigates non-IID effects through class reweighting/augmentation. While Val F1 decreased slightly (-0.003) in last round, the 5-round F1 trend remains upward (r3:0.712 → r7:0.7423). JSD remains stable at 0.220. HDH should be kept active to address persistent non-IID data heterogeneity, especially with new data clients (3/5) introducing batched non-IID updates per round.
+CS=ON; MC=ON; HDH=ON
+

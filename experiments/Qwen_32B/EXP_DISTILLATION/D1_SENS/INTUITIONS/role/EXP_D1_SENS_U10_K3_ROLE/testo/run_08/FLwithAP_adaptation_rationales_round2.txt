@@ -1,0 +1,15 @@
+Round: 2
+Policy: distillation
+
+[Rationale CS] | role=CS
+The client_selector is activated to exclude two 3-CPU clients (CPU ≤ 3) while retaining three 5-CPU clients (CPU > 3), ensuring at least two active clients. The smallest safe threshold (3) was selected to prioritize excluding lower-CPU clients and reduce the Straggler effect. Recent metrics show a significant Val F1 improvement (+0.4095) and reduced Total Round Time (-68.390s), suggesting excluding slower clients can improve performance. Confidence is high due to strong evidence of round-time benefits despite weak training-time trade-offs. CS=<ON>; MC=<OFF>; HDH=<OFF>
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Current communication time (mean=16.853s) is not a dominant bottleneck relative to training time (mean=24.787s). The model (MLP) likely has moderate size where compression overhead might outweigh benefits. Communication time increased slightly (delta=+1.087s), but not sufficiently to justify MC activation without strong evidence. Leave MC OFF to avoid introducing unnecessary computational overhead while maintaining round efficiency. MC is not activated.
+CS=OFF; MC=OFF; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Non-IID data is present in 3 out of 5 clients (IDs 1, 2, 4). The system configuration explicitly states 'non_iid_clients': [1, 2, 4]. Heterogeneous Data Handler is required to mitigate class imbalance and improve model generalization for non-IID clients. Despite a recent Val F1 delta of +0.4095 (last round), the JSD (0.09) remains elevated compared to previous rounds, indicating persistent distributional differences. Enabling HDH early in training is critical to address these effects before convergence stabilizes. Confidence is high due to clear evidence of non-IID clients and the direct alignment of HDH with the optimization goal (Global Model Accuracy).
+CS=OFF; MC=OFF; HDH=ON
+

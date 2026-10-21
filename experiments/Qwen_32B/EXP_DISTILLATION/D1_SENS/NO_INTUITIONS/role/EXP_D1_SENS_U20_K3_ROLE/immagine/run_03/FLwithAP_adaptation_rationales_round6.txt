@@ -1,0 +1,13 @@
+Round: 6
+Policy: distillation
+
+[Rationale CS] | role=CS
+Clients with CPU=3 are slower and contribute to communication variances. Set selection_value=4 to include all 5-CPU clients (3 total) while excluding 3-CPU clients, ensuring ≥2 active clients and reducing round time. This threshold aligns with max_cpu=5 and second_highest_cpu=5, keeping 3 clients active for diversity and convergence. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+The model (CNN 16k) is relatively small, making compression overhead likely outweigh communication time savings. Disabling MC avoids additional computational costs while communication time remains moderate (43.53s mean). Current trend shows communication time increasing (slope +3.21), but disabling MC avoids overburdening training time (46.65s mean). For small models, MC benefits are minimal. MC=OFF.
+CS=OFF; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with New Data arriving in batches, and JSD increased to 0.29, indicating worsening data heterogeneity. Val F1 declined in this round despite prior stability, suggesting HDH re-evaluation is critical. Even with 3 non-IID clients, HDH mitigates their imbalance effects through augmentation or distillation, which aligns with the presence of New Data clients (3 of 5) that may require repeated handling of emerging non-IID patterns. Previous HDH activation (3/5 rounds) shows its necessity for maintaining F1 stability when non-IID data dynamics change. CS=ON; MC=ON; HDH=ON.
+

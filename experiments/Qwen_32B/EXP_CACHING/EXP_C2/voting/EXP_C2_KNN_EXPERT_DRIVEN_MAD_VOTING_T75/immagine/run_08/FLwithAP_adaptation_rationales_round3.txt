@@ -1,0 +1,15 @@
+Round: 3
+Policy: caching
+
+[Rationale A1] | agent=1
+Client Selector is activated with selection_value=3 (smallest safe threshold) to exclude the 2 low-CPU clients (CPU=3) and retain 3 high-CPU clients (CPU=5), mitigating stragglers. Message Compressor is activated to counteract the +10.237s communication time increase, as larger CNN 16k models benefit from compression. Heterogeneous Data Handler remains ON to address 3 non-IID clients and JSD=0.2733, despite modest Val F1=0.5471, given New Data persistence in 3 clients. CS=ON; MC=ON; HDH=ON.
+
+[Rationale A2] | agent=2
+Activate Message Compressor to reduce increasing communication time (current mean: 38.17s, +10.24s delta) despite small model size. Keep Client Selector ON with selection_value=3 to retain 3 clients (CPU>3) and reduce straggler impact, as Val F1 improved by +0.0070 and Total Round Time decreased by -98.82s. Maintain Heterogeneous Data Handler ON to address high JSD (0.2733) from 3 non-IID clients and New Data arrivals. CS=ON; MC=ON; HDH=ON.
+
+[Rationale A3] | agent=3
+Activate Client Selector (CS=ON) with selection_value=4 to exclude low-CPU clients (CPU=3), reducing straggler impact and leveraging 3 high-CPU (5) clients for faster training. Message Compressor (MC=OFF) remains off because communication time (mean=38.17s) isn’t extreme and model size (16k) is moderate. Heterogeneous Data Handler (HDH=ON) stays active to address non-IID data (3/5 clients) and ongoing New Data arrivals, despite training time overhead. Val F1 improved by +0.0070, and Total Round Time decreased by -98.82s since CS was last activated; maintaining this configuration balances performance and data heterogeneity. CS=ON; MC=OFF; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector with selection_value=4 to exclude low-CPU clients (CPU=3) and reduce Training Time variability. Enable Message Compressor to address rising Communication Time (mean=38.17s, +10.237s delta). Keep Heterogeneous Data Handler ON to mitigate non-IID effects (3/5 clients, JSD=0.2733). Training Time increased despite CPU filtering, but Communication Time remains a bottleneck. CS=ON; MC=ON; HDH=ON.
+

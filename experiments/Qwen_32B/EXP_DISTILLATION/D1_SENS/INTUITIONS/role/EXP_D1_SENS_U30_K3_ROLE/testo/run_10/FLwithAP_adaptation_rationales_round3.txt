@@ -1,0 +1,14 @@
+Round: 3
+Policy: distillation
+
+[Rationale CS] | role=CS
+Val F1 has decreased by -0.0196 despite lower Training Time (-3.410 s), suggesting the Straggler effect mitigation via CS may have introduced non-IID bias or reduced data diversity. Re-include lower-CPU clients (CPU=3) by deactivating CS to restore model generalization, even at the cost of slightly higher communication time (now 16.990 s mean). CS=OFF preserves 5 clients' participation, aligning with 3 NON-IID clients needing diverse data for HDH to work effectively. Confidence is moderate due to improved Total Round Time (-106.480 s) vs. Val F1 decline. CS=OFF; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Message Compressor (MC) is turned OFF this round to avoid decompression overhead that could negate communication benefits. While communication time increased slightly (+4.02s), the global communication time slope remains positive (3.63/s) suggesting long-term growth. However, with MLP model size and current CPU constraints (3 low-CPU clients excluded by CS=ON), MC's decompression overhead might outweigh its benefits. Prioritize disabling MC for now to test performance impact of raw communication loads; re-evaluate in later rounds if communication times trend upward significantly. MC=OFF gives us a safety margin against computational bottlenecks when excluding lower-CPU clients (CPUs [3,3] removed).
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+HDH is activated to mitigate non-IID effects observed in 3 clients, despite the recent Val F1 drop. The JSD increase (0.11 delta) indicates worsening data heterogeneity, and 3/5 clients have New Data which may amplify non-IID patterns. HDH was previously active and should be retested for impact on convergence stability with non-IID data streams. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+

@@ -1,0 +1,14 @@
+Round: 8
+Policy: distillation
+
+[Rationale CS] | role=CS
+CPUs are [5,5,5,3,3]. To ensure at least two clients are active, set selection_value=3 (smallest safe threshold). This retains three clients with CPU>3, balancing round time reduction with model diversity. Prior selection_value=4 had same active count but violated the smallest-safe guardrail. Val F1 drop suggests potential diversity loss, but client count remains stable. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Disable Message Compressor to avoid unnecessary overhead for small models. Communication time mean (24.1s) is not sufficiently high to justify compression costs. MC would add compression/decompression latency without clear benefit given MLP model size. Last 3 rounds show communication time stability (mean 19.02s) with downward trend in recent rounds. Only activate MC if communication time exceeds 50% of total round time.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+Non-IID clients (n=3) with persistent New Data batches require HDH to address data heterogeneity. Val F1 decreased in last round (0.7160) and JSD remains at 0.2020, indicating ongoing non-IID challenges. HDH was active in prior rounds but Val F1 remains suboptimal compared to earlier rounds (r6: 0.745). Re-enabling HDH balances mitigation of non-IID effects while preserving training diversity with 3 active clients (CPU>3). Confidence is moderate due to weak JSD improvement but ongoing F1 degradation.
+CS=ON; MC=ON; HDH=ON
+

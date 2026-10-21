@@ -1,0 +1,15 @@
+Round: 1
+Policy: caching
+
+[Rationale CS] | role=CS
+The system has 3 low-CPU clients (CPU=3) that may contribute to the Straggler effect. Activating the Client Selector with selection_value=3 ensures only clients with CPU>3 (3 clients) participate, reducing training/round time by excluding slower devices. This maintains at least two active clients while targeting performance gains. The low Val F1 (0.3186) and high Training Time variance (5.58–53.37s) suggest potential for improvement via client selection. CS=<ON>; MC=<OFF>; HDH=<OFF>
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Communication time (31.59s mean) is moderate but not a clear bottleneck given the small CNN 16k model size. Compression overhead risks outweigh potential benefits for small models where data size reductions are minimal. Communication time improvements are unlikely to justify the added computational cost. MC is kept OFF.
+CS=OFF; MC=OFF; HDH=OFF
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with JSD=0.3480 and Val F1=0.3186 (substantially lower than typical 0.8+ F1 in IID scenarios). Data persistence includes 'New Data' for 3 clients, increasing non-IID risks over time. HDH must be activated early to test its impact on mitigating non-IID class imbalances and improving F1, despite computational overhead. This is the first opportunity to evaluate HDH's potential in this scenario.
+CS=OFF; MC=OFF; HDH=ON
+

@@ -1,0 +1,14 @@
+Round: 1
+Policy: distillation
+
+[Rationale CS] | role=CS
+CPU values [5,5,5,3,3] show a split between high (3 clients) and low (2 clients) capacity. Setting selection_value=3 excludes the two 3-CPU clients (slowest) while retaining three high-CPU clients. This reduces straggler effects by focusing on faster clients, addressing the max Training Time (35.87s) and Communication Time (41.22s) observed in some clients. At least two clients (three) remain active, satisfying guardrails. The low Val F1 (0.3251) may benefit from improved convergence via reduced straggler impact. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Activate Message Compressor to address high communication time variability (max 41.22s) and reduce its mean (18.86s). Despite potential CPU overhead for compression/decompression, the communication bottleneck dominates total round time. Enabling MC can prioritize bandwidth efficiency over marginal computation cost, especially with heterogeneous client CPUs. MC=ON; CS=OFF; HDH=OFF.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+The system includes 3 non-IID clients with New Data, which introduces data heterogeneity. Enabling HDH is critical to mitigate non-IID effects and improve Val F1 (0.3251), which is significantly lower than typical IID baselines. Activation of HDH is warranted early in training when non-IID data is prevalent.
+CS=OFF; MC=OFF; HDH=ON
+

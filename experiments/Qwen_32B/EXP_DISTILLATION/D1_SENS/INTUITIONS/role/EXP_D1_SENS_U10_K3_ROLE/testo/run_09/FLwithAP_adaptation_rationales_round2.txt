@@ -1,0 +1,15 @@
+Round: 2
+Policy: distillation
+
+[Rationale CS] | role=CS
+The client_selector is turned ON with selection_value=3 to exclude the two lower-CPU clients (CPU=3) while retaining all three higher-CPU clients (CPU=5). This preserves two active clients (minimum requirement) and reduces training time by mitigating the Straggler effect. The last-round training time (25.400s) shows a significant increase compared to prior rounds (18.024s), suggesting slower clients are impacting performance. Excluding CPU=3 clients should lower the training time mean and total round time, aligning with the large prior reduction (-65.750s). The selection_value=3 is the smallest valid threshold that excludes at least one lower-CPU client without violating the two-client minimum. The confidence is high (0.95) due to strong evidence of training time degradation from slower clients.
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Communication time (mean 19.157 s) shows variability (1.79–45.77 s) but last round’s 4.33 s indicates recent improvement. Since Training Time (25.400 s) increased more than Communication Time, and no clear bottleneck exists for MC, compression overhead risks outweigh benefits. MC remains OFF for this round.
+CS=OFF; MC=OFF; HDH=OFF
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with 'New Data' persistence, which may introduce ongoing heterogeneity. Enabling HDH mitigates non-IID effects through reweighting/augmentation, even with reduced JSD (0.09), to ensure robustness against new data arrivals in future rounds. Prior off-activation of HDH (2 rounds) risks under-addressing heterogeneity despite current F1 improvements. HDH is justified to stabilize convergence, especially with mixed data persistence (2 'Same Data', 3 'New Data') and historical F1 volatility (delta +0.4069 in round 2). Testing HDH now aligns with proactive mitigation of delayed heterogeneity impacts.
+CS=OFF; MC=OFF; HDH=ON
+

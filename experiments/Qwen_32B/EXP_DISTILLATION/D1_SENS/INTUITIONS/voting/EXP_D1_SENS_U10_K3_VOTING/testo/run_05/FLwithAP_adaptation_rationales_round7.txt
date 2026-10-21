@@ -1,0 +1,12 @@
+Round: 7
+Policy: distillation
+
+[Rationale A2] | agent=2
+Val F1 slightly decreased (-0.0012) and Training/Communication Time increased significantly. Activate Client Selector with selection_value=3 to exclude low-CPU clients (CPU=3) and reduce Straggler effect impact on Training Time (mean +6.867s). Deactivate Message Compressor as Communication Time mean increased by +3.713s despite compression overhead. Keep Heterogeneous Data Handler active to address 3 non-IID clients and mitigate data heterogeneity (JSD=0.2200). Aggregated metrics: Training Time mean (46.327s) and Communication Time mean (26.003s) suggest overhead from MC and HDH is outweighing benefits. Last 3 rounds show MC may not improve communication efficiency for current model size (MLP). CS=ON; MC=OFF; HDH=ON. CS=<ON>; MC=<OFF>; HDH=<ON>.
+
+[Rationale A3] | agent=3
+Increase client selector threshold to 4 to exclude 3-CPU clients (CPU=3), reducing straggler effects and improving Total Round Time. Disable message compressor due to marginal communication time gains vs. overhead from small MLP model. Turn off HDH to avoid local computation overhead since Val F1 has stagnated (-0.0012 delta) and JSD remains stable. Training time increased significantly (+6.867 s), suggesting HDH’s overhead harms convergence. At least three 5-CPU clients remain active (valid > selection_value=4), ensuring round stability. CS=ON; MC=OFF; HDH=OFF.
+
+[Coordinator Rationale] | role=Coordinator
+Increase client_selector threshold to 4 to exclude lower-CPU clients (CPU=3) and retain only the three 5-CPU clients, reducing straggler effects. Disable message_compressor to eliminate compression overhead, which may have contributed to rising communication time despite activation in prior rounds. Deactivate heterogeneous_data_handler to avoid local computation overhead, as Val F1 stagnation (-0.0012 delta) suggests limited benefit from non-IID mitigation at this stage. Training time (mean +6.867s) and communication time (mean +3.713s) increases justify prioritizing hardware-based optimizations over data augmentation. CS=ON; MC=OFF; HDH=OFF.
+

@@ -1,0 +1,15 @@
+Round: 2
+Policy: distillation
+
+[Rationale CS] | role=CS
+Client_selector is activated to exclude 2 clients with CPU=3 (slowest) while retaining 3 clients with CPU=5. This addresses the Straggler effect, which is likely contributing to elevated Training Time (mean=25.867 s, min=11.760 s, max=44.470 s) and the observed has_delay_clients=True. Using selection_value=3 is the smallest safe threshold that excludes lower-CPU clients while keeping 3 active clients (valid per guardrails). Val F1 has improved strongly (+0.4095 delta), but round time could be further optimized by reducing training-time variability among active clients.
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+The communication time mean is 15.95s (last round) with a +0.704s delta vs previous. The MLP model is likely small, making compression overhead outweigh benefits. Although some clients have high communication times (up to 34.58s), the overall trend in communication time is slight positive slope (0.54s), suggesting minor improvements. The Total Round Time decreased significantly (-129.23s) and Val F1 improved (+0.41) without MC, indicating current configuration benefits. Disabling MC avoids computational overhead for marginal communication gains.
+CS=OFF; MC=OFF; HDH=OFF
+
+[Rationale HDH] | role=HDH
+There are 3 non-IID clients (IDs 1, 2, 4) in a system with 'New Data' persistence for 3 of 5 clients, which increases data heterogeneity over time. HDH mitigates non-IID effects through reweighting/augmentation. The Val F1 (0.7422) is suboptimal compared to potential for higher performance on non-IID data without mitigation. Previous rounds had HDH OFF, so this is the first test of its effectiveness for handling class imbalance in batched non-IID clients. Confidence is moderate (0.75) due to recent JSD decrease (-0.202) suggesting reduced heterogeneity, but non-IID clients remain active.
+CS=OFF; MC=OFF; HDH=ON
+

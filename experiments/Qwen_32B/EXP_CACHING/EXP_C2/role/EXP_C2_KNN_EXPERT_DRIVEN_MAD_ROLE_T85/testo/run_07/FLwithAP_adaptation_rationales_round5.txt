@@ -1,0 +1,14 @@
+Round: 5
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate client selector to mitigate straggler effect by excluding 3-CPU clients (CPU=3). Selection_value=3 ensures only 3-CPU clients (2 clients) are excluded while keeping 3 high-CPU (5) clients active, reducing training/round time overhead without crashing the round. CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Message Compressor was ON in previous rounds, but its recent impact is ambiguous (Communication Time mean delta of -3.637s suggests partial benefit, but trend slope is barely positive). To probe its necessity and avoid consecutive ON cycles, temporarily disable MC and observe how metrics evolve. This aligns with the principle of cautious testing for patterns with non-trivial overhead. CS=<OFF>; MC=<OFF>; HDH=<ON>.
+CS=OFF; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+Non-IID clients (3/5) with increasing JSD (0.2200) indicate persistent data heterogeneity. Keeping HDH ON maintains mitigation via reweighting/augmentation to stabilize F1 (current 0.7210 with +0.0178 delta) despite computational overhead. New Data clients (3/5) suggest evolving distributions warranting continued HDH use.
+CS=OFF; MC=ON; HDH=ON
+

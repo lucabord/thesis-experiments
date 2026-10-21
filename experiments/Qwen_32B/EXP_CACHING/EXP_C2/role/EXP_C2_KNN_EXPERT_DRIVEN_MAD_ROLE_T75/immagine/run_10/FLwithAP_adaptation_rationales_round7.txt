@@ -1,0 +1,12 @@
+Round: 7
+Policy: caching
+
+[Rationale CS] | role=CS
+Keep client_selector=ON to exclude low-CPU clients (CPU=3) and mitigate the Straggler effect. The smallest safe selection_value=3 ensures at least three clients (CPU=5) remain active while excluding two low-capacity clients (CPU=3). This maintains at least two active clients per guardrail and aligns with recent improvements in Total Round Time (−82.21 s) despite minor training time increases. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+The message_compressor remains OFF because the model (CNN 16k) is relatively small, and the communication time (mean 37.05s) is not yet a dominant bottleneck. Enabling MC would introduce compression/decompression overhead that may offset the modest communication gains. Previous configurations kept MC OFF, and Val F1 is improving without it (+0.0292 delta). Activation risks counterproductive trade-offs unless communication time becomes critical. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale HDH] | role=HDH
+Heterogeneous Data Handler (HDH) remains ON to mitigate non-IID data effects for 3/5 clients and sustain Val F1 improvements (last-round delta +0.0292). With data_persistence_per_client showing 3 'New Data' clients, HDH is essential to handle potential incoming non-IID batches while maintaining model generalization. JSD improvement (delta -0.0033) supports continued HDH activation despite its computational overhead. CS=ON; MC=OFF; HDH=ON.
+

@@ -1,0 +1,14 @@
+Round: 5
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=3 to retain 3 high-CPU clients (CPU>3) while excluding 2 low-CPU clients (CPU=3). This maintains at least 2 active clients (3 clients remain) and reduces Straggler effect as seen in prior rounds with similar CPU distributions. Training Time mean increased slightly but Total Round Time decreased significantly (-77.23s), suggesting the exclusion of lower-CPU clients improved overall round efficiency. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time is increasing (trend slope +4.07) and now accounts for 13% of total round time, suggesting it is becoming a bottleneck. Enabling the Message Compressor could reduce this overhead, especially as communication times reached 55.1s in the last round (max value). While compression adds computational cost, the increasing communication time trend warrants testing its mitigation to balance global performance. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Non-IID clients (3 out of 5) with data_persistence='New Data' suggest ongoing data heterogeneity. Heterogeneous Data Handler (HDH) is re-enabled to address class imbalance and non-IIDness, even with marginal F1 gains (0.731→0.7334), since JSD increased (0.22) and non-IID clients require targeted mitigation. Last-round metrics show F1 is improving but remains suboptimal relative to IID-only baselines. Keeping HDH active maintains its balancing effect on class distributions for non-IID clients [1,2,4].
+CS=ON; MC=OFF; HDH=ON
+

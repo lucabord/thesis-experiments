@@ -1,0 +1,13 @@
+Round: 5
+Policy: distillation
+
+[Rationale CS] | role=CS
+Set client_selector=ON with selection_value=3 to exclude the two 3-CPU clients (lowest spec), leaving three 5-CPU clients active. This maintains at least two clients while mitigating Straggler effects. Recent Total Round Time improved by 105s, suggesting excluding weaker clients reduces bottlenecks. Training Time increased slightly but communication time showed a marginal increase, indicating the trade-off is acceptable for overall round efficiency. CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Communication Time shows a consistent upward trend (slope +3.90 s/round) and recent per-round increases of +3.58 s, indicating it is becoming a bottleneck. While Message Compression adds computational overhead, the growing communication latency outweighs the trade-off for a moderate-sized CNN 16k model. Activating MC in this regime can reduce transmission overhead without overwhelming local computation. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Non-IID clients [1, 2, 4] persist with data_persistence='New Data' in 3/5 clients, introducing new heterogeneous data batches. HDH mitigates non-IID effects through augmentation/distillation, improving Val F1 (0.602) despite computational overhead. Re-activating HDH after Round 4 is necessary to address dynamically arriving non-IID data in 'New Data' clients. CS=ON; MC=ON; HDH=ON
+

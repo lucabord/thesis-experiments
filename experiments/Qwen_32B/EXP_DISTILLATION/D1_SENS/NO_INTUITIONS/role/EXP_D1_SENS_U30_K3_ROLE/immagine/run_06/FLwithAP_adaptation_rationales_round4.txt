@@ -1,0 +1,15 @@
+Round: 4
+Policy: distillation
+
+[Rationale CS] | role=CS
+Deactivate Client Selector due to recent Val F1 decline (-0.0354) despite reduced Total Round Time (-140.33s). With 3 non-IID clients and New Data persistence, prioritizing model diversity over speed to address performance drop. Leaving selector OFF includes all 5 clients (CPU=[5,5,5,3,3]) while preserving minimum active clients. Previous ON settings may have prematurely excluded clients needed to stabilize F1 on heterogeneous data.
+CS=OFF; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Message compressor overhead likely outweighs benefits for small model (CNN 16k). Disable MC to avoid additional computational costs while communication time remains moderate (mean 29.500s, min 8.98s). Model size and communication trends suggest no significant gain from compression. Keep client_selector=ON and hdh=ON as inherited from previous_ap. CS=<ON>; MC=<OFF>; HDH=<ON>.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+The presence of 3 non-IID clients and the recent Val F1 degradation (0.5785, -0.0354 delta) indicate persistent data heterogeneity. The rising JSD (0.2833, +0.0100 delta) confirms increasing distributional divergence. HDH was previously active but needs to be retested due to the 3 New Data clients (batched arrivals) which may introduce fresh heterogeneity. Re-enabling HDH will mitigate class imbalance and non-IID effects through reweighting/augmentation despite its computational overhead, as the Global F1 remains suboptimal compared to earlier rounds (r3:0.614). CS=ON/3 is kept per previous config. MC=ON is maintained for communication benefits. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+

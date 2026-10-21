@@ -1,0 +1,15 @@
+Round: 9
+Policy: caching
+
+[Rationale A1] | agent=1
+The Client Selector is kept ON with selection_value=3 to exclude low-CPU clients (CPU=3) and retain three high-CPU clients (CPU=5), reducing straggler effects while preserving model diversity. Message Compressor remains OFF as communication time (mean=52.32s) isn’t a critical bottleneck, and model size (CNN 16k) may not justify compression overhead. Heterogeneous Data Handler stays ON to address non-IID data (3 clients) and mitigate class imbalance, despite a marginal F1 drop (-0.0041), as new data arrivals (3 clients with 'New Data') warrant ongoing mitigation. Training time increased slightly (+4.64s) but Total Round Time improved (-146.95s). CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A2] | agent=2
+Current configuration shows increasing communication time (mean 52.32s, +5.14s delta) and rising JSD (0.2933, +0.0033). Client Selector remains ON with selection_value=3 to exclude 3-CPU clients while keeping 3 high-CPU clients active (satisfies 2+ clients rule). Message Compressor is activated to address communication bottleneck despite moderate model size. Heterogeneous Data Handler stays ON to counter non-IID data (3 clients) and new data arrivals. Val F1 remains stable (-0.0041 delta) despite higher Training Time (58.53s, +4.64s delta), suggesting current trade-offs are acceptable. CS=ON; MC=ON; HDH=ON
+
+[Rationale A3] | agent=3
+Activate Client Selector (ON, selection_value=3) to exclude two low-CPU clients (CPU=3), reducing training and communication time variability. Enable Message Compressor (ON) to mitigate increasing communication time (mean=52.32s, delta=+5.14s) for larger models. Keep Heterogeneous Data Handler ON to address rising JSD (0.2933) and non-IID clients (3/5), despite F1 stagnation, as new data arrivals may amplify heterogeneity. CS=ON; MC=ON; HDH=ON
+
+[Coordinator Rationale] | role=Coordinator
+Activate Message Compressor to reduce communication time (current mean=52.32s, trend +5.14s) despite model size (CNN 16k). Keep Client Selector ON with selection_value=3 to exclude low-CPU clients (3×5-CPU clients remain active), maintaining round time improvements (Δ-146.95s). Retain Heterogeneous Data Handler to address rising JSD (0.2933) and non-IID data (3 clients), despite marginal F1 decline (Δ-0.0041), as HDH is critical for non-IID mitigation. CS=ON; MC=ON; HDH=ON
+

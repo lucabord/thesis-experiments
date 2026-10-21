@@ -1,0 +1,13 @@
+Round: 8
+Policy: role
+
+[Rationale CS] | role=CS
+Current CPU_per_client values [5,5,5,3,3] show two distinct tiers. Setting selection_value=4 excludes the two lower-CPU clients (CPU=3) while retaining three 5-CPU clients. This maintains system stability with at least two active clients and addresses the Straggler effect observed in the last round's communication time (max 62.43s). Excluding low-capacity clients may reduce Total Round Time and training time variability without compromising model diversity given the 3 non-IID clients in the system. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time has a steady upward trend (slope +2.72s/round) with max spikes up to 62.43s. Despite compression being active in prior rounds, sustained compression use remains appropriate to counterbalance increasing communication overhead, especially with non-IID clients (3/5) and variable CPU capacities. Last3_mean communication time (25.51s) remains below training time (45.05s), preserving compression benefits. CS=ON; MC=ON; HDH=ON.
+
+[Rationale HDH] | role=HDH
+Heterogeneous Data Handler (HDH) is kept active to address non-IID data from 3 clients in the system. The presence of non-IID clients (IDs 1,2,4) and JSD=0.27 indicates data heterogeneity that requires mitigation. HDH's class reweighting/augmentation mechanisms improve global model accuracy despite current Val F1 stagnation. The overhead from HDH is acceptable given stable round times and training efficiency metrics. HDH=ON
+CS=ON; MC=ON; HDH=ON
+

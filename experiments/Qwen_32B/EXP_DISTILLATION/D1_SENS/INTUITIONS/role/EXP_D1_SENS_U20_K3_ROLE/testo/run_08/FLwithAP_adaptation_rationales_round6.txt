@@ -1,0 +1,14 @@
+Round: 6
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate client_selector to exclude low-CPU clients (3) and improve Training/Total Round Time. CPU>3 leaves 3 clients (5,5,5), ensuring minimal 2 active. Selection_value=3 is the smallest safe threshold to exclude 2 clients (CPU=3), addressing straggler effect without crashing the round. Training Time mean increased by +8.47s last-round, suggesting CPU speed matters. Confidence is moderate as Val F1 dipped slightly (-0.0021) despite HDH being active. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time remains elevated (34.0s, +2.31s delta) but model size (MLP) suggests compression overhead outweighs benefits for small payloads. Disable MC to avoid CPU overhead from unnecessary compression/decompression; prioritize resource allocation for non-IID handling and client selection.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+There are 3 non-IID clients in the system, and the data persistence pattern includes 3 New Data clients suggesting ongoing non-IID arrivals. HDH mitigates non-IID effects via class reweighting/augmentation. While Val F1 (0.7332) shows marginal decline from r5 (0.735), HDH remains necessary to address known non-IID data distribution (3/5 clients). The 3 New Data clients indicate continuing need for HDH to handle heterogeneous data streams, despite minimal F1 gains in last round. Guardrails require HDH testing when non-IID clients exist and F1 lags behind comparable IID runs. Confidence reflects moderate but necessary intervention due to persistent non-IID conditions.
+CS=ON; MC=ON; HDH=ON
+

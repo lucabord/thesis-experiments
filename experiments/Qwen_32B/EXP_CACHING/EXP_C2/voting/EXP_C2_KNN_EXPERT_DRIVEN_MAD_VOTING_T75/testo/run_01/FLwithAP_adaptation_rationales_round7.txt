@@ -1,0 +1,15 @@
+Round: 7
+Policy: caching
+
+[Rationale A1] | agent=1
+The CPU distribution [5,5,5,3,3] allows setting client_selector=ON with selection_value=3 to exclude 3-CPU clients while keeping three 5-CPU clients active, minimizing the straggler effect. Total Round Time decreased by 101.75s last round, but Val F1 stagnated slightly (-0.003). HDH remains ON to address 3 non-IID clients and 3 'New Data' clients, though F1 remains marginal. MC stays OFF due to low communication time (mean=17.03s) and risk of compression overhead. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A2] | agent=2
+Val F1 decreased slightly (-0.003) while Training Time increased (+5.413s). Excluding low-CPU clients (3s) via client_selector=ON (selection_value=4) retains 3 high-CPU clients (5s) to reduce Training Time. Communication Time increased (+2.48s), so enable MC to offset it. HDH remains ON to mitigate non-IID data (3/5 clients) and maintain F1 stability. CS=ON (4); MC=ON; HDH=ON. CS=ON; MC=ON; HDH=ON.
+
+[Rationale A3] | agent=3
+Activate Client Selector with selection_value=4 to exclude lower-CPU clients (3) and retain three high-CPU clients (5), mitigating straggler effects while maintaining sufficient client diversity. Enable Message Compressor to address rising Communication Time (mean=17.033s, +2.48s delta) and improve communication efficiency, despite MLP's small model size, as communication share (8.1%) and increasing trend (+1.57/slope) justify testing. Keep Heterogeneous Data Handler active due to persistent non-IID clients (3) and JSD=0.22, despite minor Val F1 drop, to maintain mitigation of data heterogeneity. CS=ON; MC=ON; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector with selection_value=4 to exclude 3-CPU clients (only 3 clients with CPU>4 remain), reducing straggler impact on Training Time (mean +5.413s) and Total Round Time (-101.75s). Enable Message Compressor to address rising Communication Time (mean +2.48s) despite model size (MLP), as larger models may benefit from compression. Keep Heterogeneous Data Handler ON to mitigate non-IID effects (3/5 clients) and stabilize Val F1 (0.7423, -0.003 delta), especially with 3 New Data clients introducing potential distribution shifts. CS=ON; MC=ON; HDH=ON.
+

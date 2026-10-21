@@ -1,0 +1,15 @@
+Round: 5
+Policy: distillation
+
+[Rationale A1] | agent=1
+The Client Selector is kept ON with selection_value=4 to exclude low-CPU clients (CPU=3) and maintain three high-CPU clients (CPU=5), which reduces straggler effects. Training time increased slightly (+5.9s), but excluding lower-CPU clients aligns with mitigating the Straggler effect. The Heterogeneous Data Handler remains ON to address non-IID data (3 non-IID clients) and new data arrivals (3 'New Data' clients), which are critical for improving Val F1 despite increased JSD (0.2200). Message Compressor is OFF since communication time is improving (delta -1.703s) and the MLP model is small, where compression overhead would outweigh benefits. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A2] | agent=2
+Activate Client Selector with selection_value=3 to exclude low-CPU clients (CPU=3), reducing straggler effect and improving Total Round Time while keeping 3 clients active (CPU>3). Message Compressor is kept OFF as communication time remains low (mean 15.45s) and model size (MLP) likely benefits less from compression. Heterogeneous Data Handler is retained ON to address non-IID data (3/5 clients) and rising JSD (0.2200), balancing class imbalance despite marginal F1 gains. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A3] | agent=3
+Clients have CPUs [5,5,5,3,3], requiring at least two clients with CPU>selection_value. Setting selection_value=4 retains three 5-CPU clients, optimally balancing Total Round Time reduction (last round showed -211.56s delta) against Training Time tradeoffs. HDH remains ON to address 3 non-IID clients (JSD=0.22) and persisting New Data in 3/5 clients, though Val F1 (0.7353) shows minimal improvement. MC stays OFF as communication share (6.2%) is low, and MLP model size likely negates compression benefits. CS=ON; MC=OFF; HDH=ON
+
+[Coordinator Rationale] | role=Coordinator
+CPU=3 clients (2 clients) are excluded via selection_value=4, preserving 3 high-CPU clients to mitigate stragglers. Total Round Time decreased significantly (-211.56s) despite higher Training Time mean, suggesting client exclusion improved parallelism. Non-IID clients (3/5) require HDH to address data heterogeneity (JSD=0.2200). Communication Time mean (-1.7s) is marginal, so MC remains OFF. Last3_mean Training Time (28.25s) and Communication Time (17.15s) support current configuration. CS=ON; MC=OFF; HDH=ON.
+

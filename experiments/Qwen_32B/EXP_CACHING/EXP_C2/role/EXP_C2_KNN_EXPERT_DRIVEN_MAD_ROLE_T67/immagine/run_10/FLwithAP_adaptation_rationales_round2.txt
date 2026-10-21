@@ -1,0 +1,14 @@
+Round: 2
+Policy: caching
+
+[Rationale CS] | role=CS
+Current CPU values [5,5,5,3,3] allow selection_value=3 to exclude 2 clients (CPU=3) while keeping 3 clients (CPU=5) active, minimizing Straggler effect impacts. Training Time max (17.14s) and Communication Time max (46.22s) remain high, suggesting potential for round time reduction by removing lower-capacity clients. Last-round Val F1 (0.5141) improved by +0.2062, indicating sufficient model diversity with 3 active clients. CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Communication Time mean (23.35s) remains a significant proportion of Total Round Time (79.81s). The CNN 16k model is moderate in size, and enabling Message Compressor can reduce bandwidth usage without overwhelming training time (last round mean Training Time=9.92s), making communication time reduction a worthwhile trade-off. MC has been OFF in previous rounds, so testing its impact aligns with the goal to optimize metrics.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with Val F1=0.5141, which is significantly lower than typical iid baselines. HDH must be activated early to mitigate non-IID effects via augmentation or distillation, even though it adds local computation overhead. This is especially critical now since data_persistence_per_client shows 3 clients with 'New Data' arrivals, and JSD=0.1467 indicates meaningful distribution shifts requiring intervention. HDH has been OFF in all previous rounds despite clear non-IID conditions, making this the optimal time to test its impact on convergence.
+CS=OFF; MC=OFF; HDH=ON
+

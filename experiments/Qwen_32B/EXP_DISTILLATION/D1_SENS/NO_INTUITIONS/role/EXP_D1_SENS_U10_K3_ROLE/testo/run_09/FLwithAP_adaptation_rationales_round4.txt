@@ -1,0 +1,14 @@
+Round: 4
+Policy: distillation
+
+[Rationale CS] | role=CS
+CPU distribution shows three high-CPU (5) and two low-CPU (3) clients. Activating CS with selection_value=3 (smallest safe threshold) retains three 5-CPU clients while excluding lower-CPU ones, balancing round-time reduction and model diversity. This aligns with prior on-IID (3 clients) and recent marginal Val F1 decrease (-0.0015), which is insufficient to justify re-including low-CPU clients. Training time mean rose by +6.593s, but this may reflect higher-CPU client complexity rather than performance degradation. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time shows an increasing trend (+3.585s slope) with max values up to 36.86s, indicating a growing bottleneck. Enabling Message Compressor can reduce message size during data transfer between clients and server, directly mitigating this bottleneck. The model (MLP) likely has moderate complexity where compression benefits outweigh its computational overhead, especially given the rising communication time proportions. Recent rounds show communication time remains ~24% of Total Round Time (65s), justifying proactive compression.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+The presence of 3 non-IID clients and New Data in 3 clients necessitates Heterogeneous Data Handler activation to mitigate data heterogeneity effects and improve global model accuracy. Recent Val F1 stagnation requires proactive addressing of non-IID patterns before they compound. HDH=ON; CS=ON with selection_value=3 (safe threshold excluding lowest-CPU clients while retaining 4/5 clients); MC=OFF as per prior config. CS=<ON>; MC=<OFF>; HDH=<ON>
+CS=ON; MC=OFF; HDH=ON
+

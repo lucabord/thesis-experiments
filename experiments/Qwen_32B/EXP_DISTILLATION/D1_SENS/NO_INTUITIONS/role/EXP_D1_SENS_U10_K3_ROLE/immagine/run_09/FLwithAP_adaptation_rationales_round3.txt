@@ -1,0 +1,12 @@
+Round: 3
+Policy: distillation
+
+[Rationale CS] | role=CS
+Current CPU distribution includes three high-spec (CPU=5) and two low-spec (CPU=3) clients. Setting client_selector=ON with selection_value=4 excludes the two low-CPU clients (CPU=3) while retaining the three high-CPU clients (CPU=5), ensuring at least two active clients per round. This strategy reduces straggler effects and aligns with improved Total Round Time (-115s) and Val F1 (+0.0189) observed in the last round, preserving computational efficiency without compromising model accuracy. CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Communication time is increasing (slope +7.698 s/round) with a high mean (29.8s) and max (56.45s). Enable Message Compressor to reduce communication overhead despite model size, as the trend suggests compression benefits outweigh added computational costs. CS=ON; MC=ON; HDH=ON.
+
+[Rationale HDH] | role=HDH
+Activate HDH to address non-IID clients (3/5) and high JSD (0.2733). Non-IID data dominates the system, and Val F1 (0.5236) remains below optimal. HDH mitigates class imbalance through reweighting/augmentation, improving global model generalization. While HDH increases local computation cost, training time is already elevated (+17.103 s) but round time reduced (-115.030 s) due to prior optimizations (e.g., CS threshold). JSD has increased by 0.1267, reinforcing the need for HDH to stabilize convergence on heterogeneous data. CS=ON; MC=ON; HDH=ON.
+

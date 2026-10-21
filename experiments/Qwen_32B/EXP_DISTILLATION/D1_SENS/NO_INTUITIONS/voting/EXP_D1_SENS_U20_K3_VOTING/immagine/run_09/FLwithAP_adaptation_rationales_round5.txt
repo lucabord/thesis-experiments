@@ -1,0 +1,15 @@
+Round: 5
+Policy: distillation
+
+[Rationale A1] | agent=1
+Activate Client Selector with selection_value=4 to exclude 3-CPU clients (CPU=3) while retaining three 5-CPU clients, reducing Training Time variability caused by weaker devices. Keep Message Compressor OFF as the model (CNN 16k) is small, and communication time (32.01 s mean) is not extreme enough to justify compression overhead. Retain Heterogeneous Data Handler ON to address non-IID data (3 clients) and maintain Val F1 improvement (delta +0.0675), despite increased Training Time (mean 40.89 s), since global accuracy remains the priority. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A2] | agent=2
+The Client Selector remains ON with selection_value=3 to exclude 3-CPU clients, ensuring faster training by prioritizing higher-CPU clients (5-CPU). This maintains at least three active clients (safely exceeding the two-client minimum). Communication Time (mean=32.010 s) is not a critical bottleneck for this small model (CNN 16k), so Message Compressor remains OFF. Heterogeneous Data Handler stays ON to address the 3 non-IID clients, which aligns with the observed +0.0675 Val F1 delta and decreasing JSD (0.2767). Keeping HDH active preserves progress on non-IID mitigation. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A3] | agent=3
+Activate Client Selector with selection_value=3 to exclude low-CPU clients (3 CPUs) and retain the 3 clients with 5 CPUs, minimizing straggler effects. Total Round Time decreased significantly, and Val F1 improved, indicating effectiveness. Keep Message Compressor OFF as model size (CNN 16k) is small, and communication time (mean 32.01s) is not critical. Heterogeneous Data Handler remains ON to address 3 non-IID clients, improving Val F1 and reducing JSD (0.2767). Recent Val F1 trend (0.532 → 0.5999) and reduced JSD confirm HDH benefits. CS=ON; MC=OFF; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector with selection_value=3 to exclude low-CPU clients (CPU=3) and retain three high-CPU clients (CPU=5), reducing Training Time and Total Round Time. Keep HDH ON to address 3 non-IID clients and improve Val F1 (0.5999). MC remains OFF as model size (CNN 16k) is small, and communication time (32.01s) is not a critical bottleneck. Recent Val F1 shows +6.75% improvement, and Total Round Time decreased by 122s, validating the current configuration. CS=ON; MC=OFF; HDH=ON.
+

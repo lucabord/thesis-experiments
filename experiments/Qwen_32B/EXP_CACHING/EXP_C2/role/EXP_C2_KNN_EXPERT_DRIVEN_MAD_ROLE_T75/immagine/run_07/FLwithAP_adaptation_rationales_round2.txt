@@ -1,0 +1,14 @@
+Round: 2
+Policy: caching
+
+[Rationale CS] | role=CS
+Client Selector is activated to exclude clients with CPU=3 (slower devices) and retain three 5-CPU clients, reducing Straggler effect impact. Selection_value=3 is the smallest threshold that excludes two lower-CPU clients while keeping three active. Current Val F1 improved by +0.1146, and Total Round Time decreased by -29.760s, validating performance gains from excluding slower clients. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+The Message Compressor is enabled to reduce communication time despite moderate model size (CNN 16k). Current communication time mean (31.673s) has wide client variability (min 4.160s / max 73.270s), and compression can mitigate this. Model size benefits from compression overhead trade-off here, as demonstrated by prior examples with similar parameters. Enabling MC probes its impact on communication efficiency without strong prior evidence of harm. CS and HDH retain previous OFF state per instructions. MC=<ON>
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+System has 3 non-IID clients and 3 clients with 'New Data' (batched arrivals), which indicates persistent data heterogeneity requiring mitigation. HDH improves global model accuracy on non-IID data despite local computation overhead. Val F1 (0.4332) is low relative to typical FashionMNIST benchmarks, and HDH was previously off (per 'previous_ap'), justifying its activation to test impact on convergence. With round times (104.74s) and communication times (mean 31.67s) not critically elevated, the computational overhead of HDH is acceptable.
+CS=OFF; MC=OFF; HDH=ON
+

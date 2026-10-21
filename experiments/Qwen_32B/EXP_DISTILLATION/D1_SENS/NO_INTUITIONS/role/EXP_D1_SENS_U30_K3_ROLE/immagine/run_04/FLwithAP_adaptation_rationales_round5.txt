@@ -1,0 +1,12 @@
+Round: 5
+Policy: distillation
+
+[Rationale CS] | role=CS
+Client Selector is kept ON with selection_value=4 to exclude clients with CPU=3 (2 clients) while retaining 3 clients with CPU=5. This preserves at least 2 active clients while mitigating the Straggler effect, which is supported by the observed communication and training time deltas (−123.610s total round time vs. +7.453s training time mean in last 5 rounds). The selection_value=4 is the smallest safe threshold that excludes lower-CPU clients without crashing the system. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Recent communication time trends show increasing values (slope +4.89s/round) with 71.89s in last round. For moderate-sized models (16k parameters), even minor compression benefits are valuable when communication time comprises ~30% of total round time (35.91/121.95 s). Turning on MC risks some CPU overhead but targets shrinking communication time—which currently dominates training time (35.91s vs 41.66s mean). The CNN 16k model likely isn't small enough to negate compression benefits entirely. CS=ON; MC=ON; HDH=ON.
+
+[Rationale HDH] | role=HDH
+Non-IID clients (3/5) persist with mixed 'Same Data' and 'New Data' distributions. Val F1 improved (+0.0335) despite ongoing non-IIDness, and HDH was previously ON. Maintain HDH to sustain mitigation of class imbalance in non-IID clients (IDs 1,2,4), as 3/5 clients still exhibit non-IID data and new data batches may reintroduce heterogeneity. CS=ON; MC=OFF; HDH=ON
+

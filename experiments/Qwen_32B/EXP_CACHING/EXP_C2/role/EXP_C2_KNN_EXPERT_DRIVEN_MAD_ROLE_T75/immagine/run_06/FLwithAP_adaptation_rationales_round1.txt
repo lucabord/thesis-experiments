@@ -1,0 +1,13 @@
+Round: 1
+Policy: caching
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=3 to exclude clients with CPU=3 (the lowest-tier) and retain three 5-CPU clients. This reduces straggler effects from slower clients, as Training Time (min 5.55s vs. max 53.38s) and Communication Time (min 10.98s vs. max 75.29s) show significant disparities. At least two clients (three in this case) will remain active, satisfying guardrails. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Communication time (mean 38.144s, max 75.29s) is a significant bottleneck relative to training time (mean 23.86s). Enabling Message Compressor reduces data transfer overhead, which is critical given the large variation in per-client communication times. This addresses a clear efficiency opportunity without requiring additional client-side CPU constraints. CS=OFF; MC=ON; HDH=OFF.
+
+[Rationale HDH] | role=HDH
+System has 3 non-IID clients with Val F1=0.3013 (significantly below typical baseline for FashionMNIST). Heterogeneous Data Handler is critical to mitigate non-IID effects through data augmentation and reweighting, which can improve class imbalance and accelerate convergence in the first training round. The low initial F1 score and explicit non-IID data distribution (JSD=0.348) strongly justify activating HDH early to address data heterogeneity. This is the first round and HDH has not been tested yet, so activation is necessary to probe its impact on model performance.
+CS=OFF; MC=OFF; HDH=ON
+

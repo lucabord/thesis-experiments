@@ -1,0 +1,13 @@
+Round: 5
+Policy: distillation
+
+[Rationale CS] | role=CS
+Keep client_selector ON with selection_value=3 to exclude lower-CPU clients (CPU=3) and include three 5-CPU clients, reducing Training Time and Total Round Time while maintaining sufficient model diversity. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Recent communication time mean is 33.083s with rising trend (+3.903s delta). Model size is CNN 16k, which is relatively compact, but compression could still reduce bandwidth usage. Activation of MC may offset the slight communication time increase, despite small model size. Testing MC in this moderate scenario is prudent to verify overhead vs. benefit tradeoff.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+The Heterogeneous Data Handler (HDH) remains ON to address the 3 non-IID clients (IDs 1, 2, 4) and mitigate their class imbalance, as indicated by JSD=0.2767 and 'New Data' for 3 clients. HDH improves F1 stability in non-IID scenarios and is critical for global convergence. Metrics show Val F1=0.6259 (+0.0281 delta) is still suboptimal compared to IID performance, and HDH must remain active to address incoming non-IID data batches. CS=ON (selection_value=4) and MC=OFF are retained from the previous configuration. CS=ON ensures 3 clients (CPU=5) remain active, avoiding the system crash guardrail while addressing straggler effects. MC=OFF is acceptable given communication time mean=33.083s (not yet a bottleneck). CS=ON; MC=OFF; HDH=ON.
+

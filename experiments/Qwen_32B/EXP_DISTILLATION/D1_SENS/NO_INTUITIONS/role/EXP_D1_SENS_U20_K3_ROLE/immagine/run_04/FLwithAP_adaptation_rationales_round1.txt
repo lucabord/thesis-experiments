@@ -1,0 +1,15 @@
+Round: 1
+Policy: distillation
+
+[Rationale CS] | role=CS
+Low-spec clients (CPU=3) contribute to straggler effect with max Training Time (61.16s) and Communication Time (60.43s). Activating Client Selector with selection_value=4 to exclude them and retain 3 high-CPU clients (CPU=5), reducing Total Round Time overhead while maintaining at least 2 active clients (3 clients remain active).
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Current communication time (mean 32.828s, max 60.43s) is manageable with model size CNN 16k. MC overhead would outweigh benefits for small model, so keep it OFF. Recent communication time trend shows decreasing max values, further reducing MC necessity.
+CS=OFF; MC=OFF; HDH=OFF
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients contributing to high JSD (0.3480) and poor Val F1 (0.2844). Enabling HDH is critical to mitigate non-IID effects through data balancing techniques like augmentation or reweighting, which directly address distributional disparities. Given the low F1 score and presence of non-IID clients in 3/5 clients, HDH should be activated early to test its impact on improving global model accuracy despite computational overhead. HDH was previously OFF, but its benefits outweigh risks in this non-IID-heavy scenario.
+CS=OFF; MC=OFF; HDH=ON
+

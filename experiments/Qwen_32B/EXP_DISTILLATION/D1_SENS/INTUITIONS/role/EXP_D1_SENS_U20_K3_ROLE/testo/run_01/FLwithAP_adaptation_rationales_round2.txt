@@ -1,0 +1,15 @@
+Round: 2
+Policy: distillation
+
+[Rationale CS] | role=CS
+Client Selector is ON with selection_value=3 to exclude the two low-CPU clients (CPU=3) and include the three 5-CPU clients. This mitigates the straggler effect, which is evident from the +6.694s increase in mean training time and the -77.39s improvement in total round time after last round. At least three clients remain active (CPU=5 > 3), satisfying guardrails. The high delta in total round time improvement suggests strong potential for further gains by focusing on higher-CPU clients. Confidence is 0.85 due to strong evidence of performance degradation from low-CPU clients.
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Communication time (mean=19.57s, min=5.63s, max=45.47s) shows a slight increase from the previous round and an upward trend (slope=+0.515s/round). Although the current communication time is not critically high, the increasing trend suggests potential future bottlenecks. With 3 non-IID clients and a model (MLP) of unspecified size, enabling MC could mitigate future communication overhead by reducing data volume, especially as newer rounds might involve larger gradients due to non-IID data distributions. The trade-off of additional compression overhead is acceptable given the potential long-term benefits in reducing communication time growth.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Activate HDH to address 3 non-IID clients (IDs 1,2,4) in system. Despite Val F1 improving to 0.7282 (+0.4085 from baseline), the non-IID JSD (0.0900) remains higher than ideal for convergence. Enabling HDH for non-IID clients will help balance class distributions through augmentation, especially with 3/5 clients having new data arrivals that may exacerbate heterogeneity. This is the first time HDH is activated to test mitigation effects on non-IID performance bottlenecks.
+CS=OFF; MC=OFF; HDH=ON
+

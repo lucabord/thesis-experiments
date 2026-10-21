@@ -1,0 +1,14 @@
+Round: 5
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate Client Selector (CS=ON) with selection_value=3 to exclude clients with CPU=3 (two clients) and retain three high-spec clients (CPU=5). This mitigates the Straggler effect by reducing Training Time mean (from 44.744s to likely lower) and Total Round Time (110.17s in last round). The smallest safe threshold (3) preserves three active clients, avoiding round failure while addressing the observed -3.162s Training Time delta from prior rounds. The Val F1 dip (-0.0175) may improve by excluding low-CPU clients contributing to heterogeneity (JSD=0.2700). CS=OFF in previous rounds risks over-reliance on slower clients despite their negative impact. Guardrail-compliant with >2 clients active (3 clients) and selection_value=3 (safe threshold). CS=ON is prioritized to optimize Total Round Time and Training Time without compromising system stability. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+The recent communication time increased by +6.832s despite MC being active in the previous round, suggesting the overhead of compression may outweigh its benefits. Given the model is MLP (moderately sized), the trade-off between compression/computational overhead and communication gains is weak. Turning OFF MC reduces overhead while communication time (27.186s mean) remains manageable without it. The 0.0680 JSD increase indicates persistent non-IID challenges, but HDH is already active to address this. MC is deactivated to prioritize reduced computational costs in this context.
+CS=OFF; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+Activate HDH to address rising data heterogeneity (JSD=0.27 with +0.068 delta) and non-IID data from 3 clients. New Data persistence on 3 clients suggests evolving data distribution requires reapplication of HDH to maintain F1 stability, especially with Val F1 degradation (-0.0175 delta). Reinstating HDH aligns with need for class reweighting/augmentation to counter non-IID drift in batches.
+CS=OFF; MC=ON; HDH=ON
+

@@ -1,0 +1,14 @@
+Round: 2
+Policy: caching
+
+[Rationale CS] | role=CS
+The Client Selector should be activated to mitigate the Straggler effect by excluding the two low-CPU clients (3 CPUs) and retaining the three 5-CPU clients. This threshold (3) is the smallest valid value that ensures at least two clients remain active (those with 5 CPUs), aligning with the CPU distribution {5,5,5,3,3}. The training time increased in the last round (+6.825s), suggesting slower clients may be causing delays, making CS activation beneficial for reducing Total Round Time without compromising round stability. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Communication Time (15.5s) remains low and not a clear bottleneck. Message Compressor introduces decompression overhead that could outweigh gains with this small/medium model. Keep MC OFF to preserve computational efficiency without sacrificing round time stability. MC=OFF
+CS=OFF; MC=OFF; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Activate HDH to address 3 non-IID clients (clients 1,2,4) which may be causing class imbalance and suboptimal F1 convergence. With data_persistence=New Data on 3 clients, early HDH activation helps mitigate emerging non-IID effects before they compound. Val F1 is currently 0.7278 with JSD=0.09 (moderate heterogeneity) - HDH can improve generalization despite increased local computation costs. Previous AP had all patterns OFF, so this is a strategic test to verify HDH impact.
+CS=OFF; MC=OFF; HDH=ON
+

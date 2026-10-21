@@ -1,0 +1,14 @@
+Round: 7
+Policy: caching
+
+[Rationale CS] | role=CS
+Three clients (CPUs=5) and two clients (CPUs=3) are present. Set selection_value=3 (smallest safe threshold) to activate the three high-CPU clients while excluding the lower-CPU clients (CPUs=3). This reduces Training Time by avoiding slower devices and mitigates the Straggler effect. Previous activation (selection_value=?) showed Total Round Time decreased by 44.45s, but Val F1 still dropped by -0.0327. Rechecking threshold safety: CPU=3 ensures at least two clients (CPUs=5>3) remain active while excluding at least one low-CPU client (CPUs=3). No alternative threshold (e.g., 4) would exclude more low-CPU clients in this configuration. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time increased by 14.397s in the last round, with a rising trend slope (2.36). Compressing messages remains beneficial for moderate-sized models (CNN 16k) under these conditions. Enabling MC helps mitigate the growing communication bottleneck while balancing computational overhead.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Activate HDH to mitigate non-IID data heterogeneity in 3 of 5 clients. Recent Val F1 (0.5622) shows a clear decline (-0.0327) compared to earlier rounds, indicating persistent non-IID challenges. With 3 clients using 'New Data' persistence and 3 non-IID clients present, HDH reweighting/augmentation can improve convergence by balancing class distributions. JSD remains moderate (0.2460) but Val F1 remains suboptimal compared to previous rounds (r5: 0.604). Keeping HDH active addresses ongoing non-IID impacts from batched data arrivals.
+CS=ON; MC=ON; HDH=ON
+

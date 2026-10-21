@@ -1,0 +1,15 @@
+Round: 2
+Policy: distillation
+
+[Rationale CS] | role=CS
+Clients with CPU=3 may contribute to the Straggler effect, causing high Training Time variance (min 12.360s vs max 45.860s). Activating client_selector with selection_value=3 retains 3 high-CPU clients (CPU>3) and eliminates 2 low-CPU clients, aligning with the observed 83.15s Total Round Time reduction in the last round. This maintains at least two active clients while addressing delays from slower devices.
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Communication time (mean 16.176s) contributes moderately to round duration. With three non-IID clients and 'New Data' persisting in some clients, testing Message Compressor (MC) is prudent to assess its impact on reducing communication overhead without prior evidence of large model sizes. Enabling MC allows evaluation of whether compression benefits outweigh decompression costs in this configuration. MC=ON
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Activate Heterogeneous Data Handler (HDH) to address the 3 non-IID clients and New Data batches observed in 3 clients. Non-IID data distribution (JSD=0.09) and the presence of 'New Data' (which may exacerbate heterogeneity) warrant HDH to improve class reweighting/augmentation for non-IID clients. Previous rounds show Val F1=0.7422 but JSD=0.09 indicates unresolved heterogeneity; HDH can mitigate this while 3 non-IID clients exist. HDH=ON is necessary to test its impact on stabilizing Val F1 growth despite computational cost. CS=OFF and MC=OFF retained per previous AP state.
+CS=OFF; MC=OFF; HDH=ON
+

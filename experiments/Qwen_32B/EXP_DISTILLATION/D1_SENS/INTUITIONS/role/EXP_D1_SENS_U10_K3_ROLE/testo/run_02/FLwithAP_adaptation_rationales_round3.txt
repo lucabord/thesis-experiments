@@ -1,0 +1,15 @@
+Round: 3
+Policy: distillation
+
+[Rationale CS] | role=CS
+Set client_selector=ON with selection_value=3 to exclude low-CPU clients (CPU=3) and retain three 5-CPU clients. This balances throughput (3 active clients) with hardware diversity. The selection_value=3 is the minimal safe threshold that excludes lower-CPU devices without crashing the round (leaves 3 clients active, aligns with CPU distribution [5,5,5,3,3]). Total Round Time decreased by 57.990s in last round despite slight F1 decline (-0.0055), suggesting throughput gains justify temporary F1 dip. Client Selector remains ON to address straggler effect (has_delay_clients=True).
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Communication time is increasing (trend slope +7.38) with last-round max 53.7s, indicating it has become a bottleneck. Message compression reduces payload size, which is critical for large models like MLP where communication dominates round time. The CPU threshold (4) keeps 3 clients with CPU>4 (3 clients) while eliminating the 2 slower clients (CPU=3), reducing straggler impact without killing the round. The confidence is 0.85 due to strong positive communication time trend and high recent values.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Enable HDH to address the presence of 3 non-IID clients and the rising JSD (0.2000, +0.1100 delta), which indicates increasing data heterogeneity. While Val F1 slightly declined (-0.0055), the system has non-IID clients with 'New Data' persistence, making HDH critical for balancing class distributions and mitigating performance degradation in non-IID subsets. HDH has been ON previously, but its ongoing relevance to non-IID dynamics justifies re-activation to test its stabilizing effect.
+CS=ON; MC=ON; HDH=ON
+

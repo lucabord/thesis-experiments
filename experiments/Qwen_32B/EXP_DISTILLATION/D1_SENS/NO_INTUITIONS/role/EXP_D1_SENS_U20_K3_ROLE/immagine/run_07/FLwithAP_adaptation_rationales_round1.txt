@@ -1,0 +1,14 @@
+Round: 1
+Policy: distillation
+
+[Rationale CS] | role=CS
+Clients with 3 CPUs likely contribute to high Training Time and Total Round Time (max 62.68s). Activating Client Selector with selection_value=3 excludes the two 3-CPU clients while retaining three 5-CPU clients. This reduces Straggler effect without risking client underrepresentation. Preference for smallest safe threshold (3) to exclude only low-performance clients while maintaining system stability with ≥2 active clients.
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Communication time (mean 33.5 s) remains moderate with downward trend (slope -5.84). No strong evidence compression would offset decompression overhead for small/medium models; retain default OFF setting for this round. MC=<OFF>
+CS=OFF; MC=OFF; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Activate HDH to mitigate non-IID effects (3 non-IID clients present) and improve Val F1 from 0.3186, which lags comparable metrics in the system history. The high Jensen-Shannon Divergence (JSD=0.3480) confirms significant data heterogeneity requiring intervention. HDH's class reweighting/augmentation will address non-IID imbalances despite increased local computation overhead; early activation is critical for long-term F1 improvement in non-IID scenarios. CS=OFF; MC=OFF; HDH=ON.
+

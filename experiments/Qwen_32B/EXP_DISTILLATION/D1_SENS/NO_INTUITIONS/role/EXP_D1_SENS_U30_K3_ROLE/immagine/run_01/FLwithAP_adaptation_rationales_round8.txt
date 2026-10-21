@@ -1,0 +1,14 @@
+Round: 8
+Policy: distillation
+
+[Rationale CS] | role=CS
+CPU heterogeneity (3 slow clients with CPU=3) suggests risk of Straggler effect. Activate Client Selector with selection_value=3 to retain 3 high-CPU clients (CPU>3) and reduce Training/Total Round Time while preserving model diversity. This aligns with observed CPU distribution and ensures at least two active clients. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Message Compressor (MC) has been active for multiple rounds but communication time mean increased by +2.110 s in the last round, with a rising trend slope (2.25 s/round). The model (CNN 16k) is moderate-sized, and the observed communication overhead (43.450 s mean, 0.138 share) doesn't justify the compression overhead, especially since total round time decreased by 153 s without MC adjustments. Disabling MC in this round allows testing if communication time stabilization occurs without the compression penalty. MC=OFF.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with 'New Data' persistence, indicating ongoing data heterogeneity. The global Val F1 (0.6161) shows a marginal decrease despite HDH being active in previous rounds. Since non-IID clients constitute a majority (3/5) and JSD is rising (0.2900), continued HDH activation is critical to mitigate class imbalance effects from dynamic data arrivals. Disabling it now would exacerbate non-IID divergence, especially with New Data clients receiving batched updates each round. HDH must remain active to stabilize F1 convergence on heterogeneous data streams.
+CS=ON; MC=ON; HDH=ON
+

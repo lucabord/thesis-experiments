@@ -1,0 +1,14 @@
+Round: 3
+Policy: distillation
+
+[Rationale CS] | role=CS
+Observed low-CPU clients (3) may contribute to straggler effects. Activate client_selector with selection_value=3 to exclude these clients, retaining three 5-CPU clients. This maintains at least two active clients while optimizing training/round time. Previous metrics show significant round time reductions when excluding lower-CPU clients; continuing this strategy preserves performance gains. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Current communication time (13.947s) is low and decreasing (-9.620s delta), suggesting compression isn't necessary. Disabling MC avoids computational overhead from compression/decompression while maintaining sufficient communication efficiency. Last 3 rounds show communication time is not a bottleneck for large models (AGNEWS), and MC-off would preserve training time headroom. MC=OFF
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+Non-IID clients (3/5) persist with new data arrivals (3/5 New Data). HDH mitigates non-IID effects through data balancing and improves generalization. Previous HDH=ON showed no clear degradation, and JSD=0.2 suggests ongoing heterogeneity. Reactivate HDH to address non-IID data persistence and stabilize F1. CS=ON with selection_value=3 (2x5-CPU clients remain) and MC=ON retained per prior config.
+CS=ON; MC=ON; HDH=ON
+

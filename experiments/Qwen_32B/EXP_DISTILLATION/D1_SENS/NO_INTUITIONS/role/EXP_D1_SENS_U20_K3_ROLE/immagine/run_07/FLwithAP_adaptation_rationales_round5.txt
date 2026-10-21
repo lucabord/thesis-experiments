@@ -1,0 +1,12 @@
+Round: 5
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=3 to exclude lower-CPU clients (3) and retain three 5-CPU clients. This reduces straggler impact on Training Time and Total Round Time while maintaining sufficient client participation. CPU >3 ensures three active clients (IDs 0,1,2) and excludes two slow clients (IDs 3,4). Previous metrics show CS improves round time efficiency when low-CPU stragglers exist. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Client Selector is kept active to maintain high-CPU clients (CPU > 3) and mitigate Straggler effect; Heterogeneous Data Handler is kept active due to 3 non-IID clients. Message Compressor is turned OFF because communication time increased (+4.787s) despite compression in the last round, suggesting overhead outweighs benefits. Recent communication time trend slope is positive (3.91) with mean 37.253s (min 9.58, max 70.77), indicating marginal gains from compression. Temporarily disabling MC allows measuring baseline communication time impact. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale HDH] | role=HDH
+Current Val F1 (0.6089) shows marginal improvement with a small JSD (0.2767). With three non-IID clients, HDH is critical early in training to address data heterogeneity. However, since HDH was already ON in the last round and F1 remains suboptimal for non-IID scenarios, turning it OFF now risks stagnation. Yet the system has shown +0.0649 F1 gain this round, suggesting prior HDH usage may have provided sufficient mitigation. Given the trade-off between accuracy and local computation overhead, testing the current configuration without HDH could assess if further gains can be achieved organically. HDH will be reactivated if F1 plateaus or degrades in subsequent rounds. CS=ON; MC=ON; HDH=OFF.
+

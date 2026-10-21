@@ -1,0 +1,15 @@
+Round: 5
+Policy: distillation
+
+[Rationale A1] | agent=1
+Val F1 dropped (-0.0211) despite reduced Total Round Time. Client Selector was previously active (selection_value=4), but including all clients (turning CS OFF) may improve model diversity and address overfitting on 5-CPU clients. HDH remains ON to handle non-IID data (3 clients) and New Data arrivals. Communication Time is not a dominant bottleneck (24.8% of Total Round Time), so MC stays OFF. Including all clients risks higher Training Time but could stabilize F1. CS=OFF; MC=OFF; HDH=ON.
+
+[Rationale A2] | agent=2
+Client Selector is ON (selection_value=3) to prioritize 5-CPU clients, mitigating the Straggler effect and improving Total Round Time (last round's delta -258s). Message Compressor is ON to counteract rising communication time (mean=21.28s, +3.85s delta) despite model size, as communication overhead could dominate in this round. Heterogeneous Data Handler is ON to address 3 non-IID clients and 3 New Data clients, which may introduce fresh non-IIDness. CS=ON; MC=ON; HDH=ON.
+
+[Rationale A3] | agent=3
+Activate Client Selector (selection_value=3) to prioritize high-CPU clients (5-CPU), reducing training stragglers and improving Total Round Time (last round showed 35.2s mean training time). Enable Message Compressor to address rising communication time (mean 21.28s, +3.85s delta) despite model size being MLP. Keep Heterogeneous Data Handler ON to mitigate non-IID data (3 clients) and JSD increase (0.22, +0.01 delta), especially with 3 New Data clients. CS=ON with t=3 keeps 3 clients (CPUs 5) > t, adhering to guardrails. MC=ON tests compression benefits for communication bottleneck. HDH=ON maintains mitigation for non-IID effects and dynamic data persistence. CS=ON; MC=ON; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector (selection_value=3) to exclude 3-CPU clients and reduce Training Time (mean +7.1s) by prioritizing 5-CPU clients. Enable Message Compressor to mitigate Communication Time (mean +3.85s) despite model size (MLP), as high max Communication Time (50.99s) justifies compression. Keep Heterogeneous Data Handler ON to address 3 non-IID clients with New Data arrivals, despite Val F1 (-0.0211) dip, as non-IID mitigation is critical for long-term convergence. CS=ON; MC=ON; HDH=ON
+

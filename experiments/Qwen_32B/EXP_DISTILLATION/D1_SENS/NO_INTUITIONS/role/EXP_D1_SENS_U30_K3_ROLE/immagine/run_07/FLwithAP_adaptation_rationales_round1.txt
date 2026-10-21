@@ -1,0 +1,13 @@
+Round: 1
+Policy: distillation
+
+[Rationale CS] | role=CS
+Current client CPUs {5,5,5,3,3} indicate lower-capacity clients (CPU=3) could cause straggler effects. Activating Client Selector with selection_value=3 excludes 3-CPU clients (2 clients) while retaining 3 clients with CPU=5, ensuring at least 2 active clients as required. This should reduce Training Time (from current mean 26.93s to lower values) by removing slow clients and may improve Val F1 (currently 0.3186) by avoiding training stalls. Selection_value=3 is the smallest safe threshold that maintains system stability (3 active clients). CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Communication Time mean is 34.57s (min 10.04s, max 64.94s). For a CNN 16k model, compression overhead may outweigh communication gains. Last-round Communication Time was 12.8s (min), suggesting no urgent bottleneck; defer MC activation until communication times consistently rise above 30s. MC=OFF.
+CS=OFF; MC=OFF; HDH=OFF
+
+[Rationale HDH] | role=HDH
+System has 3 non-IID clients with 'New Data' persistence, indicating data heterogeneity risks. Current Val F1 (0.3186) is significantly lower than typical benchmarks, suggesting HDH is needed to mitigate non-IID effects via class reweighting/augmentation. Enabling HDH will address data imbalance while training time overhead (mean 26.9s) appears acceptable given the low F1 baseline. CS/MC remain OFF per previous configuration. CS=OFF; MC=OFF; HDH=ON
+

@@ -1,0 +1,15 @@
+Round: 6
+Policy: caching
+
+[Rationale A1] | agent=1
+Activate Client Selector with selection_value=4 to exclude low-CPU clients (CPU=3) and mitigate Straggler effects, improving Total Round Time. Enable Message Compressor to reduce communication time despite model size (CNN 16k), as communication time has a rising trend (slope +2.38) and currently contributes 15.7% of Total Round Time. Keep Heterogeneous Data Handler ON to address non-IID data (3 clients) and maintain Val F1 improvement (0.6139, +0.0081 delta). Training time overhead is acceptable given F1 gains. CS=ON; MC=ON; HDH=ON.
+
+[Rationale A2] | agent=2
+Activate Client Selector (CS=ON) with selection_value=3 to exclude 2 low-CPU clients (3,3) while retaining 3 high-CPU clients (5,5,5), aligning with the system's CPU distribution constraints and prior CS=ON usage. Keep Message Compressor (MC=OFF) since the model (CNN 16k) is small, and compression overhead risks outweigh communication gains (Comm Time delta +1.443s). Retain Heterogeneous Data Handler (HDH=ON) to address 3 non-IID clients with New Data arrivals, leveraging its prior activation (previous HDH=ON) to maintain progress in Val F1 (current 0.6139, +0.0081 delta). CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A3] | agent=3
+Activate Client Selector (CS) with selection_value=3 to exclude low-CPU clients (3) and retain 3 high-CPU clients (5), reducing training time and straggler effects. Keep Message Compressor (MC) OFF as the model is small (16k CNN), and communication time overhead from compression would outweigh benefits. Maintain Heterogeneous Data Handler (HDH) ON to address non-IID data (3 clients) and high JSD (0.29), as it was previously active and F1 is improving albeit slowly. CS=ON; MC=OFF; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector with selection_value=3 to exclude low-CPU clients (CPU=3) and retain three high-CPU clients (CPU=5), reducing training time and mitigating stragglers. Keep Heterogeneous Data Handler ON to address 3 non-IID clients and rising JSD (0.2900). Message Compressor remains OFF as communication time increase (+1.443s) is marginal and model size (CNN 16k) is moderate. Val F1 improved (+0.0081) despite higher JSD, suggesting HDH is effective. CS=ON; MC=OFF; HDH=ON.
+

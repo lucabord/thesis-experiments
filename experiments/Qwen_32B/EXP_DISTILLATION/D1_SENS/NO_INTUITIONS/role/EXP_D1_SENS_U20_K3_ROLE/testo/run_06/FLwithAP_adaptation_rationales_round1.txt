@@ -1,0 +1,15 @@
+Round: 1
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate client_selector with selection_value=3 to exclude 2 low-CPU clients (CPU=3) while keeping 3 high-CPU clients (CPU=5) active. This addresses the Straggler effect by reducing Training Time variability (min 6.57s vs max 35.52s in Round 1) and potential communication bottlenecks (Communication Time max 52.36s). Three 5-CPU clients remain active, satisfying the two-client minimum guardrail. CPU threshold is valid as 3 is below max_cpu=5 and splits client groups. CS=<ON>; MC=<OFF>; HDH=<OFF>.
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+The current Communication Time mean (23.218 s) represents a significant bottleneck, particularly with observed maxima (52.36 s) and notable variability across clients. Enabling Message Compressor could reduce communication overhead without strong prior evidence of counterproductive compression/decompression costs for this model size. The MLP model's parameter count is not specified, but the communication time trend slope (-12.5875) suggests prior compression could have further accelerated recent reductions. MC=ON is tested to probe if communication time compression outweighs computational overhead.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with Val F1=0.3279 (significantly below typical baseline for AGNEWS). Enabling Heterogeneous Data Handler (HDH) is critical to mitigate non-IID data effects through reweighting/augmentation. Data persistence includes 3 New Data clients, suggesting potential future data heterogeneity that HDH can proactively address. JSD=0.2920 confirms existing distribution divergence requiring mitigation.
+CS=OFF; MC=OFF; HDH=ON
+

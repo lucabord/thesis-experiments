@@ -1,0 +1,16 @@
+Round: 1
+Policy: caching
+
+[Rationale A1] | agent=1
+Activate Client Selector with selection_value=3 to exclude low-CPU clients (CPU=3), reducing Training Time variability and Total Round Time by focusing on 3 high-CPU clients. Enable Heterogeneous Data Handler to address non-IID data (3/5 clients) and low Val F1 (0.3038), which suggests poor convergence due to data heterogeneity. Avoid Message Compressor as model size (CNN 16k) is small, and Communication Time trends are declining (slope -9.85), making compression overhead unjustified. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A2] | agent=2
+Activate Client Selector (selection_value=3) to exclude 3-CPU clients (only 3 clients with 5-CPU remain active), reducing straggler impact on Training Time (min 5.47s vs max 52.77s). Enable Message Compressor to cut Communication Time (mean 38.8s, max 78.7s) despite overhead, as communication dominates total round time (109.76s). Turn on Heterogeneous Data Handler for 3 non-IID clients (JSD=0.3480) to improve Val F1 (0.3038) by addressing class imbalance. CS=ON; MC=ON; HDH=ON
+
+[Rationale A3] | agent=3
+Activate Client Selector with selection_value=3 to exclude two low-CPU clients (CPU=3), reducing Straggler effect and lowering Training/Total Round Time. Enable Message Compressor to address high Communication Time (mean 38.8s) and potential model size overhead. Turn on Heterogeneous Data Handler to mitigate non-IID effects (3/5 clients, JSD=0.348) and low Val F1 (0.3038). Testing all three patterns together is justified given high heterogeneity and early-round baseline performance. Current CPU distribution allows safe selection (3+5).
+CS=ON; MC=ON; HDH=ON
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector (selection_value=3) to exclude low-CPU clients (CPU=3) and reduce Training/Total Round Time by leveraging high-CPU clients (CPU=5). Enable Message Compressor to cut communication time (mean=38.8s) given the CNN model's size. Turn on Heterogeneous Data Handler to address non-IID data (3 clients) and low Val F1 (0.3038), mitigating data heterogeneity via augmentation. All patterns are activated to simultaneously optimize speed (CS/MC) and accuracy (HDH) while maintaining at least 3 active clients. CS=<ON>; MC=<ON>; HDH=<ON>.
+

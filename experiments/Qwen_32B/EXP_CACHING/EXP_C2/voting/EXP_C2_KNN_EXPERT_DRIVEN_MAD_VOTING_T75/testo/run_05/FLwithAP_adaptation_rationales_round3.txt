@@ -1,0 +1,12 @@
+Round: 3
+Policy: caching
+
+[Rationale A1] | agent=1
+Val F1 decreased despite HDH being ON, indicating potential overfitting with high-CPU clients only. Turn CS OFF to include all clients and improve diversity. Communication Time increased with MC ON, suggesting compression overhead outweighs benefits for MLP model size. Disable MC to reduce computational overhead. Keep HDH ON to address non-IID data (3 clients) and high JSD (0.2000). CS=OFF; MC=OFF; HDH=ON.
+
+[Rationale A2] | agent=2
+Activate Client Selector with selection_value=4 to exclude two 3-CPU clients (clients 4,5), reducing Straggler effects and preserving three 5-CPU clients (clients 1-3). Turn OFF Message Compressor to avoid overhead from compression/decompression on small MLP model, as Communication Time increased (+4.803s) despite previous activation. Keep Heterogeneous Data Handler ON to address 3 non-IID clients and rising JSD (0.2000), especially with 3 clients receiving New Data. Recent Val F1 drop (-0.0044) suggests need to balance client diversity vs performance; selection_value=4 maintains sufficient clients while optimizing round time (last3 Training Time slope -2.71s). CS=ON; MC=OFF; HDH=ON
+
+[Coordinator Rationale] | role=Coordinator
+The majority decision (CS=OFF; MC=OFF; HDH=ON) is driven by the need to balance Val F1 stability and system efficiency. Disabling the Client Selector (CS=OFF) ensures all clients (including lower-CPU ones) contribute to model diversity, counteracting the Val F1 dip (−0.0044) and mitigating the JSD increase (+0.11) from non-IID data. Message Compressor (MC=OFF) is deactivated to avoid overhead on small models (MLP), as Communication Time rose (+4.8s) despite compression, suggesting diminishing returns. Heterogeneous Data Handler (HDH=ON) remains active to address non-IID clients (3/5) and the rising JSD, even with a minor F1 decline, as its long-term benefits on convergence outweigh short-term costs. CS=<OFF>; MC=<OFF>; HDH=<ON>.
+

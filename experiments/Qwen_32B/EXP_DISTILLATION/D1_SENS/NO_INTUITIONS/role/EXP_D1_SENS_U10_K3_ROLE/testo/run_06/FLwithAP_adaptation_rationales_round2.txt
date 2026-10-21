@@ -1,0 +1,14 @@
+Round: 2
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=3 to exclude the 2 clients with CPU=3. Three clients (CPU=5) remain active, satisfying the guardrail of keeping ≥2 clients. This addresses the Straggler effect: Training Time mean/min/max were 26.757 / 12.210 / 46.080 s, with outliers (46.080 s) potentially from low-CPU clients. Excluding them should reduce Training Time variance and total round duration while maintaining model diversity from 3 active clients. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Communication Time mean is 23.52s with an upward trend (slope +0.5275), indicating a growing bottleneck. Enable MC to compress model updates and reduce communication overhead despite computational costs. Previous MC=OFF for two rounds, but current rising communication times justify testing compression benefits.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+System has 3/5 non-IID clients with data heterogeneity (JSD=0.09) and data_persistence='New Data' for 3 clients. HDH mitigates non-IID effects via augmentation/reweighting, which is critical here since non-IID clients (60% of total) could degrade convergence. Previous HDH=OFF; activating it now tests mitigation of data skew to improve Val F1 stability. Despite computational overhead, the potential for higher accuracy on heterogeneous data justifies activation. CS=OFF and MC=OFF are kept as per guardrail instructions.
+CS=OFF; MC=OFF; HDH=ON
+

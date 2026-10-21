@@ -1,0 +1,14 @@
+Round: 4
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate client_selector with selection_value=3 to exclude the two 3-CPU clients while retaining the three 5-CPU clients. This reduces straggler impact on Total Round Time and Training Time, as lower-CPU clients may introduce delays. The threshold is valid because at least two clients (all 5-CPU) have CPU > 3, and one client (3-CPU) satisfies CPU <= 3. Keeping 5-CPU clients active preserves computation throughput while improving round efficiency. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Message Compressor remains OFF due to modest communication time (mean=18.28s) and increasing trend (delta +1.457s) that hasn't yet shown clear bottleneck status. Enabling MC risks adding computational overhead without compensating benefits for MLP model sizes. Will monitor communication time trends before considering activation. MC=OFF
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+Non-IID clients (3 clients) are present, and JSD increased by +0.01, indicating persistent data heterogeneity. Activating HDH (kept ON from previous round) mitigates non-IID effects via class reweighting/augmentation, which aligns with the presence of 3 non-IID clients and 'New Data' arrivals in 3 clients. HDH improves global F1 on non-IID data despite local computation overhead, and its prior activation (previous_ap) suggests ongoing relevance for balancing class distributions. CS=<ON>; MC=<OFF>; HDH=<ON>.
+CS=ON; MC=OFF; HDH=ON
+

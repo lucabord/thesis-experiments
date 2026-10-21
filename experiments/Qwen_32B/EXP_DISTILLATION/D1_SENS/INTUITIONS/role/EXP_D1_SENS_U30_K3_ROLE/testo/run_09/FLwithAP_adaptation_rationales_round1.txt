@@ -1,0 +1,15 @@
+Round: 1
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=3 to exclude 2 low-CPU (3) clients, retaining 3 high-CPU (5) clients. This reduces Straggler effect risk (observed Training Time range 6.28–35.85 s). Threshold 3 is smallest safe value with ≥2 clients active (3×5 CPUs) and ensures at least one client (the two 3s) falls below threshold. Current Val F1 (0.3251) and communication time variability (2.72–41.38 s) suggest potential for round time optimization via client selection.
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Communication Time (mean=18.95s, max=41.38s) indicates a potential bottleneck. Enabling Message Compressor could reduce high communication durations, especially for clients with max 41.38s, offsetting compression overhead given the large disparity in client Communication Times.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients (IDs 1, 2, 4) with data_persistence_per_client='New Data' for 3 clients. The Val F1 of 0.3251 is significantly lower than typical for non-IID settings, indicating data heterogeneity is harming global model accuracy. HDH must be activated early to test its impact on class reweighting/augmentation for these non-IID clients, especially as 3/5 clients are receiving new data batches. The 0.2920 JSD also confirms dataset distribution divergence. Confidence is moderate (0.8) due to limited prior evidence but strong need to address data heterogeneity.
+CS=OFF; MC=OFF; HDH=ON
+

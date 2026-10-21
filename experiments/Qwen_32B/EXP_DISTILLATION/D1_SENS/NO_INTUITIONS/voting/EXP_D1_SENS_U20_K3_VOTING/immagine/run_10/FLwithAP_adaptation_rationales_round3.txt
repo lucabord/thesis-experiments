@@ -1,0 +1,15 @@
+Round: 3
+Policy: distillation
+
+[Rationale A1] | agent=1
+Client Selector is kept ON with selection_value=3 to exclude 3-CPU clients (weaker devices) and reduce Total Round Time by mitigating the Straggler effect. Message Compressor remains OFF because the model (CNN 16k) is relatively small, and communication time (mean=30.4s) is not a critical bottleneck. Heterogeneous Data Handler is kept ON to address non-IID data (3 clients) and the rising JSD (delta +0.1267), despite the local computation overhead. Selection_value=3 is the smallest safe threshold that includes three clients (CPUs 5>3), satisfying the guardrail of at least two active clients. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A2] | agent=2
+Current Val F1 (0.5354) shows improvement with active Client Selector (selection_value=4) excluding low-CPU clients, reducing Total Round Time by 150s. High JSD (0.2733) and 3 non-IID clients necessitate keeping HDH=ON to mitigate data heterogeneity. Message Compressor remains OFF as Communication Time increase (mean=30.4s) is manageable with reduced client count. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A3] | agent=3
+Activate Client Selector with selection_value=3 to exclude low-CPU clients (3) and retain 3 high-CPU (5) clients, mitigating Straggler effect and improving Training/Total Round Time. Enable Message Compressor to reduce communication time, which increased by 6.677s in the last round, despite moderate model size. Keep Heterogeneous Data Handler ON to address non-IID data (3 clients) and improve Val F1 (0.5354) under high JSD (0.2733). CS=ON; MC=ON; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector with selection_value=3 to retain three high-CPU clients (CPU=5) while excluding two low-CPU clients (CPU=3), mitigating the Straggler effect. Training Time increased slightly, but Total Round Time improved significantly. Keep Message Compressor OFF as Communication Time is not a critical bottleneck. Maintain Heterogeneous Data Handler ON to address high JSD (0.2733) and non-IID data (3 clients), despite local computation overhead, to improve Val F1. CS=ON; MC=OFF; HDH=ON.
+

@@ -1,0 +1,12 @@
+Round: 3
+Policy: caching
+
+[Rationale CS] | role=CS
+The CPU distribution shows three clients with 5 CPUs and two with 3 CPUs. Setting client_selector=ON with selection_value=3 excludes the lowest-CPU clients (CPU=3) while retaining three clients (CPU=5), ensuring at least two active clients. This reduces Training Time by avoiding low-capacity stragglers while preserving model diversity from higher-capacity clients. Previous selection_value=4 left only two clients, which risks fragility if any of them fail or delay. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication Time mean is increasing with a trend slope of +5.2 s/round, indicating a growing bottleneck despite recent CPU-based client pruning. Enabling Message Compressor (MC) is justified to counteract rising communication overhead, especially for large model updates. While MC introduces computational cost, the 30.860 s current mean communication time and 70.88 s peak justify the trade-off. Historical data shows communication accounts for 31% of Total Round Time (30.860 / 98.900), making this a critical lever. MC was previously ON, so re-enabling it now aligns with sustained communication challenges. CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+The Heterogeneous Data Handler (HDH) is kept active to address the 3 non-IID clients in the system (IDs 1,2,4) with dynamically arriving 'New Data' (3 clients). Given the rising JSD (0.2733, +0.1267) and only marginal F1 improvements (0.5336, +0.0195), HDH remains necessary to counteract growing non-IID effects. The 'New Data' prevalence increases per-round data heterogeneity, making HDH's class reweighting/augmentation critical for stabilizing convergence. Previous HDH activation (R1-R3) showed F1 gains merit continued mitigation of data imbalance. CS=ON; MC=ON; HDH=ON. CS=<ON>; MC=<ON>; HDH=<ON>.
+

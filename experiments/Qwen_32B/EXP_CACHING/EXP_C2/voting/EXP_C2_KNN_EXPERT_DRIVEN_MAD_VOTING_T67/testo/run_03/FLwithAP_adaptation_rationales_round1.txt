@@ -1,0 +1,15 @@
+Round: 1
+Policy: caching
+
+[Rationale A1] | agent=1
+1) Client Selector (CS=ON, selection_value=3): Exclude 3-CPU clients to mitigate the Straggler effect (3 clients with CPU>3 remain active). This reduces Training Time (last-round mean 15.77s) and Communication Time (mean 15.2s) by prioritizing higher-capacity clients. 2) Message Compressor (MC=ON): Communication Time is highly variable (min 1.62s–max 33.52s), suggesting compression can reduce overhead, especially for the 33.52s outlier. 3) Heterogeneous Data Handler (HDH=ON): 3 non-IID clients exist with JSD=0.2920 and Val F1=0.3314 (low baseline), requiring mitigation of non-IID effects via class balancing/augmentation. CS=ON; MC=ON; HDH=ON
+
+[Rationale A2] | agent=2
+Activate Client Selector (CS=ON, selection_value=4) to exclude lower-CPU clients (3) and retain 3 clients with CPU=5, reducing training/round time. Enable Message Compressor (MC=ON) to cut communication time (mean 15.2s, max 33.52s). Turn ON Heterogeneous Data Handler (HDH=ON) to address 3 non-IID clients and low Val F1 (0.3314). Current training time trend shows decreasing performance (slope -4.82), and communication time is volatile (slope +7.98). Combining these three patterns balances speed (CS/MC) and accuracy (HDH). CS=ON; MC=ON; HDH=ON
+
+[Rationale A3] | agent=3
+Activate Client Selector (selection_value=3) to exclude low-CPU clients (CPU=3) and reduce training/round time variability caused by stragglers, as three clients meet the threshold. Enable Message Compressor to address the high communication time max (33.52s) observed in the last round, even if MLP is small, as the 33.52s tail suggests compression could mitigate network bottlenecks. Activate Heterogeneous Data Handler to address the 3 non-IID clients, which likely contribute to the low Val F1 (0.3314); early testing is critical for non-IID mitigation. These changes balance resource constraints and non-IID data challenges while preserving at least three active clients (CPUs > 3). CS=ON; MC=ON; HDH=ON
+
+[Coordinator Rationale] | role=Coordinator
+Low Val F1 (0.3314) indicates poor model performance, likely due to non-IID data (3/5 clients) and high communication time (mean 15.2s). Activate Client Selector (selection_value=3) to exclude 2 low-CPU clients (CPU=3), reducing straggler effects. Enable Message Compressor to mitigate communication bottlenecks (max 33.52s). Turn ON Heterogeneous Data Handler to address non-IID data imbalance and improve convergence. All patterns are activated to address critical performance issues in the first round. CS=ON; MC=ON; HDH=ON.
+

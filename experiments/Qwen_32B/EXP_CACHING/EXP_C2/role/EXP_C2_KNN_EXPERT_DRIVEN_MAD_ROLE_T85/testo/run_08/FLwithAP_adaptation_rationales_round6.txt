@@ -1,0 +1,13 @@
+Round: 6
+Policy: caching
+
+[Rationale CS] | role=CS
+Current CPU distribution [5,5,5,3,3] allows selection_value=3 to exclude two low-CPU clients (CPU=3) while retaining three 5-CPU clients (minimum 2 required). This reduces the Straggler effect, as evidenced by the -58.930s Total Round Time delta in the last round despite a -0.0021 Val F1 drop. The Heterogeneous Data Handler (ON) already mitigates non-IID data effects, and three active clients balance performance and model diversity. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Enable Message Compressor to mitigate rising communication time (last3_mean=14.15s → last=32.42s), even with MLP model. Though model size is moderate, increasing communication time (+1.29s delta) justifies activation. Monitor if CPU overhead on low-spec clients (CPU=3) offsets gains, but current configuration maintains at least two active clients (CPU>3). Keep previous patterns (CS=ON, HDH=ON) to preserve client selection and non-IID mitigation. CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Activate Heterogeneous Data Handler to address the 3 non-IID clients, especially those receiving 'New Data' (clients 2, 4, 1). The presence of non-IID clients and a JSD of 0.22 indicates data heterogeneity is still a concern. HDH’s class reweighting/augmentation can improve model generalization for the 3 non-IID clients, even though Val F1 has slightly declined (-0.0021). The 'New Data' persistence pattern (3 clients) further justifies HDH to handle incoming non-IID data batches. Keeping HDH ON aligns with guardrails requiring its activation when non-IID clients exist, particularly when round times remain manageable (Total Round Time reduced by 58.93s). CS=ON; MC=ON; HDH=ON.
+

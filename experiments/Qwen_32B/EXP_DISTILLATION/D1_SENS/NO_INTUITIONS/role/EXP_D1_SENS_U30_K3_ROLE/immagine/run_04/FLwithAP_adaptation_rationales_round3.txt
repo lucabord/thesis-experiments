@@ -1,0 +1,12 @@
+Round: 3
+Policy: distillation
+
+[Rationale CS] | role=CS
+CPU values {5,5,5,3,3} have clear stragglers (CPU=3). Activate Client Selector with selection_value=3 (smallest safe threshold) to exclude 3-CPU clients while keeping 3 high-CPU clients (5s) active. This reduces Straggler effect impact on Training/Total Round Time, aligning with observed +19.8s Training Time mean delta in last round. Prior safe threshold rules ensure >2 clients remain active (3 clients with CPU>3). CS=ON; MC=OFF (inherits previous state); HDH=ON (inherits previous state). CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+The communication time mean is 28.233s with an upward trend slope of +6.77s/round, but the model size (CNN 16k parameters) is small. Enabling MC would add compression overhead without sufficient bandwidth gains. Current communication time remains below 30s per client, and the computational cost of compression outweighs potential benefits for this small model. Leaving MC OFF aligns with the trade-off analysis for minor models. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale HDH] | role=HDH
+HDH is kept active to address non-IID data (3 non-IID clients present, JSD=0.2733) and the marginal F1 gain (+0.0018). Recent F1 stagnation (r1:0.284 → r3:0.4943) suggests persistent heterogeneity; HDH mitigates class imbalance via augmentation/distillation. Data persistence includes 3 'New Data' clients, increasing non-IID complexity. Previous HDH=ON did not degrade performance despite local computation overhead, justifying its continuation. CS=ON (selection_value=3) is inherited from previous config and follows guardrails to preserve ≥2 active clients (CPUs >3 = 2 clients). MC=OFF as communication time mean delta increased slightly but is not a bottleneck here. HDH=ON remains critical to improve non-IID convergence. CS=ON; MC=OFF; HDH=ON.
+

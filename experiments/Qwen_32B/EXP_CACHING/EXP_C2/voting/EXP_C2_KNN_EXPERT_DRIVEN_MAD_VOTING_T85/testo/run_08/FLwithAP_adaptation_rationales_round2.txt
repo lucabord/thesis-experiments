@@ -1,0 +1,15 @@
+Round: 2
+Policy: caching
+
+[Rationale A1] | agent=1
+Activate Client Selector (CS) with selection_value=3 to exclude low-CPU clients (3 CPUs) and retain 3 high-CPU clients (5 CPUs), reducing Training Time (mean=23.353s, range=11.01–39.20s) by mitigating the Straggler effect. Deactivate Message Compressor (MC) as Communication Time (mean=15.843s, +0.247s delta) is not a critical bottleneck, and model size (MLP) likely small. Activate Heterogeneous Data Handler (HDH) to address 3 non-IID clients (JSD=0.09) and improve Val F1 (0.7422, +0.4095 delta) despite local computation overhead. CS=ON; MC=OFF; HDH=ON
+
+[Rationale A2] | agent=2
+Activate Client Selector (selection_value=3) to exclude low-CPU clients (3-CPU) and retain three 5-CPU clients, mitigating the straggler effect and reducing Total Round Time variability. Enable Heterogeneous Data Handler to address non-IID clients (3/5 total), as Val F1 (0.7422) remains below ideal for non-IID runs. Message Compressor is kept OFF due to small model (MLP) and marginal communication time increase (mean=15.843s), where compression overhead would outweigh benefits. Training Time mean increased (+6.871s) but round time decreased (-119.640s), confirming client selection effectiveness. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A3] | agent=3
+Activate Client Selector to exclude 3-CPU clients (selection_value=3) and retain 3 high-CPU clients (CPU=5), mitigating Straggler effects and reducing Training Time variance (min–max 11.01–39.20 s in last round). Enable Heterogeneous Data Handler to address 3 non-IID clients and improve Val F1 (0.7422) despite computational overhead, as JSD is low (0.0900) but further optimization is possible. Message Compressor remains OFF since communication time mean (15.84 s) is not critically high and compression overhead could outweigh benefits for an MLP model. CS=ON; MC=OFF; HDH=ON.
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector (selection_value=3) to exclude low-CPU clients (CPU=3), reducing Training Time variability and mitigating the Straggler effect. Keep Message Compressor OFF as communication time (mean=15.8s) is not a critical bottleneck. Enable Heterogeneous Data Handler to address non-IID data (3 clients) and improve Val F1 (0.7422), especially with New Data clients. Recent Val F1 shows strong improvement (+0.4095), but HDH is needed to stabilize non-IID convergence. CS=ON; MC=OFF; HDH=ON.
+

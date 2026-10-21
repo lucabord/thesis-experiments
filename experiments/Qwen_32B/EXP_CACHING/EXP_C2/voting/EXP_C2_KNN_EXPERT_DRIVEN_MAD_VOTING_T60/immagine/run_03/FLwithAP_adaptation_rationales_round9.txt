@@ -1,0 +1,17 @@
+Round: 9
+Policy: caching
+
+[Rationale A1] | agent=1
+Activate Client Selector with selection_value=3 to exclude low-CPU clients (CPU=3), reducing training and total round times by leveraging higher-capacity clients. Enable Message Compressor to mitigate communication bottlenecks (mean=46.992s, max=79.53s) given the large model and non-trivial communication share (0.256). Activate Heterogeneous Data Handler to address non-IID data (3 clients) and improve Val F1 (0.63), which lags behind comparable IID runs. All three patterns are newly activated to test synergistic improvements in convergence speed and communication efficiency. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+
+[Rationale A2] | agent=2
+Activate Client Selector (selection_value=3) to exclude low-CPU clients (CPU=3), reducing Training Time (mean +17.044s) and Total Round Time (delta +34.62s). Enable Message Compressor to address rising Communication Time (mean +3.082s, 25.6% of round time). Turn on Heterogeneous Data Handler to mitigate non-IID data (3/5 clients) and improve Val F1 stagnation (0.6300, +0.0128 delta). CS=ON; MC=ON; HDH=ON.
+
+[Rationale A3] | agent=3
+Enable Client Selector (selection_value=3) to exclude 3-CPU clients (straggler mitigation), reducing Training Time (last-round mean=77.7s) by leveraging high-CPU clients (5-CPU). Enable Message Compressor to offset rising Communication Time (mean=46.99s, +3.08s delta) with smaller payloads. Activate Heterogeneous Data Handler for 3 non-IID clients (IDs 1,2,4) to address data heterogeneity, which still impacts Val F1 (0.63) despite JSD=-0.0540 delta. All patterns are tested despite mixed deltas; CS and HDH align with guardrails for non-IID scenarios and hardware diversity. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector (selection_value=3) to exclude 3-CPU clients (lowest 2/5), reducing straggler impact on Training Time (mean=77.7s) and Total Round Time (205.85s). Enable Message Compressor to mitigate rising Communication Time (mean=46.99s, +3.08s delta) despite model size (CNN 16k). Turn ON Heterogeneous Data Handler to address 3 non-IID clients (JSD=0.25) and 'New Data' persistence (3/5 clients), which may reintroduce heterogeneity. Val F1 (0.63) lags behind comparable IID runs, justifying HDH testing. All patterns are activated to balance performance gains against overhead risks. CS=ON; MC=ON; HDH=ON
+

@@ -1,0 +1,15 @@
+Round: 3
+Policy: distillation
+
+[Rationale CS] | role=CS
+Exclude two low-CPU (3) clients via client_selector with selection_value=3, leaving three 5-CPU clients active. This mitigates the Straggler effect, reducing Training Time (currently 26.510s mean) and Total Round Time (91.780s). The CPU threshold is the smallest safe value ensuring at least two active clients (actually three), aligning with the observed 79s Total Round Time reduction since round 2. Confidence is moderate-high because the metric trends support exclusion of slower clients, though Val F1 (0.5173) is still suboptimal and may require further pattern adjustments later.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Current communication time has a mean of 33.5s and a positive trend slope of 9.425s/round, indicating increasing overhead. For a medium-sized CNN (16k parameters), compression may offset rising communication time without excessive computational overhead. Despite moderate model size, the observed 74.74s max communication time justifies enabling MC to explore potential reductions in bandwidth-heavy rounds. Recent rounds show communication time remains a bottleneck, making compression worthwhile despite potential CPU trade-offs. Confidence reflects balance between compression benefits and model-size-related diminishing returns.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Activate HDH to mitigate non-IID effects (3 of 5 clients are non-IID with JSD=0.2733) and improve Val F1 from 0.5173. HDH's class reweighting/augmentation can address growing data heterogeneity (JSD increased by +0.1267) while balancing new data arrivals (3/5 clients have 'New Data'). HDH has been active previously but F1 remains low, indicating persistent non-IID challenges require continued handling.
+CS=ON; MC=ON; HDH=ON
+

@@ -1,0 +1,15 @@
+Round: 7
+Policy: distillation
+
+[Rationale CS] | role=CS
+Set client_selector=ON with selection_value=3 to exclude low-CPU clients (CPU=3) while maintaining at least three active clients (CPU>3). This threshold is the smallest valid option to exclude 3-CPU clients, preserving training time improvements from round 7 (Val F1 +0.0210, Total Round Time -72.64s).
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Communication time (mean 23.27s) increased by +6.35s last round despite MC being ON previously, and communication proportion (23.27/100.96=23%) is moderately high. Since the model (MLP) is likely compact and the JSD remains stable (0.22), the compression overhead likely outweighs benefits. Disabling MC will reduce computational overhead, even if communication time slightly increases, as training time is currently more critical. This decision balances observed trends and computational costs.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+Non-IID clients (3 out of 5) require HDH to mitigate data heterogeneity. New Data clients (3) suggest emerging non-IID patterns that HDH's augmentation/distillation could address. Val F1 (0.7542) shows moderate improvement but remains suboptimal for non-IID workloads. HDH was previously active (from config.json) and continues to be relevant as long as non-IID clients persist. Given 3 non-IID clients with JSD=0.22 and training time imbalance (35.62s mean vs 11.32-48.5s range), HDH remains justified despite moderate JSD stability (0.00 delta).
+CS=ON; MC=ON; HDH=ON
+

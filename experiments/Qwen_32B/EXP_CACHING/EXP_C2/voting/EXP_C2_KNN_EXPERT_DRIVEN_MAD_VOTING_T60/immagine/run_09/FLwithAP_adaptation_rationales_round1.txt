@@ -1,0 +1,16 @@
+Round: 1
+Policy: caching
+
+[Rationale A1] | agent=1
+Activate Client Selector (selection_value=3) to exclude 3-CPU clients and reduce Straggler effect (Training Time max=51.34s → likely improved). Enable Message Compressor to address high Communication Time (mean=33.35s, max=64.14s) and moderate model size. Enable Heterogeneous Data Handler to mitigate non-IIDness (3/5 clients) and low Val F1 (0.3120). All patterns are activated to test their combined impact on convergence and round efficiency. CS=ON; MC=ON; HDH=ON.
+
+[Rationale A2] | agent=2
+Val F1 (0.312) is critically low, likely due to 3 non-IID clients and high JSD (0.348). Enable HDH to address data heterogeneity. Client Selector (selection_value=3) excludes 2 low-CPU clients (CPU=3), reducing straggler impact on Total Round Time (105s) by retaining 3 high-CPU clients (CPU=5). Message Compressor remains OFF as model size (CNN 16k) is small, and communication time (mean=33s) isn't a dominant bottleneck yet. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A3] | agent=3
+1) Activate Client Selector (CS=ON, selection_value=3) to exclude 2 low-CPU clients (CPU=3) and retain 3 high-CPU clients (CPU=5), reducing straggler effects. 2) Enable Message Compressor (MC=ON) due to high Communication Time (mean=33.35s, max=64.14s), offsetting overhead with reduced bandwidth. 3) Activate Heterogeneous Data Handler (HDH=ON) for 3 non-IID clients with Val F1=0.312 (significantly lower than typical 0.8-0.9), which suggests severe data heterogeneity requiring mitigation. Training/Communication Time trends show decreasing slopes (-1.2 and -2.7s/round), but first-round metrics remain unacceptably low, justifying aggressive intervention. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector (selection_value=3) to exclude low-CPU clients (CPU=3), reducing Straggler effect and improving Training/Communication Time. Enable Message Compressor to cut communication overhead (mean=33.35s, max=64.14s) despite small model size (CNN 16k). Turn on Heterogeneous Data Handler to address non-IID data (3 clients, JSD=0.3480) and low Val F1 (0.3120). All patterns are tested for first-time activation to optimize accuracy and efficiency. CS=ON; MC=ON; HDH=ON.
+

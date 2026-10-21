@@ -1,0 +1,15 @@
+Round: 5
+Policy: caching
+
+[Rationale A1] | agent=1
+Current Val F1 (0.6774) shows improvement with CS ON (last5_mean TrainingTime: 26.43s). Excluding low-CPU clients (selection_value=3) maintains three active clients, reducing Straggler effect while preserving model diversity. Communication Time (mean=33.49s) is not yet a critical bottleneck for a small CNN model, so MC remains OFF. HDH is kept ON to address non-IID data (3 clients) and stabilize F1 gains. CS=ON; MC=OFF; HDH=ON
+
+[Rationale A2] | agent=2
+Client Selector remains ON with selection_value=3 to exclude clients with CPU=3 (lowest 2 clients), reducing straggler impact and improving Total Round Time (-127s delta). Message Compressor stays OFF as the model (CNN 16k) is small, and communication overhead increases slightly (+2.57s delta) are not critical. Heterogeneous Data Handler is kept ON to address non-IID clients (3/5), which correlates with improving Val F1 (+0.0756 delta) and decreasing JSD (-0.0067 delta). CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A3] | agent=3
+Activate Client Selector (selection_value=3) to retain 3 high-CPU clients (5,5,5) and exclude 2 low-CPU clients (3,3), mitigating Straggler effect. Communication Time is increasing (last3_mean=30.91s) despite Model size (CNN 16k), so enable Message Compressor to reduce communication overhead. Heterogeneous Data Handler remains ON due to 3 non-IID clients and data_persistence='New Data' introducing ongoing heterogeneity. Last-round Val F1 (0.6774) improved +7.56% from r4 (0.602), but JSD (0.2767) remains moderate, supporting HDH's role in balancing non-IID clients. CS=ON; MC=ON; HDH=ON
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector with selection_value=3 to exclude low-CPU clients (CPU=3), reducing straggler effects and improving Total Round Time (-127s delta). Keep Message Compressor OFF as communication time (mean=33.49s) remains moderate and model size (CNN 16k) is not large enough to justify compression overhead. Maintain Heterogeneous Data Handler ON to address 3 non-IID clients, as Val F1 improved by +0.0756 and JSD decreased (-0.0067 delta) despite training time overhead. CS=ON; MC=OFF; HDH=ON.
+

@@ -1,0 +1,12 @@
+Round: 4
+Policy: caching
+
+[Rationale CS] | role=CS
+CPU values [5,5,5,3,3] show 3 clients with 5 CPUs and 2 with 3. Set client_selector=ON with selection_value=3 to exclude the 3-CPU clients, ensuring at least 3 active clients (CPUs >3), which reduces Straggler effect and maintains training/round time improvements. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Message compressor was ON in the previous round but communication time increased by 10.66s, suggesting potential overhead outweighs benefits for this model size. Communication time (mean 23.54s) is significant but not extreme, and the MLP model on AGNEWS may be relatively small, making compression unnecessary. Disabling MC reduces computational overhead while preserving resource allocation for non-IID mitigation via HDH. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with 'New Data' persistence, and Val F1 shows a decline (-0.0241) with JSD slightly increasing. HDH mitigates non-IID data heterogeneity through augmentation/reweighting, which is critical here to stabilize F1 and improve convergence. Keeping HDH active aligns with the need to handle evolving non-IID data in batched clients. CS=ON; MC=ON; HDH=ON.
+

@@ -1,0 +1,13 @@
+Round: 8
+Policy: distillation
+
+[Rationale CS] | role=CS
+Client Selector is kept ON with selection_value=3 to exclude the two 3-CPU clients while retaining three 5-CPU clients. This maintains round viability and mitigates Straggler effect, as the 3-CPU clients likely contributed to higher Training Time and Round Time variability. Excluding them preserves computational efficiency without compromising diversity, given the stable Val F1 trend and sufficient active clients. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+The communication time mean increased by +6.357s in the last round despite reduced Total Round Time, indicating growing communication overhead. Enabling Message Compressor mitigates this bottleneck by reducing serialized model weight payloads between server and clients. Given the trend slope of +2.37s for communication time and 3 non-IID clients with batched data arrivals (New Data), compression becomes necessary to counteract rising communication costs without negating prior gains in training time reduction (training time mean decreased). The CNN 16k model size justifies compression as benefits outweigh decomposition overhead. CS=ON (from previous round) with selection_value=4 keeps 3 high-CPU clients active, minimizing computational contention during compression.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Heterogeneous Data Handler (HDH) remains ON to address non-IID data imbalance (3 non-IID clients) and the recent JSD increase (0.2900, +0.0033). Despite marginal Val F1 improvement (+0.0306), sustained HDH use is critical to mitigate class imbalance in non-IID clients receiving New Data arrivals (3 clients). The resource overhead is justified by the continued presence of non-IID data and the need to maintain convergence stability. CS=ON; MC=OFF; HDH=ON.
+

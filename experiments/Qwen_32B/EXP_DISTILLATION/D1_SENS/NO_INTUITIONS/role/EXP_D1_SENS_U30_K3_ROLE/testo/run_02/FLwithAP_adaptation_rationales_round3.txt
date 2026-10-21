@@ -1,0 +1,14 @@
+Round: 3
+Policy: distillation
+
+[Rationale CS] | role=CS
+System has 3 high-CPU (5) and 2 low-CPU (3) clients. Setting client_selector=ON with selection_value=3 excludes low-CPU clients while keeping 3 active (minimum 2 required). This reduces Training Time (from 23.23s mean to 7.06-31.43s range in round 2) and Total Round Time (-67.59s delta). Although Val F1 dropped (-0.0055 delta), the significant round time gains justify maintaining CS. Threshold 3 is the smallest safe value (next valid option is 4 but no additional exclusion). CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time shows an increasing trend (slope +7.38) with maxima up to 57.67s, indicating persistent bottlenecks. Model size (MLP) and CPU diversity (5,5,5,3,3) suggest compression benefits outweigh overhead for large model updates. Recent communication proportion (14.8%) justifies maintaining MC to cap rising communication durations despite marginal last-round setbacks. MC has been active previously without catastrophic failures, warranting continued testing for optimal compression impact.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Activate Heterogeneous Data Handler (HDH) to address non-IID data from 3 clients with JSD=0.2000 (delta +0.1100). HDH mitigates class imbalance via reweighting/augmentation, which is critical here as non-IID clients outnumber IID clients (3:2). The Val F1 stagnation (0.7296, -0.0055 delta) and 'New Data' persistence in 3 clients suggest HDH is needed to stabilize convergence. HDH was previously ON but reactivating now tests its impact on mitigating the JSD increase and improving non-IID client performance. CS=ON (selection_value=3) keeps 3 high-CPU clients (CPU=5) active while excluding 2 low-CPU (CPU=3) clients. MC=ON retains from PrevAP as communication time mean slightly increased (+0.333s). CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
+

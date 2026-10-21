@@ -1,0 +1,16 @@
+Round: 2
+Policy: distillation
+
+[Rationale A1] | agent=1
+Activate Client Selector (CS) with selection_value=3 to exclude 3-CPU clients and reduce Straggler effect, as 3 clients with 5-CPU remain active (min 2 required). Enable Message Compressor (MC) to further reduce communication time (mean=31.96s, max=72.34s) despite small model size, as communication time remains a notable bottleneck. Enable Heterogeneous Data Handler (HDH) to address 3 non-IID clients and improve Val F1 (0.5266), leveraging New Data persistence in 3 clients. Last-round metrics show significant Training/Comm Time improvements, but Val F1 remains suboptimal; HDH overhead is acceptable given current low Training Time (9.84s mean). CS=ON; MC=ON; HDH=ON.
+
+[Rationale A2] | agent=2
+Activate Client Selector with selection_value=3 to exclude two low-CPU clients (CPU=3) and retain three high-CPU clients (CPU=5), reducing Straggler effect and lowering Training/Communication Times. Enable Heterogeneous Data Handler to address 3 non-IID clients and improve Val F1 (0.5266) despite increased local computation overhead. Message Compressor remains OFF since CNN 16k model size is small, and current Communication Time (mean 31.957s) is manageable. Recent Val F1 shows significant improvement (+0.2228) and Total Round Time decreased by 117.49s, suggesting current configuration is effective but HDH is needed to target non-IID data persistence (3 New Data clients). CS=ON; MC=OFF; HDH=ON.
+
+[Rationale A3] | agent=3
+Enable Client Selector (CS) with selection_value=4 to exclude 3-CPU clients (lowest capacity) while retaining 3 clients with CPU=5, improving Total Round Time by avoiding stragglers. Activate Heterogeneous Data Handler (HDH) to address non-IID data from 3 clients, which may elevate Val F1 (currently 0.5266). Data persistence includes 3 'New Data' clients, suggesting ongoing non-IID challenges. Message Compressor (MC) is kept OFF due to model size (CNN 16k) and current communication time trends (mean=31.957s, last round dropped from 84.02s to 11.24s) indicating compression may not yield net gains. Prioritize diversity reduction (JSD=0.1467) via HDH and resource efficiency via CS. CS=<ON>; MC=<OFF>; HDH=<ON>.
+CS=ON; MC=OFF; HDH=ON
+
+[Coordinator Rationale] | role=Coordinator
+Activate Client Selector (selection_value=3) to exclude 3-CPU clients and reduce Straggler effect, improving Total Round Time. Disable Message Compressor as model size (CNN 16k) likely avoids compression benefits. Enable Heterogeneous Data Handler to address 3 non-IID clients with New Data persistence, mitigating data heterogeneity despite computational overhead. Val F1 (0.5266) remains low but improved by +0.2228 from prior round, justifying HDH activation. CS=ON; MC=OFF; HDH=ON
+

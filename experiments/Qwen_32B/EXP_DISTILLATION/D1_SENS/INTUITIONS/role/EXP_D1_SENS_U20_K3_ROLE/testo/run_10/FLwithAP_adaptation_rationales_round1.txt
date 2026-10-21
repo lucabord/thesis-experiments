@@ -1,0 +1,14 @@
+Round: 1
+Policy: distillation
+
+[Rationale CS] | role=CS
+The system has 3 clients with low CPUs (3) and 2 clients with higher CPUs (5). Activating the Client Selector with selection_value=3 excludes the 3-CPU clients while keeping 3 high-CPU clients active, addressing the Straggler effect and potentially reducing Total Round Time. This threshold complies with guardrails (at least two clients remain active). Confidence is moderate due to limited historical evidence for CS impact in this configuration. CS=ON; MC=OFF; HDH=OFF.
+
+[Rationale MC] | role=MC
+Communication Time is showing an upward trend (slope +8.7925) with max 45.56s in the last round, suggesting growing communication overhead. Enabling Message Compressor could mitigate this by reducing data size. While the model is not exceptionally large, the increasing communication time and current mean of 20.6s justify testing MC's benefit despite potential compression overhead. Confidence is moderate due to uncertain model size impact.
+CS=OFF; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Activate heterogeneous_data_handler to mitigate non-IID data effects (3 non-IID clients exist). The Val F1 (0.34) is significantly lower than typical federated learning benchmarks, and JSD=0.29 indicates moderate distributional heterogeneity. With 3 non-IID clients (IDs 1,2,4) and 30% of clients having 'New Data' persistence, data heterogeneity is a clear bottleneck. The previous round showed no evidence of HDH usage, and its activation is critical to improve model generalization through class reweighting or distillation. Confidence=0.85 because non-IID clients are present and Val F1 is low, though training time impact from HDH's synthetic data generation remains unobserved in current metrics. HDH=ON; CS=OFF; MC=OFF.
+CS=OFF; MC=OFF; HDH=ON
+

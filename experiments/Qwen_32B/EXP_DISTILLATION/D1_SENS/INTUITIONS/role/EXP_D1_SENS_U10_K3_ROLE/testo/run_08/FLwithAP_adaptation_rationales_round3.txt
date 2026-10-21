@@ -1,0 +1,15 @@
+Round: 3
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate client_selector to exclude two 3-CPU clients (CPU <=3) while keeping three 5-CPU clients active (CPU>3). This maintains minimal client count (3 >=2) while mitigating straggler effects from lower-CPU clients, which aligns with the observed high communication time variance and has_delay_clients=True. Last3_mean TrainingTime shows -3.347s delta per round, confirming prior benefits of excluding slower clients. Confidence=0.92 due to strong evidence of CPU-driven delays and safe threshold adherence.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+The message compressor was active in the previous round but communication time increased by +5.497s. Given the observed trend of rising communication time (trend_slope=+5.07s) and the high CPU capacity of most clients (three clients with 5 CPUs), the computational overhead from compression may outweigh its benefits. Disabling MC reduces this overhead, especially since clients have sufficient CPU to handle training without additional compression penalties. The communication bottleneck may be addressed by other factors like data handling (HDH is active). Confidence is moderate as the decision balances trade-offs between overhead and potential compression gains in a high-CPU environment.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+Activate HDH to address non-IID data (3 non-IID clients, JSD=0.2000). HDH mitigates class imbalance and improves generalization. Despite minimal F1 drop (-0.0079), HDH is crucial for stabilizing convergence in non-IID settings with New Data clients. Current round's F1 (0.7343) suggests room for improvement through heterogeneous data handling.
+CS=ON; MC=ON; HDH=ON
+

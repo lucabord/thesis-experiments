@@ -1,0 +1,12 @@
+Round: 8
+Policy: distillation
+
+[Rationale CS] | role=CS
+Exclude clients with lower CPU (3) to mitigate Straggler effect, reducing Training Time and Total Round Time by focusing on 5-CPU clients. Safely set selection_value=3 (smallest threshold to exclude 3s while keeping 3 active clients). Training Time mean increased by +5.47s, indicating room for improvement via faster clients. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Recent Communication Time mean (34.45s) shows significant overhead possibly from compression, suggesting Model (MLP) size is modest. Compression overhead outweighs benefits for small models, so disable MC to reduce communication time. MC was previously ON but current evidence favors OFF for this round. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale HDH] | role=HDH
+Heterogeneous data remains a key challenge with 3 non-IID clients and 3 'New Data' clients, which may introduce shifting data distributions. The Heterogeneous Data Handler is kept ON to maintain mitigation of non-IID effects, as the system still requires class reweighting/augmentation to improve generalization on the 3 non-IID clients. The marginal Val F1 improvement (+0.01) and reduced JSD (-0.01) from the previous round suggest HDH contributes positively despite computational overhead. Since data persistence includes 'New Data', HDH remains critical for handling evolving heterogeneity in future rounds. CS=ON; MC=ON; HDH=ON.
+
