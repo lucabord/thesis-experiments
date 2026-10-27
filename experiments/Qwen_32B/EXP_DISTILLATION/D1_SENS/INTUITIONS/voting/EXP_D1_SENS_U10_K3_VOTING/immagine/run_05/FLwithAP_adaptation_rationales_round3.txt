@@ -1,12 +1,15 @@
 Round: 3
 Policy: distillation
 
+[Rationale A1] | agent=1
+Client Selector remains ON with selection_value=3 to exclude 3-CPU clients, mitigating stragglers while keeping 3 active clients. Message Compressor is activated to address rising communication time (mean=32.373s, +8.123s delta) for the 16k CNN model. Heterogeneous Data Handler stays ON to counter non-IID effects (3 non-IID clients) as Val F1 improves (+0.1525 delta) despite increased training time (mean=25.257s). CS=ON; MC=ON; HDH=ON
+
 [Rationale A2] | agent=2
-Client Selector is kept ON with selection_value=3 (smallest safe threshold) to exclude 3-CPU clients and mitigate straggler effects while preserving 3 active clients. Message Compressor is turned OFF as communication time increased despite compression in the last round (delta +10.017s), and CNN 16k's small size makes compression overhead unjustified. Heterogeneous Data Handler remains ON to address high JSD (0.2733) and 3 non-IID clients, especially with 'New Data' persisting in 3 clients; Val F1 (0.5701) shows moderate improvement despite challenges. CS=ON; MC=OFF; HDH=ON.
+Activate Client Selector with selection_value=3 to exclude 2 low-CPU clients (3s), reducing Straggler effect. HDH remains ON to address 3 non-IID clients and high JSD (0.2733). MC stays OFF as model size (CNN 16k) is small, and communication time increases may not benefit from compression. Last-round Val F1 improved by +0.1525, justifying HDH retention. CS=ON; MC=OFF; HDH=ON.
 
 [Rationale A3] | agent=3
-Activate Client Selector with selection_value=4 to retain 3 high-CPU (5) clients while excluding 2 lower-CPU (3) clients, reducing training stragglers. Deactivate Message Compressor as communication time increased by +10.017 s with MC ON (mean 34.983 s) and the CNN 16k model is small (compression overhead outweighs benefits). Keep Heterogeneous Data Handler ON to address 3 non-IID clients and rising JSD (0.2733) with New Data arrivals; Val F1 (0.5701) improved by +0.1521 despite training time overhead. CS=ON; MC=OFF; HDH=ON.
+Activate Client Selector with selection_value=3 to exclude low-CPU clients (3) and retain three 5-CPU clients, mitigating Straggler effect. Training Time increased slightly but Total Round Time improved significantly. Message Compressor is OFF as model size (16k) likely negates compression benefits. Heterogeneous Data Handler remains ON to address non-IID clients (3/5) and counter rising JSD (0.2733) while Val F1 is improving. CS=ON; MC=OFF; HDH=ON.
 
 [Coordinator Rationale] | role=Coordinator
-Activate Client Selector with selection_value=3 to exclude low-CPU clients (CPU=3) and reduce Straggler effect, improving Total Round Time. Deactivate Message Compressor as communication time increased in the last round despite model size (CNN 16k), suggesting compression overhead outweighs benefits. Keep Heterogeneous Data Handler ON to address 3 non-IID clients and mitigate data heterogeneity, as Val F1 remains suboptimal (0.5701) despite recent improvement. CS=ON; MC=OFF; HDH=ON.
+Client Selector remains ON with selection_value=3 to retain 3 high-CPU clients (CPU=5) while excluding 2 low-CPU clients (CPU=3), balancing performance and diversity. Message Compressor stays OFF as communication time (mean=32.37s) is not a critical bottleneck for this small model (CNN 16k). Heterogeneous Data Handler is kept ON to address high JSD (0.2733) and 3 non-IID clients, despite increased local computation, as Val F1 is improving (+0.1525) and round time decreased significantly (-212.92s). CS=ON; MC=OFF; HDH=ON.
 

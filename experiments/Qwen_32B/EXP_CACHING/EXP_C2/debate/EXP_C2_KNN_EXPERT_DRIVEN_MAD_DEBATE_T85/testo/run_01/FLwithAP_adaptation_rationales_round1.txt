@@ -2,14 +2,21 @@ Round: 1
 Policy: caching
 
 [Debate][Turn 1] Rationale A1 | turn=1 | agent=1
-Activate Client Selector (CS=ON, selection_value=4) to exclude low-CPU clients (CPU=3) and mitigate the Straggler effect. This reduces Training Time variability (min 6.58s vs max 36.49s) and avoids communication bottlenecks from slow clients. Enable Message Compressor (MC=ON) to address high Communication Time (max 31.95s), as the MLP model size likely benefits from reduced data transfer. Activate Heterogeneous Data Handler (HDH=ON) to counter non-IID data (3 clients) and low Val F1 (0.3197), leveraging class reweighting/augmentation to improve convergence. All patterns are activated for the first round to address immediate bottlenecks (stragglers, communication, non-IID) while ensuring at least two active clients (3 with CPU=5 > 4). CS=<ON>; MC=<ON>; HDH=<ON>
-CS=ON; MC=ON; HDH=ON
+The Val F1 (0.3197) is critically low due to 3 non-IID clients and high JSD (0.2920). Activate HDH to mitigate non-IID effects and improve model convergence. Enable CS with selection_value=4 to exclude 3-CPU clients (CPU<=4), reducing Straggler effect. Training Time max=28.93s suggests communication time (mean=14.05s) is not dominant enough to justify MC overhead. CS=ON keeps 3 clients (CPU=5), HDH=ON addresses non-IID data. CS=<ON>; MC=<OFF>; HDH=<ON>
+CS=ON; MC=OFF; HDH=ON
 
 [Debate][Turn 1] Rationale A2 | turn=1 | agent=2
-Activate Client Selector (CS=ON, selection_value=4) to exclude low-CPU clients (CPU=3) and reduce Training Time variability (min 6.58s vs max 36.49s). Enable Message Compressor (MC=ON) to address high Communication Time (max 31.95s), as the MLP model likely benefits from reduced data transfer. Turn on Heterogeneous Data Handler (HDH=ON) to counter non-IID data (3 clients) and low Val F1 (0.3197), leveraging class reweighting/augmentation. All patterns are activated to simultaneously address stragglers, communication bottlenecks, and non-IID data in the first round. CS=<ON>; MC=<ON>; HDH=<ON>.
-CS=ON; MC=ON; HDH=ON
+Activate Client Selector (selection_value=4) to exclude 3-CPU clients (CPU<=4), reducing Straggler effect and improving Total Round Time (high max Training Time 28.93s). Enable Message Compressor to mitigate high Communication Time max=30.2s (despite model size unknown, large variation justifies testing compression). Activate Heterogeneous Data Handler to address 3 non-IID clients and low Val F1 (0.3197). All patterns are newly activated based on current metrics and configuration. CS=ON; MC=ON; HDH=ON.
 
 [Debate][Turn 1] Rationale A3 | turn=1 | agent=3
-Activate Client Selector (selection_value=3) to exclude 2 low-CPU (3) clients, reducing Training Time variability (min 6.58s vs max 36.49s) and mitigating stragglers. Enable Message Compressor to address Communication Time max (31.95s), beneficial for MLP model size. Turn on Heterogeneous Data Handler for 3 non-IID clients (JSD=0.2920) and low Val F1 (0.3197), as non-IID data requires class reweighting/augmentation to improve convergence. All patterns are activated to address stragglers, communication bottlenecks, and non-IID data. CS=<ON>; MC=<ON>; HDH=<ON>.
-CS=ON; MC=ON; HDH=ON
+Activate Client Selector (selection_value=4) to exclude 3-CPU clients (CPU<=4) and reduce Straggler effect impact on Total Round Time (max Training Time=28.93s, max Communication Time=30.2s). Enable Message Compressor to mitigate high Communication Time variability and reduce bandwidth usage. Activate Heterogeneous Data Handler to address 3 non-IID clients and low Val F1 (0.3197) caused by data heterogeneity (JSD=0.2920). CS=ON keeps 3 high-CPU clients active, MC=ON tests compression benefits for communication time reduction, HDH=ON addresses non-IID data bottlenecks. CS=ON; MC=ON; HDH=ON.
+
+[Debate][Turn 2] Rationale A1 | turn=2 | agent=1
+Val F1 (0.3197) is critically low with 3 non-IID clients and high JSD (0.2920). Activate HDH to address data heterogeneity. Enable CS (selection_value=4) to exclude 3-CPU clients (CPU<=4), reducing Straggler effect with 3 active 5-CPU clients. Communication Time max=30.2s justifies MC to reduce bandwidth usage. CS=ON keeps 3 high-CPU clients active, MC=ON tests compression benefits for communication time reduction, HDH=ON addresses non-IID data bottlenecks. CS=ON; MC=ON; HDH=ON
+
+[Debate][Turn 2] Rationale A2 | turn=2 | agent=2
+Val F1 (0.3197) is critically low with 3 non-IID clients and high JSD (0.2920). Activate HDH to mitigate non-IID effects and improve model convergence. Enable CS with selection_value=4 to exclude 3-CPU clients (CPU<=4), reducing Straggler effect (max Training Time=28.93s, max Communication Time=30.2s). Enable MC to address communication time variability. HDH=ON addresses non-IID data, CS=ON improves round time by excluding 2 slower clients, MC=ON tests compression benefits. CS=ON; MC=ON; HDH=ON
+
+[Debate][Turn 2] Rationale A3 | turn=2 | agent=3
+The 3 non-IID clients (60% of clients) and JSD=0.2920 indicate severe data heterogeneity; activate HDH to improve global model accuracy. Training Time max=28.93s and Communication Time max=30.2s suggest bottlenecks: enable CS (selection_value=3) to exclude 2 lower-CPU clients and reduce Straggler effect, while enabling MC to compress large model updates and reduce communication variability. Prioritize smallest safe threshold (3) over higher thresholds like 4 to maximize client participation. CS=ON; MC=ON; HDH=ON.
 
