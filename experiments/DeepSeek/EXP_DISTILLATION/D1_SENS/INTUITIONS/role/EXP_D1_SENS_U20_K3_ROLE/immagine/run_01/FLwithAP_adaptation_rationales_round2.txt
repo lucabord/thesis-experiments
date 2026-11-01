@@ -2,14 +2,13 @@ Round: 2
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate Client Selector with selection_value=3 to exclude the two clients with CPU=3, reducing the Straggler effect and improving both Total Round Time and Training Time. This change preserves at least two active clients and aligns with the system's performance improvements seen in the last round.
-CS=ON; MC=OFF; HDH=OFF
+Activate Client Selector with selection_value=3 to exclude clients with CPU=3, reducing the straggler effect and improving Total Round Time and Training Time. This threshold is the smallest safe value that maintains at least two active clients and enhances system performance metrics observed in the last round. CS=ON; MC=OFF; HDH=OFF.
 
 [Rationale MC] | role=MC
-The system is performing well with current settings, and turning on the Message Compressor is not necessary as there is no clear communication bottleneck. The existing configuration already reduces both Training Time and Communication Time effectively, and introducing compression may add unnecessary overhead without significant benefits. A confidence of 0.7 supports this decision as the improvements are minor and the system performs well without it.
-CS=OFF; MC=OFF; HDH=OFF
+Enable Message Compressor to reduce communication time given the large model size and observed high communication times in previous rounds. The CNN 16k model likely benefits from compression to optimize training efficiency without significantly increasing local computation overhead.
+CS=OFF; MC=ON; HDH=OFF
 
 [Rationale HDH] | role=HDH
-Since the dataset contains non-IID clients, activating the Heterogeneous Data Handler will mitigate data heterogeneity, potentially improving global model accuracy. The selection_value=3 is chosen because it excludes the lower-CPU clients (3) while keeping three high-CPU clients active, ensuring the round remains feasible.
-CS=ON; MC=OFF; HDH=ON
+Activate Heterogeneous Data Handler to address the non-IID client data distribution and improve global model accuracy. With 3 non-IID clients, this approach is necessary to mitigate data heterogeneity and boost convergence performance. The high training and round times indicate the system is struggling with non-IID data, making HDH's benefits likely to outweigh its local computation overhead.
+CS=OFF; MC=OFF; HDH=ON
 

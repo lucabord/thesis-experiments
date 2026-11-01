@@ -2,14 +2,14 @@ Round: 4
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate Client Selector with selection_value=3 to drop lower-CPU clients (3), improving Total Round Time and Training Time; keep three high-CPU clients active while adhering to guardrails.
-CS=ON; MC=OFF; HDH=ON
+Activate the Client Selector with selection_value=3 to exclude lower-CPU clients (3-CPU) which are contributing to the straggler effect. This improves both Total Round Time and Training Time without significantly affecting Val F1. The improvement in round time is critical given the recent total round time of 96.82 seconds. This decision aligns with the current system configuration and performance metrics, ensuring a balanced approach to optimization.
+CS=ON; MC=ON; HDH=ON
 
 [Rationale MC] | role=MC
-Keep Message Compressor OFF as the communication time increase in this round suggests it may not be a significant bottleneck. The model size and current round's performance indicate that the benefit of compression is uncertain. Continue monitoring communication times and model performance before deciding to enable compression again.
-CS=ON; MC=OFF; HDH=ON
+For a moderate-sized model, the Message Compressor's overhead outweighs the minimal communication time benefits observed; disabling it reduces unnecessary computational costs.
+CS=OFF; MC=OFF; HDH=OFF
 
 [Rationale HDH] | role=HDH
-Enabling HDH addresses the non-IID data issue, especially with new data arriving, potentially improving the global model accuracy without a significant negative impact on training or communication times.
-CS=ON; MC=OFF; HDH=ON
+The Heterogeneous Data Handler should be reactivated to improve the Val F1 score for non-IID clients, which increased from 0.64 to 0.67 after the initial activation. This suggests that enabling HDH can positively impact the global model performance, outweighing the increased local computation overhead. The decision aligns with the system's need to address data heterogeneity among non-IID clients and should be monitored for sustained improvements in global metrics.
+CS=OFF; MC=ON; HDH=ON
 

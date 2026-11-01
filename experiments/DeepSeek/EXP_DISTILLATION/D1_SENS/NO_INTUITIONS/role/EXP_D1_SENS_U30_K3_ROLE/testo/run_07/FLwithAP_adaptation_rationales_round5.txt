@@ -2,13 +2,17 @@ Round: 5
 Policy: distillation
 
 [Rationale CS] | role=CS
-Enabling Client Selector with selection_value=4 will exclude the clients with 3 CPUs, which are likely causing straggler effects, thereby reducing total round time and training time. This decision aligns with the improved total round time observed in the last round and the need to maintain at least two active clients. CS=ON; MC=ON; HDH=ON.
+Setting client_selector=ON with selection_value=3 allows us to exclude the lower-spec clients with CPU=3, reducing the straggler effect and improving Total Round Time while maintaining at least two active clients to prevent system crashes. This configuration aims to balance performance and round efficiency without significantly impacting Val F1, which was slightly affected in the previous round due to more aggressive client selection.
+CS=ON; MC=OFF; HDH=ON
 
 [Rationale MC] | role=MC
-The Message Compressor should remain active due to the observed increase in communication time across rounds. This indicates a need to optimize the exchange of model updates, especially considering the growing model size and potentially constrained bandwidth.
-CS=ON; MC=ON; HDH=ON
+The selection_value of 4 will exclude clients with CPU=3, reducing potential straggler effects while retaining sufficient active clients. Keeping client_selector active helps maintain efficient round times.
+CS=ON; MC=OFF; HDH=ON
 
 [Rationale HDH] | role=HDH
-Re-enable Heterogeneous Data Handler to address class imbalances among non-IID clients, potentially improving Val F1 score and global model accuracy. The selection_value remains at 3, ensuring clients with higher CPUs are active while safely excluding lower-CPU clients.
-CS=ON; MC=ON; HDH=ON
+"client_selector":"ON","selection_value":3,"message_compressor":"OFF","heterogeneous_data_handler":"ON"
+
+Rationale: Activate Heterogeneous Data Handler to improve accuracy on non-IID clients. Client Selector remains ON with a threshold of 3 to balance active clients and reduce straggler effect. Message Compressor is kept OFF to avoid unnecessary overhead with smaller models.
+
+CS=ON; MC=OFF; HDH=ON
 

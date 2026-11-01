@@ -2,13 +2,14 @@ Round: 2
 Policy: distillation
 
 [Rationale CS] | role=CS
-Turn on Client Selector with selection_value=4 to exclude lower-CPU clients (3), reducing straggler effect and improving Total Round Time and Training Time. This maintains at least two active clients (5-CPU), ensuring system stability. Higher confidence due to strong evidence of performance improvements from previous rounds.
+Activate the Client Selector with selection_value=3 to exclude low-spec clients (CPU=3) while keeping the high-spec clients (CPU=5) active. This reduces the straggler effect, lowering both Total Round Time and Training Time without negatively impacting Val F1.
 CS=ON; MC=OFF; HDH=OFF
 
 [Rationale MC] | role=MC
-Given the mixed CPU specs and the system's focus on reducing training time without overloading clients, a selection_value of 3 ensures at least two high-CPU clients are active, which helps balance the workload without compromising model performance. No change is needed for message_compressor as it was OFF and the model size doesn't justify the overhead. CS=ON; MC=OFF; HDH=OFF;
+Activate the Message Compressor to address the high Communication Time observed in the last round, which is particularly relevant given the model size and network constraints. This move aims to reduce the time spent exchanging data between the server and clients, thereby optimizing the overall round time.
+CS=OFF; MC=ON; HDH=OFF
 
 [Rationale HDH] | role=HDH
-The system has 3 non-IID clients and the global Val F1 has improved from previous rounds. Activate HDH to enhance data balancing and model generalization, supported by a medium confidence in its positive impact.
+Activate Heterogeneous Data Handler (HDH) to mitigate non-IID effects among the non-IID clients (clients 1, 2, and 4). The data distribution shows 3 non-IID clients, which can lead to poor model generalization. Enabling HDH addresses class imbalance and improves global model accuracy, as evidenced by the Val F1 delta of +0.4095 last round. This strategic decision aims to enhance the system's ability to handle diverse data distributions without introducing significant overhead. CS=<OFF>; MC=<OFF>; HDH=<ON>
 CS=OFF; MC=OFF; HDH=ON
 

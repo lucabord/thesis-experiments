@@ -2,15 +2,14 @@ Round: 5
 Policy: distillation
 
 [Rationale CS] | role=CS
-"client_selector":"ON","selection_value":4,"message_compressor":"OFF","heterogeneous_data_handler":"OFF","confidence":0.8,"rationale":"Activate Client Selector with selection_value=4 to exclude lower-CPU clients, potentially reducing Total Round Time and Training Time while accepting a minor drop in Val F1. This addresses the increasing Training Time and improves Communication Time trends. The selection_value ensures at least two clients (the three with 5 CPUs) remain active, meeting guardrails. The confidence is 0.8 as the impact on Val F1 is manageable, and improvements in other metrics are expected."
-
-CS=ON; MC=OFF; HDH=OFF
+The Client Selector is kept active with selection_value=3 to include the three 5-CPU clients while excluding the two 3-CPU clients, aiming to balance between reducing the total round time and preserving model diversity which was affected by the previous threshold of 4. The decision is confident at 0.7 based on the slight dip in Val F1 and the need to maintain a competitive model performance.
+CS=ON; MC=OFF; HDH=ON
 
 [Rationale MC] | role=MC
-Message Compressor (MC) should remain OFF due to the small model size and the minimal impact on communication time. Observing a slight improvement in communication time without a significant model size increase suggests that the overhead of MC activation is likely unnecessary. Additionally, the previous rounds indicate that the model size and network constraints do not heavily favor compression benefits.
-CS=ON; MC=OFF; HDH=OFF
+With the current configuration, the Message Compressor (MC) has been OFF in the previous rounds and its activation is not justified given the improved communication time and training efficiency without it. The Heterogeneous Data Handler (HDH) remains active to address the non-IID clients and has shown positive effects on model performance.
+CS=ON; MC=OFF; HDH=ON
 
 [Rationale HDH] | role=HDH
-With 3 non-IID clients contributing to the global model's slightly lower F1 score (0.7174), enabling the Heterogeneous Data Handler (HDH) can improve generalization across non-IID clients by mitigating data heterogeneity, thus potentially boosting F1 in subsequent rounds without significantly increasing local training overhead, given the improved Total Round Time and manageable Training Time delta.
+The Heterogeneous Data Handler has been previously applied to mitigate the non-IID data effects. Although there wasn't a significant increase in global F1, it continues to be necessary to address the non-IID client performance which remains lower than IID. Continuing to apply HDH allows us to monitor and address potential imbalances and heterogeneity in data distribution across clients.
 CS=ON; MC=OFF; HDH=ON
 

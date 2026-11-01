@@ -2,13 +2,14 @@ Round: 5
 Policy: distillation
 
 [Rationale CS] | role=CS
-Set client_selector=ON and selection_value=4 to drop only the Low-Spec clients (CPU=3) while keeping the three 5-CPU clients active; this preserves at least two active clients and reduces Total Round Time without killing the round.
+Activate Client Selector with selection_value=4 to exclude clients with CPU=3, reducing the straggler effect and improving Total Round Time and Training Time without negatively impacting global model accuracy. This adjustment balances efficiency with model performance.
 CS=ON; MC=ON; HDH=ON
 
 [Rationale MC] | role=MC
-The Message Compressor is kept OFF to avoid unnecessary computational overhead since the communication time is already acceptable, and the model size may not benefit significantly from compression. However, the Heterogeneous Data Handler is kept ON to address the non-IID data distribution, improving global model accuracy and ensuring stable convergence. CS=ON;MC=OFF;HDH=ON.
+Enable the Message Compressor to address the significant communication time issues with the large CNN 16k model. The compressor will minimize the time spent exchanging data between clients and the server, which is crucial for optimizing the overall round time and training efficiency.
+CS=ON; MC=ON; HDH=ON
 
 [Rationale HDH] | role=HDH
-Enable HDH to mitigate non-IID effects, particularly on the three non-IID clients, which are crucial for improving global model accuracy. The trade-off in training time is acceptable given the evidence of class imbalance affecting Val F1. CS remains ON with a threshold that excludes lower-CPU clients while keeping at least two active. MC continues to reduce communication time, which is beneficial.
+The heterogenous data handler is necessary due to the presence of non-IID clients (3 out of 5). It helps improve model performance while managing the computational overhead.
 CS=ON; MC=ON; HDH=ON
 

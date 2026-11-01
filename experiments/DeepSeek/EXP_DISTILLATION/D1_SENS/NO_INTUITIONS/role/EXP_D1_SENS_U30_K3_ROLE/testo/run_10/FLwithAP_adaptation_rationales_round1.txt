@@ -1,7 +1,15 @@
 Round: 1
 Policy: distillation
 
+[Rationale CS] | role=CS
+Activate the Client Selector with selection_value=4 to exclude lower-CPU clients (3) while keeping the three 5-CPU clients active. This strategy reduces training time and total round time by mitigating the straggler effect without compromising system stability, as at least two clients remain active.
+CS=ON; MC=OFF; HDH=OFF
+
 [Rationale MC] | role=MC
-"client_selector":"ON","message_compressor":"ON","heterogeneous_data_handler":"OFF","selection_value":3, 
-"rationale":"Activate Client Selector with selection_value=3 to reduce Training Time and Total Round Time by excluding slower clients (CPU=3). Enable Message Compressor to mitigate high Communication Time, as it's a clear bottleneck given the large model size and network constraints. HDH is kept OFF due to moderate Val F1 and the lack of strong evidence of significant non-IID issues requiring immediate intervention; it will be re-evaluated after improvements are observed." CS=ON; MC=ON; HDH=OFF
+Activate Client Selector with selection_value=3 to include only the high-spec clients (CPU=5) and exclude low-spec clients (CPU=3), reducing straggler effect and improving both Total Round Time and Training Time without compromising model diversity; the Message Compressor and Heterogeneous Data Handler remain OFF as they are not critical for the current performance metrics.
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Activate HDH to address the non-IID data distribution, aiming to improve the global model's F1 score. This decision is made after observing the significant presence of non-IID clients (3 out of 5) and the relatively low Val F1 of 0.3398, which suggests potential room for improvement through data augmentation. The system's resource constraints are manageable with the clients' available RAM (2GB each), ensuring that local computations for data augmentation do not introduce significant overhead. By enabling HDH, we aim to test its impact on the global model's performance without affecting the client selection, which remains inactive in this round.
+CS=OFF; MC=OFF; HDH=ON
 

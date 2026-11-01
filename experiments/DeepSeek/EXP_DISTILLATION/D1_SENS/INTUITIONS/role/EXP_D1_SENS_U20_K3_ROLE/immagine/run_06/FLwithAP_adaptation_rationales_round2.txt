@@ -2,13 +2,14 @@ Round: 2
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate Client Selector with selection_value=3 to exclude low-spec clients (CPU=3) while retaining three high-spec clients, reducing straggler effect and improving Total Round Time and Training Time. The rationale ends with CS=ON; MC=OFF; HDH=OFF.
+Exclude clients with CPU <=3 to reduce Training Time and Total Round Time, while preserving at least two active clients to avoid system crashes. This addresses the observed reduction in Training Time and Total Round Time metrics in the last completed round.
+CS=ON; MC=OFF; HDH=OFF
 
 [Rationale MC] | role=MC
-Enabling the Message Compressor for the CNN 16k model will reduce communication time by compressing model updates, which is beneficial given the large model size and the observed high communication time in recent rounds. The overhead introduced by compression is outweighed by the substantial reduction in communication duration, especially considering the high JSD and the potential for further improvements in training efficiency and global model performance.
-CS=OFF; MC=ON; HDH=OFF
+The Message Compressor is activated to improve communication time, which has decreased by 9.64 seconds in the last round. The pattern is suitable for the current model size and bandwidth constraints. The selection_value=4 ensures at least two clients remain active and avoids the straggler effect. The confidence is high due to the measurable reduction in communication time and total round time.
+CS=ON; MC=ON; HDH=OFF
 
 [Rationale HDH] | role=HDH
-Activate HDH to mitigate non-IID data effects, improving global model accuracy and addressing class imbalances among non-IID clients. The presence of non-IID clients (3 out of 5) and the system's recent performance metrics suggest testing HDH could enhance Val F1, despite the local computation overhead.
+Activate Heterogeneous Data Handler (HDH) to address potential non-IID data issues among 3 non-IID clients, aiming to improve global model accuracy while being cautious of increased local computation overhead.
 CS=OFF; MC=OFF; HDH=ON
 

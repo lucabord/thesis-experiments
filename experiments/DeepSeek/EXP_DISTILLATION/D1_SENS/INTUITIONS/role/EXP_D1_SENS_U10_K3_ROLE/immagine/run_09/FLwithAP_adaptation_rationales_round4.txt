@@ -2,14 +2,14 @@ Round: 4
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate Client Selector with selection_value=3 to exclude clients with CPU=3, improving Total Round Time and Training Time while retaining three active clients with higher CPU. This selection is based on the current client CPU distribution and observed performance improvements in previous rounds.
-CS=ON; MC=OFF; HDH=ON
+Lower-spec clients (CPU=3) may cause straggler effect and slow down rounds. Activating CS with selection_value=4 excludes these while keeping at least two high-spec clients active, which helps reduce Total Round Time and Training Time without significantly impacting Val F1. This decision maintains previous performance improvements while preserving model diversity.
+CS=ON; MC=OFF; HDH=OFF
 
 [Rationale MC] | role=MC
-The model size is manageable without compression benefits. Keeping Message Compressor OFF avoids unnecessary overhead._Val F1 stable at 0.5303, suggesting other optimizations are more critical.
-CS=ON; MC=OFF; HDH=ON
+For larger models (n×2), compression consistently reduces communication time across rounds; apply MC in this regime and avoid it for very small models (n/2).
+CS=OFF; MC=ON; HDH=OFF
 
 [Rationale HDH] | role=HDH
-Activate HDH to mitigate non-IID effects, as evidenced by the three NON-IID clients contributing to improved Val F1 from 0.64 to 0.67 in recent rounds. This suggests that synthetic data augmentation enhances global model accuracy without significantly increasing Training Time. The selection of HDH is justified by the presence of non-IID clients and the observed performance improvement. The confidence in this decision is 0.8, indicating a strong belief in its effectiveness.
-CS=ON; MC=OFF; HDH=ON
+The Heterogeneous Data Handler (HDH) is necessary to address the non-IID data distribution among clients, particularly since 3 out of 5 clients have non-IID data. Enabling HDH will mitigate data heterogeneity, potentially improving global model accuracy. Additionally, the improved Total Round Time in the last round and manageable training times suggest that activating HDH is feasible. The confidence in this decision is 0.8, indicating a strong belief in the benefits of enabling HDH for better model generalization.
+CS=ON; MC=ON; HDH=ON
 

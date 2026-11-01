@@ -2,16 +2,17 @@ Round: 2
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate the Client Selector with selection_value=3 to include only clients with CPU>3. This reduces the impact of the straggler effect caused by slower clients with lower CPU resources, which should improve both Total Round Time and Training Time. The selection of three active clients (with 5 CPUs each) ensures the system remains stable while maximizing the contribution of higher-spec clients to Val F1 and overall performance.
+Activate the Client Selector with selection_value=3 to exclude lower-CPU clients (3) while keeping the higher-CPU clients (5) active. This reduces the risk of the straggler effect, improves Total Round Time, and ensures at least two clients remain active. The system is performing well with improved Val F1, so we maintain the existing configuration to avoid introducing unnecessary overhead.
 CS=ON; MC=OFF; HDH=OFF
 
 [Rationale MC] | role=MC
-"message_compressor":"ON",
-"rationale":"Enable Message Compressor to further reduce Communication Time from 15.453 to lower values, as observed in the last round. This aligns with the significant improvement in Communication Time and the goal of optimizing Total Round Time. The slight increase in Training Time is acceptable given the substantial communication benefits.",
-"confidence": 0.8,
-"signature": "CS=OFF; MC=ON; HDH=OFF"
+"client_selector": "OFF",
+"message_compressor": "OFF",
+"heterogeneous_data_handler": "OFF",
+"rationale": "Given the improved communication time and training time in the last round, adding the Message Compressor would introduce unnecessary overhead without clear benefits. The system's performance has already improved, suggesting that current configurations are sufficient. Additionally, without evidence of a communication bottleneck, activating Message Compressor could be counterproductive.",
+CS=OFF; MC=OFF; HDH=OFF
 
 [Rationale HDH] | role=HDH
-Activate Heterogeneous Data Handler (HDH) to mitigate non-IID effects given the presence of 3 non-IID clients. This will improve global model accuracy by balancing data distributions among clients. Despite potential local computational overhead, the system's strong performance metrics suggest that the benefits outweigh the costs.
-CS=OFF; MC=OFF; HDH=ON
+Activate Client Selector with selection_value=3 to exclude clients with 3 CPUs, which may have caused a straggler effect, thereby reducing Total Round Time and Training Time without negatively impacting Val F1. The selection maintains at least two active clients and aligns with the safe threshold guidelines.
+CS=ON; MC=OFF; HDH=OFF
 

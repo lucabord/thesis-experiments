@@ -1,0 +1,15 @@
+Round: 8
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate CS with selection_value=3 to exclude lower-spec clients (CPU=3) while keeping the three 5-CPU clients active. This reduces the straggler effect, lowering both Total Round Time and Training Time. The guardrail is satisfied with at least two active clients and improves system performance.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Given the model's context and recent metrics, deactivating the Message Compressor is recommended to assess if the compression overhead is justified. This decision is based on the observed increase in communication time while the model's performance (Val F1) has not shown significant improvement. By temporarily disabling the Message Compressor, we aim to reduce computational overhead and potentially optimize total round time, allowing for more efficient training and evaluation in subsequent rounds. CS=<ON>; MC=<OFF>; HDH=<ON>.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+The Heterogeneous Data Handler should be activated to address the non-IID data distribution among clients. Given the presence of three non-IID clients and the slight improvement in Val F1, activating HDH is justified to potentially enhance global model accuracy. The selection_value=3 is chosen to exclude clients with lower CPUs without affecting the active client count, adhering to the guardrails.
+CS=ON; MC=ON; HDH=ON
+

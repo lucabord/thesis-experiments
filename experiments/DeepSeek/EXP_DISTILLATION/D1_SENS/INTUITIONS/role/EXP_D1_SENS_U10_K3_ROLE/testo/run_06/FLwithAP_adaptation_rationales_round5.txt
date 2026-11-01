@@ -2,14 +2,13 @@ Round: 5
 Policy: distillation
 
 [Rationale CS] | role=CS
-Keeping the Client Selector active with a selection_value of 4 ensures that only clients with the highest CPU resources (5) are included, reducing the straggler effect and improving both training and communication times. This maintains at least two active clients, adhering to the guardrail requirements, while optimizing the system's performance by excluding slower clients.
-CS=ON; MC=ON; HDH=OFF
+Set client_selector=ON and selection_value=4 to exclude clients with CPU=3 while keeping three active clients. This reduces stragging and improves both Total Round Time and Training Time, as evidenced by the increasing round completion times in recent rounds. The threshold was chosen based on observed CPU values and ensures at least two clients remain active. CS=ON; MC=OFF; HDH=OFF.
 
 [Rationale MC] | role=MC
-Enabling the Message Compressor addresses the increasing Communication Time observed in the last round. Given the trend in Communication Time, reducing it is critical, and since the models are medium-sized, the overhead is manageable.
-CS=OFF; MC=ON; HDH=OFF
+Enable message compressor to reduce communication time, which has increased by 5 seconds in the last round. Given the improved Val F1 and the need to optimize without increasing overhead significantly for a small model size.
+CS=ON; MC=ON; HDH=OFF
 
 [Rationale HDH] | role=HDH
-Activate Heterogeneous Data Handler to mitigate non-IID data effects, improving global model accuracy. NON-IID clients account for a significant portion (3 out of 5) and their F1 scores show potential for improvement without significantly impacting training time. The selection of 'ON' for Heterogeneous Data Handler aims to enhance model generalization across diverse data distributions. Confidence: 0.8
-CS=OFF; MC=ON; HDH=ON
+The system has a mix of IID and non-IID clients, with non-IID clients (1, 2, 4) contributing to potential class imbalances. Reactivating HDH will help mitigate non-IID data effects, potentially improving global model accuracy and ensuring more stable convergence.
+CS=ON; MC=OFF; HDH=ON
 

@@ -2,13 +2,14 @@ Round: 7
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate client_selector=ON with selection_value=3 to exclude the two clients with 3 CPUs, reducing the likelihood of the Straggler effect and potentially improving Total Round Time and Training Time. This choice keeps at least two clients active and aligns with guardrails for safe thresholding. The current Val F1, Total Round Time, and Training/Communication Time metrics support this strategic adjustment to optimize system efficiency without conclusive evidence of negative impacts.
-CS=ON; MC=OFF; HDH=OFF
+Enable Client Selector with selection_value=4 to exclude lower-CPU clients, reducing straggler effects and improving Total Round Time and Training Time. This approach maintains at least two active clients while optimizing system performance.
+CS=ON; MC=ON; HDH=ON
 
 [Rationale MC] | role=MC
-The Message Compressor is not critical for improving performance, given the current system configuration and model size. The primary bottleneck appears to be training time rather than communication time, making the Message Compressor less necessary at this stage. Additionally, turning it on would introduce unnecessary computational overhead without significant benefits.
-CS=ON; MC=OFF; HDH=OFF
+Given the recent increase in communication time and training time, the focus should be on optimizing these metrics. Since the communication time has increased, especially with larger models, enabling the Message Compressor (MC) could potentially reduce this. However, without specific information about the model size, it's unclear if the benefits of MC outweigh the overhead. Therefore, the MC is kept OFF in this decision to avoid unnecessary overhead unless a clear need arises in future rounds.
+CS=ON; MC=OFF; HDH=ON
 
 [Rationale HDH] | role=HDH
-CS=ON; MC=OFF; HDH=ON
+Enable Heterogeneous Data Handler to mitigate non-IID data effects; improve global model F1 score by balancing class distributions among non-IID clients without affecting client_selector and message_compressor configurations. The slight drop in Val F1 from 0.743 to 0.7418 suggests the need to address non-IID data imbalance with HDH.
+CS=ON; MC=ON; HDH=ON
 

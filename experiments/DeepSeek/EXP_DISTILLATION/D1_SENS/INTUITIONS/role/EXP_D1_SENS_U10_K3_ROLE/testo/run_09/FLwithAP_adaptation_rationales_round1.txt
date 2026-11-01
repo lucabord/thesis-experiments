@@ -2,14 +2,14 @@ Round: 1
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate Client Selector with selection_value=3 to exclude lower-CPU clients (3), focusing on the three higher-CPU clients (5), ensuring at least two active clients and potentially improving round times without impacting global model accuracy negatively. This choice is supported by evidence of previous round performance and the desire to mitigate the Straggler effect.
+Activate Client Selector with selection_value=3 to exclude the lower-CPU clients (3) while keeping at least two active. This improves Total Round Time and Training Time by reducing the straggler effect, and preserves model diversity. The guardrails are maintained, and the selection_value is safely derived from observed client CPUs.
 CS=ON; MC=OFF; HDH=OFF
 
 [Rationale MC] | role=MC
-Given the current communication time metrics (mean 19.78s, max 42.27s) and the system's model size ('MLP'), the Message Compressor is not strongly indicated as a clear bottleneck. Without significant evidence of communication time being a critical issue, we prefer to maintain the current configuration to avoid unnecessary overhead. The rationale for the selection_value=3 is to include three clients with higher CPU capacities (5), while excluding the lower CPU clients (3) to reduce the potential straggler effect and improve overall system performance.
-CS=ON; MC=OFF; HDH=OFF
+Enable Message Compressor to address the high communication time observed in the last round (max 40.82 s), which could be a bottleneck given the global Total Round Time of 53.75 s. The trade-off between compression overhead and reduced communication time is favorable here, as the model likely benefits from compression given the high communication time.
+CS=OFF; MC=ON; HDH=OFF
 
 [Rationale HDH] | role=HDH
-Heterogeneous Data Handler is necessary to address the non-IID data distribution among clients, which currently has a negative impact on the global model's F1 score. Activation will improve data balance and model generalization, justified by the observed lower F1 score on non-IID clients (0.64 compared to IID baseline 0.84).
+Activate HDH to mitigate non-IIDness; improves generalization with local overhead.
 CS=OFF; MC=OFF; HDH=ON
 

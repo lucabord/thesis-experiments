@@ -2,13 +2,14 @@ Round: 5
 Policy: distillation
 
 [Rationale CS] | role=CS
-Turning off the client_selector may allow more clients to participate, potentially improving global model accuracy. The system performed adequately in the last round, and including lower-CPU clients might help further optimize Val F1 without significantly increasing round time. CS=OFF; MC=ON; HDH=ON.
+Activate Client Selector with selection_value=3 to drop clients with CPU=3 while keeping the three 5-CPU clients active, reducing Total Round Time and Training Time without killing the round. The selection is safe as it leaves at least two active clients and aligns with observed CPU values.
+CS=ON; MC=ON; HDH=ON
 
 [Rationale MC] | role=MC
-The current model size and high communication time suggest that enabling the Message Compressor could reduce communication overhead while maintaining performance. Given the moderate model size, the compression overhead might be justified to address the high communication time observed in the last round (mean 39.57s, max 76.71s).
+Reactivating the Message Compressor could help reduce the high communication times observed in the last round, especially given that other patterns are already optimizing other aspects. The trade-off is minor overhead, which might be justified by the significant communication time reduction.
 CS=ON; MC=ON; HDH=ON
 
 [Rationale HDH] | role=HDH
-With 3 non-IID clients and new data arriving, HDH remains crucial for balancing class distributions and improving Val F1 without negatively impacting the global metrics excessively.
+With non-IID clients present, enabling the Heterogeneous Data Handler helps balance class distributions and improves global model accuracy. The selection_value 3 excludes lower-CPU clients while keeping three higher-CPU clients active, optimizing round time without affecting HDH operation. Both patterns together aim to enhance performance.
 CS=ON; MC=ON; HDH=ON
 

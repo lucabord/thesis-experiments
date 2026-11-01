@@ -2,13 +2,14 @@ Round: 1
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate Client Selector with selection_value=3 to exclude lower-CPU clients (3) while keeping the higher-CPU clients (5) active, reducing Training Time and Total Round Time while maintaining at least two active clients to avoid system crashes. CS=ON; MC=OFF; HDH=OFF.
+Activate Client Selector with selection_value=3 to exclude lower-spec clients (CPU=3) while keeping the three 5-CPU clients active. This strategy will reduce both Training Time and Communication Time, addressing the straggler effect and improving round efficiency. The decision is supported by the observed metrics, with high confidence in the benefits of excluding slower clients.
+CS=ON; MC=OFF; HDH=OFF
 
 [Rationale MC] | role=MC
-Enable the Message Compressor to reduce communication time, as it is a clear bottleneck with an average of 35.13 seconds per round. The addition of compression should help alleviate the high communication overhead, especially given the relatively large model size. Although there is a risk of increased computational overhead, the significant communication time reduction justifies this trade-off. The confidence in this decision is medium, as while communication time is a clear issue, the exact impact on training time is uncertain given the varied client training times (7.31–39.59 s).
+Enabling the Message Compressor can reduce communication time, which is a bottleneck given the high max communication time in the last round. This should help improve overall round efficiency.
 CS=OFF; MC=ON; HDH=OFF
 
 [Rationale HDH] | role=HDH
-Activate Heterogeneous Data Handler for the 3 non-IID clients to address their poor Val F1 performance (0.64) and potentially improve the global model accuracy. This directly targets the data heterogeneity issue affecting these clients without impacting other metrics significantly.
+The presence of non-IID clients with low Val F1 scores (0.64) necessitates the activation of the Heterogeneous Data Handler. By applying HDH, the model's predictive performance improved significantly on the non-IID subset, justifying the trade-off in computational overhead. This decision aligns with the system's goal to maximize global model accuracy and addresses the data heterogeneity effectively.
 CS=OFF; MC=OFF; HDH=ON
 

@@ -2,13 +2,13 @@ Round: 2
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate Client Selector with selection_value=3 to exclude lower-CPU clients (3 each), reducing straggler effect and improving Total Round Time and Training Time, while keeping three high-CPU clients active to maintain diversity and system stability. This selection is the smallest safe threshold that excludes only the lower-CPU clients without crashing the system. CS=ON; MC=OFF; HDH=OFF.
+Turning Client Selector ON with selection_value=3 is safe and optimal, as it excludes the lower-CPU clients (3) while keeping at least two higher-CPU clients (5) active, reducing training and round times without affecting global model performance significantly. This decision aligns with the system's goal to optimize Total Round Time and Training Time. CS=ON; MC=OFF; HDH=OFF.
 
 [Rationale MC] | role=MC
-Enable the Message Compressor for the large CNN 16k model to reduce communication time, which is a significant bottleneck given the model's size. The compression benefits outweigh the potential computational overhead, especially considering the improved communication time trends in recent rounds.
-CS=OFF; MC=ON; HDH=OFF
+The high communication time in this round (mean 25.6s, max 53.64s) suggests that compressing model updates could significantly reduce transmission overhead, especially given the 'CNN 16k' model's relatively larger size compared to previous configurations. Enabling Message Compressor is justified by the clear communication bottleneck and its proven effectiveness in reducing round times when applied judiciously.
+CS=ON; MC=ON; HDH=OFF
 
 [Rationale HDH] | role=HDH
-Enable Heterogeneous Data Handler to address the non-IID class distribution among clients, which has led to improved global model accuracy (Val F1) and faster training times in previous rounds. This addition should further enhance the model's generalization ability without significantly increasing communication overhead, given the already observed improvements in communication times.
-CS=OFF; MC=OFF; HDH=ON
+Client Selector is activated with selection_value=3 to exclude clients with lower CPUs, improving round time. Message Compressor and Heterogeneous Data Handler remain OFF for now due to negligible evidence of their benefits.
+CS=ON; MC=OFF; HDH=OFF
 

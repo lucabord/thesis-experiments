@@ -2,14 +2,15 @@ Round: 7
 Policy: distillation
 
 [Rationale CS] | role=CS
-Adjusting the selection value from 3 to 4 improves Total Round Time and Training Time, while maintaining at least two active clients to preserve diversity. The slight decrease in Val F1 is manageable as Training Time improvements outweigh the minor dip.
+Enable Client Selector with selection_value=3 to reduce Total Round Time by excluding lower-CPU clients, while keeping three 5-CPU clients active. This maintains at least two clients and addresses straggler effects contributing to training time increases, ensuring continued improvements in round efficiency.
 CS=ON; MC=OFF; HDH=ON
 
 [Rationale MC] | role=MC
-Enable Message Compressor to address the increasing Communication Time, as it is a clear bottleneck. The overhead is manageable given the model size and network conditions.
-CS=ON; MC=ON; HDH=OFF
+"message_compressor": "OFF", "heterogeneous_data_handler": "ON", "client_selector": "ON", "selection_value": 3, "confidence": 0.7, "rationale": "The system currently exhibits acceptable communication times and model performance without evidence of a significant bottleneck. However, there is a marginal decrease in global Val F1, suggesting potential room for optimization. The selection_value 3 is optimal as it excludes only the lower-CPU clients while retaining at least two active clients, thus maintaining system stability. This configuration balances performance and resource usage effectively."
+
+CS=ON; MC=OFF; HDH=ON
 
 [Rationale HDH] | role=HDH
-With non-IID clients present (3 out of 5), activating Heterogeneous Data Handler (HDH) helps mitigate data heterogeneity and improve global model accuracy. Despite previous activation, non-IID data's impact on Val F1 necessitates continued use to maintain performance and account for new data arriving in later rounds.
-CS=OFF; MC=OFF; HDH=ON
+The heterogenous data handler is essential to address the non-IID nature of 3 clients, which has shown consistent improvements in their Val F1 scores (0.64 → 0.67 → 0.74 after enabling). Keeping it active maintains these gains while not introducing significant overhead as measured by round time increases.
+CS=ON; MC=OFF; HDH=ON
 

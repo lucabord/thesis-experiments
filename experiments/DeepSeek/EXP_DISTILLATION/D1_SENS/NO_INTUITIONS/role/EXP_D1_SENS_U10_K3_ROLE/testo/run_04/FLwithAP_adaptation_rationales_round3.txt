@@ -2,14 +2,17 @@ Round: 3
 Policy: distillation
 
 [Rationale CS] | role=CS
-Set client_selector=ON with selection_value=2 to exclude only the Low-Spec clients (CPU=3) while keeping the three 5-CPU clients active; this preserves at least two active clients and reduces Total Round Time without killing the round. The selection_value is chosen as the smallest safe threshold to maintain system stability while attempting to improve round performance.
-CS=ON; MC=OFF; HDH=ON
-
-[Rationale MC] | role=MC
-Activate Client Selector with selection_value=3 to drop the two low-spec clients (CPU=3) while keeping three active with higher CPUs (5), which is safe and reduces Training Time and Total Round Time. No strong evidence to enable Message Compressor or Heterogeneous Data Handler for current model and performance metrics.
+Activate Client Selector to exclude lower-CPU clients (3), keeping at least two high-CPU clients active. This reduces straggler effect and optimizes training and round times.
 CS=ON; MC=OFF; HDH=OFF
 
+[Rationale MC] | role=MC
+In the presence of larger model sizes (potentially n×2), the Message Compressor remains beneficial by reducing communication time without significantly impacting training efficiency, as evidenced by the improved training and communication metrics in the last round.
+CS=OFF; MC=ON; HDH=OFF
+
 [Rationale HDH] | role=HDH
-Given the non-IID data distribution among clients, activating the Heterogeneous Data Handler will help mitigate data heterogeneity, potentially improving global model accuracy. The Client Selector is set to 'ON' with a threshold of 3 to retain high-CPU clients while excluding lower-spec clients to reduce straggler effects and overall round time.
-CS=ON; MC=OFF; HDH=ON
+To address the non-IID data distribution and improve global model accuracy, we reevaluate the Heterogeneous Data Handler (HDH) architecture in the next training round.
+
+"client_selector":"ON","message_compressor":"ON","heterogeneous_data_handler":"ON","selection_value":3,"rationale":"Activate the Heterogeneous Data Handler (HDH) to mitigate the non-IID data distribution. The system has 3 non-IID clients, and HDH can improve global model accuracy by applying class reweighting or augmentation. Additionally, a client_selector threshold of 3 ensures at least two high-spec clients remain active without causing system crashes, optimizing both Total Round Time and Training Time. The previous configurations are kept as they provide a balanced approach, but HDH is essential for addressing the non-IID challenge to prevent further Val F1 degradation."
+
+CS=ON; MC=ON; HDH=ON
 

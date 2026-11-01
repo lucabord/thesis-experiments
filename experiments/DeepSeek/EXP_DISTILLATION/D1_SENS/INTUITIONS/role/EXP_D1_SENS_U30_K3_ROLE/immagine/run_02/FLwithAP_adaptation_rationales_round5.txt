@@ -2,17 +2,13 @@ Round: 5
 Policy: distillation
 
 [Rationale CS] | role=CS
-Set client_selector=ON and selection_value=4 to exclude only the lower-spec clients (CPU=3) while keeping the three 5-CPU clients active; this preserves at least two active clients and reduces Total Round Time without killing the round.
-CS=ON; MC=ON; HDH=ON
+Activate the Client Selector with selection_value=3 to exclude lower-CPU clients (3) while keeping three high-CPU clients active, thereby reducing total round time and training time without compromising model diversity. CS=ON; MC=OFF; HDH=ON.
 
 [Rationale MC] | role=MC
-MC has been OFF in recent rounds but the model size is small, making compression less beneficial. Keep CS and HDH to manage slow clients and improve global model accuracy. No strong evidence that MC improves comm time enough for this model size, but we can re-enable in future rounds if needed.
-CS=ON; MC=OFF; HDH=ON
+Enable MC due to high observed communication time (mean: 34.94s), aligning with the scenario where models of size 'n' benefit from compression to reduce exchange time. This addresses the clear bottleneck in communication, and prior evidence suggests it can improve performance without excessive overhead in this setup.
+CS=ON; MC=ON; HDH=OFF
 
 [Rationale HDH] | role=HDH
-The system shows improved global F1 (0.6167) and reduced communication time in the last round. With 3 non-IID clients, activating HDH to maintain their performance is appropriate despite increased training time.  
-"client_selector":"ON", "message_compressor":"ON", "heterogeneous_data_handler":"ON", "selection_value":4, "confidence":0.7  
-**Rationale:**  
-To continue addressing the non-IID data distribution among 3 clients, HDH should remain active. Its activation has already shown improvements in global F1 accuracy, justifying its retention despite increased local training overhead. CS remains active with a threshold of 4 to exclude only the lowest-CPU clients, ensuring a balance between performance and system stability. MC is maintained to support efficient communication.
-CS=OFF; MC=OFF; HDH=OFF
+The Heterogeneous Data Handler is necessary to address the non-IID data distribution among clients, as seen by the improved Val F1 for non-IID clients in recent rounds. With non-IID clients present and their Val F1 increasing from 0.64 to 0.67, enabling HDH is justified despite the slight increase in training time. The benefit in model accuracy outweighs the local computation overhead.
+CS=ON; MC=OFF; HDH=ON
 

@@ -2,14 +2,15 @@ Round: 6
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate the Client Selector with selection_value=3 to exclude lower-CPU clients (3) while keeping at least three active clients. This mitigates the Straggler effect, reducing Training Time and Total Round Time.
-CS=ON; MC=ON; HDH=OFF
+Keep client_selector ON with selection_value=3 to exclude lower-spec clients, reducing training time and total round time, while maintaining sufficient client count to avoid stragglers. This is balanced with a slight drop in Val F1, but the improvements in round efficiency are more critical; CS=ON; MC=OFF; HDH=ON.
 
 [Rationale MC] | role=MC
-The Message Compressor is beneficial for large models (CNN 16k), where communication time is a significant bottleneck. Given the model size and performance report, enabling compression reduces communication time without significantly impacting other metrics, aligning with the system's current configuration.
-CS=ON; MC=ON; HDH=OFF
+"message_compressor":"ON",
+"rationale":"Enable MC to reduce the max communication time which is still a bottleneck, especially considering the model size. This could help in optimizing both training and total round time without significantly increasing overhead, as the communication time delta was slightly improved last round, though the max has increased, indicating some slow clients are still present. Given the current CPU distribution, selecting a threshold of 3 is safe and excludes only the lower-CPU clients while keeping at least two active, ensuring the system remains stable. Testing MC again is justified as the communication time is still a concern and the model size may benefit from compression."
+
+CS=OFF; MC=ON; HDH=OFF
 
 [Rationale HDH] | role=HDH
-Activate HDH for the non-IID clients to improve their class distribution and global model accuracy.
-CS=OFF; MC=ON; HDH=ON
+With non-IID clients present, enabling Heterogeneous Data Handler balances class distributions, improving global model accuracy and F1 score without significant overhead this round. No changes to Client Selector or Message Compressor are needed as current configuration effectively manages round times and communication.
+CS=ON; MC=OFF; HDH=ON
 

@@ -2,14 +2,14 @@ Round: 1
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate Client Selector with selection_value=3 to drop lower-CPU clients (3) while keeping the high-spec clients (5 CPU) active. This reduces Training Time variance and improves Total Round Time.
+Activate the Client Selector with selection_value=4 to exclude lower-CPU clients (3) and reduce Training Time and Total Round Time, as the system is currently slow with High Training Time (23.154) and High Communication Time (34.456). This addresses the Straggler effect effectively by including only clients with higher CPUs, ensuring at least two active clients while minimizing round time.
 CS=ON; MC=OFF; HDH=OFF
 
 [Rationale MC] | role=MC
-Enabling the Client Selector with selection_value=3 excludes the two lower-CPU clients, reducing the straggler effect and improving both Total Round Time and Training Time. This decision maintains at least two active clients while minimizing the system's computational overhead. The selection_value of 3 is the smallest safe threshold that meets the guardrails and excludes only the lower-specification clients without jeopardizing the system's stability.
-CS=ON; MC=OFF; HDH=OFF
+Given the large model size and high communication time, enabling the message compressor is justified. The high max communication time (67.45 s) indicates a bottleneck, making compression beneficial despite overhead. This decision aligns with Example 3 and 4, where larger models see improvements, and the performance metrics strongly suggest the need for compression.
+CS=OFF; MC=ON; HDH=OFF
 
 [Rationale HDH] | role=HDH
-Activate Heterogeneous Data Handler to address the non-IID client data distribution and improve global model accuracy. The non-IID clients' Val F1 increased from 0.64 to 0.67 with previous activation, and further improvements to 0.74 suggest the pattern's effectiveness. Continued use will help balance model performance across different client distributions without causing significant overhead.
+Activate Heterogeneous Data Handler for non-IID clients to mitigate data heterogeneity and improve global model accuracy. With 3 non-IID clients present, enabling HDH will balance class distributions and enhance convergence, as evidenced by the low Val F1 of 0.3316. This action aligns with the system's current non-IID client composition and the need for data augmentation to improve global performance. CS=<OFF>; MC=<OFF>; HDH=<ON>.
 CS=OFF; MC=OFF; HDH=ON
 

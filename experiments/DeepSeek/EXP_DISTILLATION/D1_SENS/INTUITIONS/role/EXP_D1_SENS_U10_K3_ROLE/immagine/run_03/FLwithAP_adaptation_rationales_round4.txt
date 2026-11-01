@@ -2,14 +2,12 @@ Round: 4
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate Client Selector with selection_value=3 to exclude lower-CPU clients (3) while keeping the three 5-CPU clients active. This reduces Total Round Time and Training Time without negatively impacting Val F1. The selection_value=3 is safe, as at least two clients remain eligible.
-CS=ON; MC=OFF; HDH=ON
+Activate the Client Selector with selection_value=4 to exclude the low-spec clients (CPU=3) while keeping the three 5-CPU clients active. This improves Total Round Time and Training Time without compromising model diversity. The improved Val F1 suggests continued benefit. CS=ON; MC=ON; HDH=ON.
 
 [Rationale MC] | role=MC
-Given the model size and performance metrics, enabling the Message Compressor could introduce unnecessary overhead without significant benefits. The computational cost of compression outweighs the small reduction in communication time for a 16k-parameter model. The Heterogeneous Data Handler is kept active to address any potential issues with non-IID data distribution, as it has shown some improvement in Val F1 in previous rounds. However, given the current performance and the lack of clear communication bottleneck, the message_compressor is kept OFF.
-CS=ON; MC=OFF; HDH=ON
+Enable message_compressor to further reduce communication time given its positive impact on the last round (29.35s average comm time). Despite marginal training time overhead, the consistent benefit in communication time justifies keeping message_compressor active with high confidence (0.9).
+CS=ON; MC=ON; HDH=ON
 
 [Rationale HDH] | role=HDH
-Activate Client Selector with selection_value=4 to exclude lower-CPU clients, reducing the straggler effect and improving Total Round Time. This move is based on observing high training time variance and the need to balance client participation without crashing the system.
-CS=ON; MC=OFF; HDH=OFF
+The system maintains a mixed data distribution with 3 NON-IID clients. The Heterogeneous Data Handler (HDH) has been active in previous rounds and contributed to the improvement in Val F1, which increased by 0.0785. The local computation overhead from HDH is manageable given the client-side computational resources and the system's focus on optimizing global model accuracy and communication efficiency. Therefore, it is advisable to keep HDH active to maintain data balance and improve model generalization. CS=ON; MC=ON; HDH=ON.
 

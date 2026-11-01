@@ -2,20 +2,13 @@ Round: 5
 Policy: distillation
 
 [Rationale CS] | role=CS
-"client_selector":"ON","selection_value":3
-"message_compressor":"OFF",
-"heterogeneous_data_handler":"ON",
-"confidence":0.85,
-"rationale":"Client Selector=ON with selection_value=3 to exclude two lower-spec clients (CPU=3) while keeping three high-spec clients (CPU=5) active. This reduces straggler effect, lowering both Total Round Time and Training Time, while maintaining at least two active clients to avoid system crash. The F1 improvement and reduced times justify keeping CS active with this selection_value=3, which is safe and excludes only lower-CPU clients without impacting global model diversity."
-
-CS=<ON>; MC=<OFF>; HDH=<ON>
-CS=OFF; MC=OFF; HDH=OFF
+Enable the Client Selector with selection_value=4 to exclude lower-spec clients (CPU=3) while keeping at least two clients active. This reduces the Straggler effect, potentially improving Total Round Time and Training Time without impacting Val F1 significantly. The improvement in Total Round Time and marginal increase in Val F1 suggest that this adjustment is appropriate. CS=ON; MC=ON; HDH=ON.
 
 [Rationale MC] | role=MC
-Enabling the Message Compressor can reduce communication time, which is crucial given the large model size and potential bandwidth constraints. The observed improvement in communication time from the last round suggests that compression could further optimize this aspect, balancing the additional computational overhead.
-CS=ON; MC=ON; HDH=ON
+Given the large model size and the slightly increasing communication time trend, turning off the Message Compressor could save computational overhead without significant impact on communication time. The model's performance improvements suggest it is functioning adequately with current configurations.
+CS=ON; MC=OFF; HDH=ON
 
 [Rationale HDH] | role=HDH
-Given the presence of non-IID clients and the observed improvement in Val F1, enabling the Heterogeneous Data Handler (HDH) is appropriate. It helps balance class distributions and improves generalization on non-IID data, supporting the global model's performance. The HDH's overhead is justified by the benefits in model accuracy and convergence.
-CS=OFF; MC=OFF; HDH=ON
+Heterogeneous Data Handler (HDH) should be reactivated to address non-IID client data imbalances, particularly given the high number of NON-IID clients (3 out of 5). Recent rounds show improved Val F1 for both IID and non-IID clients, suggesting that HDH is effective in this context. Activating HDH again can help further stabilize global model performance and potentially improve F1 scores.
+CS=ON; MC=ON; HDH=ON
 

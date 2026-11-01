@@ -2,13 +2,14 @@ Round: 3
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate Client Selector with selection_value=4 to reduce training time by excluding low-spec clients (CPU=3), which should decrease both training time and round time while keeping at least two active clients. This addresses the increasing round time and training time issues. The selection is the smallest safe threshold ensuring at least two clients remain active (the three clients with 5 CPUs). CS=ON; MC=ON; HDH=ON.
+To ensure at least two high-spec clients remain active, set selection_value to 3 to exclude lower-CPU clients and reduce round time without negatively impacting Val F1; CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
 
 [Rationale MC] | role=MC
-Due to the large model size and high communication time, enabling the Message Compressor is justified. It will reduce the time spent exchanging model updates without introducing significant overhead given the increased model size. Additionally, the Heterogeneous Data Handler was previously active and remains necessary for balancing class distributions among non-IID clients to maintain high global model accuracy. The Client Selector is kept active to ensure efficient round completion by including high-spec clients, preserving diversity while optimizing performance.
+Keep the Message Compressor active to benefit from reduced communication time with large models. The client_selector remains ON with selection_value 3 to ensure a balance between active clients and system performance.
 CS=ON; MC=ON; HDH=ON
 
 [Rationale HDH] | role=HDH
-Heterogeneous Data Handler is needed to mitigate the non-IID effects among non-IID clients (3 clients) to improve global model accuracy. Since non-IID clients have Val F1 scores that are lower than IID clients, enabling HDH will help balance the class distribution and improve convergence.
+Activate the Client Selector with selection_value=4 to exclude only the lower-CPU clients (3) while keeping at least two active clients with higher CPUs (5) to avoid system crash and improve Total Round Time and Training Time. Additionally, enable Message Compressor to optimize Communication Time for the larger model. The Heterogeneous Data Handler is kept active to further mitigate potential non-IID data imbalances and improve global model accuracy, as there are 3 non-IID clients in the dataset distribution.
 CS=ON; MC=ON; HDH=ON
 

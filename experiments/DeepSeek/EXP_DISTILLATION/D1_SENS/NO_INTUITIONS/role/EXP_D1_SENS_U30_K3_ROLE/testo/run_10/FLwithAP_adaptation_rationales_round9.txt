@@ -2,13 +2,14 @@ Round: 9
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate Client Selector with selection_value=3 to exclude lower-CPU clients (3) while retaining enough high-CPU clients (5). This reduces training and communication times while maintaining sufficient active clients.
-CS=ON; MC=ON; HDH=ON
+Client Selector is set to ON with a selection_value of 3 to include only the clients with higher CPU resources (5), ensuring at least two clients remain active. This reduces both Training Time and Total Round Time while maintaining global model accuracy. No changes are needed for Message Compressor or Heterogeneous Data Handler as they are not critical for current performance.
+CS=ON; MC=OFF; HDH=OFF
 
 [Rationale MC] | role=MC
-Message Compressor was increased communication overhead without significant benefits for a small model. Therefore, it's better to disable it to reduce overhead and focus on other optimizations; CS=ON; MC=OFF; HDH=ON
+Enabling the Message Compressor helps reduce high communication time, which has increased significantly in the last round (delta +6.38s). It is justified given the system's need for optimization and the clear communication bottleneck.
+CS=ON; MC=ON; HDH=ON
 
 [Rationale HDH] | role=HDH
-"rationale":"The Heterogeneous Data Handler (HDH) has been active in the previous rounds but has not led to a significant improvement in Val F1. Given the current configuration and performance metrics, there is no clear evidence that activating HDH would optimize the system EVALUATION METRICS further. The decision to keep HDH off is based on the observation that the system's performance is already optimized as much as possible with the current settings. HDH introduces additional computational overhead that may not be justified by the lack of improvement in global model accuracy." HDH=OFF
-CS=OFF; MC=OFF; HDH=OFF
+Activate HDH to mitigate non-IID data issues. Non-IID clients are present and significantly impact global model performance. Enabling HDH aims to improve generalization across heterogeneous data without imposing excessive overhead.
+CS=OFF; MC=OFF; HDH=ON
 

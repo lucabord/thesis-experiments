@@ -2,14 +2,13 @@ Round: 3
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate Client Selector with selection_value=4 to exclude lower-spec clients (CPU=3) which contribute to higher training and communication times. Excluding these clients reduces the straggler effect and improves overall training efficiency without negatively impacting global model accuracy, which remains stable.
+The client_selector is enabled with a threshold of 3 to exclude clients with lower CPU resources, reducing Training Time and Total Round Time. This approach maintains at least two active clients and improves global model performance based on the observed Val F1 increase. The selection_value of 3 is chosen as it is the minimal safe threshold excluding some lower-CPU clients while keeping the round active and improving metrics.
 CS=ON; MC=ON; HDH=ON
 
 [Rationale MC] | role=MC
-The Message Compressor is turned OFF to mitigate the increased training and communication times observed in the last round, as the overhead of compression is deemed too significant for the current model size and system configuration. However, the Heterogeneous Data Handler remains ON to address non-IID data heterogeneity and improve global model accuracy.
-CS=ON; MC=OFF; HDH=ON
+Client Selector is set to ON with selection_value=4 to exclude lower-spec clients (CPU=3), reducing straggler effect and improving Total Round Time. Message Compressor is ON to reduce high Communication Time for a larger model. Heterogeneous Data Handler is ON to mitigate non-IID data issues and improve global model accuracy. CS=ON; MC=ON; HDH=ON.
 
 [Rationale HDH] | role=HDH
-The Heterogeneous Data Handler has not provided significant improvement in global Val F1, with only a slight increase from 0.540 to 0.5445. The added computational overhead for Training Time outweighs the minimal F1 gain, making it prudent to deactivate HDH. The Client Selector remains ON to maintain optimal Total Round Time by excluding lower-CPU clients, and the Message Compressor continues to support efficient communication for large models.
+HDH is not required as Val F1 has improved slightly without it, and enabling it would introduce unnecessary overhead. The system is functioning well with current configurations.
 CS=ON; MC=ON; HDH=OFF
 

@@ -2,14 +2,13 @@ Round: 1
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate client_selector with selection_value=3 to include clients with CPU>3, which are the three clients with CPU=5, and exclude the two clients with CPU=3. This strategy preserves at least two active clients, minimizes the straggler effect, and is expected to improve Total Round Time and Training Time without negatively impacting Val F1. The threshold was chosen to be the lowest safe value that excludes some lower-CPU clients while keeping the system operational.
-CS=ON; MC=OFF; HDH=OFF
+Activate Client Selector with selection_value=3 to exclude lower-CPU clients (3) while keeping the high-CPU clients (5) active, reducing Total Round Time and Training Time; ensures at least two clients remain active. CS=ON; MC=OFF; HDH=OFF.
 
 [Rationale MC] | role=MC
-Activate the Client Selector with selection_value=3 to include the 5-CPU clients, ensuring at least two active while reducing straggler effect. This optimizes Training Time and Total Round Time. Additionally, enable Heterogeneous Data Handler to mitigate non-IID data, enhancing global model accuracy.
-CS=ON; MC=OFF; HDH=ON
+Enable Message Compressor to reduce communication time for large models or bandwidth-constrained scenarios. This decision is based on the relatively high max communication time of 56.87 seconds, suggesting that compression could provide benefits.
+CS=OFF; MC=ON; HDH=OFF
 
 [Rationale HDH] | role=HDH
-Activate Heterogeneous Data Handler to address non-IID client data imbalances, improving global model accuracy (Val F1) by balancing class distributions without introducing excessive local computation overhead. The presence of three non-IID clients with lower Val F1 necessitates this intervention. CS=<OFF>; MC=<OFF>; HDH=<ON>
+The high proportion of non-IID clients (3 out of 5) and the low Val F1 (0.3396) in the last round indicate a need to mitigate data heterogeneity. The Heterogeneous Data Handler (HDH) is a suitable choice for addressing this issue by enhancing model generalization on non-IID data while managing local computation overhead.
 CS=OFF; MC=OFF; HDH=ON
 

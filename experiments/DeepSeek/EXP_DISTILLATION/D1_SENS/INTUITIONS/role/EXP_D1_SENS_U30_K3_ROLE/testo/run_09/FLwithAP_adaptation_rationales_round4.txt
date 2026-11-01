@@ -2,14 +2,14 @@ Round: 4
 Policy: distillation
 
 [Rationale CS] | role=CS
-Client Selector is kept ON with a selection_value of 4 to exclude the lower-CPU clients, focusing on the higher-CPU clients which may improve Total Round Time and Training Time metrics, given the previous round's trends. The selection_value of 4 ensures at least two clients (with CPU=5) remain active, adhering to the guardrails. Additionally, the Message Compressor remains OFF to avoid unnecessary overhead for smaller models, and the Heterogeneous Data Handler remains OFF as it did not show significant improvements in the last round.
-CS=ON; MC=OFF; HDH=OFF
+Client Selector with selection_value=4 excludes only lower-spec clients (CPU=3) while keeping the three high-spec clients active, which balances the system and reduces Total Round Time and Training Time. This threshold is the smallest safe value that excludes at least one lower-CPU client while keeping at least two clients with CPU>4 active, adhering to the guardrails.
+CS=ON; MC=ON; HDH=ON
 
 [Rationale MC] | role=MC
-Enable the Message Compressor to mitigate the high communication time observed in the last round. The communication time has increased by 0.39 seconds, indicating network constraints. Applying compression could reduce this bottleneck without significantly impacting the model performance overhead, as the MLP model size falls into the beneficial range for compression. This change is expected to improve both Total Round Time and Training Time while maintaining stability in Val F1.
-CS=OFF; MC=ON; HDH=ON
+Given the high average communication time of 36.5 seconds in the last round, enabling the Message Compressor is justified to potentially reduce this overhead. This decision aligns with the context where communication time is a clear bottleneck, as indicated by the performance metrics.
+CS=ON; MC=ON; HDH=ON
 
 [Rationale HDH] | role=HDH
-The system currently exhibits stable performance with Val F1 of 0.7300, and the non-IID clients' contribution to the global model does not appear to necessitate activating the Heterogeneous Data Handler. The training time overhead introduced by HDH could be contributing to the observed increase in training time, which is a primary consideration for optimization.
-CS=OFF; MC=OFF; HDH=OFF
+The system has shown a slight decrease in global model accuracy, suggesting that turning off the Heterogeneous Data Handler may help reduce local computation overhead without significantly impacting global performance. The previous round had a similar configuration, and this decision aligns with the goal of maintaining stability while potentially optimizing for other metrics.
+CS=ON; MC=ON; HDH=OFF
 

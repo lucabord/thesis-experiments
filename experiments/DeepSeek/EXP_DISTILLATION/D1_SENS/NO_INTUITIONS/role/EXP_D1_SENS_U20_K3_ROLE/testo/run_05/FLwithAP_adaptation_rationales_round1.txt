@@ -2,14 +2,14 @@ Round: 1
 Policy: distillation
 
 [Rationale CS] | role=CS
-By activating the Client Selector with selection_value=4, we exclude the two clients with lower CPUs (3 each), reducing stragglers and improving both Training Time and Total Round Time. This decision aligns with the guardrails as 4 is the maximum safe threshold below the second highest CPU (5).
-CS=ON; MC=OFF; HDH=OFF
+Activate Client Selector with selection_value=4 to exclude clients with CPU=3, reducing communication and training time while maintaining sufficient active clients. Excluding lower-CPU clients improves Total Round Time and Training Time without negatively impacting model diversity. CS=ON; MC=OFF; HDH=OFF.
 
 [Rationale MC] | role=MC
-Enable Message Compressor to reduce high communication time from 46.4s to improve round efficiency. The large model size and high communication time justify the overhead.
-CS=OFF; MC=ON; HDH=OFF
+Lowering the selection_value to 3 allows us to exclude clients with 3 CPUs while retaining enough high-CPU clients to maintain an active set, aiming to reduce Training Time by mitigating the straggler effect without increasing communication overhead.
+CS=ON; MC=OFF; HDH=OFF
 
 [Rationale HDH] | role=HDH
-Activate HDH to address the NON-IID data distribution among clients, as evidenced by the low Val F1 (0.3360) and the presence of three non-IID clients. This should improve global model accuracy by mitigating data heterogeneity and balancing class distributions.
+"client_selector": "OFF", "message_compressor": "OFF", "heterogeneous_data_handler": "ON", "selection_value": null, "rationale": "The Heterogeneous Data Handler (HDH) is activated to address data heterogeneity among NON-IID clients. With 3 NON-IID clients and 2 IID clients, the system has significant non-IID data that may hinder model convergence. By enabling HDH, we aim to balance class distributions locally, potentially improving global model accuracy. Since this is the first time HDH is activated, we monitor its impact on Val F1 and round times in subsequent rounds."
+
 CS=OFF; MC=OFF; HDH=ON
 

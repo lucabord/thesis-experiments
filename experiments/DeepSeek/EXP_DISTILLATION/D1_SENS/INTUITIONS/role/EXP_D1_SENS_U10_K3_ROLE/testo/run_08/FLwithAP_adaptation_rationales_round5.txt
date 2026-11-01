@@ -2,14 +2,18 @@ Round: 5
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate client_selector with selection_value=3 to exclude low-spec clients (CPU=3) while keeping three high-spec clients active. This reduces the impact of the straggler effect and improves Total Round Time and Training Time.
-CS=ON; MC=OFF; HDH=ON
+Activate Client Selector with selection_value=4 to exclude the two low-spec clients (CPU=3) while keeping the three high-spec clients (CPU=5) active. This reduces both Training Time and Total Round Time without compromising the round's validity. CS=ON; MC=ON; HDH=ON.
 
 [Rationale MC] | role=MC
-Enable Message Compressor to reduce communication time, as evidenced by the high maximum communication time (58.71 s) and increasing trend. This will help lower the overall Total Round Time by reducing the most significant bottleneck.
-CS=ON; MC=ON; HDH=ON
+With a larger model size, message compression helps reduce communication time significantly. The observed improvement in Total Round Time and Communication Time suggests that the benefits of enabling MC outweigh the computational overhead. Additionally, the CPU configuration allows a safe selection value of 4, excluding lower-spec clients while maintaining enough high-spec clients for efficient training.
+CS=ON; MC=ON; HDH=OFF
 
 [Rationale HDH] | role=HDH
-Activate HDH to mitigate non-IID data effects, improving global model accuracy and enabling better convergence on non-IID data. While there's moderate evidence of improvement, the benefits outweigh the computational overhead in this context.
-CS=ON; MC=OFF; HDH=ON
+"client_selector": "ON",
+"selection_value": 3,
+"message_compressor": "ON",
+"heterogeneous_data_handler": "ON",
+"confidence": 0.8,
+"rationale": "Heterogeneous Data Handler should remain active to mitigate non-IID data effects, as evidenced by a slight improvement in global F1 score despite some overhead. The system currently has 3 non-IID clients, making it prudent to maintain this pattern to balance data distributions."
+CS=OFF; MC=OFF; HDH=OFF
 

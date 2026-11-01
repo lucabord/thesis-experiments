@@ -2,14 +2,16 @@ Round: 3
 Policy: distillation
 
 [Rationale CS] | role=CS
-Set client_selector=ON with selection_value=3 to include only the highest-spec clients (CPU=5) while keeping at least two active clients and reducing Total Round Time without killing the round. This maintains system efficiency while ensuring sufficient client participation.
-CS=ON; MC=OFF; HDH=ON
-
-[Rationale MC] | role=MC
-Enable Message Compressor to address the increased communication time and its benefits for large models. The CNN 16k model, despite being moderate in size, shows high variance in communication time, indicating potential bandwidth constraints. Compressing messages will help reduce communication overhead and improve global round efficiency.
+The current selection_value=4 successfully excludes lower-spec clients (CPU=3) while maintaining at least two active clients. This reduces Total Round Time without significantly impacting Val F1. Retaining the Client Selector ON allows for consistent improvements in system performance.
 CS=ON; MC=ON; HDH=ON
 
-[Rationale HDH] | role=HDH
-Heterogeneous Data Handler should be activated to mitigate the non-IID data effects among the 3 non-IID clients, improving the global model accuracy. This decision is supported by a significant increase in Val F1 (+0.0311). The increased training time and communication time are considered acceptable given the performance gains. The Client Selector is set to 3 to exclude the two clients with lower CPU resources, ensuring at least two clients remain active without causing straggler effects. The Message Compressor remains OFF to avoid unnecessary overhead for this model size.
+[Rationale MC] | role=MC
+Turning off the Message Compressor to assess its impact on system performance while keeping the Heterogeneous Data Handler active to maintain model accuracy. This decision aims to balance communication efficiency with computation overhead.
 CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+**Rationale:**  
+"Activate the Heterogeneous Data Handler to improve the Val F1 of non-IID clients. Non-IID clients (3 out of 5) have shown lower Val F1 than IID clients, and enabling HDH can help mitigate this without impacting the selection of clients for the next round. The current configuration allows at least two clients to remain active, ensuring the system does not crash, and the selection value of 3 ensures we include the three high-spec clients, while excluding those with lower CPUs. This maintains the focus on optimizing global model accuracy."  
+
+CS=ON; MC=ON; HDH=ON
 

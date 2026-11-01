@@ -2,14 +2,14 @@ Round: 8
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate Client Selector with selection_value=4 to exclude clients with CPU=3, improving training time and reducing straggler effect. This maintains at least two active clients and helps decrease Total Round Time without significantly impacting Val F1.
-CS=ON; MC=ON; HDH=ON
-
-[Rationale MC] | role=MC
-Disabling the Message Compressor can reduce the overhead that might have contributed to the slight decrease in Val F1 and increased communication time in the previous round. This decision aims to optimize the overall system performance by eliminating unnecessary compression, which might have added computational burden and negatively impacted global metrics.
+The selection_value=4 ensures at least two clients (with CPU>4) remain active, balancing model diversity and performance gains from excluding slower clients. The Client Selector is deemed necessary to mitigate the Straggler effect and improve Total Round Time and Training Time metrics.
 CS=ON; MC=OFF; HDH=ON
 
-[Rationale HDH] | role=HDH
-The system configuration includes 5 clients with CPU values [5,5,5,3,3]. To mitigate the Straggler effect, client_selector is activated with selection_value=3, excluding only the low-spec clients (CPU=3) while keeping the three 5-CPU clients active. This reduces both Total Round Time and Training Time while ensuring at least two clients remain active.
+[Rationale MC] | role=MC
+Given the elevated communication time of 80.20s in the last round, enabling the Message Compressor is warranted to explore potential reductions. The pattern is activated to specifically target communication bottlenecks without incurring excessive overhead, aligning with the dataset size and current performance metrics.
 CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Reactivating HDH for non-IID clients can improve global model accuracy. With non-IID clients present and Val F1 showing fluctuating performance, testing HDH again is justified. The selection_value=3 ensures two high-spec clients remain active, maintaining system stability.
+CS=ON; MC=OFF; HDH=ON
 

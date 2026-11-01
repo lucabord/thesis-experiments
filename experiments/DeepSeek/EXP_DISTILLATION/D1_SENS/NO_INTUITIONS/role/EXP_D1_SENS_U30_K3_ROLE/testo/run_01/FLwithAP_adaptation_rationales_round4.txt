@@ -2,14 +2,14 @@ Round: 4
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate the Client Selector with selection_value=4 to exclude lower-CPU clients, reducing Total Round Time and Training Time while keeping at least two high-CPU clients active. This trade-off improves Val F1 significantly.
-CS=ON; MC=OFF; HDH=ON
+Set client_selector=ON with selection_value=4 to exclude the lower-CPU clients while keeping at least two high-CPU clients active. This helps reduce both Total Round Time and Training Time by mitigating the straggler effect without risks of leaving too few clients active.
+CS=ON; MC=ON; HDH=ON
 
 [Rationale MC] | role=MC
-Given the slight increase in communication time and the potential benefits of compressing model updates to reduce this bottleneck, the message_compressor is activated. This decision aims to improve global communication efficiency without significantly impacting training time, as the system configuration already ensures high-spec clients are active. The rationale is based on the observed increase in communication time, suggesting that compression could mitigate this issue while introducing manageable overhead.
-CS=ON; MC=ON; HDH=OFF
+Enable Message Compressor to mitigate high Communication Time, which is a bottleneck with a max of 54.320s, suggesting benefits for large models or bandwidth-constrained scenarios. The selection_value of 3 maintains two active clients (CPU=5) and improves round time without risking system instability.
+CS=ON; MC=ON; HDH=ON
 
 [Rationale HDH] | role=HDH
-Activate HDH to mitigate non-IIDness among clients; improves global model accuracy and ensures better convergence on non-IID data without significant overhead impact given the system's stability in recent rounds.
-CS=ON; MC=OFF; HDH=ON
+The Heterogeneous Data Handler (HDH) is critical for addressing non-IID data heterogeneity among clients. Given that non-IID clients (1, 2, 4) have lower F1 scores compared to IID clients, enabling HDH is necessary to improve model generalization. The system has shown improvement in Val F1 post-HDH activation (from 0.7310 to 0.7310 in the latest round), suggesting ongoing benefits. CS and MC remain unchanged as their performance metrics are satisfactory without further adjustments. HDH is kept active for consistent improvement in model performance given its positive impact on convergence with non-IID data. CS remains OFF to maintain model diversity and prevent straggler effects. MC remains ON to manage effective communication in large models. CS=<OFF>; MC=<ON>; HDH=<ON>.
+CS=OFF; MC=ON; HDH=ON
 

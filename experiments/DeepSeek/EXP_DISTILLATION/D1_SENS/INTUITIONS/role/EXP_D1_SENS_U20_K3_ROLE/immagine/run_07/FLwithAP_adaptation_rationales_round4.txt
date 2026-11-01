@@ -2,14 +2,14 @@ Round: 4
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate CS with selection_value=3 to drop only the Low-Spec clients (CPU=3) while keeping the three 5-CPU clients active. This preserves at least two active clients and reduces Total Round Time without killing the round. CS confidence is high as the selection is based on the observed CPUs.
-CS=ON; MC=OFF; HDH=ON
-
-[Rationale MC] | role=MC
-Activate Message Compressor to address the increasing Communication Time observed in the last round. The high mean communication time of 32.87 seconds suggests that compression could reduce the duration, though it may introduce some overhead. The decision is based on the need to optimize communication time, considering the system's current configuration and the acceptable trade-off with training time increases.
+Activate Client Selector with selection_value=3 to exclude the two lower-spec clients (CPU=3) while keeping the three high-spec clients (CPU=5) active. This will reduce both Training Time and Total Round Time, addressing the straggler effect and improving global performance.
 CS=ON; MC=ON; HDH=ON
 
-[Rationale HDH] | role=HDH
-Given the presence of non-IID clients, re-activating the Heterogeneous Data Handler could help mitigate class imbalances and improve global model accuracy. Observing a slight stagnation in Val F1, re-evaluating HDH's impact is necessary to ensure optimal performance.
+[Rationale MC] | role=MC
+Turn off the Message Compressor to monitor communication time improvements without the overhead. Given the mixed effects of compression and increasing communication time, disabling it allows other optimizations to proceed. The CNN 16k model size suggests the compression benefit might be minimal.
 CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+Enable Heterogeneous Data Handler (HDH) for the three non-IID clients (1, 2, 4) as their Val F1 scores are lower than the IID clients, indicating data heterogeneity. Activating HDH balances class distributions among non-IID clients, potentially improving global model accuracy. The previous round's Val F1 increase from 0.520 to 0.5432 suggests some improvement, but further mitigation is still beneficial given the non-IID client subset.
+CS=ON; MC=ON; HDH=ON
 

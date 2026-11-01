@@ -2,14 +2,13 @@ Round: 8
 Policy: distillation
 
 [Rationale CS] | role=CS
-The current selection_value of 4 effectively excludes the two clients with lower CPUs (3) while keeping the three higher-spec clients active. This configuration has been stable and continues to improve Total Round Time and Communication Time.
-CS=ON; MC=OFF; HDH=ON
+Activate client_selector with selection_value=4 to exclude the two lower-CPU clients (3) while keeping three high-CPU clients (5) active. This reduces the straggler effect and improves both Total Round Time and Training Time, while maintaining at least two active clients per round. This adjustment aligns with the observed improvement in Val F1 (+0.0357) and rounded metrics, providing a balanced approach to optimization without compromising system safety. CS=ON; MC=ON; HDH=ON.
 
 [Rationale MC] | role=MC
-Enable Message Compressor to reduce high communication time (max 60.69s), despite the model size, as it's a significant bottleneck for overall round performance. The confidence is 0.8 due to the strong evidence of communication time issues, though the model size may introduce some overhead.
-CS=ON; MC=ON; HDH=ON
+Enabling Message Compressor is crucial given the high communication time observed in the last round (10.01s), which is a clear bottleneck. The model size, while not explicitly stated, appears to be large enough that the overhead of compression is outweighed by the reduced communication time. This decision aligns with past successful uses of MC in similar scenarios and is expected to provide a noticeable improvement in Total Round Time.
+CS=OFF; MC=ON; HDH=ON
 
 [Rationale HDH] | role=HDH
-The system has 3 NON-IID clients with CPU=3, which require data balancing. Activating HDH will improve global model accuracy by mitigating non-IID effects, supported by evidence of F1 score improvement (0.64→0.76) in prior rounds. The selection_value=3 is safe as it excludes only clients with CPU=3 while keeping 3 active clients. HDH's overhead is justified by performance gains.
-CS=ON; MC=OFF; HDH=ON
+The Heterogeneous Data Handler has been effective in addressing the non-IID data distribution, particularly benefiting the non-IID clients by improving their Val F1 from 0.64 to 0.74. Since the system metrics have been stable and improved without significant overhead, keeping HDH ON maintains the gains while avoiding potential drawbacks of deactivation.
+CS=OFF; MC=ON; HDH=ON
 

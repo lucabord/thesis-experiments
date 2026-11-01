@@ -2,14 +2,13 @@ Round: 5
 Policy: distillation
 
 [Rationale CS] | role=CS
-Client Selector with selection_value=3 will exclude lower-CPU clients (3) while retaining the higher-CPU clients (5). This configuration reduces the straggler effect, optimizing Total Round Time and Training Time.
-CS=ON; MC=ON; HDH=ON
+Maintaining the selection_value of 4 ensures we exclude clients with lower CPU resources, mitigating the Straggler effect without unnecessarily restricting the number of active clients. This configuration has proven effective in improving Total Round Time and Training Time, as observed in the last completed round. CS=ON; MC=ON; HDH=OFF.
 
 [Rationale MC] | role=MC
-For larger models (CNN 16k), Message Compressor was not showing significant communication time improvements. Disabling it may reduce computational overhead affecting training efficiency. Heterogeneous Data Handler is kept ON to support non-IID clients and aid model generalization.
-CS=ON; MC=OFF; HDH=ON
+The previous round's performance shows increased Communication Time which suggests the need to address the bottleneck. The Message Compressor (MC) was active before and remains necessary for efficient data transmission, particularly given the model's size. Without active MC, the Communication Time spikes significantly, impacting both global accuracy and round efficiency. Activating MC ensures reduced communication overhead, supporting faster training and convergence.
+CS=ON; MC=ON; HDH=OFF
 
 [Rationale HDH] | role=HDH
-Reactivating HDH is beneficial as non-IID clients (1, 2, 4) could achieve better local model performance with class augmentation, and their exclusion by CS with selection_value=3 may hinder global model generalization. CS exclusion of low-CPU clients could dominate training with high-CPU client data, making HDH necessary for balancing.
+Given the significant presence of Non-IID clients (3 out of 5), activating the Heterogeneous Data Handler (HDH) will address data heterogeneity and improve generalization for the global model. This will help balance the class distributions among clients, which is critical for achieving better global accuracy. The selection_value=3 ensures that at least two high-spec clients remain active, maintaining system stability.
 CS=ON; MC=ON; HDH=ON
 

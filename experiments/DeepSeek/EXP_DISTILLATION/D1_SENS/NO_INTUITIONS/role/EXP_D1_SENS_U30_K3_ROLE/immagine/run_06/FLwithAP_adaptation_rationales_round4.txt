@@ -2,14 +2,13 @@ Round: 4
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate Client Selector with selection_value=4 to include only the highest-CPU clients (5-CPU) and exclude the lower-CPU clients (3-CPU). This reduces the Total Round Time and Training Time while maintaining enough active clients to avoid the straggler effect, based on strong performance improvements in round time metrics last round.
-CS=ON; MC=ON; HDH=ON
+Disabling Client Selector allows all clients, including lower-CPU ones, to participate, potentially improving global model accuracy. Re-enabling Heterogeneous Data Handler addresses the non-IID data distribution, which is essential for balanced model performance.
+CS=OFF; MC=OFF; HDH=ON
 
 [Rationale MC] | role=MC
-Activate Client Selector with selection_value=4 to exclude lower-spec clients (CPU=3) and improve Total Round Time and Training Time; this preserves at least two active clients while reducing the impact of the Straggler effect, which may have contributed to increased Training Time and the slight drop in Val F1. The Message Compressor remains ON as communication time is already optimized, and Heterogeneous Data Handler is kept active to address NON-IID data issues despite the recent F1 drop, possibly due to other factors like data persistence changes.
-CS=ON; MC=ON; HDH=ON
+message_compressor is OFF because the model size is moderate, and the potential overhead from compression outweighs the benefits, given the current communication times. Client_selector is kept ON with selection_value 3 to include more clients, reducing the training time variance and improving global model performance; CS=ON; MC=OFF; HDH=ON.
 
 [Rationale HDH] | role=HDH
-Activate Heterogeneous Data Handler to improve Val F1 for non-IID clients by balancing their data distribution, addressing the class imbalance.
-CS=ON; MC=ON; HDH=ON
+The Heterogeneous Data Handler has been effective in improving Val F1 for non-IID clients, despite a minor drop in the last round. Since there are still 3 non-IID clients, activating HDH is prudent to maintain and potentially enhance their performance.
+CS=ON; MC=OFF; HDH=ON
 

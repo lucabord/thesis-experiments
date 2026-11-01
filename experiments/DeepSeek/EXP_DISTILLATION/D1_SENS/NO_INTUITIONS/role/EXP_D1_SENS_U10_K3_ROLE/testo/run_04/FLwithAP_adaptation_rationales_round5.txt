@@ -2,12 +2,14 @@ Round: 5
 Policy: distillation
 
 [Rationale CS] | role=CS
-By activating the Client Selector with a selection_value=3, we can exclude the two clients with lower CPU resources (3 each), ensuring they do not cause stragging. This strategy will help reduce both Total Round Time and Training Time while keeping at least two active clients to prevent system crashes. CS=ON; MC=OFF; HDH=ON.
+Decreasing the selection_value to 3 will include more clients in the training round, potentially improving the global model accuracy. It maintains the required guardrails with at least two clients active. The Message Compressor and Heterogeneous Data Handler remain active to support efficient communication and data handling.
+CS=ON; MC=ON; HDH=ON
 
 [Rationale MC] | role=MC
-Enable Message Compressor to reduce the high variance in communication time, particularly to address the slowest client's communication time. Although there is some risk of overhead, the improvements in communication efficiency justify its activation in this context with moderate confidence (0.7). CS=ON; MC=ON; HDH=OFF.
+The Message Compressor is turned OFF to avoid unnecessary computational overhead, as recent improvements in communication time suggest that other architectural decisions are driving performance. Additionally, the Heterogeneous Data Handler is activated to address potential class imbalances and improve model generalization, especially given the presence of non-IID clients.
+CS=ON; MC=OFF; HDH=ON
 
 [Rationale HDH] | role=HDH
-Since the performance metrics show a slight decrease in Val F1 and an increase in training time, turning off the Heterogeneous Data Handler (HDH) would help reduce overhead and allow the system to focus on optimization without the added computational burden from data augmentation.
-CS=ON; MC=OFF; HDH=OFF
+Reactivate Heterogeneous Data Handler to address non-IID data distribution and improve Val F1 performance. With 3 non-IID clients and new data arriving, maintaining data diversity is crucial.
+CS=ON; MC=ON; HDH=ON
 

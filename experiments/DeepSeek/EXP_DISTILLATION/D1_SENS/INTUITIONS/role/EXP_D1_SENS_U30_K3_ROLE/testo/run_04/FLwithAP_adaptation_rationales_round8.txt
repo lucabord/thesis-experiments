@@ -2,14 +2,14 @@ Round: 8
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate Client Selector with selection_value=4 to exclude clients with 3 CPUs, reducing the straggler effect and improving Total Round Time and Training Time, while keeping three high-spec clients active.
-CS=ON; MC=OFF; HDH=OFF
+Given the current CPU distribution [5,5,5,3,3], setting Client Selector to ON with selection_value=4 will exclude the lower-CPU clients (3), while keeping at least two high-CPU clients (5) active. This mitigates the straggler effect, reducing both Total Round Time and Training Time without significantly impacting Val F1. The selection value adheres to the guardrails by ensuring at least two clients remain active.
+CS=ON; MC=ON; HDH=ON
 
 [Rationale MC] | role=MC
-Enable Message Compressor to reduce the high maximum communication time observed in recent rounds (36.84s). The trend slope of communication time indicates a significant increase, suggesting that compression could mitigate this bottleneck without significantly impacting training time, given the current client configuration.
-CS=ON; MC=ON; HDH=OFF
+Message Compressor is beneficial for large models as observed in the system configuration. Its overhead is manageable, and the system's Val F1 shows stability. The client_selector=ON with selection_value=3 ensures efficient client selection without compromising the number of active clients. The Heterogeneous Data Handler further enhances the system's ability to handle non-IID data without significant overhead in this setup.
+CS=ON; MC=ON; HDH=ON
 
 [Rationale HDH] | role=HDH
-Given the presence of 3 non-IID clients, enabling the Heterogeneous Data Handler (HDH) can mitigate their data heterogeneity and improve global model accuracy. This decision is supported by the observed non-IID data distribution and the stagnation in Val F1 for non-IID clients. CS=<ON|OFF>; MC=<ON|OFF>; HDH=<ON|OFF>
-CS=ON; MC=OFF; HDH=ON
+Activate HDH to mitigate non-IID data issues as Val F1 slightly decreased. This may improve global model accuracy by balancing class distributions among non-IID clients, despite potential local computation overhead.
+CS=ON; MC=ON; HDH=ON
 

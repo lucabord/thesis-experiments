@@ -2,14 +2,13 @@ Round: 7
 Policy: distillation
 
 [Rationale CS] | role=CS
-The Val F1 slightly decreased when excluding lower-CPU clients, suggesting that including all clients might improve global model performance. Turning OFF the Client Selector allows all clients to participate, which could help balance the model without significantly increasing round time, as at least two clients remain active.
-CS=OFF; MC=OFF; HDH=ON
+"client_selector":"ON","selection_value":3,"message_compressor":"ON","heterogeneous_data_handler":"ON","rationale":"The Client Selector with selection_value=3 excludes lower-CPU clients (3) while keeping three 5-CPU clients active. This balances diversity and reduces Training Time and Total Round Time, which have shown improvements in previous rounds despite a slight F1 drop. The choice of 3 maintains a safe threshold, ensuring at least two clients remain active." CS=ON;MC=ON;HDH=ON
 
 [Rationale MC] | role=MC
-Enable Message Compressor to mitigate increasing communication time due to high variance in client communication, which was observed in the performance report. The trend in communication time suggests that compression can reduce bottleneck effects, even for moderate model sizes like MLPs.
-CS=OFF; MC=ON; HDH=ON
+After analyzing the system performance, we observe that the communication time is already optimized without the Message Compressor, and enabling it would introduce unnecessary computational overhead. The Heterogeneous Data Handler is kept active to mitigate the non-IID data effects, which is crucial for improving global model accuracy. Client Selector is enabled with a safe selection_value of 4, excluding one low-spec client while keeping three high-spec clients active.
+CS=ON; MC=OFF; HDH=ON
 
 [Rationale HDH] | role=HDH
-Activate the Client Selector with selection_value=4 to exclude clients with lower CPU resources, reducing the straggler effect and improving both Total Round Time and Training Time.
-CS=ON; MC=OFF; HDH=OFF
+Heterogeneous Data Handler should remain active to address the non-IID client data distribution, as their F1 score has shown some improvement despite fluctuating recently. Keeping HDH ON allows for continued balance and potential further refinement of model performance across diverse client data.
+CS=ON; MC=ON; HDH=ON
 

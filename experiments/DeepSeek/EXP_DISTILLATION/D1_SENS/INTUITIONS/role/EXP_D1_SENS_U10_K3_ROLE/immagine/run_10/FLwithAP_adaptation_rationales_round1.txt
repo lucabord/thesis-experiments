@@ -2,14 +2,14 @@ Round: 1
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate Client Selector with selection_value=4 to reduce Training Time by excluding lower-CPU clients, which are causing straggler effect and increasing round time. Keeping at least two clients (5-CPU) active maintains diversity while improving performance metrics.
+Enable Client Selector with selection_value=4 to exclude slower clients (CPU=3) while keeping three active clients. This reduces Total Round Time and Training Time without causing system crashes. The selection is based on observed CPU values and ensures at least two clients remain active.
 CS=ON; MC=OFF; HDH=OFF
 
 [Rationale MC] | role=MC
-Enable MC to reduce communication time given the large model size, as high communication proportion with a large model favors compression benefits; this round's high communication time (38.79s avg) and model size (16k params) make MC a valuable optimization.
+Enable MC to reduce communication time given the moderate model size and current high communication time. This decision is based on the observation that the system spends a significant portion of time on data exchange, which can be optimized with compression without significant overhead impact.
 CS=OFF; MC=ON; HDH=OFF
 
 [Rationale HDH] | role=HDH
-Heterogeneous Data Handler should be activated to improve global model performance for non-IID clients, as their contribution to Val F1 is suboptimal. With 3 non-IID clients and their impact on the global model, applying HDH is expected to boost Val F1, considering the observed distribution. The selection value for client_selector remains off as the pattern focuses solely on HDH's impact without introducing additional changes that could complicate performance.
+Activate Heterogeneous Data Handler to mitigate non-IID data effects, improving global model performance (Val F1) by balancing class distributions among non-IID clients. This addresses the low Val F1 of 0.3079 and the presence of 3 non-IID clients in the dataset.
 CS=OFF; MC=OFF; HDH=ON
 

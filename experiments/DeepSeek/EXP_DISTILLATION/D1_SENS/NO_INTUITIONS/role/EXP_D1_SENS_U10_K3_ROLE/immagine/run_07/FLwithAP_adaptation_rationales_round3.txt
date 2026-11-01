@@ -2,14 +2,15 @@ Round: 3
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate Client Selector with selection_value=3 to exclude lower-CPU clients (3), reducing the straggler effect and improving Total Round Time and Training Time. Confidence: 0.8
-CS=ON; MC=OFF; HDH=ON
-
-[Rationale MC] | role=MC
-Enable Message Compressor to reduce rising Communication Time, a clear bottleneck with the model size. The trend shows increasing Comm Time, so proact to compress updates. Safe selection_value=4 excludes two lower-spec clients, reducing total round time and training time while keeping the system operational. Client Selector remains ON to manage straggler effect.
+Activate Client Selector with selection_value=3 to exclude low-spec clients (CPU=3) while keeping three 5-CPU clients active. This maintains at least two active clients and further reduces Total Round Time without negatively impacting Val F1. The selection is safe as it ensures at least two clients remain eligible and the system doesn't crash.
 CS=ON; MC=ON; HDH=ON
 
-[Rationale HDH] | role=HDH
-With 3 non-IID clients, activating Heterogeneous Data Handler (HDH) improves data balance and global model accuracy. Previous improvements without HDH are positive, but sustained enhancement with HDH is likely. HDH reduces non-IID client dominance, aiding global model generalization.
+[Rationale MC] | role=MC
+Given the current performance metrics, the message compressor has shown minimal impact on communication time, and its overhead may outweigh the benefits. Turning it off could reduce computational overhead without a significant trade-off in communication efficiency. The heterogeneous data handler remains ON to address non-IID data challenges, ensuring improved model generalization.
 CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+"client_selector":"ON","message_compressor":"ON","heterogeneous_data_handler":"ON","selection_value":4,"rationale":"Reactivating HDH addresses class imbalances in non-IID data, improving global model F1 score while preserving diversity;"
+
+CS=ON; MC=ON; HDH=ON
 

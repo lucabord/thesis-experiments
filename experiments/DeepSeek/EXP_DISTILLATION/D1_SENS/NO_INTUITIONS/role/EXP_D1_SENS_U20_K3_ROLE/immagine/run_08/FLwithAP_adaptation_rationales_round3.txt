@@ -2,13 +2,13 @@ Round: 3
 Policy: distillation
 
 [Rationale CS] | role=CS
-Turning off the Client Selector allows more clients to participate, potentially reducing the Straggler effect and improving data distribution, which might enhance model performance despite a minor increase in total round time.
-CS=OFF; MC=ON; HDH=ON
+Re-activate client_selector with selection_value=4 to exclude the two clients with lower CPU (3) while keeping three high-spec clients active. This reduces the straggler effect and improves Total Round Time and Training Time by avoiding participation of slower clients, which previously caused performance degradation.
+CS=ON; MC=ON; HDH=ON
 
 [Rationale MC] | role=MC
-Disable the Message Compressor to avoid unnecessary computational overhead, as the current model size and communication constraints do not justify its benefits. The increase in training time and communication time suggests that compression is not effectively reducing overall round time or improving model performance. By disabling the Message Compressor, we can focus on other strategies to optimize training and communication efficiency. CS=ON; MC=OFF; HDH=ON.
+"client_selector":"ON","selection_value":3,"message_compressor":"ON","heterogeneous_data_handler":"OFF","rationale":"Activate the Client Selector with selection_value=3 to include only the high-spec clients (CPU=5) and exclude the lower-spec clients (CPU=3), which reduces Training Time and Total Round Time. Additionally, enable Message Compressor to mitigate the high Communication Time by compressing model updates, as the increased round time is likely due to large model communication costs. CS=ON; MC=ON; HDH=OFF."
 
 [Rationale HDH] | role=HDH
-Given the presence of non-IID data among 3 clients (1, 2, 4), enabling Heterogeneous Data Handler (HDH) helps mitigate data heterogeneity by augmenting local data, which has shown improvement in the non-IID clients' F1 scores. Although the global F1 remained relatively stable, the localized benefits justify keeping HDH active to further assess its impact on model generalization and convergence.
+Activate HDH to mitigate non-IIDness; improves generalization with local overhead.
 CS=ON; MC=ON; HDH=ON
 

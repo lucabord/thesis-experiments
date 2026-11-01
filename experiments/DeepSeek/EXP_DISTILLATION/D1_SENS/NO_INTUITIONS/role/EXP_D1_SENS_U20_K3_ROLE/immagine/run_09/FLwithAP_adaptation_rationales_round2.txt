@@ -2,14 +2,15 @@ Round: 2
 Policy: distillation
 
 [Rationale CS] | role=CS
-Keeping the Client Selector OFF preserves model diversity across clients, which is crucial for maintaining optimal F1 scores. The system is performing well with Val F1 at 0.5049 and improved round times. Activating the Client Selector without clear performance benefits could risk reducing model diversity and potentially harming global accuracy in future rounds.
-CS=OFF; MC=OFF; HDH=OFF
+"client_selector":"ON","selection_value":3,"message_compressor":"OFF","heterogeneous_data_handler":"OFF","rationale":"Activate Client Selector to exclude lower-CPU clients and maintain at least two active clients, reducing Total Round Time and Training Time; prefer smallest safe threshold (3) to exclude only the slowest clients while keeping the faster ones active; keep other patterns OFF to avoid overhead from recent improvements."
+
+CS=ON; MC=OFF; HDH=OFF
 
 [Rationale MC] | role=MC
-Given the system's performance without prior optimizations, the model size is not specified, and the communication time has already improved significantly, enabling Message Compressor may introduce unnecessary overhead without substantial benefits. It is preferable to maintain the current optimized performance by keeping it OFF this round.
-CS=OFF; MC=OFF; HDH=OFF
+Enable Message Compressor to reduce communication time for larger model updates, which is beneficial given the relatively high communication time observed (35.86 seconds mean). This decision aligns with Example 3 and Example 4, where MC is used effectively for larger models to improve communication efficiency without introducing significant overhead.
+CS=OFF; MC=ON; HDH=OFF
 
 [Rationale HDH] | role=HDH
-Enabling Heterogeneous Data Handler for non-IID clients addresses the class imbalance and improves global model accuracy. The system's current Val F1 of 0.5049 indicates room for improvement, and HDH is expected to enhance this performance with minimal overhead when applied strategically.
-CS=OFF; MC=OFF; HDH=ON
+The non-IID clients (1, 2, 4) are contributing to lower global model performance, necessitating the activation of the Heterogeneous Data Handler to improve generalization. By applying data augmentation techniques on non-IID clients' data, we can mitigate data heterogeneity and enhance the global model's predictive performance. This approach is particularly justified given the presence of non-IID clients and the observed stagnation in Val F1 despite previous improvements, which suggests the need for additional data balancing strategies.
+CS=ON; MC=OFF; HDH=ON
 

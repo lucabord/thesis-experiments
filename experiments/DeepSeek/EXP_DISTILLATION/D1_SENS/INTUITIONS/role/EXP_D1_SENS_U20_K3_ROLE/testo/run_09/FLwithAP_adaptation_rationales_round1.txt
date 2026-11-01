@@ -2,20 +2,14 @@ Round: 1
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate Client Selector with selection_value=3 to exclude lower-CPU clients (3) while keeping three high-CPU clients active, reducing straggler effect and improving Total Round Time, Training Time, and F1.
+Activate the Client Selector with selection_value=3 to exclude lower-CPU clients (3), improving Total Round Time and Training Time by focusing on higher-CPU clients (5), which are likely to contribute to better model performance and efficiency. This threshold keeps at least two clients active, adhering to guardrails, and addresses the observed suboptimal performance in Val F1 and round times from the last round.
 CS=ON; MC=OFF; HDH=OFF
 
 [Rationale MC] | role=MC
-Enable the Message Compressor to reduce communication time given the high max communication time in the last round. This decision is supported by the observation that communication time was a clear bottleneck, as evidenced by the max communication time being nearly double the mean. Turning on the Client Selector with selection_value=3 will help reduce training time by excluding lower-CPU clients, thus addressing the straggler effect and improving overall round performance.
-CS=ON; MC=ON; HDH=OFF
+The Message Compressor has not been used previously in this system and the dataset size suggests that its overhead may outweigh the benefits. The current model size likely leads to minimal communication time savings, and leaving it OFF allows monitoring for future model scalability.
+CS=OFF; MC=OFF; HDH=OFF
 
 [Rationale HDH] | role=HDH
-{
-  "client_selector": "ON",
-  "selection_value": 3,
-  "message_compressor": "OFF",
-  "heterogeneous_data_handler": "ON",
-  "confidence": 0.85,
-  "rationale": "Turn ON Heterogeneous Data Handler to address the non-IID data distribution, improving global model accuracy. The high F1 gap between IID (0.84) and non-IID (0.64) justifies this action. This move should enhance the global model's performance without significantly impacting the IID clients."
-  CS=ON;MC=OFF;HDH=ON
+Activate HDH to mitigate non-IID effects and improve global model accuracy by addressing class imbalances in the non-IID client subset.
+CS=OFF; MC=OFF; HDH=ON
 

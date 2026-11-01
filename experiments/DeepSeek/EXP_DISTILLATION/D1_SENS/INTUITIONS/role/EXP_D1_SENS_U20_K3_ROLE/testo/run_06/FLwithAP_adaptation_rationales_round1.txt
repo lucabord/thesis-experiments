@@ -2,14 +2,14 @@ Round: 1
 Policy: distillation
 
 [Rationale CS] | role=CS
-Select clients with CPU >4 to exclude lower-spec clients causing straggler effect and improve Total Round Time and Training Time metrics. Activating Client Selector is justified due to the clear performance improvement potential without risking model diversity. This decision adheres to guardrails, ensuring at least two clients remain active.
+The current configuration includes three clients with 5 CPUs and two clients with 3 CPUs. Given the high total round time of 65.24 seconds and significant training time variance, activating the Client Selector with a selection_value=3 will exclude the slower clients, reducing communication and training time delays without compromising model diversity as at least two high-CPU clients remain active.
 CS=ON; MC=OFF; HDH=OFF
 
 [Rationale MC] | role=MC
-Enabling Client Selector with selection_value=3 will exclude the lower-CPU clients (3) while keeping at least two higher-CPU clients (5) active, which helps reduce training and round times without negatively impacting model diversity.
+Activate Client Selector with selection_value=4 to exclude clients with lower CPU (3) while keeping three high-spec clients active, reducing Training Time max (30.04s) and straggler effect impact on Total Round Time (65.24s).
 CS=ON; MC=OFF; HDH=OFF
 
 [Rationale HDH] | role=HDH
-Heterogeneous Data Handler is activated to mitigate non-IID data effects among clients 1, 2, and 4. This addresses the observed Val F1 of 0.3279 by balancing class distributions, potentially improving global model accuracy. The decision is based on the presence of non-IID clients and moderate confidence in the effectiveness of HDH under these conditions. CS=<OFF>; MC=<OFF>; HDH=<ON>
+Given the presence of non-IID clients (1, 2, and 4) and the low Val F1 of 0.3279, enabling the Heterogeneous Data Handler can mitigate data heterogeneity by applying class augmentation or distillation. This approach aims to improve the global model's predictive performance and promote faster convergence on non-IID data without introducing excessive local computation overhead, as most clients have sufficient CPU resources.
 CS=OFF; MC=OFF; HDH=ON
 

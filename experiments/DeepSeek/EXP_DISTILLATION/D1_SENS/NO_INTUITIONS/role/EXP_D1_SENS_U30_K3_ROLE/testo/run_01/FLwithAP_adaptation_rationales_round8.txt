@@ -2,14 +2,13 @@ Round: 8
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate Client Selector with selection_value=3 to exclude slower clients (CPU=3) while retaining faster ones (CPU=5) to improve Total Round Time and Training Time. This choice is safe as it keeps at least two clients active and aligns with system guardrails.
-CS=ON; MC=ON; HDH=ON
+We need to exclude the lower-CPU clients (3) to reduce Straggler effect and improve round time and training time. CS=ON; MC=ON; HDH=ON
 
 [Rationale MC] | role=MC
-Disabling the Message Compressor may reduce the overhead of compressing and decompressing model updates, which has increased slightly in the last round. This could allow the system to handle the increased training time more effectively without adding unnecessary computational burden. The focus is on the Message Compressor, which, while potentially beneficial for large models or high bandwidth constraints, does not provide significant evidence-based improvement in this specific context. The confidence in this decision is 0.7, indicating a moderate stance based on the observed metrics without strong evidence for compression benefits.
+Client Selector is enabled with a safe threshold of 3 to exclude lower-CPU clients and reduce round time. Heterogeneous Data Handler is kept active to address non-IID client data imbalances. Message Compressor remains OFF to minimize computational overhead without a clear communication bottleneck.
 CS=ON; MC=OFF; HDH=ON
 
 [Rationale HDH] | role=HDH
-The system currently has non-IID clients, and the Heterogeneous Data Handler has been shown to improve global model accuracy when applied to non-IID data. Despite a small decrease in Val F1 last round, the non-IID clients' F1 has improved from 0.64 to 0.67, indicating potential benefits from the HDH. Therefore, keeping the HDH active is justified to further enhance performance.
-CS=ON; MC=ON; HDH=ON
+Heterogeneous Data Handler (HDH) has been active for several rounds and contributes to balancing non-IID data among clients, which improves global model accuracy. Continuing to use HDH allows us to maintain the benefits of better generalization without incurring additional overhead.
+CS=OFF; MC=ON; HDH=ON
 

@@ -2,14 +2,14 @@ Round: 2
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate client_selector with selection_value=4 to exclude two lower-CPU clients, reducing training time and total round time. This maintains at least two clients while preventing the system from crashing. Based on observed CPU distribution, this is the smallest safe threshold to exclude slower clients without harming system stability.
+The Client Selector is activated with a selection_value of 4 to exclude clients with lower CPU capacity (3), ensuring at least two clients remain active while reducing straggler effects. This improves Total Round Time and Training Time without negatively impacting the global model accuracy. The selection_value is chosen based on the observed CPU distribution of the clients.
 CS=ON; MC=OFF; HDH=OFF
 
 [Rationale MC] | role=MC
-The Message Compressor is suitable for the model size of 16k parameters as it can reduce communication time without incurring significant overhead. The model size justifies the use of compression to further optimize communication performance.
-CS=OFF; MC=ON; HDH=OFF
+Activate Client Selector with selection_value=4 to exclude clients with CPU=3, ensuring at least two high-spec clients remain active. This reduces the Straggler effect, improving both Total Round Time and Training Time without impacting Val F1 negatively.
+CS=ON; MC=OFF; HDH=OFF
 
 [Rationale HDH] | role=HDH
-Given the high number of non-IID clients (3 out of 5), enabling the Heterogeneous Data Handler can help mitigate their non-IID nature, potentially improving global model accuracy and overall performance. The confidence is high because non-IID data is a significant factor in this setup, and without balancing, the model may underperform. The pattern is necessary to address this specific issue.
+The system has 3 NON-IID clients and 2 IID clients, leading to potential imbalances affecting the global model's Val F1. The Heterogeneous Data Handler can mitigate these imbalances by applying data augmentation or other techniques to improve generalization. Since there are non-IID clients present, it's crucial to test HDH's effectiveness to potentially enhance the global model's performance. Although HDH introduces local computation overhead, the improvement in Val F1 is expected to outweigh this cost in the long run. CS=<ON|OFF>; MC=<ON|OFF>; HDH=<ON|OFF>
 CS=OFF; MC=OFF; HDH=ON
 

@@ -2,14 +2,13 @@ Round: 3
 Policy: distillation
 
 [Rationale CS] | role=CS
-Keep client_selector=ON with selection_value=4 to exclude lower-CPU clients (3) and improve Total Round Time while maintaining sufficient active clients. This trade-off is justified by the marginal increase in Training Time, as it supports faster global convergence and better Val F1 performance.
-CS=ON; MC=ON; HDH=ON
+Selecting a threshold of 4 will include only the highest-spec clients (5 CPU) while excluding the lower-spec clients (3 CPU). This reduces straggler effects, lowering both Total Round Time and Training Time, which should improve Val F1 by leveraging the better-performing clients; CS=ON; MC=ON; HDH=ON.
 
 [Rationale MC] | role=MC
-Keep the Client Selector ON with a selection_value of 2 to ensure at least two high-spec clients remain active, improving Total Round Time and Training Time. Keep the Message Compressor OFF to avoid unnecessary overhead, as communication time has increased slightly without strong evidence of a clear bottleneck. The Heterogeneous Data Handler is kept ON to address non-IID data concerns, improving global model accuracy slightly in recent rounds.
-CS=ON; MC=OFF; HDH=ON
+For the large model size (CNN 16k), the Message Compressor will reduce communication time, which is becoming a bottleneck as seen by the increased Communication Time in the last round (25.88 s mean). Enabling MC will help mitigate this without significant overhead for the given model size.
+CS=ON; MC=ON; HDH=ON
 
 [Rationale HDH] | role=HDH
-Since non-IID clients exist, enabling HDH may improve F1 score. Although the effect on F1 is small, reactivating HDH allows testing its impact on non-IID data distribution. This decision aligns with guardrails for HDH activation when non-IID clients are present.
+The Heterogeneous Data Handler (HDH) is kept ON to address the non-IID data distribution among clients. The non-IID clients (clients 1, 2, and 4) have shown improvement in their F1 score from 0.64 to 0.67 in the last round, suggesting that the HDH is effective. With 3 non-IID clients and 2 IID clients, maintaining the HDH helps in balancing the model performance across all clients. The confidence score is 0.8 because the evidence of its effectiveness is moderate but improving the global model accuracy justifies the trade-off in training time.
 CS=ON; MC=ON; HDH=ON
 

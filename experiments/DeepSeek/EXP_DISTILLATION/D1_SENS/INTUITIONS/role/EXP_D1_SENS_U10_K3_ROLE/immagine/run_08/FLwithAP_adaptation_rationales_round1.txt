@@ -2,14 +2,16 @@ Round: 1
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate the Client Selector with selection_value=3 to exclude clients with CPU=3, keeping at least two high-spec clients active. This addresses the straggler effect, reducing Total Round Time and Training Time. The decision is based on system performance metrics indicating the need to optimize round efficiency.
+Activate Client Selector with selection_value=3 to exclude clients with lower CPU (3) while keeping three active clients. This reduces straggler effect and improves Total Round Time and Training Time. The selection ensures at least two clients remain active, adhering to guardrails.
 CS=ON; MC=OFF; HDH=OFF
 
 [Rationale MC] | role=MC
-No significant benefits from enabling Message Compressor given the model size and current communication metrics. Enabling it would introduce unnecessary overhead without clear improvements in communication time.
+"message_compressor":"ON", "rationale":"Communication time is a significant part of the Total Round Time, and given the current model, enabling message compression could potentially reduce this time, though it may introduce some overhead. This is a trial to assess its impact on reducing communication time without any strong evidence yet. Confidence: 0.8."
+
+message_compressor=ON; CS=OFF; HDH=OFF.
 CS=OFF; MC=OFF; HDH=OFF
 
 [Rationale HDH] | role=HDH
-Non-IID data distribution is evident, as shown by client details, which necessitates the use of Heterogeneous Data Handler. This decision aims to mitigate data heterogeneity and improve global model accuracy.
-CS=ON; MC=OFF; HDH=ON
+Activate Heterogeneous Data Handler (HDH) to mitigate non-IID client data effects, improving global model accuracy (Val F1) by addressing data heterogeneity through augmentation or distillation. Non-IID clients (3 out of 5) contribute to the low Val F1 (0.3129). This decision is supported by evidence of non-IID client presence leading to suboptimal global model performance, necessitating HDH activation to balance class distributions and improve generalization.
+CS=OFF; MC=OFF; HDH=ON
 

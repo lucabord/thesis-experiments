@@ -2,19 +2,13 @@ Round: 4
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate Client Selector with selection_value=4 to exclude lower-CPU clients (3) while retaining three high-CPU clients (5) to improve Total Round Time and Training Time, addressing the straggler effect. This configuration ensures at least two active clients and focuses computational resources on stronger hardware.
-CS=ON; MC=ON; HDH=ON
+Given the current CPU distribution [5,5,5,3,3], selecting a threshold of 4 ensures that three high-spec clients (CPU=5) are included while excluding two lower-spec clients (CPU=3). This balances the need to reduce training and communication time while maintaining a diverse client pool to optimize global model performance.
+CS=ON; MC=OFF; HDH=ON
 
 [Rationale MC] | role=MC
-{
-  "client_selector": "OFF",
-  "message_compressor": "OFF",
-  "heterogeneous_data_handler": "ON",
-  "confidence": 0.7,
-  "rationale": "Disable message_compressor as the communication time improvements are marginal and training time has slightly increased, suggesting overhead."
-  CS=OFF; MC=OFF; HDH=ON
+CS=OFF; MC=OFF; HDH=OFF
 
 [Rationale HDH] | role=HDH
-The client_selector is set to ON with selection_value=3 to include the three clients with highest CPU (5) and exclude the lower-spec clients (3), ensuring at least two active clients and reducing training and round times. The message_compressor remains ON to maintain communication efficiency. The heterogeneous_data_handler is kept ON to address potential non-IID client data imbalances and improve global model accuracy, despite a slight dip in Val F1. High confidence in this decision as non-IID clients are present and the system benefits from the data handler's previous improvements.
-CS=ON; MC=ON; HDH=ON
+Heterogeneous Data Handler (HDH) should remain ON to address the non-IID data distribution among clients, which is evident from the 3 out of 5 clients having NON-IID data. This pattern helps mitigate class imbalances and improves global model accuracy, especially when there are significant proportions of non-IID clients. The performance metrics indicate that the system's round time and training time have improved, suggesting that the HDH's overhead is manageable and beneficial for the overall model performance. Therefore, keeping HDH ON is justified to maintain and potentially enhance the system's handling of non-IID data.
+CS=ON; MC=OFF; HDH=ON
 

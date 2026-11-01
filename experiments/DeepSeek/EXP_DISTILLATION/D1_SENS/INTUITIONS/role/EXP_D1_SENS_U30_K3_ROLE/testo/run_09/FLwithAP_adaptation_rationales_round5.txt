@@ -2,14 +2,14 @@ Round: 5
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate client_selector with selection_value=4 to exclude clients with CPU=3, mitigating the straggler effect and improving Total Round Time and Training Time. This decision is supported by the increasing Training Time in recent rounds, indicating the need to remove slower clients to optimize performance. The confidence in this decision is 0.8, as there is evidence from metrics suggesting this will lead to improvements without risking model convergence issues.
-CS=ON; MC=OFF; HDH=OFF
+Activate the Client Selector with selection_value=4 to exclude lower-CPU clients (3) and reduce the Straggler effect, improving both Total Round Time and Training Time. This maintains at least two active clients without system crashes, preserving model diversity while optimizing performance metrics.
+CS=ON; MC=ON; HDH=ON
 
 [Rationale MC] | role=MC
-No evidence of a communication bottleneck in this round. The average communication time is already optimal, and enabling a Message Compressor would introduce unnecessary overhead without clear benefits.
-CS=OFF; MC=OFF; HDH=OFF
+The slight increase in communication time is not a significant concern. The Message Compressor continues to provide benefits by reducing communication time, especially with the larger model size. Keeping it active allows further monitoring for potential improvements. The Heterogeneous Data Handler remains active to manage non-IID data effectively. CS is kept active with a selection value of 3 to ensure at least two clients are included without causing straggler effects.
+CS=ON; MC=ON; HDH=ON
 
 [Rationale HDH] | role=HDH
-Activate HDH to mitigate non-IIDness; improves generalization with local overhead; non-IID clients exist and class distribution needs balancing; current Val F1 indicates potential for improvement; activate HDH to test its effect with confidence 0.6.
-CS=ON; MC=OFF; HDH=ON
+Given the presence of non-IID clients (3 in total), enabling HDH is crucial to mitigate data heterogeneity and improve global model accuracy. Historical performance indicates significant gains in non-IID client performance, which directly benefits the overall Val F1. The current Val F1 of 0.7345 suggests ongoing need for HDH to ensure continued improvements, especially with new data arriving on several clients.
+CS=OFF; MC=ON; HDH=ON
 

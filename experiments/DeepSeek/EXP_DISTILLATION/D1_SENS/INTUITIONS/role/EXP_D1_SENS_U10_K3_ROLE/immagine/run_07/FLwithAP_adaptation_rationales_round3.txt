@@ -2,12 +2,13 @@ Round: 3
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate Client Selector with selection_value=3 to exclude lower-spec clients (CPU=3) while keeping three active clients. This reduces the straggler effect, improving Total Round Time and Training Time. The selection_value=3 is chosen as it is the smallest safe threshold, ensuring at least two clients remain active without causing system crashes. CS=ON; MC=OFF; HDH=ON.
+Activate Client Selector with selection_value=3 to exclude clients with CPU=3, reducing the Straggler effect and improving Total Round Time and Training Time. This selection preserves three active clients, maintaining system stability while excluding slower contributors. The observed improvements in round time metrics (delta Total Round Time=-37.87s) support this decision.
+CS=ON; MC=ON; HDH=ON
 
 [Rationale MC] | role=MC
-Enable message_compressor to reduce communication time given the moderate model size and high previous communication time. This trade-off is acceptable without significant overhead impact.
-CS=ON; MC=ON; HDH=OFF
+The model is large ('CNN 16k'), and the communication time has decreased, suggesting that compression benefits are still present. Keeping the Message Compressor ON is justified by the large model size and reduced communication time, while the Heterogeneous Data Handler supports non-IID clients. CS=ON; MC=ON; HDH=ON.
 
 [Rationale HDH] | role=HDH
-"client_selector":"ON","selection_value":3,"message_compressor":"OFF","heterogeneous_data_handler":"ON","confidence":0.8,"rationale":"Activate Client Selector to reduce training time by excluding lower-CPU clients, maintaining the selection value at 3 to ensure at least three active clients. Keep Heterogeneous Data Handler ON to address potential class imbalances among non-IID clients, as indicated by their data distribution. CS=ON; MC=OFF; HDH=ON."
+Activate HDH for the 3 non-IID clients to improve global Val F1. The system has 2 IID clients and 3 NON-IID, so enabling HDH will help mitigate the non-IIDness and improve model generalization without affecting the performance negatively.
+CS=ON; MC=ON; HDH=ON
 

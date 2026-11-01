@@ -2,14 +2,14 @@ Round: 3
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate the Client Selector with selection_value=4 to include only the top two clients with the highest CPU (5), ensuring the system remains efficient and safe. This maintains the highest performance metrics while reducing Training Time and Total Round Time.
+The current CPU values are [5,5,5,3,3]. To optimize the round time and reduce the straggler effect without excluding fewer than two clients, set selection_value=3. This includes the three highest-CPU clients (5), ensuring the system remains stable while potentially improving performance.
 CS=ON; MC=OFF; HDH=OFF
 
 [Rationale MC] | role=MC
-Enable the Message Compressor to address the high communication time (max 57.450 s) observed in the last round. This pattern is justified by the significant communication overhead, despite the moderate model size.
-CS=ON; MC=ON; HDH=ON
+The client_selector is activated with selection_value=3 to ensure that only clients with sufficient CPU resources (>=3) are included, while still maintaining a diverse enough set to avoid losing model generalization. Keeping client_selector ON allows us to focus on reducing training and communication times by excluding lower-spec clients which may cause straggler effects. The message_compressor and heterogeneous_data_handler remain OFF due to the current performance metrics not indicating a strong need for compression or heterogenous data handling.
+CS=ON; MC=OFF; HDH=OFF
 
 [Rationale HDH] | role=HDH
-Activate HDH to address the persistent class imbalance on non-IID clients, aiming to boost Val F1 by enhancing data heterogeneity. Previous usage improved F1 modestly, and with new data on some clients, further balancing is likely beneficial.
-CS=ON; MC=OFF; HDH=ON
+Activate Heterogeneous Data Handler for the non-IID clients (1, 2, 4) to improve their F1 scores and overall model accuracy. This addresses the class imbalances on the non-IID subset while managing local computation overhead. HDH is particularly beneficial given the presence of non-IID clients and the potential for further convergence improvements in global model performance.
+CS=OFF; MC=OFF; HDH=ON
 

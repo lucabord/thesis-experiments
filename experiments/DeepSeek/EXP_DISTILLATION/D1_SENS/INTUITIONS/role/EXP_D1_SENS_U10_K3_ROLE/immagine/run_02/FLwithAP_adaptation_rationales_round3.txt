@@ -2,13 +2,13 @@ Round: 3
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate Client Selector with selection_value=3 to exclude the low-spec clients (CPU=3) while keeping the three 5-CPU clients active. This reduces Training Time and Total Round Time without negatively impacting Val F1.
+Set selection_value=3 to exclude clients with 3 CPUs while keeping three active clients. This reduces straggler effect and improves total round time and training time. The decision ensures at least two clients remain active, maintaining system stability.
 CS=ON; MC=ON; HDH=ON
 
 [Rationale MC] | role=MC
-Enable Message Compressor to address the increased Communication Time from the last round. This could help reduce the time spent on exchanging data between clients and server, which is a critical bottleneck.
-CS=ON; MC=ON; HDH=ON
+The Message Compressor is disabled to avoid unnecessary overhead, especially since the model size might not be large enough to justify the compression benefits. The Heterogeneous Data Handler is enabled to mitigate non-IID client data issues, aiming to improve global model accuracy. CS=ON; MC=OFF; HDH=ON.
 
 [Rationale HDH] | role=HDH
-Given the presence of non-IID clients and the observed improvement in global model accuracy (F1 score) with the Heterogeneous Data Handler (HDH) in previous rounds, activating HDH again is justified. This approach addresses the class imbalances and data heterogeneity among non-IID clients, potentially leading to a more robust and generalized model performance. The decision is supported by the ongoing need to mitigate the impact of non-IID data without significantly increasing computational overhead beyond the system's current capacity. CS=OFF; MC=ON; HDH=ON.
+HDH has been ON but non-IID F1 is stable. The slight F1 improvement could be due to previous configurations. Enable client_selector=ON with selection_value=3 to balance out any remaining stragglers, and keep message_compressor=ON as communication time was previously a concern. CS is ON and selection_value is set to 3 to exclude lower-CPU clients while keeping at least two active. Message Compressor remains ON to manage any residual communication overhead. HDH is turned OFF as its effect on F1 seems minimal and resource optimization is beneficial. This decision balances performance with computational efficiency without significant F1 impact.
+CS=ON; MC=ON; HDH=OFF
 

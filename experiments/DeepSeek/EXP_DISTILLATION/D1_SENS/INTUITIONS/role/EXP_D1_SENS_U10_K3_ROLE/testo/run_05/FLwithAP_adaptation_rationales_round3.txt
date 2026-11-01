@@ -2,17 +2,13 @@ Round: 3
 Policy: distillation
 
 [Rationale CS] | role=CS
-"client_selector":"ON","message_compressor":"ON","heterogeneous_data_handler":"ON","confidence":0.8,"rationale":"Client Selector is necessary to exclude low-spec clients (CPU=3) to improve training efficiency, while the message_compressor and heterogeneous_data_handler maintain communication efficiency and data balancing. CS=ON; MC=ON; HDH=ON."
-
-CS=ON; MC=ON; HDH=ON
+Activate Client Selector with selection_value=3 to exclude the lower-CPU clients (3) while keeping at least three active clients (5-CPU), thus reducing Total Round Time and Training Time without causing the system to crash. This decision is confident due to the clear disparity in CPU resources and its impact on reducing compute-heavy metrics.
+CS=ON; MC=OFF; HDH=ON
 
 [Rationale MC] | role=MC
-"message_compressor":"ON",
-"rationale":"The system is encountering increased Training Time and Communication Time, indicating a need to optimize communication. With a medium model size, enabling MC is appropriate for reducing communication time without excessive overhead. Recent trends show consistent benefits in larger models, suggesting it's effective here.",
-"confidence":0.8,
-CS=ON; MC=ON; HDH=ON
+The Message Compressor is turned OFF to eliminate unnecessary overhead for a small model (MLP), reducing computational costs and communication time without significant impact on global model accuracy. CS=ON; MC=OFF; HDH=ON.
 
 [Rationale HDH] | role=HDH
-Given the system configuration with 5 clients and varying CPUs, the client_selector is set to ON with a selection_value of 3. This excludes lower-CPU clients (3) while retaining higher-CPU clients (5), ensuring at least two clients remain active and preventing the system from crashing. The rationale for this decision is rooted in optimizing both Total Round Time and Training Time by mitigating the Straggler effect caused by lower-CPU clients. The Heterogeneous Data Handler is turned OFF as evidence of its effectiveness is inconclusive, with only minor improvements in F1 scores on non-IID clients. The confidence in this decision is 0.7 due to moderate evidence from the performance metrics showing improved Training Time while communicating the trade-off of increased Communication Time.
-CS=ON; MC=ON; HDH=OFF
+Activate Heterogeneous Data Handler to mitigate non-IID effects and improve global model accuracy. With 3 out of 5 clients having NON-IID data, this addresses data heterogeneity and leverages data augmentation to enhance model performance. The previous round's stable Val F1 and the presence of non-IID clients strongly suggest HDH's potential benefits, justifying its activation with a confidence score of 0.75.
+CS=OFF; MC=ON; HDH=ON
 

@@ -2,14 +2,13 @@ Round: 1
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate Client Selector to exclude lower-CPU clients, which should reduce Total Round Time and Training Time without compromising the number of active clients. The selection_value=3 safely excludes two clients while retaining three active clients, ensuring system diversity and avoiding crashes.
+Activate the Client Selector with selection_value=4 to exclude low-spec clients (CPU=3) while keeping high-spec clients (CPU=5) active. This strategy improves Total Round Time and Training Time without compromising model diversity; it is a balanced approach to address the straggler effect and optimize system performance.
 CS=ON; MC=OFF; HDH=OFF
 
 [Rationale MC] | role=MC
-Based on the current model size and communication performance, enabling the Message Compressor is not necessary. The observed communication time is acceptable, and the potential overhead outweighs the benefits in this context. The confidence in this decision is 0.7 as there is moderate evidence supporting the decision but not strong enough to activate the pattern.
-CS=OFF; MC=OFF; HDH=OFF
+Enabling Message Compressor is beneficial for reducing communication time, which is critical given the model size and bandwidth constraints. This decision is based on the observed high communication time in the last round and the potential for compression to mitigate this bottleneck.
+CS=OFF; MC=ON; HDH=OFF
 
 [Rationale HDH] | role=HDH
-Activate HDH to mitigate non-IID client data heterogeneity, which may improve global model accuracy. Non-IID clients are present and have lower Val F1, making this a strategic move to balance their data and potentially enhance overall performance.
-CS=OFF; MC=OFF; HDH=ON
+Activate Heterogeneous Data Handler to address the non-IID data distribution among clients, aiming to improve the global model's F1 score by enhancing data balancing and class distribution among non-IID clients. This approach is justified by the presence of 3 non-IID clients and the current low Val F1 of 0.3186, suggesting potential benefits from data augmentation. The decision is made with confidence 0.8 as it targets a clear issue without causing significant overhead in this round. CS=OFF; MC=OFF; HDH=ON.
 

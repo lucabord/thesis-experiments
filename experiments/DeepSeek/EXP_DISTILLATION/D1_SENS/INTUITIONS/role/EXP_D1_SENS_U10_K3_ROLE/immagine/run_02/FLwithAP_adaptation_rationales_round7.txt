@@ -2,13 +2,13 @@ Round: 7
 Policy: distillation
 
 [Rationale CS] | role=CS
-Set client_selector=ON with selection_value=4 to drop only the Low-Spec clients (CPU=3) while keeping the three 5-CPU clients active; this preserves at least two active clients and reduces Total Round Time without killing the round. CS=ON; MC=ON; HDH=ON.
-
-[Rationale MC] | role=MC
-Enable Message Compressor to reduce communication time, which has been increasing significantly with a positive trend. This is particularly beneficial for large models (CNN 16k) where the impact of compression is more pronounced. Activating MC balances the overhead with the expected reduction in communication time, which is currently a clear bottleneck.
 CS=ON; MC=ON; HDH=ON
 
+[Rationale MC] | role=MC
+The Message Compressor has been OFF in recent rounds and shows no clear evidence of improving communication time. Given the current model size and network conditions, deactivating it might reduce computational overhead without significant impact on communication metrics. Heterogeneous Data Handler is kept active to mitigate non-IID data effects, as non-IID clients are present and their F1 scores are below the IID baseline.
+CS=ON; MC=OFF; HDH=ON
+
 [Rationale HDH] | role=HDH
-Given the improvement in global model accuracy with the current configuration, turning off the Heterogeneous Data Handler can help reduce computational overhead without significant impact on model performance. This allows us to monitor the system without the added complexity.
-CS=ON; MC=ON; HDH=OFF
+Given the persistent non-IID data distribution and class imbalances, reactivating the Heterogeneous Data Handler will help mitigate these effects, potentially improving global model accuracy. This decision aligns with the need to enhance model generalization without introducing excessive computational overhead, considering the system's current resource constraints.
+CS=OFF; MC=ON; HDH=ON
 

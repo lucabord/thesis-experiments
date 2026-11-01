@@ -2,13 +2,14 @@ Round: 4
 Policy: distillation
 
 [Rationale CS] | role=CS
-Enabling the Client Selector with a threshold of 3 excludes slower clients (CPU=3) while keeping the faster ones (CPU=5) active, reducing training and communication times. This maintains at least two active clients and improves overall round efficiency.
+Activate Client Selector with selection_value=3 to exclude the two clients with lower CPUs (3), preserving at least two higher-spec clients (5), while improving both Total Round Time and Training Time; this strategy maintains model diversity while addressing straggler effects.
 CS=ON; MC=OFF; HDH=ON
 
 [Rationale MC] | role=MC
-The Message Compressor is kept OFF due to the model's relatively small size (MLP), which does not significantly benefit from compression. The increased communication time observed in the last round is likely due to other factors, such as more clients participating, and not a direct result of lacking compression. Therefore, the overhead of enabling compression in this round is not justified by the current system performance.
-CS=ON; MC=OFF; HDH=ON
+Enable message_compressor to reduce communication time for efficient model updates, especially considering the varying client hardware resources and the observed increase in communication time. This decision is based on the slight rise in communication time and the need to test its impact on the system's overall performance without significant overhead, given the current model configuration and client distribution.
+CS=ON; MC=ON; HDH=ON
 
 [Rationale HDH] | role=HDH
-Activate Heterogeneous Data Handler (HDH) to improve global model accuracy for non-IID clients, as their Val F1 is lower than IID clients. HDH will mitigate data heterogeneity and enhance convergence. Additionally, keep Client Selector=ON with selection_value=3 to maintain performance improvements by excluding lower-CPU clients while retaining at least two active clients. CS=ON; MC=OFF; HDH=ON.
+Turning on Heterogeneous Data Handler (HDH) addresses the non-IID data issue, balancing class distributions to improve global model accuracy. The presence of 3 non-IID clients with lower F1 scores (0.64) necessitates HDH activation to enhance model generalization and convergence. This decision aligns with the system's need for improved global performance without significantly increasing local computation overhead.
+CS=ON; MC=OFF; HDH=ON
 

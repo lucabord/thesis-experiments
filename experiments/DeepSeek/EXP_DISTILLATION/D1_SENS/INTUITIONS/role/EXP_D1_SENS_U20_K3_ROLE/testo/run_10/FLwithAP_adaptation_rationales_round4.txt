@@ -2,14 +2,13 @@ Round: 4
 Policy: distillation
 
 [Rationale CS] | role=CS
-Setting client_selector=ON with selection_value=4 will exclude the two clients with CPU=3 while keeping the three clients with CPU=5 active. This preserves at least two active clients and reduces the likelihood of the straggler effect, potentially lowering both Total Round Time and Training Time without negatively impacting Val F1. The selection_value=4 is chosen to maximize client diversity while excluding only the slower clients, maintaining system stability.
-CS=ON; MC=OFF; HDH=ON
+Keeping client_selector ON with selection_value=4 ensures that only the clients with the highest CPU resources (5) are active, excluding the lower-CPU clients (3). This strategy reduces the risk of the straggler effect, thereby lowering both Total Round Time and Training Time. The observed improvements in Val F1 and the reduction in round time support maintaining this configuration. CS=ON; MC=ON; HDH=ON.
 
 [Rationale MC] | role=MC
-Enabling the Message Compressor addresses the high maximum Communication Time observed in the last round (43.69s). While the model size is moderate, the persistent high communication time justifies the activation. This decision is supported by the performance metrics, with the max Communication Time decreasing from 45.56s in the previous round to 43.69s, indicating potential improvements.
-CS=ON; MC=ON; HDH=ON
+The Message Compressor is currently not being utilized as its overhead might outweigh the benefits for the given model size and communication constraints. Keeping it OFF allows us to avoid unnecessary computational overhead, which is more critical given the current system performance trends and model size.
+CS=ON; MC=OFF; HDH=ON
 
 [Rationale HDH] | role=HDH
-Non-IID clients are still underperforming compared to IID clients, despite the slight global F1 improvement. Re-activating Heterogeneous Data Handler will apply data augmentation to balance class distributions on non-IID clients, likely boosting their performance and the global model's F1 score.
-CS=ON; MC=OFF; HDH=ON
+Given the slight decrease in Val F1 and the observed increase in communication time, it's prudent to deactivate the Heterogeneous Data Handler temporarily to reduce computational overhead. The current performance metrics do not strongly indicate a clear benefit from HDH, and the increased communication time may be better addressed by optimizing other patterns or infrastructure.
+CS=ON; MC=ON; HDH=OFF
 

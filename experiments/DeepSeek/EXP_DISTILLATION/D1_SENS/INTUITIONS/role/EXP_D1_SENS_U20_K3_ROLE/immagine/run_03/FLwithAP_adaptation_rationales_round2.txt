@@ -2,14 +2,13 @@ Round: 2
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate Client Selector with selection_value=4 to include only high-spec clients (5 CPUs) while excluding low-spec clients (3 CPUs). This strategy reduces the Straggler effect, lowering both Total Round Time and Training Time. The selection is based on observed CPU values, ensuring at least two active clients remain. This move has a confidence of 0.9 as it addresses clear performance bottlenecks.
+Turn ON Client Selector with selection_value=4 to exclude lower-CPU clients (3) while keeping three high-CPU clients active, reducing total round time and training time, and improving global model accuracy as evidenced by the delta in Val F1 (+0.1821) and round time (-23.84s). The threshold 4 is safe as at least two clients (5-CPU) remain active, and at least one client (3-CPU) is excluded without risking system instability.
 CS=ON; MC=OFF; HDH=OFF
 
 [Rationale MC] | role=MC
-Enable message_compressor to reduce communication time given the model's size and the observed high communication times in previous rounds. This decision is supported by a confidence of 0.7 based on the evidence from the system's performance metrics.
-CS=OFF; MC=ON; HDH=OFF
+"client_selector": "ON", "message_compressor": "ON", "heterogeneous_data_handler": "OFF", "confidence": 0.85, "rationale": "Turning ON client_selector with selection_value 4 and message_compressor ON improves communication efficiency, especially given the large model size. This reduces both training and communication time, which is critical for optimizing the system's performance. The selection_value 4 ensures at least two high-spec clients remain active, maintaining system stability while excluding slower clients that may contribute to straggler effects." CS=ON; MC=ON; HDH=OFF.
 
 [Rationale HDH] | role=HDH
-Activate HDH to address the significant NON-IID client presence and improve global model accuracy, supported by the improved Val F1 and the need to further optimize non-IID client contributions.
-CS=OFF; MC=OFF; HDH=ON
+Activate HDH to mitigate non-IID data among clients 1, 2, and 4, improving global model accuracy (Val F1) by addressing data heterogeneity without significantly increasing local computation overhead.
+CS=ON; MC=OFF; HDH=ON
 

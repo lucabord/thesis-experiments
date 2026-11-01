@@ -2,14 +2,14 @@ Round: 3
 Policy: distillation
 
 [Rationale CS] | role=CS
-The Client Selector remains active with a selection_value of 3 to exclude clients with lower CPU resources, which reduces the Straggler effect and improves Total Round Time. The selection_value is chosen to keep at least two clients active, maintaining system stability while optimizing performance.
-CS=ON; MC=ON; HDH=ON
+Activate Client Selector with selection_value=4 to exclude low-spec clients (CPU=3) while retaining at least two high-spec clients (CPU=5) to prevent the straggler effect and reduce Training Time variability; this should lower both Training Time and Total Round Time without risking system stability.
+CS=ON; MC=OFF; HDH=OFF
 
 [Rationale MC] | role=MC
-Given the large model size (CNN 16k), enabling the Message Compressor is crucial to reduce Communication Time. The significant increase in Communication Time last round suggests that without compression, communication is becoming a bottleneck. Activating MC is appropriate for this large model as the benefits of compression outweigh the overhead. Additionally, the previous round's improved Val F1 and the system's stable configuration support re-enabling MC to address the rising Communication Time. The selection of CPU thresholds remains safe with at least two clients active.
-CS=ON; MC=ON; HDH=ON
+Based on the current system metrics, the communication time is slightly increasing but not a clear bottleneck. The model size is moderate, and without significant evidence of high communication costs, deactivating the Message Compressor is prudent to avoid overhead. The Heterogeneous Data Handler remains active to address non-IID data issues, and the Client Selector is kept to manage slower clients effectively.
+CS=ON; MC=OFF; HDH=ON
 
 [Rationale HDH] | role=HDH
-Activate the Heterogeneous Data Handler to address non-IID data issues, especially with new data arriving on some clients. This can help improve global model accuracy by mitigating class imbalances.
-CS=ON; MC=ON; HDH=ON
+Activate Heterogeneous Data Handler to mitigate non-IID client data heterogeneity and improve global model accuracy; this addresses the clear class imbalance on the non-IID subset and supports the data distribution trends, balancing synthetic data generation for model generalization without introducing excessive computational overhead.
+CS=ON; MC=OFF; HDH=ON
 

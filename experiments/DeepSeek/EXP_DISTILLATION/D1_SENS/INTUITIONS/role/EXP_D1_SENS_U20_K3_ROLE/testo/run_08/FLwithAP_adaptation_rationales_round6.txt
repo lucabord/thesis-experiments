@@ -2,13 +2,14 @@ Round: 6
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate Client Selector with selection_value=3 to exclude lower-CPU clients (3) while retaining three clients with higher CPU (5), reducing the straggler effect and improving Total Round Time and Training Time. The selection_value is the smallest safe threshold ensuring at least two clients remain active. CS=ON; MC=ON; HDH=ON.
-
-[Rationale MC] | role=MC
-Enable Message Compressor to reduce Communication Time. The observed Communication Time is 17.54 s on average, which is a clear bottleneck. Enabling compression will help optimize this metric without significantly increasing Training Time given the stable training times observed (mean: 42.24 s).
+Turn ON the Client Selector with selection_value=4 to exclude the two clients with 3 CPUs, reducing the Straggler effect and improving Training Time and Total Round Time without significantly impacting Val F1. This selection maintains at least two active clients while targeting the slower ones.
 CS=ON; MC=ON; HDH=ON
 
+[Rationale MC] | role=MC
+Since the message_compressor has been active in recent rounds and the communication time has increased, it's beneficial to temporarily disable it to reduce the computational overhead and allow for further optimization without the added compression costs. This decision is based on the trade-off between communication time and processing overhead, aiming to improve training efficiency while maintaining the current level of model performance. The rationale focuses solely on the message_compressor decision, as per the instructions, without addressing other patterns.
+CS=OFF; MC=OFF; HDH=ON
+
 [Rationale HDH] | role=HDH
-Given the system configuration and current evaluation metrics, we observe that enabling the Heterogeneous Data Handler is not necessary at this time. The global model accuracy (Val F1) is moderately good and shows no immediate signs of improvement, and the increased training and communication times suggest that the system is functioning adequately. Additionally, the data distribution across clients does not indicate a severe need for heterogeneity mitigation. Therefore, keeping the Heterogeneous Data Handler off for this round is prudent to avoid unnecessary computational overhead, allowing for further observation and potential adjustment in future rounds based on more concrete evidence of performance degradation.
-CS=ON; MC=ON; HDH=OFF
+Activation of Heterogeneous Data Handler is justified due to the presence of 3 non-IID clients and the observed decrease in Val F1. The handler addresses data heterogeneity, potentially improving global model accuracy. Recent data_persistence changes indicate new data arrivals, warranting re-evaluation. Based on the system context and performance metrics, confidence in this decision is 0.8.
+CS=ON; MC=ON; HDH=ON
 

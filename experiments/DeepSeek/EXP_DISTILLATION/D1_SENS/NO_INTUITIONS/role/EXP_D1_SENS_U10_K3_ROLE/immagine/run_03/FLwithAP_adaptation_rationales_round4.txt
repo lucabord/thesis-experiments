@@ -2,13 +2,18 @@ Round: 4
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate client_selector with selection_value=4 to exclude lower-CPU clients (3) and improve performance. This reduces straggler effect, likely improving Total Round Time and Training Time. The observed trend in evaluation metrics supports this decision, as improvements in Val F1 and reduced communication time suggest benefits from client selection. CS=ON; MC=ON; HDH=ON.
+"client_selector": "ON",
+"message_compressor": "ON",
+"heterogeneous_data_handler": "ON",
+"selection_value": 4,
+"rationale": "Activate Client Selector with selection_value=4 to exclude lower-CPU clients (3), improving Total Round Time and Training Time while maintaining sufficient active clients. This selection is based on the observed CPU values and the system's performance improvements in the last round."
+
+CS=ON; MC=ON; HDH=ON
 
 [Rationale MC] | role=MC
-No strong evidence for continued necessity; turning OFF to monitor and avoid overhead.
-CS=OFF; MC=OFF; HDH=OFF
+The Message Compressor remains active as it has been effective in reducing communication time across recent rounds. With the improved global communication metrics, continuing to use the Message Compressor is advisable to maintain the benefits in reducing overall round time and communication efficiency. CS=ON; MC=ON; HDH=ON.
 
 [Rationale HDH] | role=HDH
-Non-IID clients contribute significantly to performance degradation. The Heterogeneous Data Handler addresses this issue by improving data balance, leading to better global model accuracy. The selection_value of 2 ensures at least two high-CPU clients remain active, maintaining system stability.
+The Heterogeneous Data Handler is enabled to mitigate the non-IID data distribution among clients, which has been shown to improve the global model's F1 score. The selection_value of 4 ensures that the lower-CPU clients (3) are excluded, focusing training on higher-spec clients while maintaining at least two active clients to prevent system crashes. This configuration optimizes both Total Round Time and Training Time while addressing potential non-IID data issues that may be affecting model performance.
 CS=ON; MC=ON; HDH=ON
 

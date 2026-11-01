@@ -2,14 +2,14 @@ Round: 1
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate Client Selector with selection_value=3 to exclude clients with lower CPU (3), focusing on clients with CPU=5, thereby reducing Training Time and Communication Time. This addresses the high variance in Training Time (min 6.3, max 61.57) and Communication Time (min 8.81, max 60.01).
+Activate the Client Selector with selection_value=3 to exclude clients with CPU=3, which are slow and cause straggler effect, while keeping three active clients. This reduces Total Round Time and Training Time while preserving global model accuracy.
 CS=ON; MC=OFF; HDH=OFF
 
 [Rationale MC] | role=MC
-Enabling the Message Compressor (MC) will reduce communication time, which is a clear bottleneck given the high Total Round Time and Communication Time metrics. The large model size (CNN 16k) further justifies the use of compression to optimize the data transfer process.
-CS=OFF; MC=ON; HDH=OFF
+Enable the Message Compressor to reduce the high communication time, which is a significant contributor to the Total Round Time. Given the model size and network constraints, this can help optimize the round without causing excessive overhead, especially considering the high max Communication Time of 59.18 seconds. This decision allows us to test its impact on the global model accuracy and subsequent rounds.
+CS=ON; MC=ON; HDH=OFF
 
 [Rationale HDH] | role=HDH
-Turning on the Client Selector with selection_value=4 will exclude the two clients with 3 CPUs, reducing stragglers and improving both Training Time and Total Round Time. Keeping the message_compressor OFF is prudent since the model size isn't indicated as large, and the focus is on performance rather than communication efficiency. Turning on the heterogeneous_data_handler addresses the non-IID clients, improving global model accuracy. The confidence is high due to the clear need for these adjustments based on the evaluation metrics and system configuration.
+Activate Heterogeneous Data Handler to mitigate non-IID data distribution among clients, aiming to improve global model accuracy by balancing class distributions through data augmentation and synthetic data generation. This approach addresses the significant non-IID client presence and is expected to enhance the model's predictive performance, despite the associated computational overhead.
 CS=ON; MC=OFF; HDH=ON
 

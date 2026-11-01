@@ -2,14 +2,17 @@ Round: 4
 Policy: distillation
 
 [Rationale CS] | role=CS
-The current selection value of 4 ensures at least two clients with higher CPUs (5) remain active, contributing to improved Total Round Time and Training Time, while maintaining the slight improvement in Val F1 from the last round.
-CS=ON; MC=OFF; HDH=OFF
+Maintain the same selection_value=4 to keep only the 5-CPU clients active, improving Val F1 (+0.0618) and F1 trend (+0.23). This excludes the slower 3-CPU clients, mitigating the straggler effect contributing to higher total round time (+11.73s) and training time (+6.53s). Keeping client_selector=ON preserves at least two active clients and avoids system crashes, ensuring stability while optimizing global model performance.
+CS=ON; MC=ON; HDH=ON
 
 [Rationale MC] | role=MC
-Keep client_selector ON with selection_value=4 to exclude lower-CPU clients, preserving at least two active clients. Message_compressor remains OFF due to no strong evidence of communication time bottleneck. Heterogeneous_data_handler is ON to mitigate non-IID effects.
-CS=ON; MC=OFF; HDH=ON
+To optimize training time and reduce communication overhead, enable the Client Selector with a selection_value of 4. This excludes the two clients with lower CPU (3) without impacting the round, ensuring at least three active clients. Disabling Message Compressor and Heterogeneous Data Handler reduces overhead while focusing on improving Training Time with the new client configuration.
+CS=ON; MC=OFF; HDH=OFF
 
 [Rationale HDH] | role=HDH
-Given the system's performance metrics and the presence of non-IID clients, the Heterogeneous Data Handler (HDH) has shown limited improvement in Val F1. HDH introduces significant local computation overhead without providing sufficient benefits in this round, making it advisable to keep it OFF.
-CS=ON; MC=OFF; HDH=OFF
+"client_selector": "ON",
+"message_compressor": "ON",
+"heterogeneous_data_handler": "ON",
+"selection_value": 3,
+"rationale": "The Heterogeneous Data Handler (HDH) is crucial for mitigating the non-IID data distribution among clients. The presence of 3 non-IID clients necessitates the activation of HDH to improve global model accuracy. Without HDH, the model's generalization capability on non-IID data would be compromised, potentially leading to suboptimal Val F1. HDH's local computation overhead is acceptable given the performance improvements observed in Val F1 over the last round. CS=ON; MC=ON; HDH=ON."
 

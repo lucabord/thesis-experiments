@@ -2,14 +2,13 @@ Round: 6
 Policy: distillation
 
 [Rationale CS] | role=CS
-Client_selector=ON with selection_value=4 ensures that only the lower-CPU clients (3) are excluded while retaining three 5-CPU clients. This reduces communication and training time delays without significantly impacting Val F1, which shows a slight improvement in recent rounds.
-CS=ON; MC=OFF; HDH=OFF
+Activate Client Selector to exclude lower-CPU clients (3) and keep the higher-CPU clients (5) active. This reduces straggler effects and improves Total Round Time and Training Time while maintaining at least two active clients. The selection_value of 4 is safe as it excludes only clients with CPU=3 while keeping three active clients with CPU=5. CS=ON; MC=ON; HDH=OFF.
 
 [Rationale MC] | role=MC
-Enable Message Compressor to reduce communication time further, given that the delta in communication time is significantly improved. This decision aligns with the observed reduction in communication time, suggesting potential benefits from compression despite previous OFF state.
-CS=ON; MC=ON; HDH=ON
+Currently, communication time has improved significantly, and there is no indication that compression is necessary. Additionally, the system configuration does not highlight large models or bandwidth constraints that would benefit from compression. Therefore, it is prudent to keep the Message Compressor off to avoid unnecessary computational overhead.
+CS=OFF; MC=OFF; HDH=OFF
 
 [Rationale HDH] | role=HDH
-Activate Heterogeneous Data Handler to mitigate non-IID effects as the system has 3 non-IID clients and Val F1 improves slightly in the last round. Keeping at least three high-spec clients active reduces total round time without penalizing Val F1 gains.
-CS=ON; MC=OFF; HDH=ON
+Given the current performance metrics, activating the Heterogeneous Data Handler is not necessary as the system's global F1 score and round times are improving. The presence of non-IID clients does not currently justify the overhead of HDH activation, especially since other architectural patterns like message compression have already contributed positively to communication efficiency. A more conservative approach is advisable to maintain computational efficiency without introducing unnecessary overhead.
+CS=OFF; MC=ON; HDH=OFF
 

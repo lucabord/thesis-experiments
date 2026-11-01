@@ -2,14 +2,16 @@ Round: 5
 Policy: distillation
 
 [Rationale CS] | role=CS
-The Client Selector with selection_value=4 will exclude clients with CPU=3, allowing only the 5-CPU clients to participate, while keeping at least two clients active. This reduces the straggler effect, potentially improving Total Round Time and Training Time without negatively impacting the Val F1 too significantly, considering the slight dip in the last round.
-CS=ON; MC=OFF; HDH=ON
+"client_selector":"ON","selection_value":4,"message_compressor":"OFF","heterogeneous_data_handler":"ON","rationale":"Enable the Client Selector with selection_value=4 to exclude low-spec clients (CPU=3) while keeping the high-spec clients (CPU=5) active. This reduces the likelihood of the Straggler effect, thus improving Total Round Time and Training Time without leaving fewer than two clients active, ensuring system stability."
+
+CS=<ON>; MC=<OFF>; HDH=<ON>
+CS=OFF; MC=OFF; HDH=OFF
 
 [Rationale MC] | role=MC
-Enable the Message Compressor to mitigate the increased communication time, particularly for the large CNN 16k model. Compression will help reduce the time spent exchanging data between clients and the server, addressing the observed bottleneck in communication.
-CS=ON; MC=ON; HDH=OFF
+Enable Message Compressor to reduce communication time for the large CNN 16k model. The model's size justifies the compression benefits, outweighing the overhead. Also, keep two high-spec clients active by setting selection_value=3, ensuring at least two active clients and a balance in training diversity.
+CS=ON; MC=ON; HDH=ON
 
 [Rationale HDH] | role=HDH
-Re-activating the Heterogeneous Data Handler is justified due to the presence of three non-IID clients and the slight drop in Val F1. This will allow for further assessment of its impact on mitigating non-IID data effects, despite previous challenges in model performance.
-CS=ON; MC=OFF; HDH=ON
+The Heterogeneous Data Handler is no longer necessary as the model performance has plateaued and the overhead is causing increased training time. The current configuration already excludes slower clients with selection_value=4, and the Val F1 shows minimal improvement. Turning HDH OFF to reduce computation is justified.
+CS=OFF; MC=OFF; HDH=OFF
 

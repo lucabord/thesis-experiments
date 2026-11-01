@@ -2,13 +2,12 @@ Round: 4
 Policy: distillation
 
 [Rationale CS] | role=CS
-Client_selector is set to ON with a selection_value of 4 to exclude lower-CPU clients (3) while keeping at least two higher-CPU clients (5 and 5) active. This strategy reduces the straggler effect, improves Total Round Time, and maintains model diversity without compromising the required number of active clients. The selection_value of 4 is safe as it excludes only one client with CPU=3 while keeping two higher-CPU clients active, ensuring system stability and performance improvements.
-CS=ON; MC=ON; HDH=OFF
+The client_selector is set to ON with selection_value=4 to exclude clients with CPU=3. This reduces the risk of the straggler effect, particularly considering has_delay_clients=true, which may otherwise slow down rounds. The selection maintains at least two active clients and aligns with observed CPU values. CS=ON; MC=ON; HDH=ON.
 
 [Rationale MC] | role=MC
-The last round showed a high Communication Time of 52.71s, suggesting a bottleneck. Enabling Message Compressor could reduce this, despite the overhead.
-CS=ON; MC=ON; HDH=OFF
+The message_compressor is enabled to reduce communication time for larger models, as evidenced by the increased max communication time in the last round. This trade-off is justified for moderate-sized models to balance computational overhead and communication benefits.
+CS=ON; MC=ON; HDH=ON
 
 [Rationale HDH] | role=HDH
-Activate Heterogeneous Data Handler to address the non-IID client data distribution issues, balancing class distributions and potentially improving global model accuracy. This decision is based on the presence of three non-IID clients and the overall system performance metrics indicating room for further improvement. CS=ON; MC=ON; HDH=ON.
+"client_selector":"ON","selection_value":4,"message_compressor":"ON","heterogeneous_data_handler":"ON","rationale":"Reactivate Heterogeneous Data Handler for non-IID clients to improve global model accuracy, which has remained stable but could benefit from enhanced balancing. The selection_value=4 safely excludes lower-CPU clients while maintaining three active high-spec clients, reducing straggler effect impact on Training Time and Total Round Time. HDH is reactivated to probe its effectiveness on non-IID performance without recent evidence of significant overhead." CS=ON;MC=ON;HDH=ON
 

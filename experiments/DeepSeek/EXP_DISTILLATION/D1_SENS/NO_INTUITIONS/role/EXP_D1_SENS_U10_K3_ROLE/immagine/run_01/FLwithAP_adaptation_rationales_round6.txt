@@ -2,14 +2,14 @@ Round: 6
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate Client Selector with selection_value=3 to exclude lower-CPU clients, reducing Training Time and Total Round Time, while maintaining at least two active clients to avoid system crashes. This decision is supported by the observed CPU distribution, ensuring faster rounds without significantly impacting model diversity.
-CS=ON; MC=OFF; HDH=ON
+The client_selector=ON is chosen to exclude lower-CPU clients (3) which contribute to the straggler effect, thus improving both Total Round Time and Training Time. The selection_value=3 is the smallest safe threshold that excludes exactly two clients while keeping three active.
+CS=ON; MC=ON; HDH=ON
 
 [Rationale MC] | role=MC
-The evidence for enabling the Message Compressor in this setup is mixed. While it has shown benefits in specific scenarios, the current system's performance is already improved without it. The slight increase in training time suggests that the overhead of compression might not be justified. Therefore, we will disable the Message Compressor to monitor for potential regressions while maintaining other optimizations.
-CS=ON; MC=OFF; HDH=OFF
+The Communication Time remains a bottleneck with a max of 73.99 s, justifying Message Compressor usage. Its prior activation reduced the mean Communication Time by 4.533 s last round without adverse effects; keep it active to maintain efficient data transfer for large models.
+CS=OFF; MC=ON; HDH=OFF
 
 [Rationale HDH] | role=HDH
-The system does not currently exhibit signs of significant non-IID data issues, and enabling the Heterogeneous Data Handler would introduce unnecessary overhead without clear benefits. Additionally, there are at least two clients with CPU > 2, ensuring the system remains stable. Given the current system performance, it is prudent to keep the Heterogeneous Data Handler OFF.
-CS=OFF; MC=ON; HDH=OFF
+Enable HDH for the non-IID clients to improve their F1 score from 0.64 to 0.67 and the global model accuracy. This pattern balances class distributions without significantly increasing local computation overhead.
+CS=ON; MC=ON; HDH=ON
 

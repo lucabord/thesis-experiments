@@ -2,14 +2,13 @@ Round: 5
 Policy: distillation
 
 [Rationale CS] | role=CS
-Setting client_selector to ON with selection_value=3 allows excluding the lower-CPU clients (3) while keeping at least two higher-CPU clients (5) active. This reduces the Straggler effect and improves both Total Round Time and Training Time metrics, as evidenced by the round time decrease and training time increase, which suggests better resource utilization.
-CS=ON; MC=OFF; HDH=ON
+Set client_selector=ON and selection_value=3 to drop only the Low-Spec clients (CPU=3) while keeping the three 5-CPU clients active; this preserves at least two active clients and reduces Total Round Time without killing the round.
+CS=ON; MC=OFF; HDH=OFF
 
 [Rationale MC] | role=MC
-Enabling the Message Compressor will help reduce communication time, which is crucial given the large model size and bandwidth constraints. This trade-off is justified as the overhead from compression is manageable in this context, leading to better overall performance in the next round.
-CS=ON; MC=ON; HDH=ON
+"client_selector":"ON","message_compressor":"OFF","heterogeneous_data_handler":"ON","rationale":"To address the non-IID client data heterogeneity and improve global model accuracy, we enable the Heterogeneous Data Handler. This will mitigate data imbalance among non-IID clients without introducing excessive computational overhead. The Client Selector remains active with a safe selection_value=4, ensuring at least two clients (with 5 CPUs) remain active while excluding the lower-CPU clients to reduce round time and training time without system crashes." CS=ON; MC=OFF; HDH=ON
 
 [Rationale HDH] | role=HDH
-The Heterogeneous Data Handler is reactivated to improve performance on non-IID clients, as their Val F1 has not shown significant improvement and remains a concern. This decision aligns with the system configuration and the presence of non-IID clients, aiming to enhance model generalization and performance.
-CS=ON; MC=OFF; HDH=ON
+Activate the Heterogeneous Data Handler to mitigate non-IID data effects and improve generalization for the non-IID clients. This move aims to address the class imbalances observed in the non-IID subset, potentially enhancing the global Val F1 score without introducing significant overhead in the current configuration.
+CS=OFF; MC=OFF; HDH=ON
 

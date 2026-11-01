@@ -2,14 +2,13 @@ Round: 4
 Policy: distillation
 
 [Rationale CS] | role=CS
-Set client_selector=ON and selection_value=4 to exclude the two clients with CPU=3, while keeping the three 5-CPU clients active. This configuration reduces training time and total round time without affecting global model accuracy significantly (Val F1=0.5315). The selection_value=4 is the maximum safe value below the second highest CPU (5), ensuring at least two clients remain active. The system has shown consistent performance improvements in recent rounds, supporting the decision to keep this configuration.
-CS=ON; MC=OFF; HDH=ON
-
-[Rationale MC] | role=MC
-Enable Message Compressor to reduce high communication times, especially given the large model size. This will minimize communication time significantly for the current setup.
+Turning on Client Selector with selection_value=4 excludes lower-CPU clients, reducing training and total round time while maintaining high Val F1 performance. This improves both Training Time and Total Round Time, ensuring efficient training without negatively impacting global model accuracy.
 CS=ON; MC=ON; HDH=ON
 
+[Rationale MC] | role=MC
+The message_compressor continues to reduce communication time effectively without introducing significant overhead. As it remains beneficial, it is kept active.
+CS=OFF; MC=ON; HDH=ON
+
 [Rationale HDH] | role=HDH
-Activate Heterogeneous Data Handler to mitigate non-IID data effects; improves global model accuracy with local overhead.
-CS=ON; MC=OFF; HDH=ON
+Turn on client_selector with selection_value=3 to exclude lower-CPU clients (3 and 3), reducing overall training and round time while keeping three high-CPU clients active, thus maintaining global model performance and computational efficiency. The message_compressor remains ON as it has already shown consistent benefits in reducing communication time. HDH is turned OFF as the system's performance metrics are stable and do not indicate a need for additional data balancing efforts at this time; CS=ON; MC=ON; HDH=OFF
 

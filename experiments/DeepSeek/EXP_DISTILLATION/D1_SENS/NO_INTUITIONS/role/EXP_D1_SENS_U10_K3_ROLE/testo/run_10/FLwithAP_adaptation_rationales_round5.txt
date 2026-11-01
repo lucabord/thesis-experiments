@@ -2,14 +2,13 @@ Round: 5
 Policy: distillation
 
 [Rationale CS] | role=CS
-Setting the client_selector=ON with selection_value=3 optimizes the system by excluding only the clients with 3 CPUs, which are less likely to cause straggler effects. This decision preserves three active clients while maintaining sufficient diversity for the model, as the highest CPU clients (5) remain included. The selection_value=3 is the smallest safe value that meets guardrails, ensuring at least two clients remain active and avoiding system crashes. This configuration is expected to further improve Total Round Time and Training Time without negatively impacting Val F1 score, as evidenced by the ongoing improvements in F1 and reductions in round time.
-CS=ON; MC=ON; HDH=ON
+Set client_selector=ON with selection_value=4 to exclude clients with CPU=3. This reduces the impact of slower clients (straggler effect), potentially improving Total Round Time and Training Time. The selection_value=4 is chosen to exclude clients with lower CPU while keeping at least two clients active (those with CPU=5).
+CS=ON; MC=OFF; HDH=OFF
 
 [Rationale MC] | role=MC
-Given the increased training time and mixed impact on communication time, it's prudent to disable Message Compressor to reduce overhead, while keeping Heterogeneous Data Handler active to mitigate non-IID effects for better global accuracy. The selection_value=4 ensures we exclude only the low-spec clients (CPU=3) while keeping at least two clients active, preserving system functionality.
-CS=ON; MC=OFF; HDH=ON
+CS=ON; MC=OFF; HDH=OFF
 
 [Rationale HDH] | role=HDH
-"client_selector":"ON","selection_value":3, "message_compressor":"OFF", "heterogeneous_data_handler":"ON", "rationale":"Heterogeneous Data Handler is necessary for non-IID clients as their Val F1 increased from 0.64 to 0.76 after activation. The selection value of 3 excludes slower clients without killing the round and maintains sufficient active clients. Client Selector reduces training time and round time effectively while keeping system running smoothly. The Message Compressor is not required due to manageable communication times and small overhead not justified for current model size.", "confidence":0.85, "CS=<ON>; MC=<OFF>; HDH=<ON>"
-CS=OFF; MC=OFF; HDH=OFF
+With 3 non-IID clients, class imbalances are apparent as evidenced by lower Val F1. Activating HDH would apply data augmentation strategies to these non-IID clients, aiming to improve their contributions to the global model's performance, which is currently suboptimal.
+CS=OFF; MC=OFF; HDH=ON
 

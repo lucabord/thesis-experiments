@@ -2,13 +2,14 @@ Round: 4
 Policy: distillation
 
 [Rationale CS] | role=CS
-The Client Selector is activated with a threshold of 4 to exclude clients with 3 CPUs. This reduces straggler effects, improving Total Round Time from 125.16s to 113.16s, while ensuring at least two clients remain active and the system functions safely.
+Maintain Client Selector with threshold 3 to exclude lower-CPU clients (3), focusing on faster 5-CPU clients. This balances performance and diversity, mirroring previous benefits seen in round 4 and 5.
 CS=ON; MC=OFF; HDH=ON
 
 [Rationale MC] | role=MC
-Enabling Message Compressor (MC) is justified due to the increased Communication Time observed in recent rounds, despite the model size being moderate. This step aims to reduce communication overhead without overloading the system with unnecessary computational costs.
-CS=ON; MC=ON; HDH=OFF
+Enable message_compressor to reduce communication time, which has shown increasing trends recently. This decision aligns with the goal of optimizing Total Round Time and Communication Time without significantly impacting Training Time due to the model's medium size (CNN 16k). Keeping client_selector=ON with selection_value=4 and heterogeneous_data_handler=ON maintains stable performance while probing the beneficial impact of compression.
+CS=ON; MC=ON; HDH=ON
 
 [Rationale HDH] | role=HDH
-"client_selector":"ON","message_compressor":"OFF","heterogeneous_data_handler":"OFF","selection_value":4,"confidence":0.8,"rationale":"The NON-IID clients (1,2,4) have shown improved Val F1 (0.64→0.67) after HDH=ON. However, the global F1 improvement is minimal (+0.0635), suggesting that while HDH is effective for specific clients, it may introduce unnecessary overhead. Therefore, turning HDH OFF to avoid extra computation and focus on other optimizations is justified." CS=OFF; MC=OFF; HDH=OFF
+The current non-IID clients (3 out of 5) are causing performance issues as indicated by the Val F1 increase but not sufficient to suggest full recovery. Activating Heterogeneous Data Handler (HDH) addresses data heterogeneity and should be kept active to explore its full potential in improving global model accuracy. The selection_value=3 is safe as at least two clients have CPU>3, ensuring system stability.
+CS=ON; MC=OFF; HDH=ON
 

@@ -2,13 +2,14 @@ Round: 1
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate the Client Selector with selection_value=3 to exclude low-spec clients (CPU=3) while keeping the three high-spec clients (CPU=5) active. This reduces the straggler effect, improving both Total Round Time and Training Time. The selection_value=3 is the smallest safe value that excludes at least one lower-CPU client while maintaining at least two active clients with higher CPUs. CS=ON; MC=OFF; HDH=OFF.
+Activate Client Selector with selection_value=3 to exclude lower-CPU clients (3), which may reduce Total Round Time and Training Time while keeping at least two higher-CPU clients active. This strategy aims to mitigate the straggler effect and improve overall system performance without negatively impacting Val F1 significantly. The confidence is moderate as this is the first application of Client Selector, but the metrics suggest it is necessary for optimization.
+CS=ON; MC=OFF; HDH=OFF
 
 [Rationale MC] | role=MC
-Enable MC to reduce the high maximum communication time (52.42s), which is a clear bottleneck. The added computational overhead is acceptable given the moderate Training Time (max 34.26s). This decision is based on the observed high communication times in the last round.
+Enabling Message Compressor is appropriate given the high observed Communication Time in the last round, which suggests potential benefits in reducing communication overhead. The confidence level is moderately high (0.7) as the evidence supports addressing this communication bottleneck.
 CS=OFF; MC=ON; HDH=OFF
 
 [Rationale HDH] | role=HDH
-Heterogeneous Data Handler (HDH) is activated to address the class imbalance and non-IID data effects among clients. Given the presence of non-IID clients and the relatively low Val F1 of 0.3279, enabling HDH is expected to improve global model accuracy by balancing class distributions. This decision is supported by the need to enhance model generalization across diverse client data.
+Activate Heterogeneous Data Handler (HDH) to address the non-IID data distribution among 3 clients, aiming to improve global model accuracy (Val F1) by generating balanced data for better generalization. The current low Val F1 of 0.3279 suggests a need for mitigation strategies, and HDH is well-suited to handle non-IID data, balancing class distributions effectively. This decision is made to test its impact on model performance without introducing excessive overhead in the short term, given the significant proportion of non-IID clients (3 out of 5).
 CS=OFF; MC=OFF; HDH=ON
 

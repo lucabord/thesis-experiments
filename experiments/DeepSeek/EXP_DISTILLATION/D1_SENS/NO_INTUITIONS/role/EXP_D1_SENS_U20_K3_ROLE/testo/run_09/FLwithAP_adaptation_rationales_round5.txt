@@ -2,18 +2,17 @@ Round: 5
 Policy: distillation
 
 [Rationale CS] | role=CS
-To further optimize Total Round Time and Training Time, exclude lower-CPU clients by setting client_selector=ON with selection_value=4, leaving only the highest-CPU clients active. This maintains at least two active clients while potentially reducing performance bottlenecks; CS=<ON>; MC=<ON>; HDH=<ON>.
-CS=ON; MC=ON; HDH=ON
+"client_selector": "ON",
+"selection_value": 3,
+"message_compressor": "ON",
+"heterogeneous_data_handler": "ON",
+"rationale": "Activate client_selector with selection_value=3 to exclude lower-spec clients (CPU=3), ensuring at least two high-spec clients remain active. This reduces Total Round Time and Training Time while maintaining sufficient diversity for the global model. The selection is a safe threshold that aligns with the observed client CPUs, adhering to the guardrails." CS=ON; MC=ON; HDH=ON.
 
 [Rationale MC] | role=MC
-Larger models (n×2) benefit from compression, reducing communication time effectively. Despite fluctuating metrics, the trend suggests continuing compression.
-CS=ON; MC=ON; HDH=ON
+The Client Selector is set to ON with a selection_value of 4 to exclude clients with lower CPU resources, improving Total Round Time and Training Time. The Message Compressor and Heterogeneous Data Handler are kept OFF to avoid unnecessary overhead without clear evidence of performance improvements.
+CS=ON; MC=OFF; HDH=OFF
 
 [Rationale HDH] | role=HDH
-"client_selector":"OFF",
-"message_compressor":"ON",
-"heterogeneous_data_handler":"OFF",
-"confidence":0.7,
-"rationale":"HDH is not required due to stable Val F1 and low JSD, indicating consistent model performance. The overhead of HDH is not justified without clear improvements in Val F1 or a significant issue with non-IID data impacting global performance. CS remains OFF as no clear client straggler issue is present. MC is ON to maintain efficient communication given low JSD and communication time."
-CS=OFF; MC=ON; HDH=OFF
+Client Selector remains active with selection_value=4 to ensure at least three high-spec clients (CPU=5) remain active, reducing straggler effects while maintaining training efficiency. Message Compressor is kept ON to handle potential communication bottlenecks with the current model size. Heterogeneous Data Handler is turned OFF to avoid unnecessary overhead, as global model performance is stable with current data handling and no clear evidence of significant non-IID data impact.
+CS=ON; MC=ON; HDH=OFF
 

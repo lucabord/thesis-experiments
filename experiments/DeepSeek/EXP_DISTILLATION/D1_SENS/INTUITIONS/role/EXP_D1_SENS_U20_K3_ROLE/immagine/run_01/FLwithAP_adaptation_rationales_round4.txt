@@ -2,13 +2,13 @@ Round: 4
 Policy: distillation
 
 [Rationale CS] | role=CS
-Exclude lower-CPU clients to reduce training and communication time while maintaining at least two active clients; keep HDH active to address NON-IID data imbalance CS=ON;MC=OFF;HDH=ON;
+Set client_selector to ON with selection_value=3 to exclude clients with lower CPU resources (3) while keeping the higher-CPU clients (5) active. This strategy ensures at least two clients remain active and aims to reduce stragglers, potentially improving both total round time and training time. The choice of selection_value=3 is the smallest safe value that excludes the slower clients while maintaining enough active nodes. CS=ON; MC=ON; HDH=ON.
 
 [Rationale MC] | role=MC
-Enable the Message Compressor to reduce high communication time despite a medium-sized model, as it will help lower the Total Round Time. This decision is supported by the observed communication time increase, which justifies the overhead trade-off.
+The Message Compressor will help reduce communication time, which is a significant bottleneck given the large model size. The Client Selector and Heterogeneous Data Handler are kept active to maintain efficient client selection and data handling. The selection_value=3 ensures at least two clients with higher CPUs remain active.
 CS=ON; MC=ON; HDH=ON
 
 [Rationale HDH] | role=HDH
-Turning off the Heterogeneous Data Handler (HDH) as the improvement in Val F1 suggests the model is functioning well without it. This decision aims to reduce local computation overhead without negatively impacting model performance. The Client Selector remains active with a selection value of 3 to optimize training efficiency by including only higher-CPU clients, while the Message Compressor stays off to avoid unnecessary overhead in communication. The current system configuration and evaluation metrics support this cautious approach.
-CS=ON; MC=OFF; HDH=OFF
+The Heterogeneous Data Handler has shown positive results in improving non-IID client performance and global model accuracy. Its continued use helps mitigate data heterogeneity and ensures better convergence on non-IID data, despite the computational overhead.
+CS=ON; MC=ON; HDH=ON
 

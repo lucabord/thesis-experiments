@@ -2,14 +2,14 @@ Round: 5
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate Client Selector with selection_value=4 to exclude lower-CPU clients (3), reducing Training Time variance and improving convergence. This maintains at least two active clients and aligns with guardrails.
-CS=ON; MC=ON; HDH=ON
+Setting client_selector=ON with selection_value=4 excludes the lower-CPU clients (3) while retaining the higher-CPU clients (5). This reduces straggler effect, improves Total Round Time and Training Time, and maintains diversity without harming Val F1.
+CS=ON; MC=OFF; HDH=ON
 
 [Rationale MC] | role=MC
-Enable the Message Compressor to reduce the high communication time observed in the last round. This aligns with the performance metrics showing a need for optimization in communication, particularly for the larger models in use. The overhead from compression is justified by the significant reduction in communication time.
+The high Communication Time observed in the last round (with one client taking 45.77 seconds) suggests that enabling the Message Compressor would reduce this bottleneck. Although the model size is not extremely large, the significant variation in communication times indicates that compression could provide a noticeable improvement without adding excessive overhead. Additionally, the presence of non-IID clients further justifies keeping the Heterogeneous Data Handler active to mitigate data heterogeneity and improve global model accuracy.
 CS=ON; MC=ON; HDH=ON
 
 [Rationale HDH] | role=HDH
-Activate HDH for the non-IID clients to improve their F1 scores and overall model performance without significantly impacting training time given the high-spec clients available. HDH's local computation overhead is manageable with three active clients, and it aligns with the observed non-IID data distribution.
-CS=ON; MC=ON; HDH=ON
+HDH has been active in the previous round but the model's Val F1 has stabilized without significant changes, suggesting that HDH may not be critical at this stage. The system's performance in terms of Total Round Time and Training Time is improving, so turning HDH OFF could reduce computational overhead without negatively impacting the global model accuracy. The decision is made with 60% confidence as the evidence for HDH's necessity is moderate.
+CS=OFF; MC=OFF; HDH=OFF
 

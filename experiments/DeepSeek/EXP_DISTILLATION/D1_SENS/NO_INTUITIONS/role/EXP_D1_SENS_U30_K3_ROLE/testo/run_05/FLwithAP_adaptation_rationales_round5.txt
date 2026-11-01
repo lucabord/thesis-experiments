@@ -2,14 +2,14 @@ Round: 5
 Policy: distillation
 
 [Rationale CS] | role=CS
-Client_selector is set to ON with selection_value=3 to exclude lower-spec clients (CPU=3) while keeping at least two higher-spec clients (CPU=5) active. This reduces straggler effect and improves training time and total round time without negatively impacting the model's performance.
-CS=ON; MC=ON; HDH=ON
+Set client_selector=ON and selection_value=3 to drop only the Low-Spec clients (CPU=3) while keeping the three 5-CPU clients active; this preserves at least two active clients and reduces Total Round Time and Training Time without killing the round.
+CS=ON; MC=ON; HDH=OFF
 
 [Rationale MC] | role=MC
-The Message Compressor (MC) was enabled in the previous round but showed mixed results in communication time and training time. Given the marginal improvement in Val F1 and the slight dip in training time, but the increase in communication time, we decide to deactivate MC to observe if the system performs better without it, possibly re-evaluating its role in the next rounds if communication time remains a concern. However, the Heterogeneous Data Handler (HDH) is kept active to address potential class imbalance issues, especially with non-IID clients, as evidenced by their lower F1 scores compared to IID clients in recent rounds. CS remains active with a threshold of 3, excluding only the clients with 3 CPUs while keeping the three high-spec clients active to maintain sufficient system performance.
-CS=ON; MC=OFF; HDH=ON
+With a model likely growing in size and experiencing high communication time max of 55.45 seconds, reactivating the Message Compressor can help reduce communication overhead and improve round efficiency without significantly increasing local computation burden, especially considering the diverse client CPU capabilities. Enabling it allows thorough testing of its impact on the more stable communication times observed in subsequent rounds.
+CS=OFF; MC=ON; HDH=OFF
 
 [Rationale HDH] | role=HDH
-The Heterogeneous Data Handler (HDH) is activated to mitigate the non-IID data effects on three clients. This is supported by a decrease in global F1 score and the presence of non-IID clients, indicating the need for augmentation. The selection_value=3 ensures two clients remain active, adhering to guardrails, while optimizing F1.
-CS=ON; MC=ON; HDH=ON
+Activate HDH to mitigate non-IIDness and improve generalization with local overhead. Addressing the non-IID clients' data imbalance will potentially enhance global model accuracy.
+CS=OFF; MC=ON; HDH=ON
 

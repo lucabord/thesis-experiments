@@ -2,14 +2,14 @@ Round: 2
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate client_selector with selection_value=3 to exclude low-spec clients (CPU=3), which improves Total Round Time and Training Time without impacting model performance negatively. This is safe as it keeps three clients active with high-spec CPUs.
+Set client_selector=ON with selection_value=3 to reduce training time and total round time by excluding clients with lower CPU resources (3) while keeping three active clients. This mitigates the Straggler effect without impacting model performance significantly. The guardrails ensure at least two clients remain active, maintaining system stability.
 CS=ON; MC=OFF; HDH=OFF
 
 [Rationale MC] | role=MC
-Message Compressor is not necessary due to acceptable communication time, as demonstrated by a mean communication time of 20.297 seconds in the last round, and the model size being moderate. Activating it would introduce unnecessary overhead without clear benefits.
-CS=OFF; MC=OFF; HDH=OFF
+The last round showed improved Communication Time, which is a clear benefit of enabling the Message Compressor. Although there is an increase in Training Time, the significant reduction in communication overhead justifies its activation for larger models or bandwidth constraints. This decision aligns with the guardrail to test the pattern when communication is a bottleneck.
+CS=OFF; MC=ON; HDH=OFF
 
 [Rationale HDH] | role=HDH
-Activate Heterogeneous Data Handler to improve F1 scores for non-IID clients by mitigating class imbalance. This decision is supported by evidence of non-IID client F1 improving from 0.64 to 0.76 in recent rounds. Activating HDH introduces minimal overhead compared to potential gains in model accuracy and global convergence.
+Non-IID clients have shown improvement in Val F1 after activating HDH in prior rounds. Continued activation could further enhance global model accuracy. No other patterns are changed as they were previously OFF and testing HDH may provide additional benefits.
 CS=OFF; MC=OFF; HDH=ON
 

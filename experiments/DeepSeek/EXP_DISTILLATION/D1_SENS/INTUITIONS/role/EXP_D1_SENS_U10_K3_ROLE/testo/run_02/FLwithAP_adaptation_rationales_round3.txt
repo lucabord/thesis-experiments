@@ -2,14 +2,14 @@ Round: 3
 Policy: distillation
 
 [Rationale CS] | role=CS
-Setting the client_selector to ON with selection_value=3 excludes lower-CPU clients, improving Total Round Time and Training Time without compromising the active client count. This adjustment maintains at least two active clients and follows the guardrails by using a valid threshold derived from the observed CPU values.
-CS=ON; MC=OFF; HDH=ON
-
-[Rationale MC] | role=MC
-Enable Message Compressor to mitigate increasing Communication Time, as observed from the last round's metrics. With an appropriate selection value of 3, two clients will remain active, ensuring the system remains stable. This action is taken to explore if Message Compression can reduce communication overhead without significantly impacting training efficiency.
+Activate the Client Selector with selection_value=3 to exclude clients with lower CPUs (3), which are likely causing straggler effects. This will reduce Total Round Time and Training Time without affecting Val F1 significantly, as the model's performance remains stable. The selection ensures at least two active clients remain, maintaining system diversity while mitigating slowdowns.
 CS=ON; MC=ON; HDH=ON
 
-[Rationale HDH] | role=HDH
-Enable Heterogeneous Data Handler to improve global model accuracy for non-IID clients, as evidenced by the Val F1 improvements. Although it introduces local computation overhead, the benefits in model performance justify keeping it active. The selection_value is 3, ensuring at least two clients with higher CPUs remain active, as per system guardrails.
+[Rationale MC] | role=MC
+Given the large model size and increased communication time, enabling the Message Compressor could reduce communication time. However, the model size isn't extremely large, and the training time is already efficient. After evaluating the performance metrics, turning off the Message Compressor might reduce overhead without significantly impacting communication time. The Heterogeneous Data Handler is kept active to address the non-IID data issues, ensuring improved global model accuracy.
 CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 5 clients, with 3 high-spec (CPU=5) and 2 low-spec (CPU=3). Non-IID data is present on 3 clients, which is contributing to the slight drop in global F1. Re-activating HDH will help mitigate the non-IID effects, potentially improving global model accuracy and convergence. Additionally, the selection_value of 3 excludes only the low-spec clients while keeping the high-spec clients active, which optimizes training and communication times.
+CS=ON; MC=ON; HDH=ON
 

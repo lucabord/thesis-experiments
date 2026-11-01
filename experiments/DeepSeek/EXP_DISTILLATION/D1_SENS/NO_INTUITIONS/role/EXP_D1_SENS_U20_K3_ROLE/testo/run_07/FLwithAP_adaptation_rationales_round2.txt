@@ -2,14 +2,15 @@ Round: 2
 Policy: distillation
 
 [Rationale CS] | role=CS
-Turning ON the Client Selector with selection_value=4 will exclude clients with CPU=3, reducing the Straggler effect and potentially improving both Total Round Time and Training Time metrics. This choice adheres to the guardrails, ensuring at least two clients remain active while targeting slower clients for exclusion. The selection_value is derived from the observed CPU values and validated against system constraints.
+"client_selector":"ON","selection_value":3,"message_compressor":"OFF","heterogeneous_data_handler":"OFF","rationale":"Activate Client Selector with selection_value=3 to include only the highest-spec clients (CPU=5) while keeping at least two active. This reduces Straggler effect, lowering Training Time and Communication Time without degrading Val F1. The selection_value=3 is the smallest safe threshold that excludes the lower-spec clients (CPU=3), ensuring a balanced active client set CS=ON; MC=OFF; HDH=OFF."
+
 CS=ON; MC=OFF; HDH=OFF
 
 [Rationale MC] | role=MC
-The Message Compressor is kept OFF to avoid introducing unnecessary computational overhead, as the model size (MLP) does not currently benefit from compression and the communication time increase in the last round suggests that it may not be a significant bottleneck. Additionally, the improved Total Round Time and stable Val F1 indicate that the system is functioning well without compression.
-CS=OFF; MC=OFF; HDH=OFF
+Enabling the Message Compressor (MC) in this round will help reduce communication time which has been increasing. The system's communication time has risen by 5.359 seconds compared to the previous round, indicating a potential bottleneck. By activating MC, we can test if it effectively mitigates this issue, as the model size and network constraints are not explicitly stated but inferred from the increasing communication time. This decision aligns with the framework's advice to test patterns when there's no strong evidence against them, ensuring optimal system performance.
+CS=ON; MC=ON; HDH=OFF
 
 [Rationale HDH] | role=HDH
-Activate HDH to mitigate non-IID effects as three non-IID clients exist, aiming to improve global model accuracy. The model has shown stable improvements without HDH, but activating it may further enhance performance by addressing imbalances in non-IID clients. Activating HDH is a strategic test to assess its impact on model convergence and global F1 score. HDH is only enabled if there are non-IID clients, and I have observed non-IID data in the system, making this a suitable round to test HDH activation. CS and MC remain OFF to maintain a stable configuration and avoid introducing unnecessary overhead.
+Activate HDH to mitigate non-IID effects and improve global model accuracy. With 3 non-IID clients (50%), enabling HDH is expected to enhance generalization and convergence, while local computation overhead is manageable in this few-shot scenario.
 CS=OFF; MC=OFF; HDH=ON
 

@@ -2,14 +2,13 @@ Round: 4
 Policy: distillation
 
 [Rationale CS] | role=CS
-Maintain client_selector=ON with selection_value=4 to exclude lower-CPU clients (3), which reduces the Straggler effect and improves Total Round Time and Training Time. This setting has been effective without causing significant F1 score degradation.
-CS=ON; MC=ON; HDH=ON
+Activate the Client Selector with selection_value=4 to exclude lower-CPU clients (3) while keeping the 5-CPU clients active, improving Total Round Time and reducing Training Time; at least two active clients remain, ensuring system stability; this strategy maintains Val F1 at acceptable levels despite increasing training time slightly; CS=ON; MC=OFF; HDH=ON.
 
 [Rationale MC] | role=MC
-Disabling the Message Compressor reduces local training overhead, as seen by the 4-second increase in average training time in the last round. This reduction in overhead is expected to optimize training time without significantly impacting global model accuracy or communication time, which remains efficient at 15.100 seconds. Turning off MC allows the system to focus on training efficiency and model convergence without the added computational burden of compression and decompression.
+Set client_selector=ON with selection_value=3 to include high-spec clients (CPU=5) while excluding lower-spec clients (CPU=3), improving Total Round Time and Training Time. Message Compressor is kept OFF due to uncertain benefits with current model sizes and communication times. Heterogeneous Data Handler remains ON as it has shown minor improvements in F1 scores for non-IID clients.
 CS=ON; MC=OFF; HDH=ON
 
 [Rationale HDH] | role=HDH
-The system has 3 NON-IID clients and 2 IID clients. Observing the Val F1 metrics, there is a need to mitigate the non-IID effects for better generalization. Activating HDH will help balance the class distributions without significantly impacting the training time. The selection_value=3 ensures at least two high-spec clients remain active, maintaining system stability.
-CS=ON; MC=ON; HDH=ON
+Non-IID clients (3 clients with CPU=3) have F1 scores that are lower than IID clients. Activating Heterogeneous Data Handler (HDH) will address class imbalances on the non-IID subset and improve global model accuracy. Keeping client_selector='ON' with selection_value=3 ensures two high-CPU clients remain active, balancing computation time without compromising straggler effect mitigation.
+CS=ON; MC=OFF; HDH=ON
 

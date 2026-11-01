@@ -2,16 +2,14 @@ Round: 5
 Policy: distillation
 
 [Rationale CS] | role=CS
-"client_selector":"ON","selection_value":3,"message_compressor":"OFF","heterogeneous_data_handler":"ON","confidence":0.85,"rationale":"Activate client_selector with selection_value=3 to exclude slower clients (CPU=3) while keeping higher-CPU clients active, reducing total round time and training time. This selection is safe as it maintains at least two active clients (three clients with 5 CPUs) and adheres to the guardrails."
-
-CS=<ON>; MC=<OFF>; HDH=<ON>
-CS=OFF; MC=OFF; HDH=OFF
+Activating Client Selector with selection_value=4 will exclude the two clients with 3 CPUs, reducing the straggler effect and improving both Total Round Time and Training Time. This configuration ensures at least two clients remain active while optimizing the system performance metrics without risking system crashes.
+CS=ON; MC=ON; HDH=ON
 
 [Rationale MC] | role=MC
-Enable Message Compressor to reduce high communication time (45.62 s), which is critical for large models. The compression will help mitigate the bottleneck without significantly impacting training time, given the evidence of its benefits for larger models.
+Enable the Message Compressor to reduce communication time, which is a clear bottleneck with the observed increase in the maximum communication time of 46.17 seconds in the last round. The model size (MLP) is moderate, making compression effective without excessive overhead.
 CS=ON; MC=ON; HDH=ON
 
 [Rationale HDH] | role=HDH
-Due to the slightly lower Val F1 and increased training time, temporarily disabling the Heterogeneous Data Handler allows better monitoring of system performance without the added computational overhead. This decision is based on the need to re-evaluate the pattern's impact after observing recent performance trends.
-CS=OFF; MC=OFF; HDH=OFF
+Reactivating HDH targets the non-IID clients (1, 2, 4) to improve their data distribution and global model accuracy. Recent F1 decline and training time increases suggest balancing effects are necessary. Confidence in this decision is 0.7 due to evident non-IID challenges.
+CS=ON; MC=ON; HDH=ON
 

@@ -2,13 +2,18 @@ Round: 9
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate Client Selector with selection_value=4 to exclude lower-CPU clients (3), improving Training Time and Total Round Time. This addresses the straggler effect, optimizing the system configuration without leaving fewer than two clients active.
-CS=ON; MC=ON; HDH=OFF
+"client_selector":"ON","selection_value":4,"message_compressor":"ON","heterogeneous_data_handler":"ON","confidence":0.85,"rationale":"Set client_selector=ON with selection_value=4 to exclude clients with CPU=3, allowing the faster 5-CPU clients to remain active and reduce both Total Round Time and Training Time without deactivating any clients beyond the minimum required. This decision is supported by the observed performance improvements in round 9 and the guardrails ensuring at least two clients remain active." CS=ON; MC=ON; HDH=ON.
 
 [Rationale MC] | role=MC
-Enable the Message Compressor for the larger model size (CNN 16k) to reduce communication time, which has a significant impact given the current model size. The previous round's communication time trends show an increase, indicating potential compression benefits.
-CS=ON; MC=ON; HDH=OFF
+"message_compressor":"OFF",
+"rationale":"Current system performance indicates that turning off Message Compressor does not hinder Val F1, which has improved slightly. The model size is moderate, and the system's communication time is manageable without compression. Avoiding compression overhead allows for better focus on training efficiency and F1 optimization.",
+"confidence":0.8,
+"CS":"OFF",
+"selection_value":null,
+"heterogeneous_data_handler":"ON",
+"signature": "CS=OFF; MC=OFF; HDH=ON"
 
 [Rationale HDH] | role=HDH
-Activate Heterogeneous Data Handler to mitigate the non-IID client data issue, which is currently underperforming with a Val F1 of 0.64. This pattern will help balance class distributions and improve global model accuracy. The selection_value is set to 3, the smallest safe threshold that excludes the two lower-CPU clients while keeping at least three active. CS=ON; MC=ON; HDH=ON.
+There are non-IID clients in the system, and the global Val F1 score has slightly improved in the last round. Given the presence of non-IID clients and the slight improvement, it is reasonable to keep Heterogeneous Data Handler (HDH) OFF to avoid unnecessary local computation overhead unless there is a clear need for it.
+CS=ON; MC=ON; HDH=OFF
 

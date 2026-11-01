@@ -2,13 +2,19 @@ Round: 3
 Policy: distillation
 
 [Rationale CS] | role=CS
-Setting client_selector=ON with selection_value=4 ensures at least three clients (CPU=5) remain active while excluding lower-spec clients (CPU=3) to reduce Total Round Time and Training Time without causing a system crash. This decision aligns with the improved performance metrics and maintains the benefits observed in the previous round.
-CS=ON; MC=ON; HDH=ON
+Set client_selector=ON and selection_value=3 to drop the two Low-Spec clients (CPU=3) while keeping the three 5-CPU clients active; this reduces Total Round Time and Training Time without affecting Val F1. The system can handle this configuration safely as it excludes only lower-spec clients and leaves at least two active clients, ensuring model diversity and continued performance improvements.
+CS=ON; MC=OFF; HDH=ON
 
 [Rationale MC] | role=MC
-The Message Compressor is kept OFF to avoid unnecessary computational overhead, as the model size and bandwidth constraints do not currently justify the trade-off between reduced communication time and added compression overhead. The Heterogeneous Data Handler remains ON to address the non-IID data distribution, supporting model generalization and stability while minimizing the impact on training efficiency. CS=ON; MC=OFF; HDH=ON.
+Enable Message Compressor to address the increasing Communication Time trend observed in recent rounds, especially with non-IID clients affecting global model accuracy. This action aims to reduce communication overhead without impacting Training Time significantly.
+CS=ON; MC=ON; HDH=ON
 
 [Rationale HDH] | role=HDH
-The non-IID clients have shown improved F1 scores after enabling HDH in the previous round. Re-activating HDH maintains benefits for these clients and supports global model performance without significantly increasing local computation overhead.
-CS=ON; MC=ON; HDH=ON
+"client_selector": "ON",  
+"message_compressor": "OFF",  
+"heterogeneous_data_handler": "ON",  
+"selection_value": 3,  
+"rationale": "Heterogeneous Data Handler is activated to address the non-IID data distribution among clients 1, 2, and 4. This should help improve the global model accuracy as the non-IID clients often pose challenges for generalization. Although the previous round saw a slight dip in Val F1, activating HDH can help mitigate these issues without significantly increasing training time, given the recent improvements in round and training times."  
+
+CS=ON; MC=OFF; HDH=ON
 

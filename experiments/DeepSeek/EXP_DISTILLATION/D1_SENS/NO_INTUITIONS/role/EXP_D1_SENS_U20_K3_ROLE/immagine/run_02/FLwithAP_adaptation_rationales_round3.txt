@@ -1,11 +1,17 @@
 Round: 3
 Policy: distillation
 
+[Rationale CS] | role=CS
+"client_selector":"ON","selection_value":3
+"message_compressor":"OFF","heterogeneous_data_handler":"ON"
+"rationale":"Activate Client Selector with selection_value=3 to exclude lower-CPU clients, reducing straggler effect and improving Total Round Time and Training Time, while keeping at least two clients active; this preserves system stability and optimizes performance."
+
+CS=ON; MC=OFF; HDH=ON
+
 [Rationale MC] | role=MC
-Enable Message Compressor to reduce communication time, which is a clear bottleneck given the larger model size and increased communication time trend. This decision is based on the model size (CNN 16k) and the positive trend in communication time, making it beneficial to compress messages to optimize global metrics.
-CS=ON; MC=ON; HDH=ON
+Enable Message Compressor to reduce communication time, which was 36.707s on average. Compression will add overhead, but given the high communication time, it's justified. Client Selector is set to exclude lower-CPU clients to reduce straggler effect, keeping three active clients. CS=ON; MC=ON; HDH=OFF.
 
 [Rationale HDH] | role=HDH
-HDH has been ON in the previous rounds but F1 dropped slightly. To assess if its impact is temporary or due to overhead, turning it OFF for this round can help stabilize training without local computation overhead. This decision is based on recent F1 drop and training time increase, aiming to probe if HDH is necessary for current performance. CS remains active to maintain high-CPU clients for efficient training. Message Compressor stays OFF as communication times are manageable without it. The confidence is 0.8 as turning OFF is a probing step with potential benefits.
-CS=ON; MC=OFF; HDH=OFF
+With three non-IID clients and two IID clients, HDH can mitigate non-IID effects by balancing data distributions, potentially improving global model accuracy without a significant increase in local computation overhead. The non-IID clients' data distribution issues continue to be relevant, and reactivating HDH allows for careful testing to assess its impact on improving Val F1, especially given the recent data persistence changes.
+CS=OFF; MC=OFF; HDH=ON
 

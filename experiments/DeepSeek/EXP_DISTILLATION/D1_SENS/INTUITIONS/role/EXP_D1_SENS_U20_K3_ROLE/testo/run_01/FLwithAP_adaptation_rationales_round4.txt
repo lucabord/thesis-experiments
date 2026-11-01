@@ -2,13 +2,14 @@ Round: 4
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate Client Selector with selection_value=3 to include only clients with CPU>3, reducing Total Round Time and Training Time while keeping at least two high-spec clients active; this is a safe and effective optimization.
-CS=ON; MC=ON; HDH=OFF
+The current Client Selector threshold of 3 ensures that only clients with the highest CPU specs (5) are included, reducing the Straggler effect and improving Total Round Time and Training Time. This configuration maintains at least two active clients and is the smallest safe value for optimal performance.
+CS=ON; MC=OFF; HDH=ON
 
 [Rationale MC] | role=MC
-Enabling the Message Compressor reduces communication time for large models, which is critical given the observed high communication time in the last round. This decision aligns with the performance metrics showing communication time as a clear bottleneck, justifying the trade-off with minor computational overhead.
+Enabling the Message Compressor addresses the high communication time, especially with the large variance in client communication times (2.02–53.86 s). It will reduce the overall communication time without significantly impacting the Training Time, given the manageable model size. Given the slight improvement in Val F1 and the need to optimize Total Round Time, this is a balanced decision.
 CS=ON; MC=ON; HDH=OFF
 
 [Rationale HDH] | role=HDH
-Activate Heterogeneous Data Handler (HDH) to address the non-IID data distribution among clients 1, 2, and 4, which may improve global model accuracy and overall Val F1. The non-IID clients have the highest Val F1 delta (+0.0190) from the previous round, indicating potential benefits from mitigating data heterogeneity. The client_selector is already active with a threshold of 3, ensuring at least two clients remain active, and the message_compressor is ON to maintain efficient communication. CS=ON; MC=ON; HDH=ON.
+Turning off the Heterogeneous Data Handler due to no significant improvement in Val F1 and increased training time overhead without benefits. The system should be optimized by reducing computational overhead without compromising model performance.
+CS=OFF; MC=OFF; HDH=OFF
 

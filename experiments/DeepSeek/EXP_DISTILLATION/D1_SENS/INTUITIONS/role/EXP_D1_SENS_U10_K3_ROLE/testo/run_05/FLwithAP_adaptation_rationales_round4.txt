@@ -2,13 +2,14 @@ Round: 4
 Policy: distillation
 
 [Rationale CS] | role=CS
-Keeping client_selector=ON with selection_value=3 optimizes training efficiency by including higher-CPU clients, which helps reduce both Total Round Time and Training Time. This configuration ensures at least two active clients without excluding all lower-CPU devices, adhering to guardrails. The confidence in this decision is high as it has shown consistent improvements in round performance metrics without significant drawbacks.
+Keeping the Client Selector active with selection_value=3 maintains the exclusion of slower clients (CPU=3) while retaining faster clients (CPU=5) to reduce straggler effects and overall round time. This decision is supported by the improved Total Round Time and consistent Val F1 performance in recent rounds. The selection_value=3 is the smallest safe threshold that ensures at least two active clients and enhances system efficiency.
 CS=ON; MC=OFF; HDH=ON
 
 [Rationale MC] | role=MC
-Maintaining the current Message Compressor state is appropriate given the system's performance metrics, as the communication time is already optimized without compression overhead. The Heterogeneous Data Handler remains active to address non-IID client data and enhance model generalization. CS=ON; MC=OFF; HDH=ON.
+The communication time (17.1 avg, 40.01 max) is manageable and does not yet constitute a clear bottleneck. Enabling the Message Compressor would add unnecessary overhead without substantial benefits given the current model size and performance metrics. The Heterogeneous Data Handler remains active to address non-IID data issues and maintain global model performance.
+CS=ON; MC=OFF; HDH=ON
 
 [Rationale HDH] | role=HDH
-Heterogeneous Data Handler is already active and has contributed to the improved Val F1 of non-IID clients, suggesting continued activation is beneficial. The selection value of 3 is chosen to exclude lower-CPU clients while keeping at least two active.
-CS=ON; MC=OFF; HDH=ON
+With the presence of non-IID clients and the observed Val F1 improvements, enabling Heterogeneous Data Handler may further enhance global model accuracy and mitigate data heterogeneity without significantly impacting training time or total round time.
+CS=OFF; MC=OFF; HDH=ON
 

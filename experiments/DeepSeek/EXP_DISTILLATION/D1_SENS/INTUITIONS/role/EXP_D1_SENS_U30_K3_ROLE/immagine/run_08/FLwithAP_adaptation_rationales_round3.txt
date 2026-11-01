@@ -2,13 +2,13 @@ Round: 3
 Policy: distillation
 
 [Rationale CS] | role=CS
-Keep Client Selector ON with selection_value=3 to exclude lower-CPU clients while retaining at least two active clients, reducing Total Round Time and Training Time effectively. The selection_value=3 is the smallest safe threshold that excludes only the lower-CPU clients without violating the client count guardrails. This configuration has been effective in past rounds with similar metrics, ensuring system efficiency without significant impact on global model accuracy.
-CS=ON; MC=ON; HDH=ON
+Set client_selector=ON with selection_value=3 to drop only the Low-Spec clients (CPU=3) while keeping the three 5-CPU clients active; this preserves at least two active clients and reduces Total Round Time without killing the round. CS=ON; MC=ON; HDH=ON.
 
 [Rationale MC] | role=MC
-Disabling the message_compressor reduces the computational overhead that was causing an increase in training and communication time. Without compression, the system can potentially achieve better training efficiency without the added costs.
-CS=ON; MC=OFF; HDH=ON
+Enable MC for the CNN 16k model as communication time is a significant bottleneck. This decision aligns with Example 3, where a large model benefits from compression to reduce communication time without a substantial negative impact on training time. The model's size and the increase in communication time in the last round support this decision.
+CS=ON; MC=ON; HDH=ON
 
 [Rationale HDH] | role=HDH
-The system has 3 non-IID clients out of 5, necessitating the use of Heterogeneous Data Handler (HDH) to address data heterogeneity and improve global model accuracy. While there is a slight increase in training and communication times, the improvement in Val F1 justifies the overhead. HDH helps mitigate non-IID effects effectively, supporting the model's performance optimization. CS=ON; MC=ON; HDH=ON.
+Re-activate Heterogeneous Data Handler to address the non-IID data distribution among clients, aiming to improve the global model accuracy and F1 score. The presence of non-IID clients (1,2,4) and the data distribution counts justify enabling HDH to balance class distributions and enhance generalization. The system's current configuration and performance metrics suggest that the trade-offs for increased local computation are justified by the potential for improved global model performance.
+CS=ON; MC=ON; HDH=ON
 

@@ -2,14 +2,20 @@ Round: 9
 Policy: distillation
 
 [Rationale CS] | role=CS
-With the current CPU distribution [5,5,5,3,3], setting selection_value=3 ensures that three high-CPU clients remain active, reducing the Straggler effect and improving Total Round Time and Training Time. This strategy maintains system stability and avoids increased round variance.
+Activate the Client Selector with a threshold of 4 to exclude clients with CPU=3, which may be causing training and communication delays. This ensures at least two higher-CPU clients remain active, reducing straggler effect without significantly impacting model accuracy.
 CS=ON; MC=OFF; HDH=ON
 
 [Rationale MC] | role=MC
-Enabling the Message Compressor (MC) is necessary to reduce the increasing Communication Time, which has risen by 3.397 seconds on average. While the model size is moderate, the growing communication overhead justifies the lightweight compression benefits, ensuring manageable computational overhead. This adjustment aligns with the observed metrics and helps optimize the system without significantly impacting other performance metrics.
+Enable Message Compressor to address the increasing communication time, as it has become a clear bottleneck with the larger model size. The observed rise in communication time suggests that compression could be beneficial despite the computational overhead.
 CS=ON; MC=ON; HDH=ON
 
 [Rationale HDH] | role=HDH
-The system has 5 clients with CPU values [5, 5, 5, 3, 3]. To ensure at least two clients remain active, we choose a selection_value of 4. Clients with CPU > 4 (clients 1, 2, 3) will participate, excluding clients 4 and 5. This reduces Total Round Time and Training Time while maintaining model diversity.
-CS=ON; MC=OFF; HDH=ON
+{
+  "client_selector": "ON",
+  "selection_value": 3,
+  "message_compressor": "OFF",
+  "heterogeneous_data_handler": "ON",
+  "confidence": 0.8,
+  "rationale": "The system maintains a mix of IID and non-IID clients, with non-IID clients underperforming (F1 0.64-0.67 vs. IID 0.84-0.87). Enable HDH to mitigate non-IIDness, boosting global performance without significantly impacting other metrics. client_selector is set to 3, ensuring three high-spec clients (5 CPU) remain active for efficient training and communication, meeting the two-client requirement and improving overall stability."
+  CS=ON;MC=OFF;HDH=ON
 

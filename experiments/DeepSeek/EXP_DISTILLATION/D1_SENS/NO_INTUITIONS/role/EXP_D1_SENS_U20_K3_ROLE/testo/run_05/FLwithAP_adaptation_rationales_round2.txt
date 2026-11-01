@@ -2,14 +2,14 @@ Round: 2
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate Client Selector with selection_value=3 to exclude lower-CPU clients (3) and keep at least two higher-CPU clients (5) active, reducing the straggler effect and improving Total Round Time and Training Time. This adjustment aligns with the performance improvements observed in previous rounds where Val F1 increased significantly.
+Activate the Client Selector to exclude the two low-spec clients (CPU=3) while retaining three high-spec clients (CPU=5). This reduces the Training Time and potentially lowers Total Round Time by mitigating the straggler effect. The selection_value=4 ensures at least two high-spec clients remain active and keeps the system stable.
 CS=ON; MC=OFF; HDH=OFF
 
 [Rationale MC] | role=MC
-Enable the Message Compressor to reduce communication time, which is a bottleneck given the high maximum communication time (34.530 s). Compression will help lower the global communication time without significantly impacting training time. The selection_value=4 ensures two clients remain active while excluding lower-spec clients.
-CS=ON; MC=ON; HDH=OFF
+It is not necessary to activate the Message Compressor (MC) at this time. The observed communication time is within acceptable limits, and there are no signs of a clear bottleneck that would be improved by compression. Activating MC would introduce unnecessary overhead, so it is better to keep it off to maintain efficiency.
+CS=OFF; MC=OFF; HDH=OFF
 
 [Rationale HDH] | role=HDH
-Activate HDH to improve Val F1 for non-IID clients, as their F1 improved from 0.64 to 0.67 after baseline to 0.74–0.76 after HDH activation. This addresses data heterogeneity and enhances global model accuracy.
+Enable Heterogeneous Data Handler to mitigate the non-IID effects among 3 NON-IID clients, as the global model accuracy (Val F1) can be improved with data augmentation without significantly increasing local computation overhead. The improvement in model performance is expected, especially considering the high proportion of non-IID clients (3 out of 5). This decision is made to address class imbalances on the non-IID subset and enhance global model generalization.
 CS=OFF; MC=OFF; HDH=ON
 

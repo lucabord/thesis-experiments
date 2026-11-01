@@ -2,14 +2,12 @@ Round: 2
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate the Client Selector with selection_value=4 to exclude clients with CPU=3, reducing Training Time and Total Round Time while maintaining a high Val F1. The confidence is moderate as F1 is strong but round times are suboptimal.
-CS=ON; MC=OFF; HDH=OFF
+Activate Client Selector to exclude lower-CPU clients (3) while keeping at least two 5-CPU clients active, reducing the Straggler effect and improving Total Round Time and Training Time. The selection_value=3 is chosen as it safely excludes the two clients with the lowest CPU resources without leaving fewer than two active clients. CS=ON; MC=OFF; HDH=OFF.
 
 [Rationale MC] | role=MC
-Communication Time has increased slightly, suggesting compression may not provide benefits. Without evidence of communication being a clear bottleneck and considering the model's size, it's prudent to keep Message Compressor OFF to avoid unnecessary overhead. CS=<OFF>; MC=<OFF>; HDH=<OFF>
-CS=OFF; MC=OFF; HDH=OFF
+Activate the Client Selector with selection_value=3 to include only clients with CPU >=3. This ensures at least two high-spec clients are active, improving Total Round Time by reducing straggler effects and training time without negatively impacting Val F1, as previously observed round improvements support this decision. The selection_value=3 is chosen as it is the smallest safe threshold that excludes lower-CPU clients while maintaining at least two active clients.
+CS=ON; MC=OFF; HDH=OFF
 
 [Rationale HDH] | role=HDH
-The system configuration shows 3 NON-IID clients, suggesting non-IID data distribution issues. ACTIVATING Heterogeneous Data Handler will balance class distributions, potentially improving global model accuracy. Confidence: 0.85
-CS=OFF; MC=OFF; HDH=ON
+"client_selector":"ON","selection_value":4, "message_compressor":"OFF", "heterogeneous_data_handler":"ON", "confidence":0.85, "rationale":"Activate the Heterogeneous Data Handler to address the non-IID clients' performance issue. Their Val F1 increased from 0.64 to 0.67, and the global model's Val F1 rose to 0.734. Enabling HDH balances the model and improves global performance without excessive overhead. CS is set to ensure at least two high-CPU clients remain active, optimizing Total Round Time and Training Time." CS=ON; MC=OFF; HDH=ON.
 

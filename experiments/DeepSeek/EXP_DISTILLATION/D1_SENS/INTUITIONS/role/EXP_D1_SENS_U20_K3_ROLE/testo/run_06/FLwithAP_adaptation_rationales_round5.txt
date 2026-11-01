@@ -2,20 +2,14 @@ Round: 5
 Policy: distillation
 
 [Rationale CS] | role=CS
-{
-  "client_selector": "ON",
-CS=OFF; MC=OFF; HDH=OFF
+Setting client_selector=ON with selection_value=3 optimally excludes the lower-CPU clients (3 and 3) while keeping three high-CPU clients (5,5,5) active, which reduces Training Time and Total Round Time without system crash. This configuration ensures at least two clients remain active, maintaining diversity while improving performance.
+CS=ON; MC=OFF; HDH=OFF
 
 [Rationale MC] | role=MC
-Turning off the message_compressor this round to monitor communication time without compression overhead, given its inconsistent effect on comm time. HDH remains ON to address non-IID data.
-CS=ON; MC=OFF; HDH=ON
+Enabling the Message Compressor will help reduce communication time, which is a bottleneck given the increased Total Round Time and Communication Time. The model size is not explicitly stated as extremely large, but the significant communication time suggests compression could be beneficial. This decision aligns with the guardrail allowance to test patterns with weak evidence.
+CS=ON; MC=ON; HDH=OFF
 
 [Rationale HDH] | role=HDH
-"client_selector": "ON",
-"message_compressor": "ON",
-"heterogeneous_data_handler": "ON",
-"selection_value": 3,
-"rationale": "The system has a mix of IID and non-IID clients, and enabling the Heterogeneous Data Handler could further improve model generalization and validation accuracy. Given the recent improvement in Val F1, it is prudent to keep the pattern active to maintain and potentially enhance performance.",
-"confidence": 0.4,
-CS=ON;MC=ON;HDH=ON
+Given the presence of three non-IID clients, activating the Heterogeneous Data Handler will help mitigate the effects of data heterogeneity, potentially improving the global model's Val F1 score. This decision is supported by the observation that the model's performance has slightly declined in recent rounds despite the Val F1 improving marginally. Enabling HDH is seen as a strategic move to address the non-IID client issue head-on, aligning with the system's configuration where three clients have non-IID data.
+CS=ON; MC=OFF; HDH=ON
 

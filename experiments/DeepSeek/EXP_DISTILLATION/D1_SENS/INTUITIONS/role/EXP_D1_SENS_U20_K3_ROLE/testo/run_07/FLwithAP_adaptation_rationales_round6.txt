@@ -2,14 +2,15 @@ Round: 6
 Policy: distillation
 
 [Rationale CS] | role=CS
-Set selection_value=3 to exclude clients with lower CPU (3) while keeping the three 5-CPU clients active, reducing Training Time and improving round efficiency without compromising model diversity.
-CS=ON; MC=ON; HDH=ON
+Selecting clients with CPU > 4 will exclude lower-spec clients, reducing the straggler effect and improving both Total Round Time and Training Time. The threshold is set to 4, ensuring at least two clients (with CPU=5) remain active, while maintaining the guardrail constraints. This selection is justified by the observed CPU distribution and the system's performance improvements in previous rounds.
+CS=ON; MC=OFF; HDH=OFF
 
 [Rationale MC] | role=MC
-Enabling Message Compressor helps reduce communication time, which is a critical bottleneck as evidenced by the increasing trend in communication time and the total round time. Given the system's performance metrics, activating the Message Compressor can further optimize the communication efficiency without significantly increasing computational overhead when considering the current model size and data distribution.
-CS=ON; MC=ON; HDH=ON
+The Message Compressor is unnecessary in this scenario as communication times are already optimal. Keeping it OFF avoids unnecessary overhead and allows the system to maintain efficient operation without sacrificing performance.
+CS=ON; MC=OFF; HDH=ON
 
 [Rationale HDH] | role=HDH
-Non-IID clients (clients 1, 2, and 4) are still present in the system, and their data distribution remains a significant concern. Re-activating the Heterogeneous Data Handler will help mitigate the non-IID data imbalances and improve global model accuracy without causing excessive overhead, as evidenced by the consistent performance improvements in recent rounds.
-CS=ON; MC=ON; HDH=ON
+"client_selector":"OFF", "message_compressor":"OFF", "heterogeneous_data_handler":"ON", "confidence":0.8, "rationale":"Reactivating HDH to address the non-IID data for clients 1, 2, and 4 improves their F1 scores without significantly impacting the system overhead, as the MLP model's smaller size reduces compression penalties. This decision is supported by the F1 delta indicating a regression in non-IID performance when HDH was OFF."
+
+CS=OFF; MC=OFF; HDH=ON.
 

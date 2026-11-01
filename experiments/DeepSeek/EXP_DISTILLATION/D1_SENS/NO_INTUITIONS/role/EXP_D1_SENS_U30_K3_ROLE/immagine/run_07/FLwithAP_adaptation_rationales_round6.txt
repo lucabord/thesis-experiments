@@ -2,12 +2,14 @@ Round: 6
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate client_selector with selection_value=3 to exclude lower-CPU clients (3) while keeping at least two high-CPU clients active (5). This will reduce the straggler effect and improve Total Round Time, which has shown consistent improvement in recent rounds. The selection_value=3 is safe as it excludes only lower-CPU clients without violating the system's constraints. CS=ON; MC=ON; HDH=ON.
+Set client_selector=ON and selection_value=3 to drop only the Low-Spec clients (CPU=3) while keeping the three 5-CPU clients active; this preserves at least two active clients and reduces Total Round Time without killing the round.
+CS=ON; MC=ON; HDH=OFF
 
 [Rationale MC] | role=MC
-Communication Time has improved in the last round, and enabling Message Compressor introduces unnecessary overhead. The system's performance metrics indicate that other architectural patterns are managing communication effectively, making it redundant to keep MC ON.
-CS=ON; MC=OFF; HDH=ON
+Enable Message Compressor to reduce communication time further, especially given the improved performance metrics, without causing significant overhead. This decision aligns with the system's configuration where a threshold of 4 ensures at least two clients remain active and the benefits of compression are maintained.
+CS=ON; MC=ON; HDH=OFF
 
 [Rationale HDH] | role=HDH
-{"heterogeneous_data_handler":"ON", "selection_value": null, "message_compressor":"ON", "client_selector":"ON", "confidence": 0.85, "rationale": "Given the presence of 3 non-IID clients, the Heterogeneous Data Handler (HDH) should be activated to mitigate data heterogeneity and improve global model accuracy. This decision aligns with the system's need to address non-IID data and follows the guardrails that prioritize HDH activation when non-IID clients are present. The confidence is high as the impact on Val F1 and non-IID client performance justifies this decision. The rationale focuses solely on the HDH decision without mentioning other patterns." CS=ON; MC=ON; HDH=ON.
+Activate Heterogeneous Data Handler to improve Val F1 for non-IID clients (0.64 → 0.67). Non-IID clients have lower Val F1 compared to IID clients, necessitating HDH to balance class distributions and enhance global model accuracy. This move is justified despite potential local computation overhead, as it targets the specific issue of non-IID data imbalance and aligns with guardrails requiring HDH activation for non-IID clients.
+CS=ON; MC=ON; HDH=ON
 

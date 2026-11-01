@@ -2,19 +2,13 @@ Round: 5
 Policy: distillation
 
 [Rationale CS] | role=CS
-Keeping client_selector=ON with selection_value=3 ensures we only include clients with 5-CPU, reducing straggler effects and improving both Total Round Time and Training Time. The selection_value=3 is the smallest safe value that excludes lower-CPU clients while keeping at least two active (three clients with 5-CPU remain), which helps optimize the system performance metrics without negatively impacting Val F1 by much.
-CS=ON; MC=ON; HDH=ON
+Turn ON the Client Selector with selection_value=3 to include only the high-spec clients (CPU=5) and exclude low-spec clients (CPU=3), thereby reducing the Total Round Time and Training Time. This choice is based on the observed CPU values and the need to maintain at least two active clients, ensuring the system's stability and performance improvements. CS=ON; MC=ON; HDH=ON.
 
 [Rationale MC] | role=MC
-"client_selector": "ON",
-"message_compressor": "OFF",
-"heterogeneous_data_handler": "ON",
-"confidence": 0.6,
-"rationale": "The Message Compressor (MC) has been active in the previous round but appears to be adding more overhead in this round, as evidenced by the increased Training Time and Communication Time. With the dataset (AGNEWS) and model (MLP) size, the compression benefits do not outweigh the overhead. Disabling MC in this round may help reduce computational overhead without significantly impacting Val F1, allowing the system to focus on other optimizations CS=<ON>; MC=<OFF>; HDH=<ON>."
-
+Given the slight increase in communication time and no clear bottleneck, we decide to deactivate the Message Compressor to reduce overhead while keeping Client Selector active with a selection value of 3 to maintain performance and diversity. This decision aligns with evaluating the communication trade-off without significant improvements in global metrics.
 CS=ON; MC=OFF; HDH=ON
 
 [Rationale HDH] | role=HDH
-Re-enable Heterogeneous Data Handler to address potential class imbalances and improve model performance on non-IID clients, given the observed decrease in Val F1 despite other optimizations. This decision aligns with the system's current non-IID client distribution and aims to balance model generalization without introducing excessive computational overhead.
-CS=ON; MC=ON; HDH=ON
+The Heterogeneous Data Handler has been OFF for several rounds and the system's performance metrics indicate no strong evidence of its benefits in this specific configuration. Considering the system's current configuration and the absence of clear improvements, it is reasonable to test the pattern OFF for the next round to avoid unnecessary overhead.
+CS=ON; MC=ON; HDH=OFF
 

@@ -2,13 +2,14 @@ Round: 2
 Policy: distillation
 
 [Rationale CS] | role=CS
-"client_selector":"ON","selection_value":4,"message_compressor":"OFF","heterogeneous_data_handler":"OFF","confidence":0.9,"rationale":"Activate the Client Selector with selection_value=4 to exclude clients with lower CPUs (3), which may be causing stragglers and improving both Total Round Time and Training Time without risking model diversity. The significant Val F1 improvement (0.324→0.7278) and substantial Round Time reduction (−27.74s) indicate strong support for this decision. CS=ON; MC=OFF; HDH=OFF."
-
-[Rationale MC] | role=MC
-Activate Client Selector with selection_value=3 to exclude lower-CPU clients, reducing training and communication time. Keep Message Compressor and Heterogeneous Data Handler OFF to avoid introducing overhead without clear benefits.
+Activate client_selector=ON with selection_value=4 to exclude lower-CPU clients (3) while keeping three high-CPU (5) clients active, reducing Training Time and Total Round Time, and preventing straggler effect. This selection is safe as it retains at least two high-CPU clients.
 CS=ON; MC=OFF; HDH=OFF
 
+[Rationale MC] | role=MC
+Activate Client Selector to reduce the straggler effect, focusing on the three highest-CPU clients (5,5,5) while keeping at least two active. Heterogeneous Data Handler is enabled to mitigate non-IID data issues, with potential improvements in global model accuracy. Message Compressor remains OFF due to the model size and communication efficiency trade-offs.
+CS=ON; MC=OFF; HDH=ON
+
 [Rationale HDH] | role=HDH
-Activate HDH to mitigate the non-IID client data distribution, as there are three non-IID clients. This should improve the global model accuracy and potentially increase the Val F1 score. The confidence in this decision is 0.95 due to the clear need for addressing non-IID data.
+Enable HDH for non-IID clients to improve generalization and model accuracy. The non-IID clients contribute significantly to the global model's performance, and addressing their data heterogeneity is crucial for better convergence and higher Val F1. Although HDH introduces local computation overhead, the benefits of improved model performance justify this trade-off in this context.
 CS=OFF; MC=OFF; HDH=ON
 

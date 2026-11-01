@@ -2,14 +2,14 @@ Round: 3
 Policy: distillation
 
 [Rationale CS] | role=CS
-Turning on Client Selector with selection_value=3 ensures at least two high-spec clients remain active, balancing the trade-off between training time and communication time. This maintains model stability while optimizing round efficiency.
-CS=ON; MC=OFF; HDH=OFF
+Activate the Client Selector with selection_value=3 to exclude clients with CPU=3, keeping the high-spec clients (CPU=5) active. This reduces straggler effect and improves Total Round Time without causing the system to crash.
+CS=ON; MC=OFF; HDH=ON
 
 [Rationale MC] | role=MC
-Message Compressor is ON to reduce the high communication time (52.72 s) for the large CNN 16k model, where the benefits of compression outweigh the overhead.
-CS=ON; MC=ON; HDH=OFF
+Adjust the selection_value to 4 to reduce the number of clients in the next round, aiming to lower Total Round Time and Training Time while ensuring at least three clients remain active and no clients are excluded unnecessarily. This move aims to mitigate the increased Total Round Time and Training Time observed in the last round.
+CS=ON; MC=OFF; HDH=OFF
 
 [Rationale HDH] | role=HDH
-Activate Heterogeneous Data Handler for non-IID clients to improve their contributions to global model accuracy. Non-IID clients (1,2,4) exhibit lower Val F1 compared to IID clients, suggesting the need for balancing strategies like class reweighting or data augmentation. HDH's overhead is acceptable given the improved training times and it aligns with the system's non-IID client majority (3 out of 5). CS remains active to exclude slow clients, maintaining efficient rounds and diverse model ensembling.
-CS=ON; MC=OFF; HDH=ON
+Turn off Heterogeneous Data Handler to minimize local training overhead while keeping non-IID effects in check without a significant loss in global model accuracy. The slight dip in Val F1 can be compensated by other strategies, and the reduction in local computation time is crucial for overall efficiency.
+CS=OFF; MC=OFF; HDH=OFF
 

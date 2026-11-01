@@ -2,14 +2,13 @@ Round: 3
 Policy: distillation
 
 [Rationale CS] | role=CS
-Maintaining Client Selector with selection_value=3 ensures that only clients with higher CPU resources are included, which helped reduce Total Round Time and Training Time in the previous round. Including lower-CPU clients may increase Training Time and could negatively impact model convergence. Given the system's performance metrics, keeping Client Selector active is justified to maintain efficiency gains.
+Based on observed CPU values [5,5,5,3,3], selecting clients with CPU >3 ensures at least two high-spec clients (with 5 CPUs) are included while excluding the lower-spec clients, which may slow down training due to the Straggler effect. This setup improves both Total Round Time and Training Time without negatively impacting model diversity as at least two clients remain active.
 CS=ON; MC=OFF; HDH=ON
 
 [Rationale MC] | role=MC
-Enabling the Message Compressor can reduce communication time, which is still a bottleneck given the variance in client communication times (2.6–36.09 s). Compressed updates would help mitigate slow clients with lower CPU resources (3), particularly client 4 and 5 with 3 CPUs each. This should further reduce the global communication time variance and improve round time consistency without significantly impacting model performance.
-CS=ON; MC=ON; HDH=ON
+Given the system's current configuration, the client_selector is already optimized with a selection_value=3. The message_compressor remains OFF to avoid unnecessary overhead for smaller models unless clear communication time bottlenecks are identified. The heterogeneous_data_handler is kept active to manage non-IID data distribution. CS=ON; MC=OFF; HDH=ON.
 
 [Rationale HDH] | role=HDH
-Deciding to keep heterogeneous_data_handler OFF for now to avoid adding overhead, as Val F1 is slightly worse compared to previous round, but non-IID client issue remains. Will monitor and reactivate later if needed.
+Turning off HDH to avoid potential overhead and potential negative impact on global model accuracy while keeping the client selector active with selection_value=4 to exclude lower-CPU clients and reduce round time.
 CS=ON; MC=OFF; HDH=OFF
 

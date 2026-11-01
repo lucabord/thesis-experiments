@@ -2,19 +2,12 @@ Round: 4
 Policy: distillation
 
 [Rationale CS] | role=CS
-"client_selector": "ON",
-"selection_value": 4,
-"message_compressor": "OFF",
-"heterogeneous_data_handler": "ON",
-"rationale": "Client Selector is ON with selection_value=4 to include only the highest-CPU clients (5-CPU) while excluding the lower-CPU clients (3-CPU). This reduces the straggler effect, which improved Total Round Time and Training Time in previous rounds, though it may have caused a slight drop in Val F1. The selection_value is set to 4, the smallest safe value that excludes two clients while keeping two active, adhering to guardrails.",
-"confidence": 0.8
-CS=OFF; MC=OFF; HDH=OFF
+The selection_value=3 ensures that only clients with 5 CPUs are active, reducing straggler effect and improving Total Round Time and Training Time. This threshold is the smallest safe value that excludes two lower-CPU clients while keeping three active, adhering to guardrails. CS=ON; MC=ON; HDH=ON.
 
 [Rationale MC] | role=MC
-Enabling the Message Compressor will reduce communication time, which is a clear bottleneck given the rising trend in communication duration across recent rounds. The moderately sized model justifies the trade-off between compression overhead and reduced communication time.
-CS=ON; MC=ON; HDH=ON
+The client_selector is activated with selection_value=4 to include only clients with CPU>4, which are three clients with 5-CPU. This reduces the training and round times without dropping Val F1 significantly. The heterogeneous_data_handler is kept ON to address the non-IID data distribution, given its positive impact on global model accuracy in recent rounds.
+CS=ON; MC=OFF; HDH=ON
 
 [Rationale HDH] | role=HDH
-Re-activating the Heterogeneous Data Handler addresses the non-IID data issue among clients 1, 2, and 4, which have new data. This should improve the global model's F1 score by balancing class distributions, especially with the new non-IID data. The selection_value=4 ensures that only lower-CPU clients are excluded while keeping three 5-CPU clients active. This balance preserves diversity while optimizing performance.
-CS=ON; MC=OFF; HDH=ON
+Given the non-IID clients (1,2,4) and their impact on global model accuracy, enabling Heterogeneous Data Handler (ON) helps mitigate data heterogeneity, leading to improved Val F1 (from 0.64 to 0.67 and 0.74 after activation), while increasing local computation but maintaining acceptable global training and communication times. This trade-off is justified by the significant boost in global model accuracy for non-IID clients. CS=ON; MC=ON; HDH=ON.
 

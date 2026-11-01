@@ -2,19 +2,14 @@ Round: 4
 Policy: distillation
 
 [Rationale CS] | role=CS
-Turning client_selector OFF includes all clients, potentially improving model generalization in non-IID scenarios, which is crucial for maintaining a high F1 score. This decision aligns with the guardrails and aims to enhance the model's predictive performance.
+To maximize Val F1, it is better to include all clients in the next round. The slight decrease in Total Round Time is outweighed by the need for higher global model accuracy. Thus, we deactivate the Client Selector while keeping the Heterogeneous Data Handler active to address any remaining non-IID issues.
 CS=OFF; MC=OFF; HDH=ON
 
 [Rationale MC] | role=MC
-Message Compressor is kept OFF to avoid unnecessary computational overhead, as no clear communication bottleneck is observed in the current round; CS is kept ON with selection_value=3 to maintain improved Training Time and Total Round Time, and HDH remains ON to address non-IID data issues.
-CS=ON; MC=OFF; HDH=ON
+Enable message_compressor to reduce high communication time which is a clear bottleneck. Additionally, keep client_selector=ON with selection_value=3 to exclude low-spec clients, and re-enable heterogeneous_data_handler to address non-IID data issues, aiming to improve Val F1 and reduce training time.
+CS=ON; MC=ON; HDH=ON
 
 [Rationale HDH] | role=HDH
-"client_selector": "OFF",  
-"message_compressor": "OFF",  
-"heterogeneous_data_handler": "ON",  
-"confidence": 0.75,  
-"rationale": "With 3 non-IID clients, the HDH is appropriate to mitigate non-IID effects and potentially improve global model accuracy. Although the F1 score was stable, the non-IID clients likely contribute to performance bottlenecks, making HDH activation reasonable for further improvement. The HDH's overhead is justified given the presence of non-IID data and the need for balancing client contributions."  
-
+With 3 non-IID clients, activating HDH balances class distributions and improves global model accuracy. The performance metrics indicate marginal improvements in Val F1, justifying HDH activation to mitigate non-IIDness without excessive overhead.
 CS=OFF; MC=OFF; HDH=ON
 

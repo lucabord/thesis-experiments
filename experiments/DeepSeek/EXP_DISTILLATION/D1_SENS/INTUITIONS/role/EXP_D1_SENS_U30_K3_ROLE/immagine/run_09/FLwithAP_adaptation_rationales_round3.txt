@@ -2,13 +2,13 @@ Round: 3
 Policy: distillation
 
 [Rationale CS] | role=CS
-The Client Selector with selection_value=3 effectively excludes only the slower clients (CPU=3) while keeping the three higher-CPU clients active. This reduces the straggler effect and improves both Total Round Time and Training Time without compromising model diversity. The previous round showed improved Val F1, supporting this decision. CS=ON; MC=OFF; HDH=ON.
+The Client Selector is activated with a threshold of 3. This threshold safely excludes clients with CPU=3 while retaining the three high-spec clients (CPU=5). This reduces the straggler effect, improving Total Round Time and maintaining at least two active clients without system crashes. The observed improvements in Val F1 (+0.0184) and reduced Total Round Time (-21.96s) support this decision. CS=ON; MC=OFF; HDH=ON.
 
 [Rationale MC] | role=MC
-Enable Message Compressor to reduce communication time for the large model (CNN 16k) where observed communication time is increasing, outweighing the overhead.
+Enabling Message Compressor can further reduce communication time, especially with a model size of CNN 16k. The slight improvement in communication time in the last round suggests potential benefits in stabilizing round times and improving overall system efficiency.
 CS=ON; MC=ON; HDH=ON
 
 [Rationale HDH] | role=HDH
-The presence of non-IID clients (3 out of 5) necessitates the Heterogeneous Data Handler to mitigate data heterogeneity and improve global model accuracy. Although the Val F1 improvement is moderate, maintaining HDH allows for further convergence and balancing, as turning it off might exacerbate data imbalances.
+Heterogeneous Data Handler (HDH) is necessary to mitigate the non-IID data distribution among clients 1, 2, and 4, as evidenced by the system's configuration and the Val F1 metrics. Activating HDH improves global model accuracy and accelerates convergence on non-IID data without significantly increasing local computational overhead. The slight increase in training time is acceptable given the benefits in global performance. Based on the observed Val F1 increase and the presence of non-IID clients, HDH should remain active with a confidence level of 0.8.
 CS=ON; MC=OFF; HDH=ON
 

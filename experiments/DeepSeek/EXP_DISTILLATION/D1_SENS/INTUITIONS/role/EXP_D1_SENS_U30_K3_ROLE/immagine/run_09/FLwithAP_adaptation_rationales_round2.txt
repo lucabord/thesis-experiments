@@ -2,14 +2,12 @@ Round: 2
 Policy: distillation
 
 [Rationale CS] | role=CS
-Enabling the Client Selector with selection_value=3 will exclude the lower-CPU clients, reducing the straggler effect and optimizing both Total Round Time and Training Time. This selection maintains at least two active clients and aligns with the system's performance improvements without impacting the Val F1 significantly.
-CS=ON; MC=OFF; HDH=OFF
+Turning on Client Selector with selection_value=3 safely excludes two clients with lower CPU (3) while keeping three active. This reduces the Straggler effect, improving Total Round Time and Training Time. The selection is minimal to maintain at least two clients, CS=ON; MC=OFF; HDH=OFF.
 
 [Rationale MC] | role=MC
-Enabling the Client Selector with selection_value=4 excludes lower-CPU clients (3), reducing the straggler effect and improving both Total Round Time and Training Time. The observed performance deltas (Val F1 +0.1929, Training Time -16.645s) indicate effective mitigation of the straggler effect without necessitating the Message Compressor.
-CS=ON; MC=OFF; HDH=OFF
+Enable the Message Compressor to reduce communication time, as the model size (CNN 16k) and dataset (FashionMNIST) suggest that communication could be a significant bottleneck. The system's recent improvements in total and training times, coupled with a decrease in communication time, indicate that reducing this further could enhance performance without excessive overhead. CS=ON; MC=ON; HDH=OFF.
 
 [Rationale HDH] | role=HDH
-Enable Heterogeneous Data Handler to improve global model accuracy for non-IID clients. With high confidence, this addresses class imbalance without significant overhead.
-CS=ON; MC=OFF; HDH=ON
+The system has non-IID clients (3 out of 5), which is contributing to the lower Val F1 of 0.5047. Enabling the Heterogeneous Data Handler will help mitigate the non-IID data effects by applying data augmentation, improving global model accuracy and potentially reducing the convergence time on non-IID data without significantly increasing the local computation overhead given the improved training times in the last round.
+CS=OFF; MC=OFF; HDH=ON
 

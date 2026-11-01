@@ -2,14 +2,14 @@ Round: 5
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate Client Selector with selection_value=3 to exclude low-spec clients (CPU=3) while keeping three 5-CPU clients active. This improves Total Round Time and Training Time without risking model diversity. The selection_value=3 is safe as at least two clients (5-CPU) remain active.
-CS=ON; MC=ON; HDH=OFF
+Activate the Client Selector with selection_value=3 to exclude clients with lower CPU resources (3) and focus on the higher CPU clients (5). This reduces the likelihood of the straggler effect, which should lower both Total Round Time and Training Time, while maintaining enough diversity in the client pool to prevent stagnation in Val F1.
+CS=ON; MC=OFF; HDH=ON
 
 [Rationale MC] | role=MC
-Keep the Client Selector active with a selection_value=3 to include all clients with CPU>3. This setup includes at least two clients with higher CPU values, ensuring the system remains stable. Turning off the Message Compressor and Heterogeneous Data Handler is reasonable given the current model size and performance metrics, as their overhead might not be justified.
-CS=ON; MC=OFF; HDH=OFF
+Enable Message Compressor to reduce communication time, which is a clear bottleneck given the observed increase in average communication time. The model size (CNN 16k) suggests compression benefits outweigh overhead. This decision aligns with the context of high communication time and acceptable training overhead.
+CS=ON; MC=ON; HDH=OFF
 
 [Rationale HDH] | role=HDH
-Activate Heterogeneous Data Handler (HDH) to mitigate non-IID data effects. With 3 non-IID clients, augmenting their data can improve global model accuracy. HDH's local computation overhead is justified by the potential increase in Val F1 and global convergence.
-CS=ON; MC=ON; HDH=ON
+Activate HDH to improve F1 score for non-IID clients. Non-IID clients (1, 2, 4) with lower CPU capacity (3) should remain active, so selection_value=3 excludes only the lowest-CPU client. This maintains diversity while targeting improvements for non-IID data handling.
+CS=ON; MC=OFF; HDH=ON
 

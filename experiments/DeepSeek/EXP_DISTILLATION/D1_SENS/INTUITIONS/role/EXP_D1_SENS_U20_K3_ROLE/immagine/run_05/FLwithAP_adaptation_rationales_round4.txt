@@ -2,14 +2,13 @@ Round: 4
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate Client Selector with selection_value=4 to exclude low-spec clients (CPU=3) while keeping the three 5-CPU clients active. This will reduce Total Round Time and Training Time by mitigating the straggler effect without risking system instability. The selection_value=4 is the smallest safe value that ensures at least two clients remain active, fulfilling the system's critical guardrails.
+The Client Selector with a selection_value=4 ensures that only clients with higher CPUs (5) are included, which reduces the straggler effect and improves training efficiency. This configuration maintains a balance between reducing training time and preserving model diversity, even though there was a slight drop in Val F1. The higher confidence is due to the consistent improvements in training time metrics, despite the minor trade-off in model accuracy.
 CS=ON; MC=OFF; HDH=ON
 
 [Rationale MC] | role=MC
-Enabling Message Compressor is warranted due to a marginal increase in communication time (0.833s delta) for a relatively small model (CNN 16k), which could benefit from compression without significant overhead.
-CS=ON; MC=ON; HDH=ON
+With the current model size and communication metrics, the message_compressor should remain OFF as its benefits are not clearly outweighing the potential overhead. However, the client_selector is ON with a selection_value of 3, ensuring at least two clients remain active. The heterogeneous_data_handler is ON to address non-IID client data issues, improving Val F1 and ensuring stable training progress. CS=ON; MC=OFF; HDH=ON.
 
 [Rationale HDH] | role=HDH
-The system has 3 NON-IID clients, and enabling the Heterogeneous Data Handler (HDH) can mitigate their data heterogeneity, potentially improving global model accuracy and F1 score. Recent rounds show slight Val F1 degradation, suggesting the need to re-evaluate data balancing strategies.
-CS=ON; MC=OFF; HDH=ON
+Given the observed system configuration and performance metrics, it is optimal to keep the Heterogeneous Data Handler (HDH) turned off in the next round to avoid the overhead of data augmentation, as the global model accuracy (Val F1) has remained low. The current configuration effectively reduces both training and communication time, making the marginal benefits of HDH negligible. By disabling HDH, we can focus on optimizing other aspects of the system without introducing additional computational overhead, as evidenced by the recent performance improvements in Total Round Time and training time.
+CS=ON; MC=OFF; HDH=OFF
 

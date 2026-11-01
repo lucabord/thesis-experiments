@@ -2,14 +2,13 @@ Round: 4
 Policy: distillation
 
 [Rationale CS] | role=CS
-Keeping client_selector='ON' with selection_value=3 maintains the benefits of reduced total round time and prevents straggler effects, while ensuring enough diversity in client participation to avoid stagnation in model performance. The trade-off in training time is acceptable given the significant improvements in overall round efficiency.
-CS=ON; MC=ON; HDH=ON
+The selection_value=3 safely excludes lower-CPU clients (3,3) while keeping three high-CPU clients active. This addresses the straggler effect and focuses on stronger clients to improve Total Round Time and Training Time without sacrificing system stability.
+CS=ON; MC=OFF; HDH=ON
 
 [Rationale MC] | role=MC
-Disable the Message Compressor to avoid increasing training time, as the overhead of compression may be outweighing benefits. Observing the round time improvement suggests that communication is manageable without compression, though monitoring remains critical.
-CS=OFF; MC=OFF; HDH=OFF
+With the current system performance showing reduced training and communication times, enabling the Client Selector with a selection value of 4 ensures we keep high-spec clients active while excluding lower-CPU clients to maintain performance gains. The Heterogeneous Data Handler remains ON to address potential data heterogeneity and maintain model stability.
+CS=ON; MC=OFF; HDH=ON
 
 [Rationale HDH] | role=HDH
-Keep Heterogeneous Data Handler (ON) to address non-IID class imbalances as evidenced by improved Val F1 for non-IID clients in prior rounds.
-CS=ON; MC=ON; HDH=ON
+"client_selector":"ON","message_compressor":"OFF","heterogeneous_data_handler":"ON","rationale":"Enable Heterogeneous Data Handler to address the non-IID data distribution, aiming to improve the global model accuracy by mitigating class imbalances. The system's previous configuration has slightly decreased Val F1, likely due to exclusion of lower-CPU clients. Enabling HDH will explore its effect without adding significant overhead; it's reasonable to test its impact given the current non-IID client distribution and Val F1 trends. This decision aligns with the system's need to balance model performance and computational efficiency, following the guardrails by maintaining at least two active clients. CS=ON; MC=OFF; HDH=ON."
 

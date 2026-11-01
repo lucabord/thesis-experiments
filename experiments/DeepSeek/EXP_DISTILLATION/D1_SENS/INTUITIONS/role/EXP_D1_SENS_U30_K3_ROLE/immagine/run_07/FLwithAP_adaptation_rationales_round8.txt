@@ -2,14 +2,13 @@ Round: 8
 Policy: distillation
 
 [Rationale CS] | role=CS
-Turning off the Client Selector allows all clients to participate, potentially improving Val F1 by aggregating data from more diverse sources. Including all clients may help reduce the Training Time and Communication Time as the load is distributed among more devices, thus improving overall system performance. The Heterogeneous Data Handler is kept active to address any remaining non-IID data issues, and the Message Compressor remains ON to manage communication efficiently.
-CS=OFF; MC=ON; HDH=ON
+By setting selection_value=4, we exclude lower-CPU clients (with 3 CPUs), allowing only the higher-spec clients (5 CPUs) to participate. This reduces the straggler effect and likely improves both Total Round Time and Training Time while maintaining at least two active clients. The selection is based on the observed CPU distribution and ensures minimal impact on global model performance.
+CS=ON; MC=OFF; HDH=OFF
 
 [Rationale MC] | role=MC
-Enable the Heterogeneous Data Handler to improve global model accuracy by mitigating non-IID data effects, as evidenced by the system's non-IID data distribution and the improvement in Val F1. The selection_value of 4 ensures at least three active clients, maintaining a diverse model while reducing the Straggler effect.
-CS=ON; MC=OFF; HDH=ON
+Enabling Message Compressor will reduce communication time for large models and bandwidth constraints. It is appropriate to apply it when communication time is a bottleneck, as observed with a mean of 44.360 seconds and a max of 76.490 seconds in the last round. The model size is moderate (CNN 16k parameters), making the trade-off between compression overhead and communication savings favorable.
+CS=ON; MC=ON; HDH=ON
 
 [Rationale HDH] | role=HDH
-The Heterogeneous Data Handler is necessary to address non-IID data among three clients, as seen by their improved F1 scores. Activating HDH helps improve global model accuracy, outweighing minor increases in training and communication times.
-CS=OFF; MC=ON; HDH=ON
+The Heterogeneous Data Handler has been ON for several rounds without significantly improving Val F1. The overhead added by HDH may be contributing to increased training time and communication time. Without strong evidence of its effectiveness, I decide to turn HDH OFF to reduce local computation overhead and allow for potential improvements in other metrics. CS=ON; MC=OFF; HDH=OFF.
 

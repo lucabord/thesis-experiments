@@ -2,15 +2,14 @@ Round: 1
 Policy: distillation
 
 [Rationale CS] | role=CS
-"client_selector":"ON","selection_value":4,"message_compressor":"OFF","heterogeneous_data_handler":"OFF","confidence":0.8,"rationale":"Activate client_selector with selection_value=4 to exclude lower-spec clients (3 CPUs) while keeping at least two high-spec clients (5 CPUs) active, reducing communication and training time. This addresses the straggler effect caused by slower clients. CS=ON; MC=OFF; HDH=OFF."
-
+Activate Client Selector with selection_value=3 to exclude lower-CPU clients (3), improving both Total Round Time and Training Time without compromising the round. The selection_value of 3 is safe as it excludes only the 3-CPU clients while keeping three 5-CPU clients active. This strategy should help in reducing the training time and improve global model performance, given the current low Val F1 of 0.3120.
 CS=ON; MC=OFF; HDH=OFF
 
 [Rationale MC] | role=MC
-Enable client_selector with selection_value=3 to exclude low-spec clients (3 CPUs) which may cause straggler effect, reducing total and training time without adversely affecting global model performance. This decision is supported by the observed system metrics showing moderate Training Time and Communication Time, and the need to improve global Val F1.
-CS=ON; MC=OFF; HDH=OFF
+Enable Message Compressor to reduce communication time given the large model size and potential bandwidth constraints. This should help in optimizing the communication time without significant overhead in this specific setup.
+CS=OFF; MC=ON; HDH=OFF
 
 [Rationale HDH] | role=HDH
-Activate Heterogeneous Data Handler to improve global model accuracy by addressing the non-IID data distribution among clients, which is causing suboptimal Val F1 scores. This pattern is especially necessary given the presence of 3 non-IID clients and the current low Val F1 of 0.3120. The decision is confident because the system's evaluation metrics indicate a clear need for improved data handling in non-IID settings.
+Activate Heterogeneous Data Handler to mitigate the non-IID data issues among clients 1, 2, and 4, which are causing the poor Val F1 score. This pattern will help balance the data distribution and improve the global model's predictive performance.
 CS=OFF; MC=OFF; HDH=ON
 

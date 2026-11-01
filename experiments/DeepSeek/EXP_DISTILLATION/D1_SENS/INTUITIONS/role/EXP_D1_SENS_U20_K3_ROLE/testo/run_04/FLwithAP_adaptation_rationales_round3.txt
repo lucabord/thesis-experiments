@@ -2,14 +2,13 @@ Round: 3
 Policy: distillation
 
 [Rationale CS] | role=CS
-The client_selector is currently ON with a safe selection_value of 3, which excludes lower-CPU clients to improve Total Round Time and Training Time. This configuration has shown consistent improvement in round efficiency without a significant negative impact on Val F1. The selection_value of 3 maintains at least two active clients while removing slower clients, which is crucial for system stability and performance optimization.
+The Client Selector is kept ON with selection_value=4 to exclude the two lower-CPU clients (CPU=3) while retaining the three high-CPU clients (CPU=5). This maintains at least two active clients, reduces Total Round Time and Training Time, and aligns with the system's improved performance metrics. The selection_value=4 is derived from the observed CPU values and meets all guardrails.
 CS=ON; MC=OFF; HDH=ON
 
 [Rationale MC] | role=MC
-Keeping the client_selector at 'ON' and selection_value 3 is safe and maintains the system's performance. The message_compressor remains 'OFF' as it is not a clear bottleneck given the model size and current communication time trends. The heterogeneous_data_handler is 'ON' to handle potential non-IID client data, supporting the improved global F1 score observed in recent rounds.
+The Message Compressor is kept OFF to avoid unnecessary overhead. The current system does not exhibit a clear communication bottleneck, as communication time has improved in the last round without it. The confidence in this decision is 0.7 as there is no strong evidence supporting its activation in this context.
 CS=ON; MC=OFF; HDH=ON
 
 [Rationale HDH] | role=HDH
-The Heterogeneous Data Handler is enabled to address the non-IID data distribution among clients, aiming to improve global model accuracy. The system configuration shows three non-IID clients, which is a significant portion of the total clients. Activating HDH is expected to mitigate the negative impact of non-IID data on the model's generalization performance. The decision is based on the observed improvement in non-IID client F1 scores from 0.64 to 0.67 in recent rounds. The confidence level is moderate (0.7) due to the slight decrease in global Val F1 (-0.0091), suggesting potential overhead but not outweighing the benefits for non-IID clients.
-CS=ON; MC=OFF; HDH=ON
+Enable HDH for the non-IID clients (1, 2, 4) to improve Val F1 and address data heterogeneity. This decision is supported by the presence of non-IID clients and the potential to increase global model accuracy. The selection_value=3 safely excludes only the lower-CPU clients while keeping at least two active clients. CS=ON; MC=OFF; HDH=ON.
 

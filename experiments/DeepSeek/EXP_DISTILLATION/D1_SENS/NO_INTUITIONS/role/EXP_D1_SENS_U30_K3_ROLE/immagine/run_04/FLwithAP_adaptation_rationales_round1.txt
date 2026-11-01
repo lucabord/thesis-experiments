@@ -2,14 +2,14 @@ Round: 1
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate Client Selector with selection_value=3 to exclude the two clients with CPU=3 while keeping three 5-CPU clients active. This reduces the straggler effect, lowering both Training Time and Total Round Time.
+Activate Client Selector with selection_value=3 to exclude clients with CPU=3, reducing the impact of the straggler effect and improving both Total Round Time and Training Time. This maintains at least two active clients while addressing performance bottlenecks.
 CS=ON; MC=OFF; HDH=OFF
 
 [Rationale MC] | role=MC
-Enable Client Selector with selection_value=4 to exclude slow clients (CPU=3) while retaining faster clients (CPU=5). This reduces Training Time and Communication Time. Additionally, enable Message Compressor due to high Communication Time, which is a significant bottleneck given the large model size, outweighing the overhead.
-CS=ON; MC=ON; HDH=OFF
+For a large model like CNN 16k, high communication time is a clear bottleneck. Activating the Message Compressor will reduce communication time without introducing significant overhead for this large model size.
+CS=OFF; MC=ON; HDH=OFF
 
 [Rationale HDH] | role=HDH
-Activate HDH to mitigate non-IIDness; improves generalization with local overhead.
-CS=OFF; MC=OFF; HDH=ON
+The system contains 3 non-IID clients, which is significant enough to warrant activation of the Heterogeneous Data Handler. This pattern will help balance the class distributions across clients and improve global model accuracy. No evidence suggests other patterns should be active, so they remain OFF to minimize computational overhead.
+CS=ON; MC=OFF; HDH=ON
 

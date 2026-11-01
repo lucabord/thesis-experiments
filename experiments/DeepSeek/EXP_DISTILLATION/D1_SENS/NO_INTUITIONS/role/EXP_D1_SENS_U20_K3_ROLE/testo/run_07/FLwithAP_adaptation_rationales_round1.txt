@@ -2,14 +2,14 @@ Round: 1
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate Client Selector with selection_value=4 to drop low-spec clients (3 CPUs) who are likely causing straggler effect, improving training time variance and Total Round Time. This preserves three active clients, ensuring diversity and avoiding system crash.
-CS=ON; MC=OFF; HDH=OFF
+"client_selector":"ON","selection_value":3,"message_compressor":"OFF","heterogeneous_data_handler":"OFF",
+"rationale":"Enable client_selector with selection_value=3 to exclude clients with 3 CPUs, preserving at least two high-spec clients and reducing training time and total round time; the selection is the smallest safe threshold while maintaining at least two active clients. CS=ON; MC=OFF; HDH=OFF."
 
 [Rationale MC] | role=MC
-Enable Message Compressor to probe potential benefits in reducing communication time variability and max time. While the model size is moderate, the observed high max communication time (37.34 s) suggests compression could help, though it may introduce overhead. The decision is to test its impact before making a permanent change.
+Turning on the Message Compressor is beneficial as it can reduce communication time, which was a significant portion of the Total Round Time. For larger models, the overhead of compression might be outweighed by the savings in communication time. Testing compression in this round can provide insights into its effectiveness without committing to it long-term.
 CS=OFF; MC=ON; HDH=OFF
 
 [Rationale HDH] | role=HDH
-The system has three non-IID clients, which likely contribute to the low Val F1 of 0.3384. Activating the Heterogeneous Data Handler will address the non-IID data issue by applying data augmentation to improve local model accuracy without significantly impacting the training time overhead. The presence of non-IID clients and the low Val F1 strongly indicate the need for HDH, despite its resource-intensive nature.
+Enable Heterogeneous Data Handler to mitigate non-IID data effects, improving global model accuracy. The system has 3 non-IID clients, justifying HDH activation to enhance convergence and F1 score.
 CS=OFF; MC=OFF; HDH=ON
 

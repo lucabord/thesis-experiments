@@ -2,14 +2,14 @@ Round: 3
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate CS with selection_value=4 to exclude the two low-spec clients (CPU=3) while keeping at least two high-spec clients (CPU=5) active, improving Total Round Time and Training Time without compromising global model accuracy.
-CS=ON; MC=ON; HDH=ON
+Activate Client Selector with selection_value=4 to exclude lower-CPU clients, reducing straggler effect and improving Total Round Time and Training Time. Disabling Message Compressor and Heterogeneous Data Handler to avoid unnecessary computational overhead, focusing on necessary optimizations.
+CS=ON; MC=OFF; HDH=OFF
 
 [Rationale MC] | role=MC
-Disabling the Message Compressor due to its contribution to the increased Communication Time in the last round, despite some improvements in Training Time. The focus is on avoiding unnecessary overhead and optimizing other critical patterns.
+Given the observed increase in communication time despite having the Message Compressor enabled, and considering the model size, turning off the Message Compressor will reduce overhead and allow other optimizations to take effect without the penalty of compression. The Client Selector remains active to ensure at least two high-spec clients are included, and the Heterogeneous Data Handler is kept to address non-IID data issues.
 CS=ON; MC=OFF; HDH=ON
 
 [Rationale HDH] | role=HDH
-Given the current system configuration with non-IID clients and observed performance metrics, enabling the Heterogeneous Data Handler (HDH) is justified to address data heterogeneity and improve global model accuracy. The presence of non-IID clients necessitates mitigation strategies to ensure balanced model convergence. While Val F1 has seen a slight increase, the system's efficiency improvements from other patterns suggest HDH's potential benefits should be maintained. However, confidence in this decision is moderate (0.7) as the impact on Val F1 is subtle.
+Activate the Client Selector with selection_value=3 to exclude lower-CPU clients (3) while keeping the three 5-CPU clients active. This reduces Total Round Time and Training Time without killing the round.
 CS=ON; MC=ON; HDH=ON
 

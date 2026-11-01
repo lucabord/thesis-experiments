@@ -2,13 +2,14 @@ Round: 1
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate Client Selector with selection_value=3 to exclude lower-CPU clients (3) while keeping three active clients with higher CPU resources (5), thus reducing straggler effect and improving both Total Round Time and Training Time. Confidence: 0.9; CS=ON; MC=OFF; HDH=OFF.
-
-[Rationale MC] | role=MC
-Enable Client Selector with selection_value=4 to exclude the two clients with CPU=3, which are likely causing stragglers. This should reduce both Training Time and Total Round Time, as only the three higher-spec clients (CPU=5) will be active in the next round. This decision is supported by the clear performance improvements from excluding slower clients while maintaining a diverse enough client set to avoid model degradation.
+Activate Client Selector with selection_value=4 to exclude the lower-CPU clients (3) and preserve three active clients with higher-CPU (5). This will help reduce Total Round Time and Training Time by avoiding the Straggler effect, which is evident from the relatively high Training Time variance (5.72–56.87s).
 CS=ON; MC=OFF; HDH=OFF
 
+[Rationale MC] | role=MC
+Turning ON the Message Compressor is beneficial as the model size is large (CNN 16k), and communication time is a clear bottleneck. Compression will help reduce communication time without a significant overhead impact for this model size.
+CS=OFF; MC=ON; HDH=OFF
+
 [Rationale HDH] | role=HDH
-Activate HDH to address non-IID data distribution among clients 1, 2, and 4, which are suffering from poor class balance and contributing to the low global Val F1 of 0.3013. This move aims to improve local model performance on non-IID clients through data augmentation, thereby potentially raising the global model accuracy in the next round.
-CS=OFF; MC=OFF; HDH=ON
+Activate Heterogeneous Data Handler to improve model generalization on non-IID clients, as their Val F1 has shown limited improvement without it. Non-IID clients (1,2,4) have the most impact on the global model's F1 score, and using HDH for their data can help balance their contributions and enhance overall performance. CS=ON ensures at least two high-CPU clients remain active, while MC remains OFF as communication isn't a clear bottleneck yet.
+CS=ON; MC=OFF; HDH=ON
 

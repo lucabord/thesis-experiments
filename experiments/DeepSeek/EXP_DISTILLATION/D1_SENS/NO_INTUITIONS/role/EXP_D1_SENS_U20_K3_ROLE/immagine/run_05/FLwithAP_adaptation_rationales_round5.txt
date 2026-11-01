@@ -2,13 +2,14 @@ Round: 5
 Policy: distillation
 
 [Rationale CS] | role=CS
-The Client Selector with selection_value=3 excludes the lower-CPU clients (3) while keeping three 5-CPU clients active, which reduces the straggler effect and improves Total Round Time and Training Time. The current configuration's performance shows steadily improving Val F1 and Total Round Time, supporting this decision.
+Keep client_selector ON with selection_value 4 to exclude the lower-spec clients (CPU=3) while retaining three active clients. This helps reduce both Total Round Time and Training Time without negatively impacting the global model accuracy.
 CS=ON; MC=ON; HDH=OFF
 
 [Rationale MC] | role=MC
-Given the current model size (CNN 16k) and the observed increase in communication time (from 33.3s to 58.7s), enabling the Message Compressor is justified. This will help mitigate the rising communication time without significantly impacting the system's overhead, as the model size is moderate but has shown increasing bottlenecks in data transmission.
+The communication time has increased, indicating a potential bottleneck. Enabling the Message Compressor can help reduce this by compressing model updates, thus optimizing the system's performance without impacting the existing selection strategy.
 CS=ON; MC=ON; HDH=OFF
 
 [Rationale HDH] | role=HDH
-Heterogeneous Data Handler (HDH) is activated to address the non-IID data distribution among clients. With 3 non-IID clients and a recent Val F1 improvement of +0.0412, enabling HDH could further enhance global model accuracy. However, given the system's current configuration and past performance, turning it ON is a cautious decision to explore potential improvements without introducing excessive overhead. CS=ON; MC=ON; HDH=ON.
+Activate Heterogeneous Data Handler to improve Val F1 by balancing non-IID client data distribution. Three non-IID clients need assistance as their Val F1 (0.64-0.67) is lower than IID clients (0.84-0.87). HDH mitigation aligns with non-IID data requirements, enhancing global model performance while incurring controlled local computation overhead. Previous efforts without HDH show modest F1 gains (0.6174); further improvements are anticipated with HDH ON. CS remains at 3 to exclude slow clients (3 CPU), keeping at least three active clients. MC is already ON to manage communication, which remains a critical factor; no additional changes needed for this aspect.
+CS=ON; MC=ON; HDH=ON
 

@@ -2,14 +2,14 @@ Round: 6
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate client_selector with selection_value=4 to exclude lower-CPU clients (3) while keeping at least two high-CPU clients (5) active. This reduces straggler effect, improving Total Round Time and Training Time.
+Lowering the selection_value to 3 ensures that only the two lower-CPU clients are excluded, while maintaining a sufficient number of active clients to avoid the Straggler effect. This trade-off aims to improve Total Round Time and Training Time without negatively impacting the Val F1 too much. The slight decrease in Val F1 is considered acceptable given the performance improvements in round time.
 CS=ON; MC=OFF; HDH=ON
 
 [Rationale MC] | role=MC
-Enabling Message Compressor addresses the rising communication time issue observed in the last round. The model size and network constraints make it a suitable candidate for compression to optimize global communication performance.
-CS=ON; MC=ON; HDH=ON
+The Message Compressor is not needed as communication time is improving without it, and enabling it would introduce unnecessary overhead which could worsen training time. The Heterogeneous Data Handler remains ON to mitigate non-IID data effects.
+CS=ON; MC=OFF; HDH=ON
 
 [Rationale HDH] | role=HDH
-Activate HDH to mitigate non-IIDness; improves generalization with local overhead.
+Activate HDH to address the class imbalance caused by non-IID data among clients, aiming to improve global model accuracy and F1 score.
 CS=OFF; MC=OFF; HDH=ON
 

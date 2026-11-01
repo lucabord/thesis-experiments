@@ -2,18 +2,14 @@ Round: 4
 Policy: distillation
 
 [Rationale CS] | role=CS
-Turning on Client Selector with selection_value=4 is optimal for this round as it excludes the clients with lower CPU (3), thereby reducing the straggler effect and improving both Total Round Time and Training Time metrics. This selection ensures at least two clients remain active, adhering to the guardrails.
-CS=ON; MC=ON; HDH=ON
+Activate the Client Selector with selection_value=3 to exclude the lower-CPU clients (CPU=3) while keeping the three High-Spec clients (CPU=5) active, which will reduce Total Round Time and Training Time without negatively impacting the system. The selection_value=3 is the smallest safe threshold that meets the guardrails and ensures at least two clients are active. Both Message Compressor and Heterogeneous Data Handler remain OFF as they are not necessary given the current system performance metrics.
+CS=ON; MC=OFF; HDH=OFF
 
 [Rationale MC] | role=MC
-Enable MC to potentially reduce communication time with the current model size and previous improvements in global metrics.
-CS=ON; MC=ON; HDH=ON
+The Message Compressor has been OFF in the previous rounds, and while the Communication Time has improved, there is no clear evidence that it is a bottleneck now. The system's performance metrics indicate that the Communication Time is currently optimized without compression, and enabling the Message Compressor would add computational overhead without significant benefits. Thus, it is best to keep it OFF to maintain efficiency.
+CS=ON; MC=OFF; HDH=OFF
 
 [Rationale HDH] | role=HDH
-"message_compressor": "ON",
-"heterogeneous_data_handler": "ON",
-"confidence": 0.8,
-"rationale": "The non-IID clients are still underperforming compared to IID clients, despite previous improvements. Enabling HDH is justified as it improves their F1 score without causing significant overhead in this configuration." 
-CS=<ON>; MC=<ON|OFF>; HDH=<ON|OFF>
-CS=OFF; MC=OFF; HDH=OFF
+Activate HDH to address the non-IID data distribution among clients 1, 2, and 4, aiming to improve global model accuracy and convergence. The system has a mix of non-IID and IID clients, and the recent Val F1 dip suggests the need for balancing. This decision aligns with the context of non-IID clients and their impact on F1 scores, making HDH a suitable choice for stabilization.
+CS=OFF; MC=OFF; HDH=ON
 

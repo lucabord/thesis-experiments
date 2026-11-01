@@ -2,14 +2,14 @@ Round: 5
 Policy: distillation
 
 [Rationale CS] | role=CS
-Setting client_selector=ON with selection_value=4 ensures we only exclude lower-spec clients, improving Total Round Time and Training Time without risking model diversity. This selection is safe as it maintains at least two active clients and aligns with the system's positive performance trends.
+Activate the Client Selector with selection_value=4 to exclude lower-CPU clients causing the Straggler effect, which would otherwise increase Total Round Time and Training Time. This improves the system without negatively impacting global model accuracy.
 CS=ON; MC=ON; HDH=ON
 
 [Rationale MC] | role=MC
-Enabling the Message Compressor is crucial given the high maximum communication time observed (53.90 s) in the last round. This suggests that communication is a significant bottleneck, especially given the model size (MLP). The Message Compressor will reduce communication time without incurring excessive overhead, optimizing the overall round time.
-CS=ON; MC=ON; HDH=ON
+Enable Client Selector to exclude lower-CPU clients, reducing training and round time, while keeping the 5-CPU clients active to maintain model diversity. Keep Message Compressor and Heterogeneous Data Handler OFF to avoid unnecessary overhead and focus on existing performance metrics.
+CS=ON; MC=OFF; HDH=OFF
 
 [Rationale HDH] | role=HDH
-The system has 3 NON-IID clients which is a significant portion. While the Val F1 has slightly improved from previous rounds, there might still be room for better generalization. Reactivating HDH could help balance the class distributions among non-IID clients, potentially leading to better model performance without a significant overhead, especially if only applied occasionally.
+The Heterogeneous Data Handler (HDH) is necessary to address the non-IID data distribution among clients. Enabling HDH improves global model accuracy and ensures convergence despite data heterogeneity. The current configuration with selection_value=3 safely excludes only the lower-CPU clients while retaining the higher-CPU ones. This setup has shown incremental improvements in Val F1 while managing overhead effectively.
 CS=ON; MC=ON; HDH=ON
 

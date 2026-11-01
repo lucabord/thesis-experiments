@@ -2,14 +2,13 @@ Round: 4
 Policy: distillation
 
 [Rationale CS] | role=CS
-Enabling the Client Selector with a selection_value of 3 optimizes performance by excluding lower-CPU clients, thereby reducing the risk of the straggler effect and improving both Training Time and Communication Time metrics, as evidenced by the performance improvements in the last round.
-CS=ON; MC=OFF; HDH=OFF
+The current configuration with selection_value=4 effectively excludes the two lower-spec clients, which may reduce their straggler effect impact on Training Time and Total Round Time. The slight decrease in Val F1 is negligible, and the improvements in Training Time and Communication Time justify keeping the client_selector active. This decision maintains at least two active clients and preserves model diversity without significantly sacrificing global model performance.
+CS=ON; MC=OFF; HDH=ON
 
 [Rationale MC] | role=MC
-The observed trend shows a significant increase in Communication Time, indicating a clear bottleneck. Enabling the Message Compressor would help mitigate this by reducing the data exchange duration, thereby optimizing the round time.
-CS=ON; MC=ON; HDH=OFF
+Activating the Message Compressor will reduce the high variance in communication time observed last round, particularly the 56.77s peak, by compressing model updates. This addresses the clear bottleneck in communication time while maintaining the model's performance with a medium-sized MLP.
+CS=ON; MC=ON; HDH=ON
 
 [Rationale HDH] | role=HDH
-Enable Heterogeneous Data Handler for the 3 non-IID clients to mitigate data heterogeneity and improve generalization. This is supported by non-IID client F1 scores being lower than IID clients in previous rounds, indicating potential benefits from HDH activation. Given the presence of non-IID data, turning ON HDH is justified for testing its impact on model performance. CS remains active with selection_value=4 to maintain at least two active clients (5,5,5) while excluding lower-CPU clients (3,3).
-CS=ON; MC=OFF; HDH=ON
+Turning Heterogeneous Data Handler OFF to avoid unnecessary computational overhead, given the marginal impact on Val F1 and the system's performance improvements in round time and training time. CS=ON; MC=OFF; HDH=OFF.
 

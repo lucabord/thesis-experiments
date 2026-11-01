@@ -2,11 +2,15 @@ Round: 4
 Policy: distillation
 
 [Rationale CS] | role=CS
-Setting client_selector=ON with selection_value=3 excludes the lower-CPU clients (3) while keeping the three 5-CPU clients active. This reduces Total Round Time and Training Time by mitigating the Straggler effect without negatively impacting Val F1. The selection_value=3 is the smallest safe threshold that excludes some clients while maintaining at least two active clients. CS=ON; MC=ON; HDH=ON.
+The Client Selector is activated with a threshold of 3 to exclude lower-CPU clients (3) while keeping the three high-CPU clients (5) active. This reduces both Total Round Time and Training Time, and maintains model diversity by preserving three strong participants. Keeping the selection_value=3 ensures we maintain at least two active clients, adhering to the guardrails. CS=ON; MC=OFF; HDH=ON.
 
 [Rationale MC] | role=MC
-"client_selector":"ON","message_compressor":"ON","heterogeneous_data_handler":"ON","selection_value":4,"rationale":"For a CNN 16k model, message_compressor=ON reduces Communication Time by compressing large model updates. This decision is supported by the model size and the high average communication time (57.92s). Higher confidence (0.85) due to clear benefits for larger models.",CS=ON;MC=ON;HDH=ON
+"message_compressor":"ON",
+"rationale":"With the observed increase in Communication Time in the last round, activating the Message Compressor can help reduce this bottleneck for larger models. This move follows the guardrails by applying it selectively without consecutive activations."
+
+CS=OFF; MC=ON; HDH=ON
 
 [Rationale HDH] | role=HDH
-The Heterogeneous Data Handler has been recently active but the training time has slightly increased. By deactivating HDH, we can monitor the impact on global model accuracy without the added computational overhead. The selection_value=3 is chosen to exclude low-spec clients while keeping at least two active clients to maintain system stability. CS=ON; MC=ON; HDH=OFF.
+The Heterogeneous Data Handler (HDH) is necessary for mitigating non-IID data effects among 3 non-IID clients. Its activation has contributed to the global model accuracy improvement from 0.503 to 0.5281 in recent rounds, despite a slight increase in local training time. Given the persistent non-IID data distribution and the model's enhanced performance, maintaining HDH ON ensures continued progress in global accuracy without destabilizing the training process.
+CS=ON; MC=OFF; HDH=ON
 

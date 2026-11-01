@@ -2,14 +2,14 @@ Round: 2
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate Client Selector with selection_value=3 to exclude clients with CPU=3 while keeping the three clients with CPU=5 active. This will reduce straggler effect and improve Total Round Time and Training Time metrics. The selection_value of 3 is safe as it excludes two clients while keeping at least two clients with higher CPUs active. The system's guardrails are maintained, and this choice is informed by the CPU distribution and recent performance improvements.
+Activate the Client Selector with selection_value=3 to include only the highest-CPU clients (5) while excluding the lower-CPU clients (3). This strategy will likely reduce the straggler effect, improve Total Round Time, and Training Time, which were previously high. The selection maintains two active clients and avoids system crashes.
 CS=ON; MC=OFF; HDH=OFF
 
 [Rationale MC] | role=MC
-With the model size and current performance, the Message Compressor would introduce unnecessary computational overhead without significant communication time benefits. Keeping it OFF optimizes resources for the current setup.
-CS=ON; MC=OFF; HDH=OFF
+Observing the improved Val F1 and reduced communication time in the last round, and considering the increased overhead of enabling the Message Compressor without a clear communication bottleneck, it is prudent to keep the Message Compressor OFF. However, this decision is made with a confidence of 0.8 in the current system state, recognizing potential future need to re-evaluate based on evolving communication constraints.
+CS=OFF; MC=OFF; HDH=OFF
 
 [Rationale HDH] | role=HDH
-Activate Heterogeneous Data Handler to address the non-IID data distribution among clients, aiming to improve the global model accuracy by balancing the class distributions. The presence of non-IID clients (1, 2, 4) necessitates this intervention to enhance model generalization and performance.
+The system has 3 non-IID clients, and enabling the Heterogeneous Data Handler will address their data heterogeneity, potentially improving global model accuracy. Recent improvements in Total Round Time and Training Time suggest the system is optimized, but the Val F1 delta of +0.2046 indicates there's room for further enhancement. Enabling HDH is justified to balance the non-IID clients' data, enhancing global convergence.
 CS=OFF; MC=OFF; HDH=ON
 

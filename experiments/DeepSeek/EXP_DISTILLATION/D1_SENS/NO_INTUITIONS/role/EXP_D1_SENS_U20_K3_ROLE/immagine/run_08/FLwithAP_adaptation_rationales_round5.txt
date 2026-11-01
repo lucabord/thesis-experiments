@@ -2,14 +2,18 @@ Round: 5
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate Client Selector with selection_value=4 to exclude clients with CPU=3, reducing the straggler effect and improving both Total Round Time and Training Time. This is a high-confidence decision as the threshold is safely derived from observed CPU values and ensures at least two clients remain active.
-CS=ON; MC=OFF; HDH=ON
+"client_selector":"ON","selection_value":4,"message_compressor":"ON","heterogeneous_data_handler":"ON","rationale":"Switching to a lower threshold, selection_value=4, expands client participation while safely excluding only two lower-CPU clients. This maintains system performance metrics and ensures at least three active clients to avoid straggler effects, thereby optimizing both Total Round Time and Training Time." CS=ON; MC=ON; HDH=ON
 
 [Rationale MC] | role=MC
-Enable Message Compressor to reduce communication time for larger models. Heterogeneous Data Handler is activated to mitigate non-IID data effects, improving global model accuracy. CS=ON with selection_value=3 safely excludes lower-CPU clients while keeping three active.
-CS=ON; MC=ON; HDH=ON
+Since the system performance has already improved without the Message Compressor, deactivating it would eliminate unnecessary computational overhead. The current round time and communication time are within acceptable limits, so additional compression is not needed. The Heterogeneous Data Handler remains active to address any non-IID data issues.
+CS=ON; MC=OFF; HDH=ON
 
 [Rationale HDH] | role=HDH
-Given the presence of non-IID clients and the observed improvement in Val F1, activating the Heterogeneous Data Handler will help mitigate data heterogeneity and improve global model accuracy. The selection_value of 4 is chosen to exclude lower-CPU clients while keeping at least two higher-CPU clients active. This setup ensures efficient training while addressing potential data imbalance issues. The decision is supported by a confidence of 0.9 based on the system's current configuration and performance metrics.
-CS=ON; MC=OFF; HDH=ON
+{
+  "client_selector": "ON",
+  "selection_value": 3,
+  "message_compressor": "ON",
+  "heterogeneous_data_handler": "ON",
+  "rationale": "The Heterogeneous Data Handler is reactivated to mitigate the non-IID data effects on clients 1, 2, and 4
+CS=OFF; MC=OFF; HDH=OFF
 

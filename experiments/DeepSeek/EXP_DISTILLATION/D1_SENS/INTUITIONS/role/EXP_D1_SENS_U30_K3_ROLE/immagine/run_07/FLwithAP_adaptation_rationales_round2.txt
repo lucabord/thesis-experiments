@@ -2,13 +2,14 @@ Round: 2
 Policy: distillation
 
 [Rationale CS] | role=CS
-Turning on the Client Selector with a selection_value of 4 will exclude lower-CPU clients (3) while keeping three higher-CPU clients (5) active. This reduces total round time and training time, which is crucial given the recent improvements in Val F1. The selection_value of 4 is safe as it maintains at least two active clients, and the improved performance metrics justify the trade-off in model diversity.
+Activate Client Selector with selection_value=3 to exclude clients with CPU=3 while keeping the three 5-CPU clients active. This improves Training Time and Total Round Time without negatively impacting Val F1, and ensures at least two active clients remain eligible.
 CS=ON; MC=OFF; HDH=OFF
 
 [Rationale MC] | role=MC
-Enabling the Client Selector with a selection_value of 4 will exclude the lower-spec clients (3 CPUs) while keeping at least two high-spec clients active. This reduces the likelihood of the Straggler effect and further improves Total Round Time and Training Time. The selection_value is chosen based on the observed CPU values to ensure at least two clients remain active and the system does not crash.
-CS=ON; MC=OFF; HDH=OFF
+Communication time remained stable in the last round, and the dataset size (FashionMNIST) is manageable without compression overhead. The focus should be on optimizing training time and ensuring model performance. Thus, we keep the message compressor OFF for now.
+CS=OFF; MC=OFF; HDH=OFF
 
 [Rationale HDH] | role=HDH
-Enable Heterogeneous Data Handler (HDH) to address the non-IID data distribution across clients, as the current Val F1 of 0.4274 suggests room for improvement. Activating HDH will apply class reweighting or augmentation to balance class distributions, which should enhance global model accuracy and convergence on non-IID data without incurring excessive computational overhead given the improved training time in the last round. CS=OFF; MC=OFF; HDH=ON.
+Activate Heterogeneous Data Handler (ON) to address the significant number of non-IID clients (3 out of 5) and improve global model accuracy. The data distribution counts indicate a clear need for balancing class distributions among non-IID clients, which HDH effectively mitigates. The confidence in this decision is 0.9 based on the clear presence of non-IID clients and the potential for improvement in global F1 score.
+CS=ON; MC=OFF; HDH=ON
 

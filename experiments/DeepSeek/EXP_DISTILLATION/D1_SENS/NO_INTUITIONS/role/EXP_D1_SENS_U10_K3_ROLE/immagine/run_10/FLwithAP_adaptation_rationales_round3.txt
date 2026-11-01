@@ -2,14 +2,13 @@ Round: 3
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate client_selector with selection_value=3 to exclude slower clients (CPU=3) and mitigate the straggler effect, reducing Total Round Time and Training Time while maintaining at least two active clients. This improves system efficiency without impacting the existing configurations for message_compressor and heterogeneous_data_handler.
-CS=ON; MC=OFF; HDH=ON
+CS=ON; MC=ON; HDH=ON. CS is set to ON with selection_value=3 to include all three 5-CPU clients while excluding the two 3-CPU clients, preserving two active clients and potentially reducing Training Time and Communication Time.
 
 [Rationale MC] | role=MC
-Enabling the Message Compressor will help reduce the high communication time, which has increased by 7.457 seconds compared to the previous round. This is particularly beneficial given the large model size and high bandwidth constraints, as indicated by the significant communication time variance across clients.
+Given the increased Communication Time and the trend towards higher variability in Training Time, enabling the Message Compressor can help reduce the excessive communication time by compressing the exchanged messages. This adjustment is crucial for optimizing the system's performance without introducing significant overhead, especially considering the model's size and the observed round time trends.
 CS=ON; MC=ON; HDH=ON
 
 [Rationale HDH] | role=HDH
-Heterogeneous Data Handler should be activated to address the non-IID data distribution among clients, which is currently lowering the global model accuracy. The activation of HDH would mitigate the non-IID effects by balancing the data distributions, leading to an overall improvement in the global Val F1. The decision is supported by the presence of non-IID clients and the potential for increased convergence, outweighing the local computation overhead.
-CS=ON; MC=OFF; HDH=ON
+Since there are non-IID clients (1,2,4) and their Val F1 improved slightly after HDH was activated once, reactivating HDH is reasonable to further boost their performance. Additionally, client_selector=ON with selection_value=3 ensures at least three clients with higher CPU remain active, balancing resource usage without leaving any client inactive. The message_compressor remains ON to maintain efficient communication, as the Val F1 improved slightly despite minor increases in training and communication times.
+CS=ON; MC=ON; HDH=ON
 

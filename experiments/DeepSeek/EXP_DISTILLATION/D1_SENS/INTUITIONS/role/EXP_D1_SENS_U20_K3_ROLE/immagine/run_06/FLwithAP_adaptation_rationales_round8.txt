@@ -1,0 +1,23 @@
+Round: 8
+Policy: distillation
+
+[Rationale CS] | role=CS
+"client_selector":"ON","selection_value":3,"message_compressor":"OFF","heterogeneous_data_handler":"ON","confidence":0.8,"rationale":"Exclude lower-CPU clients (3) to reduce the straggler effect, improving Total Round Time while keeping the higher-CPU clients active to maintain model performance. This decision is justified by the observed improvement in Total Round Time in the last round despite a minor increase in Training Time per client, ensuring efficient training without compromising global model accuracy. The selection_value=3 is chosen as it excludes only the lower-CPU clients while keeping at least two clients active, adhering to the guardrails."
+
+CS=<ON>
+MC=<OFF>
+HDH=<ON>
+CS=OFF; MC=OFF; HDH=OFF
+
+[Rationale MC] | role=MC
+Given the client configuration where three clients have lower CPU resources, turning on the Client Selector with a threshold of 4 will exclude only the lowest-spec clients (CPU=3) while keeping at least two active clients. This reduces the Total Round Time and Training Time without affecting the round, and the system remains stable. The Heterogeneous Data Handler is kept active as the non-IID clients have shown consistent improvement in Val F1 over recent rounds.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+"client_selector": "ON",
+"message_compressor": "OFF",
+"heterogeneous_data_handler": "ON",
+"selection_value": 3,
+"rationale": "The Heterogeneous Data Handler (HDH) should remain active to mitigate the non-IID data effect, as it improved the Val F1 score in the previous round. Given that non-IID clients are still present and new data is arriving, reactivating HDH could enhance the global model's generalization capability. The threshold selection_value=3 ensures that at least two clients (with CPU=5) remain active, maintaining system stability.",
+CS=ON; MC=OFF; HDH=ON.
+

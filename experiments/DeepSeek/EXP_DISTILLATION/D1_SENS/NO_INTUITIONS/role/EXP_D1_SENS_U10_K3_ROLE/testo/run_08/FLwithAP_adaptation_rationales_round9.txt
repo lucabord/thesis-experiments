@@ -2,14 +2,15 @@ Round: 9
 Policy: distillation
 
 [Rationale CS] | role=CS
-Exclude clients with CPU=3 to reduce Training Time and Total Round Time, while keeping sufficient diversity with three active clients. The previous round's performance suggested that excluding lower-CPU clients could improve metrics without significantly impacting Val F1.
-CS=ON; MC=ON; HDH=ON
+"client_selector":"ON","selection_value":3
+"rationale":"To reduce the straggler effect caused by low-spec clients (CPU=3) while keeping the highest-spec clients active. Setting the selection_value to 3 ensures at least three clients remain active, improving both Total Round Time and Training Time without system crashes. CS=ON."
+CS=OFF; MC=OFF; HDH=OFF
 
 [Rationale MC] | role=MC
-In this scenario, turning off the Message Compressor will help avoid unnecessary overhead while still maintaining acceptable communication times and training efficiency. The model size and dataset do not necessitate the additional compression, and the observed communication time is not a significant bottleneck.
-CS=ON; MC=OFF; HDH=ON
+Enabling Message Compressor addresses increasing communication time with larger models. The system's computational capacity and stable client selection justify its activation to reduce data transmission overhead, particularly beneficial given current network constraints and growing model sizes.
+CS=ON; MC=ON; HDH=ON
 
 [Rationale HDH] | role=HDH
-The system has 3 non-IID clients and 2 IID clients, with non-IID clients (1, 2, 4) needing mitigation due to potential class imbalances. Heterogeneous Data Handler (HDH) is effective at improving global model accuracy and accelerating convergence on non-IID data. The non-IID clients' Val F1 (local performance) would benefit from data augmentation to balance class distributions without significantly impacting global model performance. Enable HDH to enhance model generalization while monitoring training and communication overhead.
-CS=ON; MC=ON; HDH=ON
+Activate HDH to address non-IID class imbalances and improve global F1 score, ensuring at least two clients remain active and avoiding the overhead entirely.
+CS=OFF; MC=OFF; HDH=ON
 

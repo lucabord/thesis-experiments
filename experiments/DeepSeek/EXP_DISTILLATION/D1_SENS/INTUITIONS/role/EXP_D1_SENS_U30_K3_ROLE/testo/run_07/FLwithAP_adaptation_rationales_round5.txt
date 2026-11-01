@@ -2,14 +2,13 @@ Round: 5
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate Client Selector to exclude lower-CPU clients (3) and improve round time and training time, while keeping at least two high-CPU clients (5) active. Excluding slower clients helps mitigate the straggler effect, aligning with the decreasing Val F1 and increasing round metrics.
-CS=ON; MC=OFF; HDH=ON
+Given the CPUs per client of [5, 5, 5, 3, 3], setting the selection_value to 4 excludes only the slowest clients (CPU=3) while retaining three high-spec clients (CPU=5). This reduces the straggler effect, lowers Training Time, and maintains at least two active clients, adhering to guardrails. The confidence is high because it directly addresses the rising Training Time without impacting global model accuracy negatively.
+CS=ON; MC=ON; HDH=OFF
 
 [Rationale MC] | role=MC
-Message Compressor remains OFF as the model size is standard and compression may not provide sufficient benefits to offset the overhead. The system is currently focused on reducing communication time through other means or optimizations.
-CS=ON; MC=OFF; HDH=ON
+The message_compressor was turned OFF to avoid the overhead of compression, as the model size and communication constraints did not justify its benefits. The rationale is to keep the system configuration as lightweight as possible while maintaining acceptable communication performance. CS=ON; MC=OFF; HDH=OFF.
 
 [Rationale HDH] | role=HDH
-With 3 non-IID clients, enabling HDH can mitigate data heterogeneity and potentially improve model generalization. Recent Val F1 stagnation suggests that non-IID effects may require intervention, especially given the significant non-IID client base. The decision aligns with testing the HDH's effectiveness without overcomplicating the system. CS=<OFF>; MC=<OFF>; HDH=<ON>
-CS=OFF; MC=OFF; HDH=ON
+Activate Heterogeneous Data Handler (HDH) to address the non-IID clients effectively. The presence of 3 non-IID clients indicates potential data heterogeneity, which could be mitigated by HDH, thereby improving global model accuracy. The current selection_value of 3 for the client_selector ensures at least two high-CPU clients remain active, maintaining system stability. HDH's activation introduces a controlled overhead for local data augmentation, which is justified given the non-IID data distribution and the need to improve global model performance.
+CS=ON; MC=ON; HDH=ON
 

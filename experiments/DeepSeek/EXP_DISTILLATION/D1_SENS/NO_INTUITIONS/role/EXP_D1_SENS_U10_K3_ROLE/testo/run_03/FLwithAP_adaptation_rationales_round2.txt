@@ -2,13 +2,14 @@ Round: 2
 Policy: distillation
 
 [Rationale CS] | role=CS
-Enabling the Client Selector with selection_value=3 reduces the Straggler effect by excluding slower clients (CPU=3) while keeping at least two high-spec clients active (CPU=5). This strategy improves Total Round Time and Training Time metrics based on observed performance gains, with confidence in the effectiveness of this threshold.
+Activate Client Selector with selection_value=3 to exclude only the two lower-CPU clients (3) while keeping three 5-CPU clients active. This strategy reduces Training Time and Total Round Time by minimizing participation from slower clients without compromising the required minimum active clients (two). The exclusion of lower-CPU clients should improve overall performance metrics as observed in similar scenarios where slower clients contribute to increased round durations.
 CS=ON; MC=OFF; HDH=OFF
 
 [Rationale MC] | role=MC
-Current communication time is not a clear bottleneck, and the overhead of enabling MC might not justify the benefits for this model size. Given the small model size (MLP), the impact of compression is likely minimal.
-CS=OFF; MC=OFF; HDH=OFF
+Enable Message Compressor to reduce communication time, which has increased in the last round. This adjustment aims to optimize the global model accuracy and reduce the duration of data exchange between clients and the server.
+CS=OFF; MC=ON; HDH=OFF
 
 [Rationale HDH] | role=HDH
-"client_selector":"ON","message_compressor":"OFF","heterogeneous_data_handler":"ON","confidence":0.8,"rationale":"Heterogeneous Data Handler is activated to mitigate the non-IID client data distribution, addressing the lower Val F1 scores observed in non-IID clients, which were 0.64 before activation. This strategic move is expected to improve global model accuracy without significantly impacting the training overhead, as evidenced by prior successful applications and stable performance metrics." CS=ON; MC=OFF; HDH=ON.
+The system has a mix of IID and NON-IID clients, with the NON-IID clients (1, 2, 4) underperforming (0.64 F1). Enabling HDH addresses this non-IIDness without overloading the system, as the selection_value is derived from CPUs, ensuring at least two clients remain active. This should improve global F1, complementing previous improvements from round 2 (0.331→0.6733).
+CS=OFF; MC=OFF; HDH=ON
 

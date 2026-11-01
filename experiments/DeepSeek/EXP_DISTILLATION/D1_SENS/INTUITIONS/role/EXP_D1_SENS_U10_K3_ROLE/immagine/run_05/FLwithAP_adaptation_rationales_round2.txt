@@ -2,13 +2,14 @@ Round: 2
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate Client Selector with selection_value=3 to exclude clients with lower CPUs (3), reducing straggler effect and improving Total Round Time and Training Time. This decision is supported by the recent improvements in Val F1, Training Time, and Communication Time. CS=ON; MC=OFF; HDH=OFF.
+Activate the Client Selector with selection_value=3 to exclude the lower-CPU clients (3) while keeping three 5-CPU clients active, which reduces the total round time and training time. This threshold is safe as it maintains at least two active clients and improves Val F1 from 0.4379 to 0.5794, supporting the decision with strong evidence.
+CS=ON; MC=OFF; HDH=OFF
 
 [Rationale MC] | role=MC
-Enable Message Compressor to reduce communication time for the large CNN 16k model. Previous rounds showed significant improvements in communication time (delta of -12.229 s), suggesting that further compression benefits are probable.
-CS=OFF; MC=ON; HDH=OFF
+Enabling the Message Compressor is crucial for the large CNN model to reduce communication time, which is significantly contributing to the high Total Round Time. The model size and communication constraints make this a necessary optimization step. While there is an overhead, the benefits for larger models like this one are substantial.
+CS=ON; MC=ON; HDH=OFF
 
 [Rationale HDH] | role=HDH
-Enabling Client Selector with selection_value=3 optimizes Total Round Time and Training Time by excluding lower-CPU clients while keeping at least two active clients. This strategy preserves model diversity and improves system performance based on recent improvements in Val F1 and training metrics.
-CS=ON; MC=OFF; HDH=OFF
+Heterogeneous Data Handler is necessary due to the presence of non-IID clients, where class imbalances and data heterogeneity are evident. Activating HDH aims to mitigate these issues, potentially improving global model accuracy and ensuring better convergence despite the computational overhead.
+CS=OFF; MC=OFF; HDH=ON
 

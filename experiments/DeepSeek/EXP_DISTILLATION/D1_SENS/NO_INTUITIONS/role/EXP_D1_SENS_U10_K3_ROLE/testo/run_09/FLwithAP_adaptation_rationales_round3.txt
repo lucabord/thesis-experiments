@@ -2,13 +2,13 @@ Round: 3
 Policy: distillation
 
 [Rationale CS] | role=CS
-"client_selector":"ON","selection_value":3,"message_compressor":"OFF","heterogeneous_data_handler":"ON","confidence":0.85,"rationale":"Activate Client Selector with selection_value=3 to reduce straggler effect, lower Total Round Time, and maintain stable global model accuracy; three high-spec clients (CPU=5) will remain active while lower-spec clients (CPU=3) are excluded." CS=ON; MC=OFF; HDH=ON
+Activate the Client Selector with selection_value=3 to exclude clients with lower CPU (3) while keeping three high-spec clients active. This reduces Total Round Time and Training Time, as observed in the last round's improvements in communication and training efficiency.
+CS=ON; MC=ON; HDH=ON
 
 [Rationale MC] | role=MC
-Given the observed CPU values, setting client_selector=ON with selection_value=3 allows us to exclude lower-CPU clients, reducing the straggler effect and improving Total Round Time. The Heterogeneous Data Handler is kept active to address the non-IID data distribution among clients, supporting improved global model accuracy.
-CS=ON; MC=OFF; HDH=ON
+Enable Message Compressor to reduce communication time, which has recently increased. This decision is based on the observed rise in communication time, suggesting that compression could alleviate the bottleneck, especially if the model size is medium or larger.
+CS=OFF; MC=ON; HDH=ON
 
 [Rationale HDH] | role=HDH
-Reactivate Heterogeneous Data Handler to address the non-IID data distribution among clients, potentially improving global model accuracy and F1 score. The non-IID client count is 3, and reactivating HDH may help balance class distributions without impacting training time excessively, given the observed improvements in training and communication time in the last round. This decision aligns with the guardrail constraints, selecting a threshold that ensures at least two clients remain active.
-CS=ON; MC=OFF; HDH=ON
+Heterogeneous Data Handler has shown minor improvements in non-IID client F1 scores but not a significant boost in global F1. Given the current stable performance and overhead concerns, it's justified to keep HDH OFF. CS remains ON with selection_value=3 to maintain active high-CPU clients, improving training and round times. MC is kept ON to handle potential communication bottlenecks. CS=ON; MC=ON; HDH=OFF.
 

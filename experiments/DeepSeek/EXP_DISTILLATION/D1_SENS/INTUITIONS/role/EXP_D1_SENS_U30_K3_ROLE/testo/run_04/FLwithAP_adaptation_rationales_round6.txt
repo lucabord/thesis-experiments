@@ -2,13 +2,14 @@ Round: 6
 Policy: distillation
 
 [Rationale CS] | role=CS
-client_selector=ON and selection_value=4 to exclude lower-CPU clients (3) while keeping the higher-CPU clients (5) active, improving Total Round Time and Training Time; this is the smallest safe threshold that excludes some clients without reducing active clients below two.
+Activate Client Selector with selection_value=3 to exclude lower-CPU clients, reducing training time and preventing the straggler effect while maintaining a sufficient number of active clients. This adjustment improves Total Round Time without negatively impacting global model accuracy, as the selection_value is derived from observed CPU values and satisfies the guardrails.
 CS=ON; MC=ON; HDH=ON
 
 [Rationale MC] | role=MC
-Given the observed communication times and considering the model size, turning off the Message Compressor may help reduce unnecessary computational overhead without significantly impacting communication performance. The system has shown consistent communication times, and the absence of a clear bottleneck in communication suggests that the Message Compressor might not be providing substantial benefits in this configuration. However, the Heterogeneous Data Handler remains active to address non-IID data issues and improve model generalization. CS=ON; MC=OFF; HDH=ON.
+The primary focus is on reducing communication time due to the large model size, which is currently a clear bottleneck. Activating the Message Compressor will help mitigate this without incurring excessive overhead. The selection_value=3 is maintained to ensure at least two high-spec clients remain active, preserving diversity and preventing the system from crashing.
+CS=ON; MC=ON; HDH=OFF
 
 [Rationale HDH] | role=HDH
-The Heterogeneous Data Handler has not shown significant improvements in Val F1 and is associated with increased computational overhead. Since non-IID data is already present, but Val F1 has remained stable, we decide to keep HDH OFF in this round.
-CS=ON; MC=ON; HDH=OFF
+The system has 3 non-IID clients, and the Val F1 has shown a slight decrease in recent rounds. Activating HDH can mitigate non-IID issues and improve global model accuracy. It adds local computation overhead, but given the non-IID distribution, it's worth testing for improvement. Confidence is moderate as F1 hasn't significantly degraded but shows some signs of non-IID impact.
+CS=OFF; MC=ON; HDH=ON
 

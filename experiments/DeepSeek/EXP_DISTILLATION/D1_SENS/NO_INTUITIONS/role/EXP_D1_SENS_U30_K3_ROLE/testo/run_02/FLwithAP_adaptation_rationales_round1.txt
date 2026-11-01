@@ -2,14 +2,17 @@ Round: 1
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate Client Selector with selection_value=3 to include only clients with the highest CPUs (5), reducing both training and round times. This strategy directly addresses the system's high total round time by eliminating slower clients, without impacting the minimum required active clients.
-CS=ON; MC=OFF; HDH=OFF
+"client_selector":"ON","selection_value":3,"message_compressor":"OFF","heterogeneous_data_handler":"OFF","rationale":"Activate Client Selector with selection_value=3 to exclude lower-CPU clients (3 and 3) while keeping three high-CPU clients (5,5,5) active. This reduces Training Time and Total Round Time by mitigating the straggler effect."CS=ON;MC=OFF;HDH=OFF
 
 [Rationale MC] | role=MC
-Client Selector is activated with selection_value=3 to exclude lower-CPU clients, improving Training Time and Total Round Time. This ensures at least two active clients while adhering to system constraints.
-CS=ON; MC=OFF; HDH=OFF
+Activate Client Selector with selection_value=4 to exclude lower-spec clients (3 CPUs) while retaining three high-spec clients, reducing straggler effect and improving Total Round Time and Training Time. Additionally, enable Heterogeneous Data Handler to mitigate non-IID data effects, improving global model accuracy. These changes aim to address the poor Val F1 score and high round times.
+CS=ON; MC=OFF; HDH=ON
 
 [Rationale HDH] | role=HDH
-Activate Heterogeneous Data Handler to mitigate non-IID client data issues. The current Val F1 is subpar (0.3396) despite the presence of significant non-IID clients (3 out of 5), and enabling HDH could address data heterogeneity, potentially improving global model accuracy. The high communication time maximum (57.63s) suggests possible straggler effects, but HDH's focus is on data balancing, not directly addressing communication inefficiencies. The prior configuration lacked HDH, and its activation aligns with the system's current need for improved model performance.
-CS=OFF; MC=OFF; HDH=ON
+"client_selector": "ON",  
+"selection_value": 4,  
+"message_compressor": "OFF",  
+"heterogeneous_data_handler": "OFF",  
+"rationale": "Activate Client Selector with selection_value=4 to include only clients with CPU >=4, keeping at least two high-spec clients active while dropping slower clients to reduce Total Round Time and Training Time. This strategic threshold maintains a balanced selection without compromising model diversity, as it excludes only clients with lower CPU capacity."
+CS=OFF; MC=OFF; HDH=OFF
 

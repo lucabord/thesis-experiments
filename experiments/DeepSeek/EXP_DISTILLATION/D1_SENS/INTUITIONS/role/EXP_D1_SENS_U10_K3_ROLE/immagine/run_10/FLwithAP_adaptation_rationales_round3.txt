@@ -2,13 +2,14 @@ Round: 3
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate the Client Selector with selection_value=4 to exclude clients with CPU=3, improving Total Round Time and Training Time without negatively impacting Val F1. This preserves at least two active clients while reducing potential straggler effects, CS=ON; MC=ON; HDH=ON.
+Activate client_selector=ON with selection_value=3 to exclude the low-spec clients (CPU=3) while retaining enough high-spec clients (CPU=5) to maintain model diversity and improve round efficiency without risking model performance stagnation. This configuration is safe as it excludes only one client group, ensuring at least two active clients remain. The confidence is high due to consistent improvements in round time in previous rounds with this setup.
+CS=ON; MC=ON; HDH=ON
 
 [Rationale MC] | role=MC
-Deactivate the Message Compressor to monitor training time improvements without compression overhead, while keeping the Heterogeneous Data Handler active to maintain model performance on non-IID data.
-CS=ON; MC=OFF; HDH=ON
+Enable Message Compressor (ON) to reduce communication time for the larger model, considering the observed benefits in communication efficiency for models larger than n/2. This decision aligns with the model size (CNN 16k) which falls into the n×2 category, where compression is beneficial. However, the recent increase in communication time may require monitoring in subsequent rounds.
+CS=ON; MC=ON; HDH=ON
 
 [Rationale HDH] | role=HDH
-Heterogeneous Data Handler should remain active as we have non-IID clients (three out of five) and the global model accuracy (Val F1=0.5337) indicates room for improvement. Activation of HDH can address class imbalances on the non-IID subset, potentially improving global model performance over subsequent rounds. CS threshold at 3 ensures at least two clients with higher CPUs remain active, maintaining system stability.
+Heterogeneous Data Handler (HDH) is necessary as there are three non-IID clients (1, 2, 4) where their Val F1 improved from 0.64 to 0.67. The improvement in their performance justifies keeping HDH active despite the computational overhead. Additionally, activating HDH ensures balanced model generalization across non-IID clients without significant overhead.
 CS=ON; MC=ON; HDH=ON
 

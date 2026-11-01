@@ -2,15 +2,14 @@ Round: 2
 Policy: distillation
 
 [Rationale CS] | role=CS
-"client_selector":"ON","message_compressor":"OFF","heterogeneous_data_handler":"OFF","confidence":0.85,"rationale":"Activate Client Selector with selection_value=4 to exclude lower-CPU clients (3) while keeping the higher-CPU clients (5) active, ensuring at least two clients remain. This reduces potential straggler effects, improving Total Round Time and Training Time while maintaining diversity in the client population, which contributed to the Val F1 improvement CS=ON;MC=OFF;HDH=OFF"
-
-CS=ON;MC=OFF;HDH=OFF
+Activate Client Selector with selection_value=3 to drop only the Low-Spec clients (CPU=3) while keeping the three 5-CPU clients active; this preserves at least two active clients and reduces Total Round Time without killing the round.
+CS=ON; MC=OFF; HDH=OFF
 
 [Rationale MC] | role=MC
-Enabling Message Compressor is justified for a large model (parameters doubled), as it reduces communication time significantly. The previous round showed a 7.36 s decrease in Communication Time, which supports the decision to apply compression. This decision aligns with the model size and performance trends.
-CS=ON; MC=ON; HDH=OFF
+For smaller models like MLP, the overhead of Message Compressor outweighs its benefits, as communication time is not a clear bottleneck. Keeping it OFF avoids unnecessary computation costs while maintaining efficient performance.
+CS=OFF; MC=OFF; HDH=OFF
 
 [Rationale HDH] | role=HDH
-The presence of non-IID clients (3 out of 5) and the observed improvement in global model accuracy (0.7368 F1 score) indicate a need to address data heterogeneity. The Heterogeneous Data Handler (HDH) can mitigate non-IID effects through data augmentation, potentially improving global model accuracy. Given that HDH has not been used in recent rounds, activating it now provides an opportunity to assess its impact on model performance without significant disruption. This decision aligns with guardrails, prioritizing the current non-IID client distribution and recent evaluation metrics.
+Activate HDH to mitigate non-IID class imbalances, addressing the poor Val F1 on non-IID clients and enhancing global model performance. The current system configuration has non-IID clients, making HDH necessary to balance class distributions and improve convergence without significantly impacting local computation overhead.
 CS=OFF; MC=OFF; HDH=ON
 

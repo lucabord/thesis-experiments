@@ -2,14 +2,14 @@ Round: 5
 Policy: distillation
 
 [Rationale CS] | role=CS
-Selecting clients with CPU>3 using client_selector=ON improves round time by excluding slower clients, which is crucial given the observed performance improvements in Val F1 and Total Round Time. This choice keeps at least two clients active and aligns with the system's performance trends, supporting a higher confidence in this decision.
-CS=ON; MC=ON; HDH=OFF
+Set client_selector=ON with selection_value=4 to exclude clients with CPU=3. This reduces the likelihood of the Straggler effect, which could cause Total Round Time and Training Time to increase. Keeping at least two active clients ensures the system remains functional and improves overall round performance.
+CS=ON; MC=OFF; HDH=ON
 
 [Rationale MC] | role=MC
-Enabling the Message Compressor is beneficial for the large model size (CNN 16k) which experiences high communication time. This compression will reduce communication duration, aligning with the system's optimization goals.
-CS=ON; MC=ON; HDH=OFF
+With a larger model size, enabling Message Compressor reduces communication time and avoids potential increases in training time due to larger batch sizes. The observed trend in Communication Time indicates the benefit of compression for the current model size, making it a reasonable choice given the slight increase in training time and overall communication efficiency.
+CS=ON; MC=ON; HDH=ON
 
 [Rationale HDH] | role=HDH
-Given the presence of 3 non-IID clients, enabling Heterogeneous Data Handler is expected to improve global model accuracy and convergence on non-IID data without significantly impacting local computation requirements. Previous evidence showed marginal improvements in Val F1, making this a prudent step in the current configuration.
-CS=ON; MC=ON; HDH=ON
+The system has a significant number of non-IID clients (3 out of 5), and the Heterogeneous Data Handler (HDH) has been effective in improving the global Val F1. Activating HDH helps mitigate the negative effects of non-IID data on model generalization without significantly impacting the system's computational overhead. The increased training time is likely due to other factors such as data persistence or model growth rather than the HDH itself. Therefore, maintaining HDH in this configuration is justified by its contribution to model performance.
+CS=ON; MC=OFF; HDH=ON
 

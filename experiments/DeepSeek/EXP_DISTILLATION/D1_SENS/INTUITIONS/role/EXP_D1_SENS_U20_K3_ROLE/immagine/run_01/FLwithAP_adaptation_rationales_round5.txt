@@ -2,14 +2,14 @@ Round: 5
 Policy: distillation
 
 [Rationale CS] | role=CS
-Maintaining client_selector=ON with selection_value=4 is optimal for balancing active clients. It ensures at least two high-CPU clients remain active while excluding lower-CPU clients to reduce round time. This approach maintains a stable configuration without significant impact on Val F1.
-CS=ON; MC=OFF; HDH=ON
+The current selection value of 3 maintains three active clients, including the high-CPU clients, which optimizes both Total Round Time and Training Time. This setup avoids stragglers while keeping at least two clients active, ensuring system stability and performance improvement.
+CS=ON; MC=ON; HDH=ON
 
 [Rationale MC] | role=MC
-Enable Message Compressor to address increasing communication time, which has risen by 3.73 seconds round mean delta, to optimize global model accuracy (F1: 0.6103) and reduce global round time (136.17s). The decision is supported by evidence of communication time growth, making it a clear bottleneck. This move is balanced against the computational overhead of compression, which is manageable for a moderate model size of 16k parameters. Client Selector remains active with selection_value=3 to maintain stable training time performance, and Heterogeneous Data Handler is deactivated to avoid unnecessary computation overhead as non-IID client F1 has stabilized at 0.67.
-CS=ON; MC=ON; HDH=OFF
+Reduce communication overhead to prevent it from becoming a bottleneck, especially given the slight increase in communication time. Disabling Message Compressor may help manage the computational load and allow other optimizations to take effect more effectively without the added compression overhead.
+CS=ON; MC=OFF; HDH=ON
 
 [Rationale HDH] | role=HDH
-The Heterogeneous Data Handler has improved Val F1 for non-IID clients from 0.64 to 0.67 in previous rounds, and it remains stable at 0.74 now. Keeping it active helps maintain balanced model performance across diverse clients.
-CS=ON; MC=OFF; HDH=ON
+The Heterogeneous Data Handler (HDH) is crucial for mitigating non-IID data effects among the 3 non-IID clients, as evidenced by their improved F1 scores from 0.64 to 0.67. Although the global model's Val F1 has slightly decreased, the non-IID clients' local performance gains suggest continued benefits. HDH's local computation overhead is justified by the maintained improvement in global accuracy and the presence of non-IID data.
+CS=OFF; MC=ON; HDH=ON
 

@@ -2,14 +2,15 @@ Round: 6
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate Client Selector with selection_value=4 to exclude lower-CPU clients, which may be contributing to straggler effect. This will improve Total Round Time and Training Time while keeping at least two active clients.
-CS=ON; MC=ON; HDH=ON
+Activate Client Selector with selection_value=3 to exclude low-spec clients (CPU=3) while keeping three high-spec clients active. This reduces the straggler effect, potentially lowering Total Round Time and Training Time without impacting the round, based on previous improvements from similar configurations.
+CS=ON; MC=OFF; HDH=OFF
 
 [Rationale MC] | role=MC
-Given the system's performance and the observed metrics, there is no clear communication bottleneck that justifies reactivating the Message Compressor. The recent increase in Total Round Time and Training Time may be due to other factors, such as the Heterogeneous Data Handler being inactive, and there is no strong evidence that Message Compressor would improve communication time or overall model performance. Therefore, it is prudent to keep it OFF in this round to avoid unnecessary overhead.
-CS=ON; MC=OFF; HDH=ON
+Enable Message Compressor to reduce Communication Time which is increasing and could be a bottleneck, despite the trade-off in Training Time. This move aims to improve overall round efficiency.
+CS=ON; MC=ON; HDH=OFF
 
 [Rationale HDH] | role=HDH
-Given the non-IID clients and their impact on model performance, deactivating Heterogeneous Data Handler to reduce local computation overhead and avoid increased communication time. However, monitoring Val F1 and round times closely for potential improvements or necessary adjustments.
-CS=ON; MC=OFF; HDH=OFF
+"client_selector":"ON", "message_compressor":"OFF", "heterogeneous_data_handler":"ON", "selection_value":4, "confidence":0.6, "rationale": "The system has a significant number of non-IID clients (3 out of 5), which may negatively impact model performance and convergence. Activating the Heterogeneous Data Handler will attempt to mitigate these issues by improving data balance across clients, potentially enhancing global model accuracy. This decision aligns with the presence of non-IID data and aims to address potential class distribution imbalances that may be contributing to the observed performance metrics. The confidence level is moderate as the impact of HDH on the specific dataset and client distribution is not yet fully established."
+
+CS=ON; MC=OFF; HDH=ON
 

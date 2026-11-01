@@ -2,13 +2,14 @@ Round: 1
 Policy: distillation
 
 [Rationale CS] | role=CS
-Setting selection_value=3 allows excluding lower-CPU clients (CPU=3) while keeping at least two high-spec clients active, which reduces potential Straggler effect and improves both Total Round Time and Training Time. This threshold is chosen as it's the smallest safe value that excludes only slower clients without endangering system operation.
+Enabling the Client Selector with selection_value=3 ensures that only clients with the highest CPU resources (5) are active, reducing the Straggler effect and improving Training Time and Total Round Time. This maintains at least two active clients and avoids system crashes. The selection is based on the observed CPU values [5, 5, 5, 3, 3], where 3 is a safe threshold that excludes only the lower-CPU clients while keeping the higher-CPU clients active.
 CS=ON; MC=OFF; HDH=OFF
 
 [Rationale MC] | role=MC
-Enabling the message_compressor is expected to reduce communication time for this round, as observed communication times are relatively high. While there is some overhead, the model size and dataset suggest that the benefits may outweigh the cost, particularly given the increasing trend in communication time. This decision is cautious, as strong evidence of a clear bottleneck is not fully present, but the potential improvement justifies a trial.
-CS=OFF; MC=ON; HDH=OFF
+Enable Message Compressor to reduce communication time, which is a significant bottleneck given the large model size. This decision is supported by the increasing trend in communication time observed over recent rounds. By activating Message Compressor, we aim to mitigate this issue while carefully monitoring the overhead.
+CS=ON; MC=ON; HDH=OFF
 
 [Rationale HDH] | role=HDH
+Activate HDH to address the non-IID clients and improve the global model accuracy. The heterogeneity among the non-IID clients is significant, and the HDH can mitigate this through data augmentation or balancing techniques, which should help increase the global F1 score.
 CS=OFF; MC=OFF; HDH=ON
 

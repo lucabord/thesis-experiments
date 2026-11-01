@@ -2,13 +2,14 @@ Round: 1
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate the Client Selector with selection_value=4 to exclude lower-CPU clients (3) while retaining the higher-CPU clients (5). This reduces the likelihood of the straggler effect, potentially lowering Training Time max and Total Round Time, though Val F1 may not see immediate improvements.
+Activate the Client Selector with selection_value=3 to exclude clients with lower CPUs (3), reducing the straggler effect. This maintains at least two clients (three with 5 CPUs) while lowering Total Round Time and Training Time, potentially improving Val F1. The selection is safe and informed by the observed CPU distribution.
 CS=ON; MC=OFF; HDH=OFF
 
 [Rationale MC] | role=MC
-Activate the Client Selector with selection_value=4 to include only the two high-spec clients (CPU=5) while keeping at least two active, thus reducing Total Round Time and Training Time. Enable Message Compressor to mitigate the high communication time variance, and Heterogeneous Data Handler to address non-IID data issues, improving Val F1 and global model performance. CS=ON; MC=ON; HDH=ON.
+High communication time (max 36.63 s) suggests enabling Message Compressor to reduce costs. The overhead of compression is justified given the communication bottleneck, and the model's size implies it can benefit.
+CS=OFF; MC=ON; HDH=OFF
 
 [Rationale HDH] | role=HDH
-Given the presence of non-IID clients (1, 2, 4) and their impact on global model accuracy, activating the Heterogeneous Data Handler will help mitigate data heterogeneity and potentially improve Val F1. The confidence level is moderate as there is evidence of non-IID data but no strong stagnation in Val F1, making it reasonable to test this architectural pattern. CS=<ON|OFF>; MC=<ON|OFF>; HDH=ON
+Activate HDH to address the non-IID data distribution among clients, aiming to improve global model accuracy. The system currently has 3 non-IID clients out of 5, leading to low global F1 score (0.3384). HDH can mitigate data heterogeneity through augmentation, potentially increasing Val F1. Monitoring of training and communication times will be conducted to assess the overhead.
 CS=OFF; MC=OFF; HDH=ON
 

@@ -2,13 +2,14 @@ Round: 3
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate the Client Selector with selection_value=3 to drop only the low-spec clients (CPU=3) while keeping the three 5-CPU clients active; this preserves at least two active clients and reduces Total Round Time without negatively impacting Val F1. The selection_value=3 is the smallest safe value that ensures at least two clients (the three 5-CPU clients) remain active while excluding the lower-CPU clients. CS=ON; MC=ON; HDH=ON.
-
-[Rationale MC] | role=MC
-Activate Message Compressor to reduce communication time given the observed increase in global communication time, aiming to mitigate potential bottlenecks in data exchange while keeping other patterns active for stability and non-IID handling.
+Activate Client Selector with selection_value=4 to exclude lower-CPU clients and reduce Total Round Time and Training Time. This maintains at least two active clients and improves system performance without negatively impacting Val F1. The selection is based on CPU values, ensuring a safe and effective threshold.
 CS=ON; MC=ON; HDH=ON
 
+[Rationale MC] | role=MC
+Given the improved Total Round Time and slight increase in Communication Time, it's prudent to disable the Message Compressor. This allows the system to avoid the additional overhead of compression while maintaining the benefits of the Heterogeneous Data Handler for non-IID clients.
+CS=ON; MC=OFF; HDH=ON
+
 [Rationale HDH] | role=HDH
-Given the presence of non-IID clients and the slight decrease in Val F1, it's reasonable to keep the Heterogeneous Data Handler (HDH) active to potentially mitigate non-IID effects and improve future model performance. The selection value of 3 ensures that three high-spec clients remain active, which is ideal for balancing computational resources while addressing data heterogeneity.
+Activate Heterogeneous Data Handler to mitigate non-IID data effects, improving global model accuracy and addressing performance degradation observed in recent rounds. HDH is necessary due to the presence of three non-IID clients, as their data distribution negatively impacts Val F1. This adjustment is balanced with existingMessage Compressor to optimize communication without significantly increasing overhead.
 CS=ON; MC=ON; HDH=ON
 

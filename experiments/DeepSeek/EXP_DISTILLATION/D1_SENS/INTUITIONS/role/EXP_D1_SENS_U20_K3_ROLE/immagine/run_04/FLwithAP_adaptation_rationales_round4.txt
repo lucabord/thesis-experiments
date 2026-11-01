@@ -2,14 +2,14 @@ Round: 4
 Policy: distillation
 
 [Rationale CS] | role=CS
-Exclude lower-CPU clients to reduce training time and round time while maintaining stability in global model accuracy. The selection_value=4 ensures we keep at least two high-CPU clients active, which is crucial for system stability.
-CS=ON; MC=OFF; HDH=ON
-
-[Rationale MC] | role=MC
-Enable Message Compressor to reduce communication time which has increased by 7.4s last round. It may help with larger models without significant overhead, despite past inactivity.
+The selection_value of 3 is the smallest safe threshold that excludes the two clients with lower CPU specifications while keeping at least two high-spec clients active, thus mitigating the straggler effect and balancing the computational load to reduce overall round time.
 CS=ON; MC=ON; HDH=ON
 
-[Rationale HDH] | role=HDH
-Since the dataset has non-IID clients, activating the Heterogeneous Data Handler will help improve the generalization on non-IID data without significantly increasing training time. The threshold t=4 ensures that at least two clients remain active while excluding lower-CPU clients to mitigate the Straggler effect.
+[Rationale MC] | role=MC
+Given the observed CPU distribution and the system's current configuration, the selection_value=4 is appropriate to ensure at least two high-spec clients remain active while excluding lower-spec clients. This maintains system stability without causing increased overhead. Additionally, the Message Compressor remains OFF as there is no clear evidence of communication time being a bottleneck with the current setup.
 CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+Activate Heterogeneous Data Handler to address non-IID data distribution among clients 1, 2, and 4. This will mitigate class imbalances and improve global model accuracy, as evidenced by the non-IID clients' Val F1 improving from 0.64 to 0.67 in recent rounds.
+CS=ON; MC=ON; HDH=ON
 

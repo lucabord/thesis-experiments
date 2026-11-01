@@ -2,14 +2,14 @@ Round: 5
 Policy: distillation
 
 [Rationale CS] | role=CS
-By activating Client Selector with selection_value=3, we can safely exclude the lower-CPU clients (3) while retaining the three higher-CPU clients (5). This reduces the straggler effect and improves both Total Round Time and Training Time without affecting Val F1 performance. The guardrails ensure at least two clients remain active, maintaining system stability and efficient training.
-CS=ON; MC=ON; HDH=ON
-
-[Rationale MC] | role=MC
-After evaluating the system performance, the Message Compressor has been disabled to reduce computational overhead, as the benefits of compression are minimal given the current model size and network conditions. The Client Selector remains active with a threshold of 4 to exclude slower clients and ensure efficient training rounds.
+Activate Client Selector with selection_value=3 to exclude slower clients (CPU=3) while retaining the faster clients (CPU=5). This reduces the risk of the straggler effect, thereby improving both Total Round Time and Training Time. The exclusion of slower clients helps mitigate the performance bottleneck observed in previous rounds.
 CS=ON; MC=OFF; HDH=ON
 
-[Rationale HDH] | role=HDH
-Enable Heterogeneous Data Handler (HDH) for the 3 non-IID clients to mitigate their data heterogeneity, balancing class distributions, and potentially improving global model accuracy. This addresses the observed challenges with F1 score stagnation despite communication time improvements. The selection_value=2 is chosen to exclude clients with lower CPUs while keeping enough active clients for the round to proceed safely.
+[Rationale MC] | role=MC
+Enable Message Compressor to reduce communication time given the model's size (MLP) and observed rising trend in Communication Time. This addresses the clear bottleneck in communication, outweighing potential overhead.
 CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Activate Heterogeneous Data Handler to mitigate non-IID data effects, as 3 out of 5 clients have non-IID data. This will improve global model accuracy and reduce communication overhead while maintaining stable training times.
+CS=ON; MC=OFF; HDH=ON
 

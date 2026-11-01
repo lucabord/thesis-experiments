@@ -2,14 +2,16 @@ Round: 8
 Policy: distillation
 
 [Rationale CS] | role=CS
-Reduce training time and communication time by excluding lower-CPU clients (CPU=3). Selection value=4 ensures two high-CPU clients (5 each) remain active, maintaining system stability. This may improve global model accuracy by mitigating the straggler effect and balancing client contributions. Given the observed performance improvements in Val F1 (+0.0446) and slight increases in training and communication times, further fine-tuning could be beneficial but this adjustment provides a balanced approach.
-CS=ON; MC=OFF; HDH=ON
+"client_selector":"ON","selection_value":4
+"message_compressor":"OFF"
+"heterogeneous_data_handler":"OFF"
+"rationale":"Activate the Client Selector with selection_value=4 to exclude lower-spec clients (CPU=3) while keeping three high-spec clients active. This reduces training and communication times without significantly impacting global model accuracy, as demonstrated by stable Val F1 metrics. The threshold is chosen based on observed CPU values to ensure at least two clients remain active, maintaining system stability." CS=ON; MC=OFF; HDH=OFF
 
 [Rationale MC] | role=MC
-There is a noticeable increase in communication time in the last round, suggesting potential bottlenecks in data exchange. Enabling the Message Compressor can help reduce this overhead and improve overall system efficiency without significantly impacting training time, given the moderate model size and current configuration. This decision aims to balance communication and computational costs effectively, as the system demonstrates signs of strain in data transmission.
-CS=ON; MC=ON; HDH=ON
+Enable Client Selector with selection_value=4 to exclude lower-CPU clients (3) while keeping at least three 5-CPU clients active. This reduces Total Round Time and Training Time while preserving system diversity. The Message Compressor and Heterogeneous Data Handler remain OFF due to neutral communication time impact and stable Val F1.
+CS=ON; MC=OFF; HDH=OFF
 
 [Rationale HDH] | role=HDH
-Given the presence of non-IID clients and the improvement in Val F1 from the previous round, reactivating the Heterogeneous Data Handler is prudent. This will help mitigate data heterogeneity among the non-IID clients, potentially improving global model accuracy further. The selection_value of 3 ensures that at least two clients with higher CPU resources remain active, maintaining system stability.
+Activate the Heterogeneous Data Handler (HDH) to address the non-IID data distribution among clients. With non-IID clients (1, 2, 4) and a slight decrease in Val F1 (0.6577 compared to 0.658), enabling HDH could mitigate non-IID effects and improve global model performance by balancing data distributions across clients. This decision aligns with the presence of non-IID clients and the need to enhance F1 score without increasing overhead significantly.
 CS=ON; MC=OFF; HDH=ON
 

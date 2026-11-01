@@ -2,16 +2,14 @@ Round: 5
 Policy: distillation
 
 [Rationale CS] | role=CS
-The Client Selector with a selection_value of 4 continues to effectively reduce the Total Round Time by excluding lower-CPU clients, while maintaining at least two active clients without causing system crashes. The selection_value=4 was previously validated as safe and continues to optimize Training Time. The slight decrease in Val F1 is negligible compared to the performance gains in round time. No significant evidence suggests that turning the Client Selector OFF or changing the selection_value would provide further improvements in F1 score or system efficiency.
-CS=ON; MC=OFF; HDH=OFF
+Set client_selector=ON and selection_value=3 to include all clients while keeping at least two active. This balances model diversity without increasing round time too much, as the performance metrics show a slight drop in Val F1 but notable increases in training and communication times. By including more clients, we aim to improve generalization and model robustness.
+CS=ON; MC=ON; HDH=ON
 
 [Rationale MC] | role=MC
-"message_compressor":"ON",
-"rationale":"The observed increase in Communication Time suggests that compression could mitigate this issue. Enable MC to test its effect on reducing communication time without introducing significant overhead, given the model's moderate size.",
-"confidence":0.7,
-"signature":CS=OFF; MC=ON; HDH=OFF
+Given the current system configuration and performance metrics, the Message Compressor introduces unnecessary overhead without providing significant benefits in communication time. Therefore, it is decided to deactivate it. The Client Selector remains active with a selection_value of 3 to ensure that clients with lower CPU resources do not become stragglers, and the Heterogeneous Data Handler is kept active to address non-IID data issues and improve model performance.
+CS=ON; MC=OFF; HDH=ON
 
 [Rationale HDH] | role=HDH
-Activate HDH to address the non-IID data effects, improving global model accuracy. The increased Val F1 from 0.6116 to 0.6425 suggests potential benefits. This decision aligns with the presence of 3 non-IID clients. CS=<OFF>; MC=<OFF>; HDH=<ON>
-CS=OFF; MC=OFF; HDH=ON
+The system shows a minor decrease in F1 (0.5759 to 0.5749). Given the HDH's resource-intensive nature and the lack of significant performance improvement, turning it OFF to reduce overhead and observe system stability is prudent. The Client Selector remains active with a safe threshold of 2, excluding one lower-CPU client, while keeping two clients active to avoid system crashes.
+CS=ON; MC=ON; HDH=OFF
 

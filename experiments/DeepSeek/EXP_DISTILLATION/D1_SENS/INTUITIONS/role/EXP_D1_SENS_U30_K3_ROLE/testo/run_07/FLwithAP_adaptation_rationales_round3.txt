@@ -2,14 +2,14 @@ Round: 3
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate Client Selector with selection_value=3 to exclude the lower-CPU clients (CPU=3) while keeping three 5-CPU clients active. This strategy reduces Total Round Time and Training Time without significantly impacting Val F1. The rationale focuses on improving system performance metrics while maintaining model stability.
+Activate Client Selector with selection_value=3 to exclude lower-CPU clients (3) while keeping at least two 5-CPU clients active, which reduces Total Round Time and Training Time without compromising Val F1;
 CS=ON; MC=ON; HDH=ON
 
 [Rationale MC] | role=MC
-The Message Compressor was enabled in previous rounds but now, despite stable communication times, a slight decrease in Val F1 suggests possible overhead. Disabling it allows monitoring for potential model improvements without the compression cost, which is non-critical given current metrics.
-CS=ON; MC=OFF; HDH=OFF
+High communication time, especially from one client (55.7s), justifies enabling Message Compressor to reduce bottlenecks. The overhead is minimal given the model size, and it complements the HDH. Given the metrics, MC is crucial for efficiency. CS and HDH remain active as they are optimal.
+CS=ON; MC=ON; HDH=ON
 
 [Rationale HDH] | role=HDH
-The Val F1 dropped slightly in the last round, indicating potential issues with generalization. With non-IID clients present, enabling HDH could help improve model performance by balancing the data distribution and addressing class imbalances. This decision aims to boost Val F1 and ensure optimal use of available clients.
-CS=ON; MC=ON; HDH=ON
+In the current round, the Val F1 score is slightly lower than the previous round, indicating that the model generalization might be negatively impacted. Given that we have a mix of IID and non-IID clients, activating the Heterogeneous Data Handler could potentially improve the model's performance on the non-IID subset without significantly increasing the computation overhead. However, since the Val F1 score has only decreased slightly and the system metrics are performing well, it might be more prudent to avoid activating this pattern to maintain the current efficiency. Therefore, the Heterogeneous Data Handler will be kept OFF in this round to avoid unnecessary computational overhead while monitoring if further improvements are needed.
+CS=ON; MC=ON; HDH=OFF
 

@@ -2,14 +2,14 @@ Round: 6
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate the Client Selector with selection_value=4 to exclude lower-CPU clients, which may be contributing to increased Training Time and Total Round Time. This threshold is safe as it excludes clients with CPU=3 while keeping at least two clients (with CPU=3) active. This should help reduce the Straggler effect and improve overall system efficiency.
-CS=ON; MC=OFF; HDH=ON
+Turn off Client Selector to include all clients, balancing the workload and potentially reducing round and training times while maintaining stable Val F1. This decision aligns with the guardrails and previous observations that including lower-CPU clients does not significantly harm global performance.
+CS=OFF; MC=OFF; HDH=ON
 
 [Rationale MC] | role=MC
-Enable the Message Compressor to reduce the increasing Communication Time, which has risen by 7 seconds in the last round. The higher communication time suggests that message compression could mitigate this bottleneck without significant overhead, given the current system configuration and performance trends.
-CS=ON; MC=ON; HDH=ON
+The Message Compressor is kept OFF in this round due to the model size and lack of strong evidence for its benefits, as previously observed. The Client Selector is activated with a threshold of 3 to include at least two high-spec clients while excluding lower-CPU clients to mitigate straggler effects and improve training efficiency. The Heterogeneous Data Handler remains ON to address the NON-IID data distribution for better global model performance.
+CS=ON; MC=OFF; HDH=ON
 
 [Rationale HDH] | role=HDH
-Non-IID clients (3 out of 5) require HDH to improve global model generalization. Their increased F1 from 0.64 to 0.76 with HDH ON justifies keeping the pattern active.
-CS=OFF; MC=OFF; HDH=ON
+The Heterogeneous Data Handler was previously activated but does not seem to provide sufficient benefits given the current system performance. The Val F1 has improved slightly, but the increased training and communication times suggest that the overhead introduced by HDH may outweigh its benefits. Therefore, turning it OFF this round may help reduce computational overhead and potentially allow the system to improve performance without additional data augmentation.
+CS=OFF; MC=OFF; HDH=OFF
 

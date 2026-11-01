@@ -2,14 +2,13 @@ Round: 3
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate client_selector with selection_value=4 to exclude lower-spec clients (CPU=3) while keeping at least two high-spec clients (CPU=5) active. This reduces Total Round Time and Training Time by avoiding the straggler effect, maintaining system stability without deactivating all low-spec clients.
-CS=ON; MC=ON; HDH=ON
+"client_selector":"ON","selection_value":3,"message_compressor":"ON","heterogeneous_data_handler":"ON","rationale":"To mitigate the Straggler effect and improve training efficiency, the Client Selector is activated with a threshold of 3. This excludes the lower-CPU clients (3) while retaining three higher-CPU clients (5). This selection ensures sufficient active clients and reduces Training Time without impacting communication negatively. CS=ON; MC=ON; HDH=ON."
 
 [Rationale MC] | role=MC
-The increase in Communication Time suggests that compression could help reduce this bottleneck, especially if the model size is large or bandwidth is constrained. Turning on the Message Compressor again may alleviate this, balancing the added overhead with improved efficiency. The selection_value of 4 ensures that only clients with CPU > 4 are selected, excluding the slower ones while maintaining at least two active clients.
-CS=ON; MC=ON; HDH=ON
+Enable the Heterogeneous Data Handler to address non-IID data distribution, which has been identified as a potential issue impacting the global model accuracy. Client Selector remains active with a threshold of 3, effectively excluding lower-CPU clients to mitigate the Straggler effect and maintain efficient training times.
+CS=ON; MC=OFF; HDH=ON
 
 [Rationale HDH] | role=HDH
-Given the presence of non-IID clients (60% of the dataset) and their impact on global model accuracy, reactivating the Heterogeneous Data Handler is justified. This pattern addresses data heterogeneity among non-IID clients, aiming to improve global model performance. The confidence in this decision is 0.7, as there is evidence of non-IID data affecting Val F1, but the exact impact requires further assessment. The threshold of 3 ensures that the highest-spec clients remain active, minimizing the risk of straggler effects while maximizing performance.
+Activate HDH to address the non-IID clients, improving their F1 scores and overall model accuracy without negatively impacting other metrics significantly. The system has non-IID clients and despite previous F1 drops, HDH could offer the necessary balance for better generalization.
 CS=ON; MC=ON; HDH=ON
 

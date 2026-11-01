@@ -2,13 +2,14 @@ Round: 3
 Policy: distillation
 
 [Rationale CS] | role=CS
-Client Selector is activated with selection_value=4 to exclude slower clients with 3 CPUs, reducing straggler effect and improving Total Round Time. This maintains two active clients while managing computational overhead effectively. CS=ON; MC=ON; HDH=ON.
+Activate Client Selector with selection_value=4 to exclude lower-CPU clients (3), reducing straggler effect and improving training and communication times while ensuring at least two high-CPU clients remain active. This maintains system stability and optimizes global metrics.
+CS=ON; MC=OFF; HDH=ON
 
 [Rationale MC] | role=MC
-Given the increasing Communication Time in recent rounds, it's beneficial to reactivate the Message Compressor to reduce bandwidth usage, thereby potentially lowering Total Round Time and improving global model accuracy. The increase in Communication Time from 18.78 to 20.20 seconds in the last round is a significant concern, and re-enabling compression could help mitigate this bottleneck without a substantial overhead increase for the current model size.
-CS=OFF; MC=ON; HDH=OFF
+Enable message_compressor to address the increased communication time, which may have led to a rise in JSD and variance. By compressing messages, we aim to reduce this overhead without significantly impacting the training process.
+CS=OFF; MC=ON; HDH=ON
 
 [Rationale HDH] | role=HDH
-Given the presence of three non-IID clients and the system's need to balance data heterogeneity, maintaining the Heterogeneous Data Handler (ON) supports better model generalization. This decision aligns with addressing the non-IID data distribution to improve global model performance, particularly since the validation F1 score showed a slight decrease, which may be due to other system changes.
-CS=ON; MC=ON; HDH=ON
+The current system configuration includes non-IID clients, but the Val F1 has not significantly dropped, indicating HDH may not be essential. Enabling HDH would increase local computation overhead, which is not justified by the minor Val F1 improvement observed previously. Therefore, it's better to deactivate HDH to reduce overhead and focus on other optimizations.
+CS=OFF; MC=OFF; HDH=OFF
 

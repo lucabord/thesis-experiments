@@ -2,14 +2,14 @@ Round: 2
 Policy: distillation
 
 [Rationale CS] | role=CS
-Exclude slower clients with CPU=3 to reduce the Straggler effect and improve Total Round Time and Training Time. Safe threshold of 4 ensures three 5-CPU clients remain active, maintaining diversity without crashing the system.
+Activate Client Selector with selection_value=3 to exclude clients with lower CPU resources (3), reducing straggler effect and improving Training Time and Total Round Time without negatively impacting Val F1. This maintains at least two active clients, adhering to guardrails, and ensures system stability while potentially enhancing training efficiency.
 CS=ON; MC=OFF; HDH=OFF
 
 [Rationale MC] | role=MC
-At this stage, the communication time delta is marginal (+0.254s), and given the system's overall performance metrics, enabling the message_compressor introduces unnecessary computational overhead without clear evidence of significant benefits. The system currently operates within acceptable communication time limits, suggesting that compression is not a critical bottleneck in this configuration. Therefore, it is prudent to maintain the message_compressor in its current state (OFF) to preserve system efficiency and avoid potential overhead.
-CS=OFF; MC=OFF; HDH=OFF
+Enabling Message Compressor is essential to reduce the rising Communication Time, which is critical given the increasing round times. This directly addresses the high Communication Time observed in recent rounds, making it a necessary trade-off to optimize the system's performance.
+CS=OFF; MC=ON; HDH=OFF
 
 [Rationale HDH] | role=HDH
-Activate HDH to address non-IID data distribution, improving global model accuracy as seen in examples; high confidence in benefits due to significant non-IID client presence and prior positive outcomes with HDH.  HDH is crucial for balancing class distributions among non-IID clients, enhancing global convergence and F1 performance. CS and MC remain OFF to maintain stable configuration and avoid unnecessary overhead from compression. The rationale focuses solely on the HDH decision, adhering to guardrails.
+Activate Heterogeneous Data Handler to improve model performance on non-IID clients, aiming to enhance global F1 score while managing computational overhead.
 CS=OFF; MC=OFF; HDH=ON
 

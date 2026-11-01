@@ -2,14 +2,13 @@ Round: 5
 Policy: distillation
 
 [Rationale CS] | role=CS
-Set client_selector=ON with selection_value=4 to exclude the two clients with CPU=3, reducing the risk of the straggler effect and improving both Total Round Time and Training Time, while keeping at least two clients active.
-CS=ON; MC=OFF; HDH=ON
+Activate the Client Selector with selection_value=3 to exclude low-spec clients (CPU=3) while retaining three high-spec clients (CPU=5) to avoid the straggler effect, thus optimizing Total Round Time and Training Time; it is safe as it preserves at least two clients active, avoiding system crashes. This move improves the overall system performance without sacrificing client diversity. CS=ON; MC=OFF; HDH=OFF.
 
 [Rationale MC] | role=MC
-Communication time is within acceptable limits and has shown a slight improvement. Without clear evidence of communication being a bottleneck, enabling MC may introduce unnecessary overhead. The current configuration is performing adequately, and further testing is not required at this time.
+The Message Compressor is kept OFF to avoid unnecessary overhead, as the communication time increase is minor and the model size does not suggest significant benefits from compression. The Client Selector remains ON with a safe selection_value=4, excluding lower-CPU clients to reduce straggler effects. The Heterogeneous Data Handler is kept active to manage non-IID data, which remains a concern.
 CS=ON; MC=OFF; HDH=ON
 
 [Rationale HDH] | role=HDH
-Activate Heterogeneous Data Handler to improve model generalization on non-IID clients and boost Val F1. With three non-IID clients, balancing class distributions is crucial, especially since their data persists across rounds. While HDH introduces local computation overhead, the potential for significant improvements in global model accuracy justifies its activation in this context. The confidence is 0.8 as there is evidence of non-IID data affecting model performance but no strong prior evidence to conclusively determine its optimal exclusion.
-CS=ON; MC=OFF; HDH=ON
+The system has 3 non-IID clients and overall Val F1 is 0.6060. HDH is reactivated to address non-IID data effects and improve global model accuracy. The client_selector=ON with selection_value=3 ensures at least three clients remain active while excluding lower-CPU clients. This balances system performance and diversity.
+CS=ON; MC=ON; HDH=ON
 

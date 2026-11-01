@@ -2,14 +2,15 @@ Round: 7
 Policy: distillation
 
 [Rationale CS] | role=CS
-The Client Selector should be activated with selection_value=4 to exclude lower-CPU clients (3), preserving at least two high-CPU clients (5) active. This reduces Total Round Time and Training Time while maintaining system stability and diverse model aggregation. The selection_value=4 is the smallest safe threshold that excludes the lower-CPU clients without crashing the system.
-CS=ON; MC=ON; HDH=ON
-
-[Rationale MC] | role=MC
-Disabling the Message Compressor to avoid unnecessary overhead while maintaining acceptable communication performance. The system shows stable Val F1 and acceptable Total Round Time, so the compression overhead is no longer justified.
+Keep Client Selector active with selection_value=4 to exclude low-spec clients (CPU=3), reducing Total Round Time without destabilizing the system; this threshold ensures at least two high-spec clients remain active, maintaining system stability and performance improvements.
 CS=ON; MC=OFF; HDH=ON
 
-[Rationale HDH] | role=HDH
-Reactivate the Heterogeneous Data Handler to address the significant non-IID client presence, which accounts for three out of five clients. This move aims to enhance global model accuracy and better leverage the varying client data distributions.
+[Rationale MC] | role=MC
+Enabling the Message Compressor is crucial to reduce the rising Communication Time, which has a clear bottleneck with an average of 38.700 seconds. While the model size is moderate, the significant communication overhead justifies the compression effort to optimize global metrics without a major computational burden.
 CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+"client_selector":"OFF", "message_compressor":"OFF", "heterogeneous_data_handler":"OFF", "rationale":"The system currently exhibits slightly increased training and communication times, which may be due to the active heterogeneous_data_handler. To reduce computational overhead and observe if performance metrics stabilize, the heterogeneous_data_handler should be temporarily deactivated. This decision allows for further analysis of the system's baseline behavior before reintroducing additional architectural patterns."
+
+CS=OFF; MC=OFF; HDH=OFF
 

@@ -2,13 +2,16 @@ Round: 7
 Policy: distillation
 
 [Rationale CS] | role=CS
-"client_selector":"ON","selection_value":4,"message_compressor":"ON","heterogeneous_data_handler":"ON","confidence":0.9,"rationale":"Activate Client Selector with selection_value=4 to include only the highest-spec clients (5 CPU) and exclude lower-spec clients (3 CPU), reducing Training Time and Total Round Time while preserving model diversity; this adjustment aims to mitigate the Straggler effect and improve global model performance after a slight Val F1 dip in the last round."CS=<ON>; MC=<ON>; HDH=<ON>
-CS=OFF; MC=OFF; HDH=OFF
+Activate Client Selector with selection_value=3 to exclude the lower-CPU clients (3) and keep the high-CPU clients (5) active. This reduces stragglers and improves Total Round Time and Training Time without affecting the number of active clients negatively. CS=ON; MC=OFF; HDH=ON.
 
 [Rationale MC] | role=MC
-For small models like MLP, the overhead of message compression may outweigh the benefits. With communication time already increasing slightly, it's prudent to disable compression to reduce computational overhead and potentially improve Val F1 by avoiding unnecessary compression costs. CS=ON; MC=OFF; HDH=ON.
+Message Compressor remains OFF to avoid unnecessary overhead given stable communication times and sufficient model performance. The decision focuses on maintaining current configuration until clear communication time bottlenecks reoccur.
+CS=ON; MC=OFF; HDH=ON
 
 [Rationale HDH] | role=HDH
-Activate Heterogeneous Data Handler to mitigate non-IID data effects, as non-IID clients are present and their data distribution is problematic. This should improve Val F1 without significantly increasing local computation overhead given the current non-IID client count and data distribution.
-CS=OFF; MC=ON; HDH=ON
+"confidence": 0.7
+"client_selector": "OFF"
+"message_compressor": "OFF"
+"heterogeneous_data_handler": "ON"
+"rationale": "Activate HDH to mitigate non-IID effects. The non-IID clients have shown lower Val F1 compared to IID clients, and enabling HDH can improve generalization and model performance. The system has maintained stable performance metrics, and HDH's overhead is manageable given the current configuration. CS=OFF; MC=OFF; HDH=ON."
 

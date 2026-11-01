@@ -2,14 +2,13 @@ Round: 3
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate the Client Selector with a selection_value of 3 to exclude the two low-spec clients (CPU=3) while keeping three high-spec clients active. This strategy addresses the straggler effect, potentially improving Total Round Time and Training Time while maintaining model diversity.
-CS=ON; MC=ON; HDH=ON
+Activate the Client Selector with a selection_value of 3 to exclude lower-CPU clients (3) while keeping the three 5-CPU clients active, reducing Training Time and Total Round Time. This configuration ensures at least two active clients, maintaining system stability. CS=ON;MC=OFF;HDH=OFF
 
 [Rationale MC] | role=MC
-Deactivating the Message Compressor aims to reduce computational overhead impacting training time and model convergence. The increased training time observed in the last round suggests that the overhead from compression is not justified by the communication benefits, especially given the medium model size. This decision aligns with the evidence showing no significant improvement in communication time while noting an increase in training time.
-CS=ON; MC=OFF; HDH=ON
+Message Compressor should remain OFF as the model size and network constraints do not strongly indicate compression benefits. The slight increase in Communication Time (delta: +1.383s) does not outweigh the potential overhead of compression, especially given the model's size. Keep Client Selector active with selection_value=3 to maintain stable performance and avoid including slower clients that may increase round time. Heterogeneous Data Handler remains OFF as there is no clear evidence of significant non-IID issues impacting the global model accuracy.
+CS=ON; MC=OFF; HDH=OFF
 
 [Rationale HDH] | role=HDH
-Non-IID clients (1,2,4) have their data distributions skewed, leading to suboptimal global model accuracy. The Heterogeneous Data Handler is activated to mitigate this, applying class reweighting or augmentation to improve generalization on the non-IID subset. This decision has a moderate confidence level due to the observed class imbalance without significant performance improvements in recent rounds.
+The system has 3 non-IID clients (clients 1, 2, and 4) which may suffer from data heterogeneity and class imbalance. Activating the Heterogeneous Data Handler will apply data augmentation to these clients, potentially improving their local model performance and balancing the global model's prediction across all clients. This should help in increasing the global Val F1 score further and contributing to better convergence. The Heterogeneous Data Handler has been previously active and provided modest improvements, so reactivating it is reasonable given the ongoing presence of non-IID clients.
 CS=ON; MC=ON; HDH=ON
 
