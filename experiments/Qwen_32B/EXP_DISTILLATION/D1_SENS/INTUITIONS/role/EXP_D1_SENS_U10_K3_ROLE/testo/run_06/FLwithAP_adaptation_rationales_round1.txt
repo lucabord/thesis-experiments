@@ -2,14 +2,14 @@ Round: 1
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate Client Selector with selection_value=3 to exclude clients with CPU=3. Three clients (CPU=5) remain active, satisfying the 'at least two clients' guardrail. This addresses the Straggler effect by eliminating two low-CPU clients (34.17s and 32.75s training times), which disproportionately increase Total Round Time. The CPU threshold 3 is the smallest safe value to exclude weaker clients while keeping three active participants. Historical Training Time min-max range (6.5–34.17s) confirms performance disparity. Confidence is high due to clear CPU differentiation and consistent guardrail compliance.
+Activate Client Selector to exclude 3-CPU clients and mitigate the Straggler effect. With CPUs {5,5,5,3,3}, selection_value=3 ensures 3 clients (all 5-CPU) remain active, optimizing Training Time (min 6.3s to max 33.84s). This reduces variance in execution and accelerates Total Round Time without risking round failure. At least two clients are retained, satisfying guardrails. Current Val F1 (0.3279) is low but not attributed to CPU diversity; focus on improving training efficiency first. CS=<ON>; MC=<OFF>; HDH=<OFF>
 CS=ON; MC=OFF; HDH=OFF
 
 [Rationale MC] | role=MC
-Communication time (mean=23.12s, max=52.33s) is a significant bottleneck, exceeding training time (mean=18.19s) and comprising ~35% of total round time (66.97s). Enabling Message Compressor could reduce communication overhead, especially given the large variance in client-side communication times. The model (MLP) is likely medium-sized, where compression benefits outweigh overhead. Previous rounds had MC off, so testing its impact is justified. Confidence is 0.85 due to clear communication bottleneck metrics but uncertainty about model size trade-offs.
-CS=OFF; MC=ON; HDH=OFF
+Communication Time mean is 23.168s (max 52.47s), but MC is computationally expensive. Given the MLP model type (likely small-to-medium) and AGNEWS dataset, the marginal benefit of compression may not outweigh overhead. The high max Comm Time (52.47s) suggests some clients may have network issues, but this could be mitigated by client selection rather than compression. MC is best for large models or constrained networks, which isn't explicitly indicated here. Staying OFF to avoid unnecessary overhead.
+CS=OFF; MC=OFF; HDH=OFF
 
 [Rationale HDH] | role=HDH
-Activate HDH to address non-IID data (3 clients) and low Val F1 (0.3279). Heterogeneous data handling is critical for mitigating class imbalance and improving generalization in non-IID settings. JSD of 0.2920 confirms moderate heterogeneity, and 3/5 clients have non-IID data. HDH should be tested early to evaluate its impact on convergence. Confidence is moderate due to limited historical data but strong alignment with design principles for non-IID mitigation.
+Enable HDH to address 3 non-IID clients with Val F1=0.3279 (significantly lower than typical baseline). Data heterogeneity (JSD=0.2920) and presence of New Data (3 clients) indicate HDH will improve global model generalization via augmentation/reweighting. Early activation is critical for non-IID scenarios despite local computation overhead (TrainingTime max=33.84s).
 CS=OFF; MC=OFF; HDH=ON
 

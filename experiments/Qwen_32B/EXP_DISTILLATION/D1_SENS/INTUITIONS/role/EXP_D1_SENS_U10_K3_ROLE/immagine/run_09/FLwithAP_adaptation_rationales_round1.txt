@@ -2,14 +2,13 @@ Round: 1
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate Client Selector to exclude 2 low-CPU clients (CPU=3) causing Straggler effect. Current Training Time max=59.38s (from 3-CPU clients) dominates Total Round Time. Selection_value=3 is smallest safe threshold that retains 3 clients (CPUs>3), reducing training/round time variance without violating 2-client minimum. High confidence due to clear CPU disparity and communication time neutrality in this round.
-CS=ON; MC=OFF; HDH=OFF
+The CPU distribution includes three 5-CPU clients and two 3-CPU clients. Setting client_selector=ON with selection_value=3 excludes the two 3-CPU clients (slowest) while retaining three 5-CPU clients, reducing Straggler effect risks. Training Time max=51.01s suggests performance gains from excluding slower clients. However, Val F1=0.3120 is suboptimal, but client_selector acts directly on computational efficiency, making this a targeted improvement. Confidence is moderate due to limited historical context. CS=ON; MC=OFF; HDH=OFF
 
 [Rationale MC] | role=MC
-Communication Time (mean=36.04s, max=67.37s) is high with an upward trend (slope=+8.38s). While Message Compression introduces computational overhead, the significant communication bottleneck in this round (34% of Total Round Time) warrants testing its impact. Prior rounds had MC=OFF, so this is a controlled activation to probe if compression can reduce communication overhead without disproportionately increasing training time. The CNN 16k model size suggests compression benefits are plausible but not guaranteed, hence moderate confidence.
+Communication Time mean/min/max in last round is 32.53 / 9.49 / 62.54 s, with maximum communication time being 62.54s (66% of Total Round Time). For the CNN 16k model, compression benefits depend on model size relative to bandwidth constraints. While model size is moderate (16k parameters), the high communication time max suggests potential for improvement via compression. The previous round had MC=OFF; testing compression is justified to evaluate its impact on reducing the outlier communication time (62.54s) at the cost of minor CPU overhead for compression/decompression. The confidence of 0.6 reflects the moderate likelihood of net gain, given the high communication bottleneck but relatively small model size.
 CS=OFF; MC=ON; HDH=OFF
 
 [Rationale HDH] | role=HDH
-Enable Heterogeneous Data Handler (HDH) to address non-IID data in 3 of 5 clients (clients 1,2,4). Current Val F1 (0.3120) is significantly lower than typical for similar datasets, suggesting non-IID mitigation is needed. With 3 New Data clients and 3 non-IID clients, HDH can address data heterogeneity through class reweighting/augmentation. The low round count (1) means no prior evidence of HDH impact yet, but the JSD (0.3480) and non-IID client ratio justify early testing. Confidence moderate (0.7) as this is the first round, but absence of strong negatives (acceptable round time of 103.6s) supports this decision. CS/MC remain as previous to avoid compounding overheads in early rounds.
+Activate 'heterogeneous_data_handler' to mitigate non-IID effects across 3 of 5 clients. Last-round Val F1 (0.3120) lags significantly behind potential for a 3-IID-2-IID configuration. Non-IID data causes class imbalance (JSD=0.3480), and 3/5 clients have 'New Data' inflows, suggesting persistent heterogeneity. Enabling HDH now aligns with the first round and the requirement to test non-IID mitigation strategies early.
 CS=OFF; MC=OFF; HDH=ON
 

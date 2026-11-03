@@ -2,13 +2,14 @@ Round: 3
 Policy: distillation
 
 [Rationale CS] | role=CS
-Set client_selector=ON with selection_value=3 to exclude clients with CPU=3 (slowest clients) while retaining three 5-CPU clients. This maintains at least two active clients and aligns with guardrail rules for safe thresholds. The last round showed significant Total Round Time reduction (-72.400s) and Training Time improvement (-2.967s mean), suggesting excluding lower-CPU clients mitigated straggling. Simulation confirms 3 clients (CPU>3) remain active. CS=ON; MC=ON; HDH=ON.
+Activate client_selector with selection_value=3 to exclude two low-CPU clients (CPU=3) while retaining three high-CPU clients (CPU=5). This mitigates the Straggler effect, as evidenced by Total Round Time (-79.55s delta) and Training Time (-1.763s mean delta) improvements in the last round. The threshold is safe: three clients remain active (5-CPU clients), and two clients (3-CPU) are excluded. This aligns with the CPU distribution [5,5,5,3,3] and ensures at least two active clients. High confidence due to clear CPU thresholds and prior round's performance gains.
+CS=ON; MC=ON; HDH=ON
 
 [Rationale MC] | role=MC
-Recent communication time increased by +2.373s with MC active, and trend_slope for communication time is +6.148s (deteriorating). The MLP model is relatively small, and the added CPU overhead of compression appears to outweigh communication savings. Temporarily disable MC to reduce computational overhead and observe if communication time regresses more slowly, given the observed 45.22s last-round max CommTime. MC=OFF;
-CS=ON; MC=OFF; HDH=ON
+Communication Time mean (21.14s) shows increasing trend (+5.92 slope) despite recent round decrease. Last Communication Time (43.53s) exceeds the 3-round average (18.37s), indicating potential bottleneck. Message compression should reduce communication overhead for large MLP model updates, especially as non-IID clients (3/5) require additional synchronization. Current CPU distribution allows CS=ON (5-core clients=3) while excluding weaker clients.
+CS=ON; MC=ON; HDH=ON
 
 [Rationale HDH] | role=HDH
-The system has 3 non-IID clients (clients 1,2,4) with a high JSD (0.20) indicating significant data heterogeneity. HDH was previously ON and the non-IID subset contributes to 60% of clients. With 3 new data clients arriving and persistent non-IID data, enabling HDH remains valuable to counteract distribution skew despite local computation overhead. This decision is based on sustained non-IID data presence across 60% of clients and moderate F1 improvement (0.734) after three rounds with HDH previously active.
+Heterogeneous Data Handler remains ON to address 3 non-IID clients with 'New Data' persistence, mitigating data heterogeneity indicated by rising JSD (0.20) and Val F1 stagnation despite CPU optimization. HDH's local overhead is tolerated given round-time reductions via Client Selector (selection_value=3) and stable Val F1 (+0.0045). Confidence is moderate due to weak F1 improvement, but non-IID conditions necessitate its retention. HDH=<ON>
 CS=ON; MC=ON; HDH=ON
 

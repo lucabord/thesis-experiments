@@ -2,14 +2,14 @@ Round: 6
 Policy: distillation
 
 [Rationale CS] | role=CS
-Client CPUs [5,5,5,3,3] show 3 low-CPU clients (CPU=3). Setting client_selector=ON with selection_value=3 excludes the two 3-CPU clients while keeping three 5-CPU clients active. This preserves at least two clients (three in reality), mitigates straggler effects, and aligns with improved Total Round Time (-81.98s delta) and stable Val F1 (+0.0004). Selection_value=3 is the minimal safe threshold to exclude low-CPU clients without crashing the system.
-CS=ON; MC=ON; HDH=ON
-
-[Rationale MC] | role=MC
-The model (CNN 16k) is small, reducing the benefit of compression. Communication time mean is 35.74s, and the trend slope for communication time is +3.93s (rising over rounds). The overhead from compression may outweigh gains for this model size. Disabling MC avoids compression-decompression costs without compromising communication efficiency for smaller models. Previous MC activation (last round) coincided with a 3.91s reduction in communication time, but the trend suggests diminishing returns. Prioritize computational efficiency over marginal communication gains for small models.
+CPU values are [5,5,5,3,3]. Selecting threshold 3 excludes the two lowest-CPU clients (CPU=3) while retaining three high-CPU clients (5s). This reduces straggler impact from 3-CPU clients, aligns with Total Round Time -181.55s improvement when CS was active, and maintains ≥2 active clients. Prefer the smallest valid threshold (3) to maximize participant diversity without sacrificing performance.
 CS=ON; MC=OFF; HDH=ON
 
+[Rationale MC] | role=MC
+Communication time mean is 31.64s (delta -4.73s) but trend slope +3.77s shows rising bottleneck. Last round had max communication time 70.84s for CNN 16k model. Enabling Message Compressor will offset increasing communication overhead despite moderate model size; potential tradeoff with increased CPU usage worth the possible reduction in communication duration.
+CS=ON; MC=ON; HDH=ON
+
 [Rationale HDH] | role=HDH
-Enable Heterogeneous Data Handler (HDH) to address the 3 non-IID clients and rising JSD (0.29, +0.0133 delta). The current Val F1 (0.612) is stagnant compared to comparable IID runs (non-IID clients have 3/5 majority), requiring mitigation of data heterogeneity. With 3 'New Data' clients in this round, HDH is needed to adapt to incoming batched non-IID data and maintain model generalization, despite marginal F1 gains observed in the last round. The presence of non-IID data and JSD trajectory justifies reactivation. HDH=<ON>.
-CS=OFF; MC=OFF; HDH=ON
+Non-IID clients (3/5) persist with increasing JSD (0.2900, +0.0133 delta). HDH mitigates non-IID effects via reweighting/augmentation. Despite training time overhead (+4.647s), Val F1 remains improving (+0.0115 delta). With 3 non-IID clients (New Data batched), HDH's data balancing remains necessary to combat heterogeneity. Confidence 0.7 balances F1 progress against rising JSD.
+CS=ON; MC=OFF; HDH=ON
 

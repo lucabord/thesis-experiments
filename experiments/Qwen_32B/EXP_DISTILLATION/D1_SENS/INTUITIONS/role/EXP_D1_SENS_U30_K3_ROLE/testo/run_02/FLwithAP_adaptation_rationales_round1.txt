@@ -2,13 +2,14 @@ Round: 1
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate the Client Selector with selection_value=3 to exclude clients with CPU=3 and retain three high-CPU (5) clients. This mitigates the Straggler effect, as per-client Training Times (35.8 s max) and Communication Times (58.31 s max) indicate significant slowdowns. The threshold ensures at least two clients remain active while prioritizing computational capacity. Confidence is moderate due to limited prior rounds but aligns with reducing variance in client performance. CS=ON; MC=OFF; HDH=OFF.
+The three 3-CPU clients are likely contributing to stragglers given the large communication time range (2.17–56.86s) and training time max (35.71s). Activating CS with selection_value=3 retains all 5-CPU clients (3 clients) while excluding 3-CPU clients, minimizing the risk of round crashes while optimizing round time. The CPU configuration guarantees at least two clients (3 clients total) will remain active. This decision is supported by the trend of decreasing training time (trend_slope=-4.28) and potential for further improvement by removing stragglers.
+CS=ON; MC=OFF; HDH=OFF
 
 [Rationale MC] | role=MC
-Enable Message Compressor to reduce communication time which showed increasing trend (slope +14.11s per round) with max 58.31s observed. Although model is small (MLP), the 25.36s mean communication time justifies testing compression despite potential overhead, given rising communication costs. MC can offset bandwidth limitations and uneven client communication times seen in non-IID/NEW Data scenarios.
+Communication time has a max of 56.86s in the last round, indicating a potential bottleneck. Enabling Message Compressor (MC) could reduce this by compressing model updates, though MLP model size may moderate benefits. The risk of compression overhead is balanced by the significant skew in communication times.
 CS=OFF; MC=ON; HDH=OFF
 
 [Rationale HDH] | role=HDH
-The current Val F1 (0.3396) is significantly lower than typical convergence thresholds, and 3/5 clients have non-IID data with JSD=0.2920. Heterogeneous Data Handler (HDH) is critical here to address data heterogeneity through class reweighting/augmentation, which can improve global model accuracy. New Data persistence (3/5 clients) suggests evolving non-IID patterns, making HDH even more necessary. Disabling HDH would worsen accuracy convergence on non-IID clients.
+Three non-IID clients (1/2/4) are present with Val F1=0.3396, significantly below typical iid performance. HDH enables class reweighting/data augmentation to mitigate non-IID data imbalance. Low confidence (0.7) due to first-round uncertainty but high confidence in non-IID data impact based on 3/5 non-IID clients and JSD=0.2920.
 CS=OFF; MC=OFF; HDH=ON
 

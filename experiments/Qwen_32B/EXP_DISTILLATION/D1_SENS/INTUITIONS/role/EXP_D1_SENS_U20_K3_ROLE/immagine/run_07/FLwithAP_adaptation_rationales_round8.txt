@@ -1,0 +1,13 @@
+Round: 8
+Policy: distillation
+
+[Rationale CS] | role=CS
+CPU distribution includes three 5-CPU and two 3-CPU clients. Set client_selector=ON with selection_value=3 to exclude the two 3-CPU clients while preserving three active clients (5-CPU). This aligns with the previous round's successful strategy, where excluding low-spec clients significantly reduced Total Round Time (-168s) and improved Val F1 (+0.0094). The threshold 3 is the smallest safe value that ensures at least two clients (5-CPU) remain active. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time has increased by 9.807s in the last round (mean 47.697s) with a positive trend slope (2.101). Enabling Message Compressor could reduce this overhead, especially since the CNN 16k model is of moderate size where compression benefits typically outweigh decompression costs. Despite the recent 3% increase in communication time share (from 0.114), the potential reduction in data exchange volume justifies activation, though model size doesn't strongly favor MC. CS=ON; MC=ON; HDH=ON.
+
+[Rationale HDH] | role=HDH
+Non-IID clients (3 of 5) persist with increasing JSD (0.29 → +0.0033), suggesting worsening data heterogeneity. HDH mitigates class imbalance and distribution shifts, especially with 3 New Data clients introducing evolving non-IID patterns. Recent Val F1 (0.613) remains below ideal and lags behind historical peak (0.621). HDH was previously active, and turning it OFF risks stagnation given the dynamic New Data arrivals. Maintain HDH to adapt to changing non-IID distributions.
+CS=ON; MC=OFF; HDH=ON
+

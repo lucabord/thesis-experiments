@@ -1,0 +1,13 @@
+Round: 8
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=3 to exclude the two low-CPU clients (CPU=3) while retaining the three high-CPU clients (CPU=5). This reduces potential Straggler effect impact and may lower Training Time and Total Round Time. Three eligible clients (5s) ensure round stability. The smallest safe threshold (3) was selected to maximize exclusion of slower clients without risking underpopulation. Previous CS=ON aligns with system configuration showing CPU heterogeneity (5s vs 3s) and non-IID clients, and Val F1 shows sustained improvement despite recent time deltas. CS=ON is strongly supported by available metrics. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time (mean 45.02 s, range 28.32–78.25 s) is a growing bottleneck with a positive trend slope (3.16) and recent maxima (78.25 s). Enabling Message Compressor could reduce payload sizes to offset rising communication overhead, especially as 3/5 clients have non-IID data and model compression may improve global convergence. Confidence is moderate (0.75) due to unknown tradeoff between reduced communication time and added decompression latency, but communication share of total time is currently 28.9% (45.02 / 157.30), justifying risk. MC is reactivated after being OFF in prior rounds.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+The presence of 3 non-IID clients (clients 1,2,4) requires active HDH to mitigate data heterogeneity via class reweighting/augmentation. Current Val F1=0.6792 shows improvement (+0.0166 delta) but remains below optimal for non-IID settings. HDH was previously active (last 3 rounds) with marginal F1 gains. Given the non-IID prevalence and ongoing JSD increase (0.2900, +0.0033 delta), HDH remains critical to stabilize convergence. Confidence=0.75 reflects strong need vs. moderate historical effectiveness. CS=ON; MC=OFF; HDH=ON.
+

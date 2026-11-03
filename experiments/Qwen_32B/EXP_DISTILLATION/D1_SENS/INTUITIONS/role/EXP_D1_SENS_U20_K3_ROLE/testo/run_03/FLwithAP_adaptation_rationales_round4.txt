@@ -2,13 +2,13 @@ Round: 4
 Policy: distillation
 
 [Rationale CS] | role=CS
-Set client_selector=ON with selection_value=3 to exclude the two low-CPU clients (CPU=3) and retain three high-CPU clients (CPU=5). This reduces Total Round Time and Training Time while maintaining at least two active clients (three in this case), aligning with observed improvements in communication efficiency and round duration. Confidence is moderate (0.8) due to the slight Val F1 decrease, but metrics indicate significant time reductions. CS=ON; MC=OFF; HDH=ON.
+Activate client_selector with selection_value=3 to exclude 3-CPU clients while keeping 5-CPU clients (n=3). This minimizes Straggler effects from weaker clients (CPU=3) despite the recent Val F1 dip (-0.0028), as Total Round Time (-125.29 s) and communication time (-3.043 s) improved substantially. Guardrails require the smallest safe threshold (3 vs 4), ensuring at least two clients (5-CPU clients) remain active. However, Val F1 stagnation suggests cautious reevaluation if the trend continues. CS=ON; MC=ON; HDH=ON.
 
 [Rationale MC] | role=MC
-Communication time trend slope is positive (+4.335s per round), indicating worsening communication overhead despite recent delta improvement. Enabling MC would offset this trend by reducing payload size, especially with 3 non-IID clients and data_persistence_per_client including New Data. With client_selector active (selection_value=4 keeping 3 high-CPU clients), computational overhead from compression is feasible. Training time impact is acceptable due to higher-CPU clients handling both training and compression. MC activation is needed to stabilize growing communication costs.
-CS=ON; MC=ON; HDH=ON
+Communication Time mean (13.983s) decreased compared to previous rounds, but individual client communication times in CSV (e.g., 42.6s) remain variable. Disabling Message Compressor removes compression overhead, which may counteract recent Training Time increases (+5.89s) from additional compression costs. Communication time is no longer the primary bottleneck. Confidence is moderate due to high client variability and uncertainty about future communication load. MC=OFF.
+CS=ON; MC=OFF; HDH=ON
 
 [Rationale HDH] | role=HDH
-Re-enable HDH due to persistent non-IID clients (3 out of 5) and rising JSD (0.21). Last round's F1 (0.7232) shows marginal degradation, but 3 non-IID clients with new data arrival patterns likely introduce distribution shifts. HDH mitigates non-IID effects through class reweighting/augmentation, which becomes critical when JSD deltas increase. Confidence is moderate (0.65) as Val F1 only slightly decreased (-0.0028) rather than stagnating; however, 3/5 non-IID clients and data_persistence_per_client containing 'New Data' for 3 clients require HDH to counter heterogeneity.
-CS=ON; MC=OFF; HDH=ON
+Activate Heterogeneous Data Handler to address non-IID data in 3 clients (JSD=0.21). Although Val F1 decreased slightly (-0.0028), the presence of non-IID data and new data arrivals in 3 clients warrants HDH to improve class reweighting/augmentation. Confidence is moderate due to weak F1 degradation and moderate JSD.
+CS=OFF; MC=ON; HDH=ON
 

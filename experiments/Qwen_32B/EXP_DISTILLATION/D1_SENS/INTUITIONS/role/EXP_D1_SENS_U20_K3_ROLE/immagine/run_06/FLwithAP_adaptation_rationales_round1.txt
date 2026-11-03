@@ -2,12 +2,13 @@ Round: 1
 Policy: distillation
 
 [Rationale CS] | role=CS
-The Client Selector should be activated with selection_value=3 to exclude the two 3-CPU clients (lowest-capacity) while keeping three 5-CPU clients active. This addresses the Straggler effect by eliminating slow clients contributing to high Training Time (max 61.59s) and reduces total round time. The selection_value=3 is the smallest safe threshold that maintains at least two active clients (three in this case) and aligns with CPU distribution in the configuration. Activation is justified by the 5-CPU/3-CPU disparity and current low Val F1 (0.3013), where excluding weaker clients might accelerate convergence. Confidence is moderate due to the initial low F1 score, but the strategy is standard for CPU-heterogeneous setups. CS=ON; MC=OFF; HDH=OFF.
+Activate Client Selector to exclude 2 low-CPU clients (3/5) and retain 3 high-CPU (5) clients. This reduces Training Time range from 5.91–60.67s to 5.91–32.88s, addressing Straggler effect. Selection_value=3 is the smallest threshold maintaining ≥2 eligible clients (3 clients with CPU>3). Confidence 0.85 due to strong Training Time disparity between client groups. CS=ON; MC=OFF; HDH=OFF.
 
 [Rationale MC] | role=MC
-Message Compressor remains OFF because the model size (CNN 16k) is small, and communication time mean (39.38s) is moderate with decreasing trend (slope -3.0s). Compression overhead would outweigh benefits for this small model. Current communication time is not a critical bottleneck requiring intervention. No recent evidence of high communication costs to justify activation.
-CS=OFF; MC=OFF; HDH=OFF
+Communication Time (mean=39.01s) dominates Round Time (113s) and is orders of magnitude higher than Training Time (mean=27.72s). Enabling Message Compressor reduces communication overhead for model updates, which is critical given 3/5 non-IID clients. CNN 16k model size suggests moderate compression gains with minimal CPU overhead on clients with 5 CPU cores. Previous MC=OFF lacks evidence against it.
+CS=OFF; MC=ON; HDH=OFF
 
 [Rationale HDH] | role=HDH
-Enable Heterogeneous Data Handler (HDH) to address 3 non-IID clients (IDs 1,2,4) with observed class imbalance (JSD=0.3480). Val F1=0.3013 is poor for FashionMNIST, suggesting HDH's data augmentation and distillation can improve non-IID generalization. Data persistence includes 3 'New Data' clients, supporting HDH's relevance for incoming heterogeneous data. Low confidence marginally reduces to 0.8 due to insufficient round history for definitive non-IID attribution. CS=OFF; MC=OFF; HDH=ON.
+Activate Heterogeneous Data Handler to mitigate non-IID effects on 3/5 clients with Val F1=0.3013 (well below typical iid performance). The presence of non-IID clients with 'New Data' persistence patterns (3/5) necessitates class reweighting/augmentation to address distribution shifts and improve global model generalization. Low starting Val F1 provides strong evidence for non-IID mitigation requirements.
+CS=OFF; MC=OFF; HDH=ON
 

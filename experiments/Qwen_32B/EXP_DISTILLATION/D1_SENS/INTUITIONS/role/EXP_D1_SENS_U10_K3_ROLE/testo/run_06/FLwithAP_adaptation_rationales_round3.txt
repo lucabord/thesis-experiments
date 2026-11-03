@@ -2,12 +2,13 @@ Round: 3
 Policy: distillation
 
 [Rationale CS] | role=CS
-Previous selection_value=3 excluded two low-CPU clients (CPU=3) while keeping three 5-CPU clients active, aligning with the trend of improving Val F1 (+0.0045) and decreasing Total Round Time (-49.03s). The smallest safe threshold (3) avoids over-exclusion while mitigating Straggler effects. Maintaining this threshold preserves model diversity and leverages current performance gains. CS=ON; MC=ON; HDH=ON.
+Activate the Client Selector with selection_value=3 to exclude the two 3-CPU clients, ensuring at least three 5-CPU clients remain active. This reduces Straggler effect-related delays, as observed in the last round's +115.9s Total Round Time reduction and -4.793s Training Time mean delta. The threshold safely excludes lower-CPU clients while maintaining sufficient diversity for model generalization. CS=ON; MC=OFF; HDH=ON.
 
 [Rationale MC] | role=MC
-Communication time mean increased by +2.370s in the last round with a positive trend slope of +6.024s, indicating growing bottleneck. Enabling Message Compressor (MC) can offset rising communication overhead, especially as JSD=0.2000 implies non-trivial data heterogeneity. The MLP model likely benefits from compression despite computational overhead due to increasing communication time pressure. MC was previously active, and re-enabling aligns with mitigating this bottleneck.
+Communication time is increasing (mean 20.38s, +1.62s delta) with high variability (max 52.74s). Message compression could reduce bandwidth costs for non-IID data (3 clients) and large model updates. Despite potential CPU overhead for compression/decompression, selected clients (3x5-CPU) can handle the added workload. Confident in decision due to rising communication bottleneck but cautious about small model size's compression efficiency. MC=ON; confidence=0.6
 CS=ON; MC=ON; HDH=ON
 
 [Rationale HDH] | role=HDH
-The presence of 3 non-IID clients (clients 1, 2, 4) and a rising JSD (0.2000, +0.1100 delta) indicates persistent data heterogeneity. While HDH was previously active, the marginal F1 improvement (+0.0045) alongside increased JSD suggests suboptimal mitigation. Re-enabling HDH will address non-IID effects via reweighting/augmentation, potentially improving global F1 by stabilizing convergence. New Data clients (3/5) further justify HDH activation to adapt to dynamic data distributions. Confidence is moderate (0.75) due to weak F1 gains but strong structural need for non-IID mitigation. CS=ON; MC=ON; HDH=ON
+Enable Heterogeneous Data Handler (HDH) to address 3 non-IID clients with rising JSD (now 0.20) and stable Val F1 (0.734). HDH mitigates non-IID data imbalance via augmentation/reweighting, critical for maintaining model convergence despite new data arrivals (3/5 clients). The 0.0045 F1 increase from last round is marginal but consistent, suggesting HDH's continued use remains beneficial for stabilizing non-IID learning dynamics.
+CS=ON; MC=OFF; HDH=ON
 

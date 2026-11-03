@@ -2,14 +2,13 @@ Round: 1
 Policy: distillation
 
 [Rationale CS] | role=CS
-Current configuration shows high variability in client Training Time (7.13–39.44 s) and Communication Time (2.64–58.68 s). Enabling Client Selector with selection_value=3 excludes 3-CPU clients (the weakest) while retaining 3 high-CPU clients (5-CPU), ensuring at least 2 active clients. This mitigates the Straggler effect, which is critical given Val F1 is low (0.3396) and round time (74.42 s) remains stagnant. CPU distribution justifies threshold=3 as it is the smallest safe value that excludes lower-CPU clients. Training time max (39.44 s) and communication time max (58.68 s) are likely contributed by excluded clients, so removing them may reduce bottlenecks. CS=<ON>; MC=<OFF>; HDH=<OFF>.
-CS=ON; MC=OFF; HDH=OFF
+Activate Client Selector to mitigate Straggler effect from 3-CPU clients. Current CPU distribution [5,5,5,3,3] allows selection_value=3 to exclude two 3-CPU clients while keeping three 5-CPU clients active (min 2 required). Training/Comm Time show significant variance (TT:5.4s–29.54s, CT:2.11s–56.14s) indicating potential for round time reduction. Val F1 is 0.3396 but this action prioritizes throughput over accuracy initially. CS=ON; MC=OFF; HDH=OFF
 
 [Rationale MC] | role=MC
-Communication time (mean=26.17s, max=58.68s) is a significant bottleneck, especially for clients with high CPU (5) where training time is lower (min 7.13s). Enabling Message Compressor could reduce communication overhead without excessive computational cost given moderate model size (MLP). Previous rounds showed no evidence of MC being tested yet.
+High communication time variance (min 2.11s vs. max 56.14s) suggests transmission as a bottleneck. Enabling MC could reduce communication overhead despite small model size (AGNEWS + MLP), as median 24.5s comm time matches typical training time (15.67s mean). Trade-off is acceptable if reduced network delays offset compression costs. Confidence is moderate (0.7) due to unknown model size economics.
 CS=OFF; MC=ON; HDH=OFF
 
 [Rationale HDH] | role=HDH
-Activate HDH to address non-IID data imbalance (3 non-IID clients detected) and improve Val F1=0.3396. HDH mitigates class imbalance via augmentation/distillation, critical for non-IID datasets like AGNEWS. Low confidence (0.6) due to single-round metrics, but necessary to test HDH's impact on convergence.
+Enable HDH to mitigate non-IID data effects for 3/5 clients. Low Val F1 (0.3396) and JSD (0.2920) suggest non-IID challenges. Data persistence includes 3 'New Data' clients, making HDH beneficial for dynamic data balancing. Requires local computation but is critical for improving global model generalization in non-IID regimes.
 CS=OFF; MC=OFF; HDH=ON
 

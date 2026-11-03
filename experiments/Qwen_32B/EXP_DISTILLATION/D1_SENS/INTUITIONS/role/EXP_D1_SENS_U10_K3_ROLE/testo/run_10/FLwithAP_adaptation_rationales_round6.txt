@@ -1,0 +1,14 @@
+Round: 6
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=3 to exclude the two clients with CPU=3 while maintaining three clients (CPUs>3) for the round. This addresses the straggler effect observed in clients with lower CPUs and aligns with the Total Round Time reduction in the last round. The threshold ensures at least two clients (3 clients with CPU=5) remain active, preserving system stability. Confidence is moderate due to limited metrics directly linking CPU exclusion to F1 improvements.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Current communication time mean (13.95s) shows improvement (-5.08s delta) but remains volatile (min 1.87s vs. max 30.32s). Given the model is MLP (non-extremely large) and communication time trend_slope=+2.79 (persistent increase over rounds), Message Compressor should remain ON to mitigate long-term communication overhead. Recent max communication time (30.32s) in this round justifies compression despite marginal improvements in average metrics. The 46.54s max in prior round (before MC optimization) further supports continued use.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+The presence of 3 non-IID clients with New Data arrivals necessitates HDH activation. These non-IID clients represent 60% of the system and recent rounds show Val F1 stagnation (0.7314) despite minor increases. The Heterogeneous Data Handler improves convergence for non-IID distributions through augmentation and class balancing, which is critical here as New Data may introduce fresh data heterogeneity. The current system already includes HDH in previous configurations, and with 3/5 clients showing non-IID characteristics, reactivating it maintains consistency in handling ongoing data distribution challenges. HDH's computational overhead is acceptable given the need to address persistent non-IID effects across 60% of clients. CS=ON; MC=ON; HDH=ON.
+

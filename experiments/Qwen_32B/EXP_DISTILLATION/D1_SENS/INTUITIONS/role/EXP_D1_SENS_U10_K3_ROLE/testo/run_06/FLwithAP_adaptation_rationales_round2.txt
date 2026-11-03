@@ -2,13 +2,14 @@ Round: 2
 Policy: distillation
 
 [Rationale CS] | role=CS
+Three clients with CPU=5 and two with CPU=3. Selection_value=3 excludes the two 3-CPU clients, leaving three 5-CPU clients active (minimum threshold that eliminates lower-capacity clients while maintaining >2 clients). This mitigates the Straggler effect, as seen in the last round's 82.6s Total Round Time reduction and -4.4s Communication Time delta. The Val F1 trend (0.328 → 0.7295) justifies continued exclusion of weaker clients to preserve convergence speed. Confidence is 0.85 due to clear Straggler impact and prior metric improvements.
 CS=ON; MC=OFF; HDH=OFF
 
 [Rationale MC] | role=MC
-Current communication time (mean 18.5s) shows moderate improvement over baseline (23.1s), with a positive trend slope (0.54) suggesting gradual optimization. For an MLP model (relatively compact size), the computational overhead of compression might outweigh benefits given already declining communication times. Deactivating MC preserves resources while monitoring natural improvements.
-CS=OFF; MC=OFF; HDH=OFF
+Communication time (18.76s mean) remains a meaningful portion (31.7% of total round time) despite recent improvements. Enabling MC could further reduce it while model size (AGNEWS+MLP) balances compression overhead. The delta of -4.4s in communication time vs. training time (+6.4s) shows progress, but communication remains a target for optimization.
+CS=OFF; MC=ON; HDH=OFF
 
 [Rationale HDH] | role=HDH
-Three clients have non-IID data (clients 1, 2, 4) and JSD=0.09 indicates moderate distribution divergence. HDH mitigates non-IID effects through data augmentation and class reweighting, which can improve global model accuracy (Val F1=0.7295 with +0.4016 delta vs prior). While Val F1 is improving, non-IID clients persist and three clients have 'New Data' introducing batched heterogeneity risks. Reactivating HDH aligns with recommendations to test it early and address non-IID challenges.
+Enable HDH to address non-IID data distribution (3 clients) and improve Val F1 (0.7295, still lower than typical IID baselines). Current JSD (0.09) suggests residual data divergence, and 3/5 clients have non-IID data with 'New Data' persistence requiring ongoing adaptation. HDH was OFF in previous rounds but is now critical to balance class distributions and boost performance on non-IID clients [1,2,4].
 CS=OFF; MC=OFF; HDH=ON
 

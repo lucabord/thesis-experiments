@@ -2,13 +2,13 @@ Round: 1
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate Client Selector to exclude low-CPU clients (CPU=3) and retain three 5-CPU clients, which reduces straggler effects and aligns with high Training Time max (59.71 s). Threshold selection_value=3 is minimal-safe: it excludes 3-CPU clients (2 units) while keeping 3 clients with CPU>3. This addresses JSD=0.3480 (moderate heterogeneity) without over-pruning. Confidence is high due to clear CPU distribution and compliance with guardrails (≥2 clients active). CS=ON; MC=OFF; HDH=OFF.
+Activate client selector to mitigate straggler effect caused by 3-CPU clients. CPU distribution has 3 clients with 5-CPU and 2 with 3-CPU. Selection_value=3 ensures 3 active clients (all 5-CPU) while excluding 2 slower clients. Training Time shows high variation (min 6.24s vs max 52.77s), suggesting slower clients contribute to round time bloat. Excluding 3-CPU clients should reduce Training Time range and stabilize Total Round Time. This decision targets improving round time metrics first, as Val F1 optimization requires HDH activation which is not focused here. CS=ON; MC=OFF; HDH=OFF.
 
 [Rationale MC] | role=MC
-Communication Time accounts for 34% of Total Round Time (mean 33.59s vs. 99.03s total) with significant variance (8.76–64.63s). Given the model is a compact CNN (16k parameters) but communication costs are still high, enabling compression could reduce this bottleneck. Overhead from compression is acceptable since training time is decreasing (slope -8.33s). Moderate confidence due to lack of prior rounds for comparison.
+Communication Time mean=31.53s with upward slope=4.875s/round suggests increasing bottleneck. Enable Message Compressor to reduce large model communication overhead (CNN 16k parameters), despite small risk of CPU overhead. Current Training Time (mean=24.3s) comfortably absorbs compression cost.
 CS=OFF; MC=ON; HDH=OFF
 
 [Rationale HDH] | role=HDH
-Heterogeneous Data Handler (HDH) is activated to address the 3 non-IID clients (IDs 1,2,4) with observed JSD=0.3480. The current Val F1=0.3186 is significantly lower than typical iid baselines, suggesting non-IID data heterogeneity is impairing convergence. HDH's data augmentation/class reweighting will mitigate local data imbalance in non-IID clients (which have New Data). The tradeoff of increased local computation is acceptable given the round time trend (stable 99s) and the critical need to improve model accuracy on non-IID data. This aligns with guardrail guidance to enable HDH early when non-IID clients exist, even in the absence of strong prior evidence. CS=<OFF>; MC=<OFF>; HDH=<ON>
+Enable Heterogeneous Data Handler to address 3 non-IID clients and low Val F1 (0.3186). Non-IID data distribution with moderate JSD (0.3480) requires mitigation. Three New Data clients further suggest dynamic non-IID effects. HDH's class balancing and augmentation will improve model generalization on heterogeneous data. Confidence is moderate (0.7) due to low baseline F1 and presence of non-IID clients.
 CS=OFF; MC=OFF; HDH=ON
 

@@ -2,14 +2,14 @@ Round: 6
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate Client Selector with selection_value=3 to exclude two clients with CPU=3, retaining three 5-CPU clients. This mitigates the Straggler effect, reduces Training Time variance (from min 35.710s to max 59.570s in last round), and preserves model diversity by keeping at least two active clients. The threshold is valid as three clients (CPUs >3) and two clients (CPUs <=3) meet guardrail requirements.
+Activate client_selector with selection_value=4 to exclude low-CPU clients (CPU=3) and retain three high-CPU (CPU=5) clients. This addresses the Straggler effect, reduces Training/Total Round Time (last-round delta: +4.78s training time but -80.10s total round time), and maintains Val F1 improvement (+0.0066). At least two clients (three) remain active, satisfying the guardrail. Confidence is 0.85 due to strong total time reduction and stable F1.
 CS=ON; MC=ON; HDH=ON
 
 [Rationale MC] | role=MC
-The model (CNN 16k) is small, reducing MC's benefit from communication savings. Increased communication time (mean=34.510s, trend slope +2.62) is non-critical, so disabling MC avoids unnecessary overhead. Confidence=0.7 reflects uncertainty in small-model MC trade-offs. CS=<ON>; MC=<OFF>; HDH=<ON>.
+Message Compressor (MC) was ON previously but current communication time mean (32.81s) is not dominating total round time (113.04s), suggesting its overhead may outweigh benefits. Model size (CNN 16k) is moderate, and the 3.227s delta increase in communication time suggests compression may add marginal overhead. Turning MC OFF reduces computational overhead while monitoring communication trends. Confidence is moderate (0.7) due to weak evidence that compression benefits > overhead for this model size.
 CS=ON; MC=OFF; HDH=ON
 
 [Rationale HDH] | role=HDH
-The presence of 3 non-IID clients and a JSD of 0.29 indicates significant data heterogeneity requiring mitigation. HDH improves global model accuracy by addressing class imbalance in non-IID data, which aligns with the observed moderate Val F1 (0.6168) and increasing JSD trend. Keeping HDH ON maintains its balancing effect despite local computation overhead, as Training Time (43.947s ±23.86) remains stable and Val F1 shows incremental improvement. Confidence is moderate (0.75) due to ongoing metrics rather than a clear breakthrough.
+3 of 5 clients are non-IID (clients 1,2,4) with rising JSD (0.2900, +0.0133 delta). HDH mitigates non-IID effects via data augmentation/distillation, which is critical for converging when JSD exceeds 0.25. Current Val F1 (0.6079) is below typical performance with non-IID data, suggesting HDH is needed despite local computation overhead. Previous AP had HDH ON, and reactivating it after a hiatus aligns with guardrail rules for non-IID detection. HDH=ON; confidence=0.75 (moderate support from non-IID prevalence and JSD trend). HDH=<ON>.
 CS=ON; MC=ON; HDH=ON
 

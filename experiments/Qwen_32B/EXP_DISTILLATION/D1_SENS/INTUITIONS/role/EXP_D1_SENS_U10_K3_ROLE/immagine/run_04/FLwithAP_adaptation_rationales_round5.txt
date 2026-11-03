@@ -2,13 +2,13 @@ Round: 5
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate client_selector=ON with selection_value=3 to exclude the two clients with CPU=3 while retaining three clients with CPU=5. The observed increase in Val F1 (+0.0222) and reduction in Total Round Time (-39.390 s) in the last round confirm that prioritizing high-CPU clients mitigates stragglers. The threshold 3 is the smallest safe value that meets the minimum two-client constraint, ensuring maximal client exclusion without risking round failure. CS=ON; MC=ON; HDH=ON.
+Set client_selector=ON with selection_value=3 to retain 3 high-CPU clients (5-CPU) and exclude 2 lower-CPU clients (3-CPU). This reduces straggler impact while preserving active clients (n=3 ≥2). Recent rounds show improved Val F1 (+0.0261) and Total Round Time (-170.230s) after excluding low-CPU clients, validating this strategy. Current training time distribution (min 28.67s, max 54.94s) indicates significant variation, further justifying CPU-based filtering.
+CS=ON; MC=OFF; HDH=ON
 
 [Rationale MC] | role=MC
-Communication Time mean/min/max (38.163 /21.650 /62.390) and last Communication Time (71.3s) indicate communication is a bottleneck. Message Compressor reduces transmission overhead for CNN 16k model parameters. Current Communication Time trend is positive (increasing) with 4.2377 slope, warranting MC reactivation to counteract rising communication costs. MC was previously ON (previous_ap), maintaining consistency unless metrics strongly oppose.
+Communication time shows an increasing trend (slope +4.53) with recent maxima at 67.72s, indicating a bottleneck. Enabling Message Compressor (MC) could mitigate this by reducing message size. Despite the CNN 16k model size not being extremely large, the persistent communication overhead justifies testing MC to evaluate its net benefit. The previous inactivity of MC combined with these metrics supports activation with moderate confidence.
 CS=ON; MC=ON; HDH=ON
 
 [Rationale HDH] | role=HDH
-The system has 3 non-IID clients (IDs 1,2,4) with data_persistence_per_client=New Data for 3 clients. HDH mitigates non-IID effects through augmentation/rewieghting, which remains critical as JSD=0.2767 and Val F1=0.5787 show moderate improvement. Since HDH was active in previous rounds (last 3 Val F1 improved by +0.0222) and non-IID clients persist, maintaining HDH=ON is necessary to sustain progress. Confidence=0.75 reflects cautious optimism given the recent F1 trend and presence of non-IID data.
-CS=ON; MC=ON; HDH=ON
+The system has 3 non-IID clients with New Data (batched arrivals), which may introduce persistent data heterogeneity. HDH mitigates non-IID effects through class reweighting/augmentation, improving global model accuracy. Val F1 (0.5827) is lower than comparable IID runs, and JSD (0.2767) remains moderately high despite delta improvement. HDH was previously active (rounds with New Data) but should be re-evaluated given 3 non-IID clients still active. Re-activation is prudent to address ongoing non-IID impacts on convergence. CS=ON; MC=OFF; HDH=ON.
 

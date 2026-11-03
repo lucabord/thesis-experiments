@@ -2,14 +2,13 @@ Round: 1
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate CS to exclude 2 low-CPU clients (CPU=3) and retain 3 high-CPU clients (CPU=5). This reduces straggler impact on Training Time (current max=58.54s) and Total Round Time (120s), while maintaining ≥2 active clients. The smallest safe threshold is 3 (CPU>3 excludes only 3-CPU clients).
+Activate client_selector to exclude 3-CPU clients (CPUs [5,5,5,3,3]) by setting selection_value=3. This keeps 3 clients (CPU>3) active, reducing Straggler effect impacts. Training Time varies widely (5.64-50.98s) and Communication Time also varies (8.78-78.1s). By excluding lower-CPU clients, we mitigate slowdowns in total round time (currently 110.32s). Selection_value=3 is the smallest safe threshold excluding at least one lower-CPU client while maintaining ≥2 clients. Confidence is moderate (0.75) as metrics show potential for time reduction but F1 is still low (0.3038) which may require other patterns later.
 CS=ON; MC=OFF; HDH=OFF
 
 [Rationale MC] | role=MC
-Communication time (mean 41.71s) shows moderate variability but no clear bottleneck to justify compression overhead. Model size (16k parameters) is small, where compression gains would be minimal/offset by computational overhead. MC activation is unnecessary for current conditions.
-CS=OFF; MC=OFF; HDH=OFF
+Enable Message Compressor to reduce communication time (mean 38.904s, range 8.78–78.1s) which remains a significant portion of total round time (110.32s). While model size (CNN 16k) is moderate, the high max communication time (78.1s) suggests potential for improvement. MC adds compression overhead but may offset it by lowering high-end communication delays.
+CS=OFF; MC=ON; HDH=OFF
 
 [Rationale HDH] | role=HDH
-Three non-IID clients (1,2,4) and low Val F1 (0.3038) indicate severe data heterogeneity. Enabling HDH is critical to address non-IID effects via class reweighting/augmentation. Data_persistence_per_client=New Data for three clients suggests evolving data distribution where HDH can improve model robustness. Confidence=0.95 due to strong evidence of non-IID data presence and suboptimal performance.
-CS=OFF; MC=OFF; HDH=ON
+CS=OFF; MC=OFF; HDH=OFF
 

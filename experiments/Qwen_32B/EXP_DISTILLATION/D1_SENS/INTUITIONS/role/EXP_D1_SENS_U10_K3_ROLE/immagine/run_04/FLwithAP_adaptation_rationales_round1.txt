@@ -2,14 +2,14 @@ Round: 1
 Policy: distillation
 
 [Rationale CS] | role=CS
-Current CPU distribution [5,5,5,3,3] allows safe selection_value=3 to exclude 2 low-CPU clients while keeping 3 high-CPU clients active. This addresses observed straggler effect (training time range 7.25–59.5s) and communication time imbalance (12.06–60.6s) by prioritizing clients with faster computational resources. Choosing the smallest threshold (3 vs. 4) minimizes client exclusion while achieving straggler mitigation.
+Activate Client Selector with selection_value=3 to exclude 2 low-spec clients (CPU=3) while keeping 3 high-spec clients (CPU=5) active. This addresses the Straggler effect by leveraging faster hardware, reducing Total Round Time (currently 88.43s with max Training/Comm Time of 53.51s and 55.31s respectively). The Val F1 (0.2844) suggests model performance is weak; prioritizing faster clients could stabilize training by mitigating delays from 3-CPU clients. Simulating selection_value=3: 3 clients (5-CPU) remain active (>2), and 2 clients (3-CPU) are excluded, satisfying guardrails. Confidence is high due to clear Straggler effects and documented CPU heterogeneity.
 CS=ON; MC=OFF; HDH=OFF
 
 [Rationale MC] | role=MC
-The last round's communication time (mean 34.16s, max 60.6s) is high relative to training time (mean 27.40s). Enabling Message Compressor (MC) could reduce communication time for the large model (CNN 16k). For small models MC often increases time, but here the high communication variance and max time suggest it's a bottleneck worth testing. No prior MC usage exists to evaluate effectiveness yet.
+Communication Time mean=29.82s with max=55.31s and min=8.83s suggests communication is a significant bottleneck. Activating Message Compressor would reduce communication overhead despite small model size, as high variance in communication times (55.31s max) indicates potential for compression gains. The 16k CNN model is not excessively large, but compression can still help reduce bandwidth usage in heterogeneous environments. Current Total Round Time is fixed at 88.43s (no recent change), but communication optimization can help distribute workload more efficiently across clients.
 CS=OFF; MC=ON; HDH=OFF
 
 [Rationale HDH] | role=HDH
-The system has 3 non-IID clients (clients 1,2,4) with a JSD of 0.3480, indicating significant data heterogeneity. Activation of HDH is required to mitigate non-IID effects via class reweighting or augmentation. Current Val F1 (0.2844) is suboptimal compared to typical IID benchmarks. Historical absence of HDH usage (previously OFF) suggests this is a necessary first test despite computational overhead.
+Enable Heterogeneous Data Handler to address non-IID data (3 non-IID clients present) and low Val F1 (0.2844). HDH mitigates class imbalance via augmentation/distillation, improving convergence on non-IID data. While HDH increases local computation, 3 non-IID clients with New Data in data_persistence_per_client suggest ongoing data heterogeneity requiring mitigation. JSD of 0.3480 confirms significant distribution divergence. Testing HDH is necessary to evaluate its impact on stabilizing Val F1 despite computational overhead. HDH=ON; confidence=0.7 balances potential F1 gains against training time penalties.
 CS=OFF; MC=OFF; HDH=ON
 

@@ -1,0 +1,15 @@
+Round: 9
+Policy: distillation
+
+[Rationale CS] | role=CS
+Current CPUs [5,5,5,3,3] require selection_value=3 (smallest safe threshold) to exclude 2x3-CPU clients while keeping 3x5-CPU clients active. Previous CS=ON with selection_value=4 yielded +4.35% Val F1 gain and -156.6s total round time reduction, both continuing to validate CS effectiveness. Using selection_value=3 maintains the same exclusion of low-CPU clients but adheres to guardrail preferring minimal thresholds. Confidence is high (0.95) due to strong recent F1 improvement and round time optimization.
+CS=ON; MC=ON; HDH=OFF
+
+[Rationale MC] | role=MC
+Model is small (CNN 16k) – compression overhead likely outweighs communication time benefits. Disabling MC reduces CPU usage, counterbalancing 5.23s training time increase from last round. Model size (small) and marginal 1.42s communication time increase suggest MC optimization isn't justified here.
+CS=ON; MC=OFF; HDH=OFF
+
+[Rationale HDH] | role=HDH
+Activate HDH to mitigate non-IID effects from 3 clients. While Val F1 improved by +0.0435 in the last round, it remains below typical iid benchmarks. HDH is needed to address data heterogeneity (JSD=0.2933) and improve convergence on non-IID data. With 3 non-IID clients in the system and recent F1 stagnation (last 3 rounds: 0.613 → 0.6565), enabling HDH is justified to test its impact on generalization.
+CS=ON; MC=ON; HDH=ON
+

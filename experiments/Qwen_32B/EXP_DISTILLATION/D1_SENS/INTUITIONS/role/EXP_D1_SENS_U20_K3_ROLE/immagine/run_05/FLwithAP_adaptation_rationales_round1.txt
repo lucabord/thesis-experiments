@@ -2,14 +2,14 @@ Round: 1
 Policy: distillation
 
 [Rationale CS] | role=CS
-CPU-per-client [5,5,5,3,3] shows three clients with max CPU=5 and two with CPU=3. Setting client_selector=ON with selection_value=3 excludes two slowest clients (CPU=3) while keeping three 5-CPU clients active. This mitigates the straggler effect (training time max=59.2s vs. 3-CPU clients' likely lower capacity) and reduces total round time variance without breaking the 'at least two clients' guardrail. Current Val F1 (0.3316) suggests poor convergence, but selection_value=3 targets infrastructure constraints, not model quality directly. Confidence=0.8 based on high training time variance (min–max 6.47–59.2s).
+Activate Client Selector (CS) to exclude the two slowest clients (CPU=3) and retain three high-CPU clients (5). This addresses the Straggler effect by reducing training time variability (last round had Training Time min–max: 5.75–51.65 s) and total round time (103.66 s). Excluding low-CPU clients aligns with system configuration (3 clients with CPU=5 remain active, satisfying the ≥2 clients guardrail). Confidence is moderate due to limited round history but strong CPU heterogeneity.
 CS=ON; MC=OFF; HDH=OFF
 
 [Rationale MC] | role=MC
-The communication time (mean=37.49s, max=72.91s) accounts for ~34% of total round time (109.38s). Enabling Message Compressor (MC) could reduce communication overhead, especially for clients with high comm times (e.g., 72.91s). While compression adds computational cost, the 5-CPU clients (3 active) can likely handle the overhead without degrading training/round times. MC is kept ON to test its impact on communication time reduction given current metrics. MC=ON;
-CS=OFF; MC=ON; HDH=OFF
+Current communication time mean is 34.67s with max 67.4s. For the small CNN 16k model, compression overhead may exceed communication benefits. Guardrails advise avoiding MC for small models unless communication is a clear bottleneck. Evidence is weak (first round, no clear trend yet), so keeping MC OFF maintains baseline performance without risks. Confidence is low as no strong data yet to justify activation.
+CS=OFF; MC=OFF; HDH=OFF
 
 [Rationale HDH] | role=HDH
-System configuration shows 3 non-IID clients with Val F1=0.3316, significantly below typical IID baselines. HDH mitigates non-IID data heterogeneity via class reweighting/augmentation. JSD=0.3480 confirms substantial distributional divergence. Activation improves generalization at the cost of local computation, but current F1 suggests data heterogeneity is the primary bottleneck.
+Activate HDH to address non-IID data distribution (3/5 clients are non-IID) and improve Val F1 from 0.3316. Non-IID clients with JSD=0.3480 and data persistence 'New Data' (3 clients) suggest growing data heterogeneity over rounds. HDH can mitigate non-IID effects via augmentation/reweighting, which is critical early in training when Val F1 is low and below comparable IID benchmarks. Confidence: 0.8 based on presence of non-IID clients and marginal Val F1 performance. HDH=<ON>
 CS=OFF; MC=OFF; HDH=ON
 

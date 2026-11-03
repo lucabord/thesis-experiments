@@ -1,0 +1,14 @@
+Round: 5
+Policy: distillation
+
+[Rationale CS] | role=CS
+The current CPU distribution ([5,5,5,3,3]) allows a safe selection_value=3, which excludes the 2 clients with CPU=3 while keeping 3 active clients (CPU=5). This mitigates straggler effects observed in rising Training Time (last3_mean=24.69s) and volatile Communication Time (last3_mean=16.61s). The previous round's -58s Total Round Time reduction supports maintaining this exclusion. However, the -0.0022 Val F1 drop weakens confidence slightly. CS=ON; MC=OFF; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time trend shows a significant positive slope (2.84s/round) and last round's mean (21.73s) exceeded historical averages, indicating a growing bottleneck. Enabling Message Compressor would reduce data volume traded during aggregation, mitigating this issue despite the computational overhead. The current MLP model size is unspecified, but given 3/5 clients have low CPU (3) that may slow decompression, the risk is balanced by high communication costs. This is a test activation to verify MC impact before potential rotation in later rounds.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Non-IID clients persist (3/5) with rising data heterogeneity (JSD=0.2200↑), and 3/5 clients receive New Data. Despite marginal F1 drop (-0.0022), HDH remains critical to stabilize non-IID performance. Keep HDH ON to mitigate class imbalances and prevent further F1 degradation from batched non-IID updates. Confidence is medium due to ambiguous F1 trend but strong heterogeneity indicators.
+CS=ON; MC=OFF; HDH=ON
+

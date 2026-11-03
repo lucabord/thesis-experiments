@@ -2,13 +2,13 @@ Round: 6
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate Client Selector with selection_value=3 to retain the three highest-CPU clients (5,5,5) while excluding the two lowest (3,3). This maintains at least two active clients, reduces straggler impact from slower clients, and leverages higher computational capacity to sustain the 194.040s Total Round Time reduction seen in the last round. The smallest valid threshold (3) ensures minimal exclusion overhead while maximizing throughput. CS=ON; MC=ON; HDH=ON
+System has 3 high-CPU clients (5 CPUs) and 2 low-CPU (3 CPUs). Setting selection_value=3 excludes the 2 low-CPU clients while keeping 3 high-CPU clients active (minimum 2 required). This mitigates the Straggler effect by removing slower clients, aligning with the observed +64s reduction in Total Round Time and +0.0024 Val F1 improvement from prior rounds. Training Time mean increased but max remains unaddressed, suggesting uneven client performance. CS=ON improves round efficiency despite added local computation. CS=ON with selection_value=3 optimally balances client diversity and performance. CS=ON; MC=OFF; HDH=ON.
 
 [Rationale MC] | role=MC
-Enable Message Compressor to address rising communication time trends (slope +2.45s per round) despite small model size. Last-round communication mean (37.2s) remains high, and with 3 'New Data' clients increasing update sizes, compression benefits outweigh potential overhead. MC was already active previously and contributed to -194s total round time reduction, making it a stable optimization worth retaining.
+Communication Time mean is increasing (trend slope +2.73) and recent communication share (0.177) indicates growing bottleneck. Message compression should reduce large message volumes despite model size, as higher communication time offsets are beneficial even for medium models like CNN 16k. Last 3 round mean communication time increased by 3.28s per 3 rounds. Enabling MC introduces computation overhead but prioritizes reducing communication bottleneck now that it shows upward trend.
 CS=ON; MC=ON; HDH=ON
 
 [Rationale HDH] | role=HDH
-Enable Heterogeneous Data Handler (HDH) due to 3 non-IID clients and rising JSD (0.2900). HDH mitigates non-IID effects through augmentation/distillation, which is critical as data heterogeneity increases. Recent Val F1 (0.6115) shows marginal improvement but lags behind typical non-IID performance, suggesting HDH could accelerate convergence. Data persistence includes 3 New Data clients, warranting HDH reactivation for non-IID subsets. Confidence: 0.75 (moderate evidence from non-IID prevalence and JSD trend). HDH=<ON>
-CS=ON; MC=ON; HDH=ON
+System has 3 non-IID clients (clients 1,2,4) with JSD=0.2900 indicating significant data heterogeneity. HDH was previously active (round 5) and Val F1 improved by +0.0024 despite 3 non-IID clients receiving New Data. With data persistence mix of New Data and Same Data creating evolving non-IID patterns, HDH remains valuable to address class reweighting and augmentation needs. Current Val F1=0.6120 lags behind theoretical max for FashionMNIST, suggesting HDH could still help improve global model generalization across heterogeneous distributions.
+CS=ON; MC=OFF; HDH=ON
 

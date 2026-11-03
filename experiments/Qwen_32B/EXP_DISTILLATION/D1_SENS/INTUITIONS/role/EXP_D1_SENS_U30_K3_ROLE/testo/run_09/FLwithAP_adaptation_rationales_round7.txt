@@ -2,12 +2,12 @@ Round: 7
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate client selector with selection_value=3 to exclude lower-CPU clients (CPU=3) while keeping all 5-CPU clients (3 clients), which reduces straggler effect and improved Total Round Time (-88s) despite increased Training Time. The smallest safe threshold excludes only low-spec clients without risking round crashes. CS=ON; MC=ON; HDH=ON.
+Activate client_selector to exclude 3-CPU clients (CPU=3) and retain three 5-CPU clients (CPU>3), addressing the straggler effect. Total Round Time decreased by 138s in the last round, suggesting that reducing client heterogeneity improves efficiency. Three high-CPU clients remain active (CPU>3), meeting the guardrail of at least two clients. Training Time mean increased slightly (+6.07s), but the reduction in Total Round Time justifies the exclusion of lower-CPU clients for now. CS=ON; MC=ON; HDH=ON.
 
 [Rationale MC] | role=MC
-The communication time mean (24.8s) is moderate but shows an upward trend (slope +1.76). With an MLP model (relatively small) and previous rounds showing MC has been ON but communication time still increasing, the overhead of compression/decompression may outweigh benefits. Disabling MC reduces computational overhead while maintaining acceptable communication times for small models.
-CS=ON; MC=OFF; HDH=ON
+The communication time mean (24.693s) has a positive trend slope (1.79) over rounds, indicating worsening communication bottlenecks. Enabling MC could reduce data volume, counteracting the upward trend in communication time. Despite potential computational overhead, the large communication time variance (1.96–59.46s) and high model complexity (MLP on AGNEWS) justify testing MC to optimize this bottleneck.
+CS=ON; MC=ON; HDH=ON
 
 [Rationale HDH] | role=HDH
-The system has 3 non-IID clients with data heterogeneity (JSD=0.22), and 3 clients receiving New Data in batches. Activating HDH mitigates non-IID effects through augmentation/class balancing, which can improve convergence. Previous HDH usage correlated with +0.0009 Val F1 gain. Given the persistent non-IID data and marginal F1 improvement, HDH remains justified despite potential local computation overhead. CS=ON; MC=ON; HDH=ON.
+Non-IID data persistence remains present (3/5 clients) with data_persistence_per_client=New Data for 3 clients. Recent F1 increases (+0.0009) and stable JSD (0.2200) suggest ongoing non-IID mitigation potential. HDH was previously active (t=7) but the +0.0009 F1 gain is marginal. For systems with 3+ non-IID clients requiring class balancing, the heuristic supports maintaining HDH until clear F1 degradation. Confidence is moderate due to weak F1 trend (0.732→0.743 over 4 rounds) and communication time overhead considerations. CS=ON; MC=ON; HDH=ON.
 

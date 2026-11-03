@@ -2,12 +2,13 @@ Round: 3
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate client_selector with selection_value=3 to retain 3 high-CPU clients (CPU=5) and exclude 2 low-CPU clients (CPU=3). This maintains at least 2 active clients while leveraging faster devices to reduce Total Round Time and Training Time, as seen in the significant -88.170s delta. The CPU threshold aligns with guardrails, ensuring safe client counts and avoiding stragglers. CS=ON; MC=ON; HDH=ON.
+The Client Selector is kept ON with selection_value=3 to exclude the two 3-CPU clients and retain three 5-CPU clients, reducing training and communication time variability. This aligns with the observed -67.62s Total Round Time delta and -2.46s Training Time mean delta from the last round. Excluding 3-CPU clients (the slowest) mitigates the Straggler effect while maintaining sufficient model diversity (3 active clients). CS=ON; MC=OFF; HDH=ON.
 
 [Rationale MC] | role=MC
-Recent communication time trends show average improvement (-3.290s) with MC active, but max communication time remains high at 38.91s. The MLP model size is moderate, and communication time is decreasing in the last round, suggesting compression provides net benefit despite overhead. However, CSV data shows communication time trend slope increasing, indicating MC alone may not fully address the bottleneck. Keep MC ON to leverage current benefits while monitoring future rounds.
+Enable Message Compressor to address the upward trend in communication time (slope +6.107 s/round) and its high last-round value of 44.5s, despite model size being moderate. The current communication time represents 73% of Total Round Time (44.5s/59.76s), making it a critical bottleneck. While compression introduces overhead, the Training Time mean is improving (-2.728s/round), suggesting capacity to absorb this cost. Selective enablement aligns with the observed 14.4% communication time proportion (last round), where compression benefits outweigh overhead.
 CS=ON; MC=ON; HDH=ON
 
 [Rationale HDH] | role=HDH
-Current configuration has 3 non-IID clients with data distribution divergence (JSD=0.2000 +0.1100). Val F1 is 0.7315 with minimal decline (-0.0005), but JSD increase indicates growing non-IID effects. Data persistence includes 3 'New Data' clients, which can introduce batched non-IID shifts. HDH must remain ON to address non-IID clients despite marginal F1 changes, as increased JSD suggests worsening distribution heterogeneity. Confidence=0.6 reflects uncertainty about HDH's efficacy given flat F1 metrics but necessity to address rising JSD. CS=ON selection_value=3 retains 3 high-CPU clients (5,5,5) while excluding 2 low-CPU clients (3,3). MC=ON kept from previous round. CS=ON; MC=ON; HDH=ON.
+Non-IID clients (3 out of 5) with data persistence set to 'New Data' suggest HDH could help adapt to evolving non-IID distributions. Current Val F1 (0.7315) shows marginal decline despite HDH being active in prior rounds (F1=0.732 in round 2). While JSD increased (+0.11) indicates worsening data heterogeneity, training time is improving (-2.728 slope) and communication time remains stable. Re-enabling HDH aligns with guardrails requiring proactive testing when non-IID clients are present and validation metrics stagnate. Confidence is moderate due to mixed signals in recent deltas.
+CS=ON; MC=OFF; HDH=ON
 

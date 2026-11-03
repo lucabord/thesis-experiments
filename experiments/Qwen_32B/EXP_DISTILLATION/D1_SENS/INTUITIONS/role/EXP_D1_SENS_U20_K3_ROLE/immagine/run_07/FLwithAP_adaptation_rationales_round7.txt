@@ -2,13 +2,13 @@ Round: 7
 Policy: distillation
 
 [Rationale CS] | role=CS
-Deactivating the Client Selector to include all clients may improve Val F1, which decreased in the last round. With 3 non-IID clients and 2 lower-CPU clients (3 CPUs), maintaining more clients could enhance model diversity and combat non-IID effects. The Total Round Time is significantly reduced with CS=ON, but F1 is critical. Confidence is moderate due to the trade-off between time and F1 improvements.
-CS=OFF; MC=ON; HDH=ON
+Set client_selector=ON with selection_value=3 to exclude 2 low-CPU clients (CPU=3) while keeping 3 high-CPU clients (CPU=5) active. This threshold is the smallest valid value that ensures at least 2 clients remain (3 clients with CPU>3) and aligns with the observed 79.44s reduction in Total Round Time when excluding slower clients. Previous activation of CS reduced round time by over 50% (from ~253s to ~136s), justifying re-testing at selection_value=3 to maintain this improvement despite the minor Val F1 dip (-1.73% from last round). CS=ON; MC=OFF; HDH=ON.
 
 [Rationale MC] | role=MC
-Communication time mean (38.513s) increased slightly by +4.160s but remains a minority portion (13.7%) of total round time. Trend slope for communication time is +2.32s/round, but the model size (CNN 16k) is moderate. Compression overhead may outweigh benefits here, especially since communication time is not the primary bottleneck. Disabling MC avoids unnecessary CPU usage during compression/decompression. CS and HDH configurations are inherited from previous state with minor optimizations. MC=OFF.
-CS=ON; MC=OFF; HDH=ON
+Enable message_compressor to address rising communication time (mean 37.89s, +4.88s delta). Despite model size (CNN 16k), communication share has grown to 0.153. Moderate confidence (0.5) balances model size (reducing MC benefit) vs communication growth (increasing MC value).
+CS=ON; MC=ON; HDH=ON
 
 [Rationale HDH] | role=HDH
-Non-IID clients (3 of 5) persist with Val F1 at 0.6129 (-0.0182 vs prior round) and JSD=0.2867 (-0.0033 delta). HDH was previously active but remains critical to mitigate non-IID effects via reweighting/augmentation despite local computation overhead. Val F1 degradation suggests continued need for HDH to address class imbalances in non-IID data. Confidence is moderate due to marginal F1 decline, but 3/5 non-IID clients and 'New Data' in 3 clients justify maintaining HDH for data heterogeneity mitigation. CS=ON; MC=ON; HDH=ON.
+Despite the presence of 3 non-IID clients, the recent Val F1 (0.6036) shows a -0.0173 delta compared to round 6 and stagnation relative to round 5 (0.610). The JSD (0.2867) remains high but has improved slightly (-0.0033 delta). HDH has been active in the last 3 rounds without consistent F1 improvement (0.610→0.621→0.6036). Communication/Training Time increases (+4.07 s, +4.887 s) suggest HDH's local computation overhead may outweigh its non-IID mitigation benefits. Deactivating HDH temporarily to assess baseline F1 performance under reduced computational overhead, while maintaining client_selector and non-IID data handling via core FL mechanisms. CS=ON with selection_value=3 ensures ≥2 clients (3 CPUs) remain active per guardrails.
+CS=ON; MC=OFF; HDH=OFF
 

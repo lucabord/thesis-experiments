@@ -2,13 +2,13 @@ Round: 4
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate Client Selector to exclude low-CPU clients (CPU=3) by setting selection_value=3, which ensures 3 active 5-CPU clients. This mitigates the Straggler effect and improves Total Round Time, despite a minor Val F1 drop. CS is safe with 3 active clients and complies with guardrails. CS=ON; MC=ON; HDH=ON.
+Activate Client Selector with selection_value=3 to include only high-CPU clients (CPU>3). This threshold excludes two low-CPU clients while maintaining three active clients (CPU=5) to reduce Training Time (+6.030s δ) and preserve round stability. CPU threshold 3 is the smallest safe value ensuring ≥2 clients remain active (5>3), aligning with Total Round Time reduction (-203.690s δ) and non-IID data mitigation needs (JSD=0.2100). CS=ON; MC=ON; HDH=ON.
 
 [Rationale MC] | role=MC
-Enable Message Compressor to counter rising communication time trend (slope=+3.895) despite recent +3.124s delta. With 3 active clients (CPU=5) and a medium MLP model, compression overhead is manageable. The communication share (8.3% of round time) supports compression benefits given increasing trend. MC may reduce transmission size for non-IID clients' larger updates.
+Communication time mean (18.11s) shows increasing trend (slope +3.778) and max communication time (43.59s) is high. Enabling MC reduces communication overhead for this medium-sized MLP model, as communication time has become a bottleneck. Previous rounds (r3) showed 40.13s communication time for one client, indicating MC remains beneficial. MC was previously active and current metrics justify maintaining it.
 CS=ON; MC=ON; HDH=ON
 
 [Rationale HDH] | role=HDH
-Three non-IID clients (1,2,4) and 'New Data' batch arrivals persist in 60% of clients (3/5), with JSD rising to 0.2020. HDH is essential to counter non-IIDness despite Val F1 decline (-0.0182), as it addresses data heterogeneity through reweighting/augmentation. New data batches (3 clients) require continuous HDH to re-balance class distributions. Val F1 stagnation suggests current mitigation is insufficient. HDH remains ON to test iterative improvements against data divergence. Confidence=0.7 balances ambiguous F1 trends with persistent non-IID conditions.
+Non-IID clients (3 out of 5) with New Data persistence suggest persistent heterogeneity. Increased JSD (0.21, delta +0.01) confirms rising data divergence. HDH mitigates non-IID effects through reweighting/augmentation, and should remain ON to maintain Val F1 gains (current 0.7309, +0.0137 delta). New Data batches in 3/5 clients necessitate ongoing HDH intervention to counterbalance emerging non-IID patterns.
 CS=ON; MC=ON; HDH=ON
 

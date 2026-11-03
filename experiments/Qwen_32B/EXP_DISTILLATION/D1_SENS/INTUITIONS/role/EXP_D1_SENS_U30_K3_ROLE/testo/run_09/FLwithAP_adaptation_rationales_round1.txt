@@ -2,14 +2,13 @@ Round: 1
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate Client Selector with selection_value=3 to exclude 2 low-CPU (3) clients, retaining 3 high-CPU (5) clients. This reduces Straggler effect risk (observed Training Time range 6.28–35.85 s). Threshold 3 is smallest safe value with ≥2 clients active (3×5 CPUs) and ensures at least one client (the two 3s) falls below threshold. Current Val F1 (0.3251) and communication time variability (2.72–41.38 s) suggest potential for round time optimization via client selection.
-CS=ON; MC=OFF; HDH=OFF
+Activate Client Selector to exclude low-CPU clients (CPU=3) and retain high-CPU clients (CPU=5). The current system has 3 high-CPU clients (5,5,5) and 2 low-CPU clients (3,3). Setting selection_value=3 ensures 3 active clients (CPU>3), avoiding stragglers. Last-round Training Time max was 36.37s (vs mean 18.99s), indicating potential straggler mitigation. Excluding low-CPU clients should reduce Total Round Time and Training Time variability while maintaining at least two active clients (threshold safety: 3 clients >3, 2 clients ≤3). CS=ON; MC=OFF; HDH=OFF.
 
 [Rationale MC] | role=MC
-Communication Time (mean=18.95s, max=41.38s) indicates a potential bottleneck. Enabling Message Compressor could reduce high communication durations, especially for clients with max 41.38s, offsetting compression overhead given the large disparity in client Communication Times.
+The communication time mean is 19.22s with a max of 41.90s, indicating significant variability that could benefit from compression. While the MLP model size is moderate, the high communication proportion (41.90s for the slowest client) suggests potential gains from reducing message size. The risk of additional overhead is moderate here given the non-trivial communication times observed. Enable MC to test its impact on these metrics.
 CS=OFF; MC=ON; HDH=OFF
 
 [Rationale HDH] | role=HDH
-The system has 3 non-IID clients (IDs 1, 2, 4) with data_persistence_per_client='New Data' for 3 clients. The Val F1 of 0.3251 is significantly lower than typical for non-IID settings, indicating data heterogeneity is harming global model accuracy. HDH must be activated early to test its impact on class reweighting/augmentation for these non-IID clients, especially as 3/5 clients are receiving new data batches. The 0.2920 JSD also confirms dataset distribution divergence. Confidence is moderate (0.8) due to limited prior evidence but strong need to address data heterogeneity.
+Activate HDH to address 3 non-IID clients and low Val F1 (0.3251). Non-IID data requires class reweighting/augmentation to improve generalization. 3/5 clients have New Data, suggesting incoming batches that may exacerbate heterogeneity. HDH enables early mitigation before data drift widens gaps.
 CS=OFF; MC=OFF; HDH=ON
 

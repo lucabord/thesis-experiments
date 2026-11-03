@@ -2,14 +2,14 @@ Round: 3
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate client_selector to exclude low-CPU clients (3-CPU) and retain three high-CPU clients (5-CPU). This reduces straggler effect impact, aligns with Training Time trend improvements (despite last-round spike), and ensures sufficient client diversity. At least two clients remain active with CPU > 3 (three 5-CPU clients).
-CS=ON; MC=OFF; HDH=ON
+Client Selector remains ON with selection_value=4 to retain three clients (CPU=5) and exclude two clients (CPU=3). This maintains minimal active clients (3) while leveraging higher-capacity hardware. Total Round Time decreased by 40.470s (significant efficiency gain) and Val F1 improved by 0.0289 despite increased Training Time (suggesting faster clients offset slower ones). CPU threshold of 4 is safe (3 clients >4, 2 clients ≤4). Retaining Client Selector prevents re-introducing lower-performance clients until metrics stagnate.
+CS=ON; MC=ON; HDH=ON
 
 [Rationale MC] | role=MC
-Communication Time mean increased by +3.39s in the last round, reaching 32.9s. The trend slope for CommunicationTime_s is +7.57s per round, indicating growing bottleneck. For a CNN 16k model, compression may reduce communication overhead without overwhelming computational cost. Enabling Message Compressor could mitigate this upward trend while balancing overhead risks. Confidence is moderate due to model size uncertainty, but increasing communication time necessitates proactive mitigation.
+Communication time mean increased by +2.580s (last 3 rounds: 27.68s) with rising trend slope (+7.20s/round). Although model size (16k) is moderate, max communication time reached 60.05s, indicating potential bandwidth constraints. Enable MC to mitigate rising communication costs while balancing CPU overhead; compression benefits outweigh decompression costs for current model scale.
 CS=ON; MC=ON; HDH=ON
 
 [Rationale HDH] | role=HDH
-Activate HDH to address rising data heterogeneity (JSD=0.2733, +0.1267 delta) and 3 non-IID clients with new data arriving. HDH mitigates class imbalance from non-IID data persistence patterns. While Val F1 is low (0.5241), HDH has shown potential in prior rounds to improve convergence on non-IID FashionMNIST. The 3 'New Data' clients indicate ongoing data arrival requiring continued heterogeneity handling. HDH=ON aligns with system's 3/5 non-IID clients and increasing divergence.
-CS=ON; MC=OFF; HDH=ON
+Activate HDH to address non-IID data for 3 clients (IDs 1,2,4) with data_persistence=New Data. Last-round Val F1=0.5248 shows limited improvement despite 3 non-IID clients and JSD=0.2733 (delta +0.1267). HDH's class balancing/augmentation is critical to mitigate distribution divergence in 3/5 clients with continuous new data arrivals. Current metrics show no evidence that HDH would harm round time (Training Time mean=22.88s still accommodates local augmentation overhead).
+CS=OFF; MC=OFF; HDH=ON
 

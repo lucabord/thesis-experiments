@@ -2,13 +2,9 @@ Round: 5
 Policy: distillation
 
 [Rationale CS] | role=CS
-Client Selector remains ON to address potential straggler effects from 3-CPU clients. Selection_value=3 excludes two 3-CPU clients (CPU<=3), retaining three 5-CPU clients, satisfying the 'at least two active' requirement. Training Time mean increased slightly in last round (+6.743s), suggesting lower-CPU clients may contribute to delays. Excluding them could improve Training Time/Total Round Time while maintaining Val F1 stability (delta +0.0045). CS=ON; MC=ON; HDH=ON. CS=ON; MC=ON; HDH=ON.
-
-[Rationale MC] | role=MC
-The communication time trend slope is positive (2.647), indicating an overall upward trend in communication time. While the last round showed a minor mean communication time decrease (-0.240 s delta), the historical increase suggests enabling Message Compressor (MC) to mitigate this. The wide variation in client communication times (min: 1.87 s, max: 45.83 s) further supports using MC to reduce transmission overhead. MC was previously active, and its computational overhead is acceptable given the observed communication time bottleneck and non-IID client load (3 clients). However, evidence is mixed due to recent stabilization, warranting moderate confidence in the decision.
-CS=ON; MC=ON; HDH=ON
+Keep client_selector=ON with selection_value=3 to exclude the 3-CPU clients while retaining 3 high-CPU clients. This maintains 3 active clients (CPU>3) and reduces total round time by 197s while Val F1 improves by +0.0045. Excluding lower-CPU clients remains effective as system metrics show round time optimization without F1 stagnation. CS=ON; MC=ON; HDH=ON
 
 [Rationale HDH] | role=HDH
-The system has 3 non-IID clients and new data is arriving in 3 of 5 clients (data_persistence_per_client). With JSD=0.22 (moderate heterogeneity) and 3 non-IID clients, enabling Heterogeneous Data Handler is necessary to mitigate non-IID effects through class reweighting/augmentation. The previous configuration had HDH=ON and Val F1=0.7345 (slight improvement of +0.0045 vs prior round). Given that new data may introduce further non-IIDness in future rounds and training time is manageable (mean=35.087s), maintaining HDH=ON aligns with architectural guidance to address data heterogeneity proactively. The confidence reflects moderate evidence supporting the decision due to the presence of non-IID clients and new data arrivals. CS=<ON>; MC=<ON>; HDH=<ON>
+Activate HDH to address 3 non-IID clients in system configuration. While Val F1 has plateaued at 0.7345 with minimal delta (+0.0045), the rising JSD (+0.01) suggests increasing data heterogeneity requires mitigation. HDH's local computation overhead is acceptable given training time remains within range (mean 33.59s) and communication time is manageable (mean 15.61s). Non-IID clients [1,2,4] with New Data persistence benefit from HDH's class balancing and augmentation to improve global model generalization.
 CS=ON; MC=ON; HDH=ON
 

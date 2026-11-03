@@ -1,0 +1,15 @@
+Round: 6
+Policy: distillation
+
+[Rationale CS] | role=CS
+Set client_selector=ON with selection_value=3 to exclude the two low-CPU clients (CPU=3) while keeping three 5-CPU clients active. This maintains at least two active clients, aligns with the smallest safe threshold to exclude lower-CPU clients, and leverages high-CPU clients to reduce training slowdowns. Recent Total Round Time improved significantly (-124s), but Training Time mean increased by +5.12s, suggesting client heterogeneity impacts remain. Targeting CPU=3 excludes underperforming clients without losing diversity. Confidence is high (0.9) as the threshold meets all guardrails and supports targeted optimization.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Communication Time mean has shown an increasing trend (+3.208 s slope) despite recent delta of -6.283s, suggesting latent communication bottlenecks. While compression reduces overhead in large models, MLP's compact size makes computational tradeoffs ambiguous. Last-round communication time decreased but trend slope indicates potential future bottlenecks - disabling MC avoids unnecessary CPU overhead while monitoring long-term communication patterns. Recent communication share (0.109) remains moderate, reducing immediate need for compression. MC has been ON in prior rounds without conclusive performance gains vs overhead, warranting temporary disable to validate its necessity in current configuration.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with 'New Data' persistence, indicating ongoing non-IID data challenges. The Heterogeneous Data Handler (HDH) mitigates non-IID effects via augmentation/class reweighting, which is critical for improving Val F1 (current 0.7453). Historical F1 shows modest growth (+0.0119 delta last round), but the presence of 3/5 non-IID clients and New Data cycles warrants HDH activation. Confidence is moderate (0.7) due to limited F1 improvement despite HDH use in previous rounds.
+CS=ON; MC=ON; HDH=ON
+

@@ -1,14 +1,11 @@
 Round: 5
 Policy: distillation
 
-[Rationale CS] | role=CS
-CPU distribution [5,5,5,3,3] allows safe exclusion of 2 low-CPU clients (CPU=3) by setting selection_value=4, leaving 3 high-CPU clients (CPU=5) active. This reduces Straggler effect impact on Training/Total Round Time while maintaining at least 2 active clients. Last-round Training Time (34.62s) and Total Round Time (87.09s) show improvement, suggesting further gains possible by prioritizing high-performance clients. Preference for smallest safe threshold (4) minimizes exclusion of low-CPU devices. CS=ON; MC=ON; HDH=ON.
-
 [Rationale MC] | role=MC
-Maintain Message Compressor ON as communication time remains a non-trivial proportion (23.9% of total round time). Last-round communication time (20.927s) decreased compared to prior rounds, aligning with MC's expected benefits for bandwidth-constrained scenarios. Keeping MC active balances overhead against consistent communication time reduction benefits without overloading low-spec clients (CPU=3). MC=ON;
-CS=OFF; MC=ON; HDH=ON
+Recent communication time has increased (mean +3.670s) with a positive trend slope (3.02s). Given the model size (MLP) and rising communication proportion, enabling compression helps offset this bottleneck while balancing computational overhead; current communication time (21.06s) suggests compression remains beneficial despite previous activation. The CPUs [5,5,5,3,3] validate selection_value=3 (excludes two 3-CPU clients while keeping three active).
+CS=ON; MC=ON; HDH=ON
 
 [Rationale HDH] | role=HDH
-System has 3 non-IID clients with New Data and increasing JSD (0.2200), indicating worsening data heterogeneity. HDH is critical for mitigating non-IID effects through data balancing/augmentation, which can improve F1 convergence despite local computation overhead. Last-round Val F1 (0.7210) remains below the peak of r2 (0.734), suggesting room for improvement in non-IID mitigation.
-CS=OFF; MC=ON; HDH=ON
+Enable HDH due to persistent non-IID data (3/5 clients) and declining Val F1 (-0.0211 delta). High JSD (0.22) confirms significant data heterogeneity. HDH was previously ON but F1 still dropped; maintaining HDH addresses ongoing non-IID challenges despite marginal returns, as New Data clients (3/5) may require sustained balancing. Confidence is moderate due to ambiguous F1 trends.
+CS=ON; MC=ON; HDH=ON
 

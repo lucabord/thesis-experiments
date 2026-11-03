@@ -2,14 +2,13 @@ Round: 4
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate client_selector with selection_value=3 to exclude two 3-CPU clients (lowest specs), retaining three 5-CPU clients. This mitigates the straggler effect by reducing training variability while ensuring ≥2 active clients. Recent round shows total round time improved despite +6.5s training time increase, suggesting capacity gains outweigh potential diversity loss; confidence is moderate due to mixed metrics.
-CS=ON; MC=ON; HDH=ON
+Activate client_selector to exclude 3-CPU clients (CPU=3) and reduce straggler effects. Selection_value=3 ensures only clients with CPU>3 (three 5-CPU clients) remain active. Training Time increased in the last round (27.013s mean) despite prior improvements, indicating weaker clients may still cause delays. Excluding them maintains at least two active clients while optimizing performance. CS=ON; MC=ON; HDH=ON.
 
 [Rationale MC] | role=MC
-The communication time mean (17.58s) is moderate but shows an increasing trend (slope=+2.914), which might suggest a need for compression. However, the training time is improving (-1.706 slope) and compression could add overhead. For an MLP model on AGNEWS (likely small to moderate size), the compression benefits may not outweigh the computational cost. Temporarily disabling MC to assess its impact on training efficiency while monitoring communication time trends.
-CS=ON; MC=OFF; HDH=ON
+Communication time mean has increased by +3.573s in the last round (current 17.117s) with a rising trend slope of +2.896, indicating growing communication bottlenecks. Enabling Message Compressor (MC) will reduce data transmission size and mitigate this bottleneck despite computational overhead, as the MLP model is of moderate size and communication time is now the dominant factor.
+CS=ON; MC=ON; HDH=ON
 
 [Rationale HDH] | role=HDH
-System has 3 non-IID clients (1,2,4) with JSD=0.21 (up +0.01 from last round), indicating persistent data heterogeneity. HDH was previously active and helps mitigate class imbalances in non-IID clients through augmentation/distillation, which aligns with the 3 non-IID clients still in the system. The 3 'New Data' clients (with batched data arrivals) may introduce fresh non-IID data, making HDH beneficial to adapt to evolving data distributions. While training time increased slightly (+6.523s), round time improved significantly (-54s) via CS. Keeping HDH ON balances data heterogeneity while maintaining reasonable training overhead.
+3 non-IID clients with increasing JSD (0.2100, +0.0100) and 3/5 clients receiving new data batches indicate growing non-IID challenges. Re-enabling HDH after prior activation (previous round: ON) is prudent to address data heterogeneity via augmentation/reweighting, even though Val F1 improvement (+0.0186) is modest. The 0.65 confidence reflects uncertainty about HDH's marginal impact given current F1 performance, but the persistent non-IID conditions justify a second test cycle.
 CS=ON; MC=ON; HDH=ON
 

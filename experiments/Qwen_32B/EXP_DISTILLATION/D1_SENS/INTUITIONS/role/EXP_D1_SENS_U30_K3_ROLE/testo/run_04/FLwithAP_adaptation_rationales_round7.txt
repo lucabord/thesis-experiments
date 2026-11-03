@@ -2,12 +2,12 @@ Round: 7
 Policy: distillation
 
 [Rationale CS] | role=CS
-Client Selector is kept ON with selection_value=3 to maintain three high-CPU clients (CPU=5), leveraging recent +201.56s Total Round Time reduction and +0.0105 Val F1 improvement. Excluding lower-CPU clients (CPU=3) avoids stragglers while preserving at least two active clients. Confidence is high due to consistent Val F1 increases and measurable round time optimization. CS=ON; MC=ON; HDH=ON.
+Activate Client Selector to exclude two low-CPU clients (CPU=3), leaving three high-CPU clients (CPU=5). This mitigates straggler effects observed in Training Time (mean=44.95s, range 40.66-53.38s). Selection_value=3 is the smallest valid threshold ensuring ≥2 clients remain active. Recent Val F1 improved by +0.0105 with reduced Total Round Time (-111.88s), suggesting client heterogeneity impacts performance. CS=ON; MC=ON; HDH=ON.
 
 [Rationale MC] | role=MC
-Enable MC to address the increasing communication time trend (slope +2.31s/round) despite last-round improvement. Compression offsets rising communication costs without overburdening the MLP model. Confidence is moderate due to mixed signals in immediate vs historical trends; prior MC activation aligns with current evidence.
+Communication time (17.273s mean) remains a non-trivial fraction of total round time (79.99s). Last-round compression reduced communication time by -2.457s despite computational overhead, supporting continued use. The model is moderate-sized (MLP), and communication time savings likely justify the minor training time increase (mean +5.28s). MC remains ON to maintain communication efficiency.
 CS=ON; MC=ON; HDH=ON
 
 [Rationale HDH] | role=HDH
-Non-IID clients (n=3) and New Data in 3 clients suggest ongoing data heterogeneity. HDH was active in previous rounds with a Val F1 delta of +0.0105 (from 0.742 to 0.7526). While HDH increases training time (mean +6.55s), its benefits on F1 warrant retention. Confidence reflects moderate improvement vs. overhead trade-off. HDH remains critical for balancing non-IID data. CS=ON; MC=ON; HDH=ON
+The system has 3 non-IID clients with data heterogeneity (JSD=0.22). While Val F1 improved slightly (+0.0105), the persistent non-IID data and lack of JSD improvement suggest ongoing distribution divergence. Re-enabling HDH could address class imbalances in non-IID subsets, especially with 3/5 clients having 'New Data' (batched arrivals). The prior ON state in round 6 showed no clear F1 degradation, and the flat JSD indicates stable heterogeneity requiring HDH intervention. Confidence is moderate due to limited F1 gains but sustained non-IID client presence. HDH=ON; CS=ON (selection_value=3 ensures 3 CPU=5 clients remain active); MC=ON (per previous state). CS=ON; MC=ON; HDH=ON.
 

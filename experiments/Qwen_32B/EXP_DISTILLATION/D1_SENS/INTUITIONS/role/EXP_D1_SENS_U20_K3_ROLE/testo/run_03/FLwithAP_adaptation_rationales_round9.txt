@@ -1,0 +1,15 @@
+Round: 9
+Policy: distillation
+
+[Rationale CS] | role=CS
+Current CPU values [5,5,5,3,3] show a clear split between high-CPU (5) and low-CPU (3) clients. Setting CS=ON with selection_value=3 excludes the 2 low-CPU clients (3) while keeping 3 high-CPU clients active. This maintains minimal 2+ clients for a valid round. Last round showed Total Round Time decreased by 100s (-100.610s), and Val F1 improved slightly (+0.0010) despite higher Training Time mean (+2.017s). The CPU-based selection mitigates the Straggler effect from slow clients, aligning with the task of minimizing Total Round Time. Excluding low-CPU clients is justified by the observed performance gains. CS=<ON>; MC=<OFF>; HDH=<ON>
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale MC] | role=MC
+Communication time has increased significantly (last 47.02s with 3.730s delta) and trend_slope=1.8188. Message compression reduces bottleneck despite potential CPU overhead; current CPUs (max 5) and MLP model size support benefits. Confidence 0.85 due to clear communication time dominance.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+The Heterogeneous Data Handler (HDH) is activated to address the 3 non-IID clients (IDs 1,2,4) and mitigate their data heterogeneity. New Data arrivals in 3/5 clients increase non-IID effects, and JSD (0.21) indicates significant distribution divergence. Although Val F1 improved minimally (+0.001) in the last round, reactivating HDH aligns with the presence of non-IID clients and new data batches, as specified in data_persistence_per_client. HDH’s local computation overhead is justified by the potential to improve global accuracy on non-IID data. CS is ON (selection_value=4) to exclude 2 low-CPU clients (CPUs=3) while keeping 3 high-CPU clients active. MC remains OFF as communication time increases (+3.73s) but doesn’t dominate total round time. CS=<ON>; MC=<OFF>; HDH=<ON>.
+CS=ON; MC=OFF; HDH=ON
+

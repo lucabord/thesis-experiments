@@ -1,11 +1,14 @@
 Round: 4
 Policy: distillation
 
+[Rationale CS] | role=CS
+Activate client_selector with selection_value=3 to exclude low-CPU clients (3) and prioritize the 5-CPU clients (3 active). This addresses the Straggler effect observed in training time (mean increased by +5.993s last round) while preserving sufficient client diversity (3 active clients). CPU threshold of 3 ensures at least two clients (3 active) remain eligible, avoiding system crashes. Total Round Time improved significantly (-142.34s last round), suggesting client exclusion could further optimize round duration. CS=ON; MC=ON; HDH=ON.
+
 [Rationale MC] | role=MC
-Disable MC due to marginal communication time benefits and potential overhead costs. Training time (29.56s) still dominates communication time (15.08s). With 3 non-IID clients and JSD=0.21, HDH remains critical. CPUs=[5,5,5,3,3] allow CS=ON at selection_value=4 (excludes 2x3-CPU clients). Recent MC usage showed decreasing communication efficiency (slope=+4.213) despite compression.
-CS=ON; MC=OFF; HDH=ON
+Communication Time mean is 14.493s but trend_slope=+4.206s (increasing over rounds). MC overhead is acceptable here since model is MLP (moderate size), and even a small reduction in communication time (from 14.493s) would offset its computational cost. Current communication share (8.8% of Total Round Time) justifies cautious MC usage to stabilize communication time growth. MC is retained to prevent long-term communication time inflation despite marginal recent gains.
+CS=ON; MC=ON; HDH=ON
 
 [Rationale HDH] | role=HDH
-Heterogeneous Data Handler (HDH) should remain ON to address non-IID data in 3 of 5 clients and mitigate increasing JSD (from 0.2 to 0.21). While Val F1 stagnated (-0.0028), the presence of New Data in 3 clients suggests ongoing data heterogeneity that requires HDH's class balancing techniques. Confidence is medium-high (0.7) due to persistent non-IID clients but ambiguous F1 trends over recent rounds.
+The system has 3 non-IID clients (IDs 1,2,4) with increased JSD (0.21 → +0.01), indicating growing data heterogeneity. HDH is critical to mitigate non-IID effects through class reweighting/augmentation. Previous activation (HDH=ON) coincided with Val F1=0.726, and deactivating it in round 4 correlates with a -0.0028 F1 drop. Despite computational overhead, HDH is necessary here to address the elevated non-IIDness. Re-activation aligns with guardrail guidance to test HDH when F1 lags in non-IID environments.
 CS=ON; MC=ON; HDH=ON
 

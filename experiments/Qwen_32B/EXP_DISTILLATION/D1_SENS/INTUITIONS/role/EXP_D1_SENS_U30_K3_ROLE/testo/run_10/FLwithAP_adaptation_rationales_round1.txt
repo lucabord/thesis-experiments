@@ -2,14 +2,12 @@ Round: 1
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate Client Selector with selection_value=3 to exclude clients with CPU=3 (3 clients) and retain 3 clients with CPU=5. This addresses Straggler effects by leveraging faster clients, directly reducing Training Time max (37.87s) and Total Round Time (60.62s). CPU threshold=3 is the smallest valid value ensuring ≥2 clients remain active, aligning with system guardrails. Confidence is high due to clear CPU heterogeneity and observed training time disparities.
-CS=ON; MC=OFF; HDH=OFF
+Three clients have CPU=3 (weaker) while three have CPU=5. Set client_selector=ON with selection_value=3 to exclude CPU=3 clients, leaving three active clients (CPU=5) and reducing Training Time from 5.71–32.24 s to 5.71–16.81 s (eliminating stragglers). This aligns with Rule 2 in guardrails and Example 2: at least two clients (three here) will remain active, preserving model diversity while mitigating the Straggler effect. Confidence is high (0.95) due to clear CPU threshold and high Training Time variation. CS=ON; MC=OFF; HDH=OFF.
 
 [Rationale MC] | role=MC
-The communication time (20.76s mean, 2.25–45.99s range) dominates the round time (60.62s) and shows high variability. Enabling compression could reduce this bottleneck while the model size (MLP) is likely large enough to benefit from compression. The last communication time was 7.67s, but historical ranges justify testing compression despite modest recent improvements. MC is kept ON for potential communication time reduction despite computational overhead.
-CS=OFF; MC=ON; HDH=OFF
+The Message Compressor is activated because the last round's mean Communication Time (19.996 s) is relatively high, with a positive trend slope (10.2575 s/round). Enabling compression could reduce communication overhead for large model updates (MLP on AGNEWS dataset), though computational overhead may offset gains for smaller models. The decision balances observed communication bottlenecks against potential CPU costs. CS=OFF; MC=ON; HDH=OFF.
 
 [Rationale HDH] | role=HDH
-Activate HDH to mitigate non-IID effects in 3/5 clients (clients 1, 2, 4) with Val F1=0.3398. Non-IID data has persistently low F1 (0.34) despite 3 'New Data' clients implying batched arrivals that may require class balancing. HDH is needed to improve convergence via distillation or reweighting before increasing training stability.
+Activate HDH to mitigate non-IID effects, as 3 clients are non-IID and Val F1 (0.3398) is significantly lower than typical for such configurations. HDH improves class imbalance handling and accelerates convergence on non-IID data despite local computation overhead. The system has 'New Data' in 3 clients, suggesting fresh non-IID data may benefit from data augmentation or distillation. Confidence is high due to strong alignment with HDH's intended use case for non-IID workloads.
 CS=OFF; MC=OFF; HDH=ON
 

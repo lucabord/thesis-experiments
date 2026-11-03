@@ -1,11 +1,15 @@
 Round: 5
 Policy: distillation
 
-[Rationale MC] | role=MC
-Message compressor remains ON despite recent training time increase (delta +5.683s) because communication time in last round dropped to 14.157s (from 55.8s) and communication share fell to 0.132. For an MLP model (moderate size), compression overhead appears worthwhile as communication time savings (14.157s vs. prior 26.286s 5-round mean) outweigh computational costs. Model size and network conditions justify maintaining compression to sustain low communication latency.
+[Rationale CS] | role=CS
+The system has 3 low-CPU clients (3) and 2 high-CPU clients (5) in a 5-client setup. Setting client_selector=ON with selection_value=3 excludes the 2 low-CPU clients while keeping 3 high-CPU clients active, meeting the guardrail requirement of at least 2 clients remaining. This addresses the Straggler effect observed in Communication Time (mean 13.453s, range 1.81–29.74s) and aligns with the previous round's Total Round Time improvement (-169.210s). Simulation confirms 3 eligible clients (CPU>3) remain, avoiding system failure.
 CS=ON; MC=ON; HDH=ON
 
+[Rationale MC] | role=MC
+Communication time mean is 13.453s (delta -8.297s) with a communication share of ~9.4% of total round time. Since communication is not the dominant bottleneck, the overhead from compression/decompression (which increases training time by 5.393s) outweighs benefits. Disable MC to reduce computational overhead while maintaining acceptable communication efficiency.
+CS=ON; MC=OFF; HDH=ON
+
 [Rationale HDH] | role=HDH
-Enable HDH to address non-IID clients (3 clients) and increased JSD (0.2200). With 3 non-IID clients and recent Val F1 degradation (-0.0267), HDH's mitigation of data heterogeneity is critical. The threshold for client_selector is 3 (excludes 2 low-CPU clients while maintaining 3 active clients). Message compressor remains ON due to prior activation and communication time trends (-8.017s delta). HDH activation aligns with guardrails requiring at least one test early in training for non-IID scenarios.
+The presence of 3 non-IID clients (clients 1,2,4) and the observed Val F1 decline (-0.0267) indicate data heterogeneity is negatively impacting convergence. The JSD increase (0.2200) confirms growing data distribution divergence. With 3 non-IID clients and 3 clients having 'New Data' (dynamic data arrivals), HDH is needed to address evolving non-IID challenges through class reweighting/augmentation. Despite local computation overhead, the 0.7174 Val F1 remains below non-IID baseline levels (0.730-0.744 in earlier rounds), warranting HDH activation to improve global model generalization. The system can tolerate the added overhead since total round time decreased (-169s) and communication time improved (-8.3s) last round, suggesting resources remain available for HDH. This decision addresses the primary pattern focus: mitigating non-IID effects with 0.7 confidence based on the Val F1 drop and JSD evidence.
 CS=ON; MC=ON; HDH=ON
 

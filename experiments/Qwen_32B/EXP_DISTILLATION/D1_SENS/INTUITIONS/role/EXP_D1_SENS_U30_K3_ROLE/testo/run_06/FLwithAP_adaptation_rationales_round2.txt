@@ -2,14 +2,13 @@ Round: 2
 Policy: distillation
 
 [Rationale CS] | role=CS
-The CPU distribution [5,5,5,3,3] allows safe activation of Client Selector with selection_value=3, excluding low-CPU clients (CPU=3) while keeping three high-CPU clients (CPU=5) active. This reduces Straggler effect impact on Training Time (mean=25.203s) and Total Round Time (60.03s). Last-round metrics show significant Val F1 improvement (+0.4016) and reduced Total Round Time (-86.82s) compared to previous rounds, suggesting capacity exists to optimize further by eliminating stragglers without sacrificing model diversity. At least three clients will remain active with CPU>3, satisfying guardrails.
-CS=ON; MC=OFF; HDH=OFF
+Activating the Client Selector with selection_value=3 to exclude the 2 clients with CPU=3. This reduces training time and total round time by leveraging higher-capacity clients (3 out of 5 clients with CPU=5), while preserving at least two clients. The improved training efficiency may compensate for potential model diversity loss, given the recent Val F1 improvement and reduced Total Round Time. CS=ON; MC=OFF; HDH=OFF.
 
 [Rationale MC] | role=MC
-Last-round communication time (18.950s mean) remains significant relative to total round time (60.03s). Model size is unspecified, but the 0.4016 Val F1 improvement suggests optimization potential. Message compression could reduce high-end communication outliers (max 44.76s) without relying on prior MC metrics (last round was MC=OFF). Non-IID clients may generate larger model updates, making compression beneficial despite potential overhead. MC was OFF in previous rounds; testing its impact is necessary for rounds with communication-dependent bottlenecks.
-CS=OFF; MC=ON; HDH=OFF
+The communication time (mean=18.34s) has improved significantly from the previous round and remains below the pre-CSO phase, with a -4.412s delta. Enabling MC would add computational overhead, which could negatively impact the training time (mean=22.923s, +6.175s delta). Current communication efficiency is sufficient without the added latency from compression, especially with a medium-sized MLP model. No strong evidence supports MC activation at this stage.
+CS=OFF; MC=OFF; HDH=OFF
 
 [Rationale HDH] | role=HDH
-Enable HDH to mitigate non-IID effects in 3/5 clients (non_iid_clients=[1,2,4]) and address potential data heterogeneity from 'New Data' in 3 clients (data_persistence_per_client). Despite current JSD=0.09 (low), activating HDH early ensures robustness against increasing heterogeneity in future rounds as new data arrives. Val F1 shows improvement (delta +0.4016), but HDH remains relevant for long-term stability. Confidence is moderate due to mixed signals (low JSD vs non-IID client presence).
+Activate HDH for 3 non-IID clients to address remaining data heterogeneity (JSD=0.09>0). New Data in 3 clients implies evolving distributions, making class reweighting/augmentation beneficial. HDH was previously off, so testing its impact on current Val F1=0.73 is warranted despite recent +40% improvement; potential to further close gap with optimal IID performance (0.87 baseline).
 CS=OFF; MC=OFF; HDH=ON
 

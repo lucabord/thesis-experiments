@@ -2,13 +2,14 @@ Round: 1
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate Client Selector to exclude low-CPU clients (CPU=3) and reduce training/round time. CPU values [5,5,5,3,3] allow selection_value=3 (safe threshold with 3 active clients). Training Time has max=59.98 s and min=5.79 s, suggesting CPU disparities impact round time. Testing CS is justified to mitigate stragglers despite weak F1 evidence. CS=ON; MC=OFF; HDH=OFF.
+Activate Client Selector to exclude 2 clients with CPU=3 and retain 3 clients with CPU=5. This reduces straggler impact on Training Time (current mean=22.96s, max=50.78s) and Total Round Time (86.87s). CPU threshold=3 is the minimal safe value to exclude lower-spec clients while preserving 3 active clients > threshold. Confidence is moderate as this is Round 1 with no prior metrics to compare improvements.
+CS=ON; MC=OFF; HDH=OFF
 
 [Rationale MC] | role=MC
-Enable MC to test reduction of communication time (mean 32.04s, max 60.45s) given moderate model size (CNN 16k). Previous MC=OFF; current high communication variance justifies cautious activation despite model size ambiguity. Confidence reflects balance between potential benefit vs overhead.
+Enable message_compressor to reduce communication time (mean=29.46s, max=54.95s) despite potential CPU overhead. The model (16k params) is moderate-sized, and communication time constitutes ~34% of total round time. Compression could offset rising communication costs (trend slope +10.96s) without severe performance penalties. Confidence is moderate as benefit depends on network conditions vs. CPU tradeoffs.
 CS=OFF; MC=ON; HDH=OFF
 
 [Rationale HDH] | role=HDH
-Activate HDH to address non-IID data distribution (3/5 clients). Current Val F1 (0.3129) is significantly lower than typical baseline for FashionMNIST, and JSD=0.3480 confirms substantial distribution divergence. 3/5 clients have New Data persistence, indicating evolving non-IID conditions that HDH can mitigate through augmentation/distillation. While HDH adds local computation overhead, the low starting F1 suggests data heterogeneity is a critical barrier to convergence. Confidence=0.65 reflects the high non-IID prevalence but limited evidence from single round.
+Current system has 3 non-IID clients with Val F1=0.3129 and JSD=0.3480, indicating significant data heterogeneity. Heterogeneous Data Handler (HDH) is required to mitigate non-IID effects via reweighting/augmentation. 3/5 clients have new data arrivals, which suggests data imbalance may persist. Low Val F1 (0.31) compared to typical baselines (e.g., 0.6+ for FashionMNIST FL) indicates urgent need for HDH to improve convergence on non-IID data despite additional computation.
 CS=OFF; MC=OFF; HDH=ON
 

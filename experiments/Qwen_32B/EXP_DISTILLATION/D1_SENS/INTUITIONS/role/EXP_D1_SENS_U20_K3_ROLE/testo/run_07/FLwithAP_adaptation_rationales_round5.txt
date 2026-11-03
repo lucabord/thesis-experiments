@@ -1,14 +1,11 @@
 Round: 5
 Policy: distillation
 
-[Rationale CS] | role=CS
-Val F1 decreased by 0.0211 and Training Time increased by +6.410s despite excluding low-CPU clients in prior rounds (selection_value=3). Excluding the 3-CPU clients entirely (selection_value=4) would further reduce Straggler effect, as three 5-CPU clients remain (valid minimum). This targets reduced Training Time variance (31.79–44.94s) and potential F1 recovery. The threshold is safe: 4 < max_cpu=5 and at least two clients (CPU=5) exceed the threshold. Previous CS=ON at 3 was insufficient to stabilize F1. Increasing the threshold aligns with mitigating straggler-induced training time penalties. CS=ON; MC=ON; HDH=ON.
-
 [Rationale MC] | role=MC
-Message compressor was previously active but current communication time mean (21.223s) is moderate relative to training time (36.210s). The communication time trend slope is positive (3.0046), indicating increasing overhead, while training time also rose (+6.410s) with MC active. For MLP models on AGNEWS (not extreme size), compression overhead may outweigh benefits. Deactivating MC could reduce CPU-intensive compression costs, allowing training efficiency improvements. The mean/min/max communication time (21.223/2.280/50.830) shows variability but no clear bottleneck requiring compression. The confidence (0.65) reflects uncertainty due to incomplete evidence for communication time dominance.
-CS=ON; MC=OFF; HDH=ON
+Communication Time mean increased to 19.78s with a rising trend slope (+2.88s) and recent round showing a 39.59s outlier. Enabling MC mitigates increasing communication bottlenecks for medium models in this CPU-heterogeneous setup, despite marginal training overhead. MC was previously active and remains justified given the upward communication time trend. CS and HDH retain prior ON states for consistency with non-IID mitigation and client selection.
+CS=ON; MC=ON; HDH=ON
 
 [Rationale HDH] | role=HDH
-Enable HDH to mitigate non-IID data effects on 3 clients. Val F1 dropped slightly (-0.0211), but JSD increased (+0.0100) and 3/5 clients have non-IID data. HDH was previously ON; reactivating helps counter heterogeneity despite marginal F1 loss. Current round times (86.700s) are acceptable. Confidence: 0.7 (moderate evidence from JSD+non-IID count).
+Enable HDH to address 3 non-IID clients with new data batch arrivals (data_persistence_per_client=New Data x3). Previous F1 decay (-0.0211) and rising JSD (0.2200) indicate non-IID divergence. HDH is especially justified here as 3/5 clients are non-IID with new data, and system metrics show declining F1 while round time improvements are marginal. HDH activation aligns with the system's need for non-IID mitigation.
 CS=ON; MC=ON; HDH=ON
 

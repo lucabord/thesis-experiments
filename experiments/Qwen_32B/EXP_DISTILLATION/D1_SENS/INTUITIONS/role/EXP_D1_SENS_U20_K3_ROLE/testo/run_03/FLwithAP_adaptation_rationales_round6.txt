@@ -2,14 +2,13 @@ Round: 6
 Policy: distillation
 
 [Rationale CS] | role=CS
-Client_selector remains ON with selection_value=3 (smallest safe threshold) to exclude 3-CPU clients while keeping 3 active 5-CPU clients. This maintains the straggler mitigation benefits from last round (Total Round Time reduced by 88s) while prioritizing minimal threshold to preserve more parallel clients. Previous 4-CPU threshold also selected the same 3 clients but didn't follow the 'smallest safe value' guardrail.
-CS=ON; MC=ON; HDH=ON
+Activate client_selector to exclude low-CPU clients (CPU=3) using selection_value=3, leaving 3 high-CPU clients (CPU=5). This maintains 3 active clients per guardrails, leverages 3 CPUs over threshold to reduce straggler effect, and aligns with Total Round Time delta (-100.790s) showing exclusion improves overall efficiency despite Training Time mean increase. Recent Val F1 trend (0.723→0.7377) supports continued client exclusion as performance improves. CS=ON; MC=OFF; HDH=ON.
 
 [Rationale MC] | role=MC
-The Message Compressor was previously active but current metrics show communication time increased by +6.757s in the last round while MC remained on, suggesting compression overhead may outweigh benefits for the current MLP model size and AGNEWS dataset. Disabling MC will remove the computational cost of compression/decompression, which could reduce communication time variability (note the high max comm time of 61.19s). This aligns with the pattern guidance that MC should be avoided for small model sizes where overhead dominates benefits. The confidence is moderate as model size isn't explicitly stated but inferred from the context.
-CS=ON; MC=OFF; HDH=ON
+The communication time mean is 16.165s with an upward trend (slope +2.3925), indicating growing communication overhead. Enabling MC could mitigate this by reducing data size, despite adding computational overhead. The increasing trend justifies testing compression to balance communication costs.
+CS=ON; MC=ON; HDH=ON
 
 [Rationale HDH] | role=HDH
-Activate HDH to address 3 non-IID clients with New Data persistence. Non-IID datasets (clients 1,2,4) and JSD=0.22 suggest significant data heterogeneity requiring mitigation. HDH enables class reweighting/augmentation to improve convergence despite the 20-40s local computation overhead shown in TrainingTime_s (mean=32.18s). Current Val F1 (0.7377) is below reference 0.84-0.87 from Example 6 for IID clients, indicating potential gain from HDH. While F1 trend is improving (+0.0123Δ), HDH is recommended early in training for non-IID scenarios per guardrails.
-CS=ON; MC=ON; HDH=ON
+The system has 3 non-IID clients (IDs 1, 2, 4) and a JSD of 0.2200, indicating significant data heterogeneity. HDH was previously active and the last round showed a +0.0123 Val F1 improvement. With 3 non-IID clients and 'New Data' persisting in 3 clients, HDH remains necessary to mitigate non-IID effects via data augmentation. The marginal F1 gain suggests continued HDH use could stabilize convergence. Confidence is 0.7 due to weak but positive F1 trend and persistent non-IID conditions. CS=<ON>; MC=<OFF>; HDH=<ON>
+CS=ON; MC=OFF; HDH=ON
 

@@ -1,11 +1,14 @@
 Round: 4
 Policy: distillation
 
+[Rationale CS] | role=CS
+Client Selector is activated to mitigate the Straggler effect by excluding low-CPU clients (3). The selection_value=3 ensures three high-CPU clients (CPU=5) remain active, aligning with the requirement to retain at least two clients. This addresses observed delays (has_delay_clients=True) and improves Training Time metrics. The previous configuration had CS=ON, but revalidation is needed due to recent New Data arrivals in 3/5 clients. CS=ON; MC=OFF; HDH=ON.
+
 [Rationale MC] | role=MC
-Communication time mean increased by 0.200s in last round (reaching 21.787s avg) with max communication time at 54.360s. Communication time trend slope is +5.256s/round in history. Enabling Message Compressor will reduce communication overhead despite added CPU cost, as communication time is clearly increasing as a bottleneck. MC is kept ON in 3/4 of scenarios with rising communication time > training time tradeoff. The MLP model size is moderate, making compression benefits more likely to outweigh CPU costs here.
+Enable message_compressor to reduce communication time (mean=17.46s, max=54.27s) despite moderate model size, as increasing communication time trend (slope=+5.22s/round) suggests potential bottleneck; compression overhead is acceptable given recent spike in max communication time
 CS=ON; MC=ON; HDH=ON
 
 [Rationale HDH] | role=HDH
-The system has 3 non-IID clients with JSD=0.2100 (+0.01 delta) and 3 clients with 'New Data' receiving batched updates. HDH remains ON to counteract non-IID drift from new data arrivals and rising JSD, preserving global model generalization despite training time overhead. Recent Val F1 (0.7310) shows positive trend but still lags behind potential for 5-CPU clients; HDH helps balance non-IID clients (clients 1,2,4) against 2 IID clients. Confidence=0.85 based on persistent non-IID distribution and JSD trajectory.
+The system has 3 non-IID clients and increasing JSD (0.2100, +0.0100) indicates worsening data heterogeneity. HDH was previously ON, and Val F1 improved (+0.0190) despite non-IID data. Sustaining HDH helps mitigate class imbalance and accelerate convergence on non-IID clients, especially with 3 active New Data clients that may benefit from reweighting/augmentation. The incremental F1 gain justifies continued HDH use despite computational overhead.
 CS=ON; MC=OFF; HDH=ON
 

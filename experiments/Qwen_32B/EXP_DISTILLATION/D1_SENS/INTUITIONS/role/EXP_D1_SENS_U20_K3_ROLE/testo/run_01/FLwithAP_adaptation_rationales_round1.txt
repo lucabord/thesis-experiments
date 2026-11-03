@@ -2,14 +2,14 @@ Round: 1
 Policy: distillation
 
 [Rationale CS] | role=CS
-CPU distribution shows three clients with 5 CPUs and two with 3 CPUs. Activating Client Selector with selection_value=3 ensures three 5-CPU clients remain active, avoiding round crashes. The 3-CPU clients may contribute to Straggler effect (observed Training Time min=7.52s vs max=38.4s). Excluding them could reduce Total Round Time. Confidence is moderate (0.75) due to single-round data (last round only) and uncertainty about whether F1 will improve after excluding 3-CPU clients.
+The current system has clients with CPUs {5,5,5,3,3}. Setting selection_value=3 ensures only three 5-CPU clients are selected, avoiding the two 3-CPU clients that likely contribute to Straggler delays. Training/communication times show a 6.41–29.81 s range, indicating high client variability. Excluding lower-CPU clients should reduce round-time outliers and mitigate the Straggler effect. This decision follows guardrail requirements for safe thresholds and leverages CPU heterogeneity in the system configuration.
 CS=ON; MC=OFF; HDH=OFF
 
 [Rationale MC] | role=MC
-Communication Time (mean 15.58s, max 32.39s) dominates the Total Round Time (49s), indicating potential bottleneck. Enabling Message Compressor could reduce transmission overhead for model updates. Although MLP models are typically compact, high communication variance across clients (min 2.55s vs max 32.39s) suggests compression might balance load. Confident at 0.65 due to limited metrics (only 1 round) but existing communication disparity. MC=ON;
+Communication Time has a high max of 31.1s and mean 14.2s. For the MLP model on AGNEWS (moderate size), compression could reduce peak communication overhead while balancing CPU costs. Prior MC=OFF; testing ON to assess if compressed transmission mitigates high max communication times without overloading clients with high CPU (mean=5).
 CS=OFF; MC=ON; HDH=OFF
 
 [Rationale HDH] | role=HDH
-Activate Heterogeneous Data Handler to address non-IID data (3/5 clients) and low Val F1 (0.3197). Non-IID clients with 'New Data' persistence suggest data heterogeneity requires mitigation for convergence. Class reweighting or augmentation will improve global model generalization on imbalanced distributions without compromising training stability.
+The system has 3 non-IID clients (clients 1,2,4) with low Val F1 (0.3197) and high JSD (0.2920), suggesting data heterogeneity is harming convergence. HDH is needed to address non-IID effects via data balancing techniques. This is a test to evaluate whether HDH can improve F1 without exceeding round-time constraints, as the system has not used it before and non-IID data persistence ('New Data' for 3 clients) indicates ongoing heterogeneity challenges.
 CS=OFF; MC=OFF; HDH=ON
 

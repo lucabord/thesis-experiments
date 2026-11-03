@@ -1,0 +1,15 @@
+Round: 8
+Policy: distillation
+
+[Rationale CS] | role=CS
+Enable Client Selector to exclude two low-CPU clients (CPU=3) while retaining three clients with CPU=5, reducing Straggler effect risks. Current CPU distribution allows safe exclusion without violating the two-client minimum. Selection_value=3 ensures compliance with guardrails and maintains sufficient client diversity for training.
+CS=ON; MC=ON; HDH=OFF
+
+[Rationale MC] | role=MC
+Communication time remains a non-negligible 20.6% of total round time (17.27s/83.68s), with an upward trend (slope +2.39s/round). Although recent deltas showed transient improvement, the long-term trend favors compression benefits for large models. Message compression reduces communication overhead (mean 17.27s) while client CPUs (5-CPU group) can absorb the small computational cost. Keep MC ON to counteract communication time increases.
+CS=ON; MC=ON; HDH=OFF
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients, and Val F1 shows a minor decline (-0.0047) while JSD remains at 0.21. HDH is necessary to address non-IID data heterogeneity, especially since 3/5 clients have non-IID distributions and data persistence includes 3 'New Data' clients. Previous rounds with HDH=OFF showed stagnant or declining F1 despite reduced round times. HDH adds computation overhead but is critical for improving model generalization on non-IID data. The confidence of 0.7 reflects the trade-off between potential F1 improvement and computational cost.
+CS=ON; MC=ON; HDH=ON
+

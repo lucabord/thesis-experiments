@@ -2,14 +2,14 @@ Round: 1
 Policy: distillation
 
 [Rationale CS] | role=CS
-The three 3-CPU clients (IDs 4,5) show max training times of 34.72s (last-round max) and significant variability (6.56–34.72s). Excluding them via selection_value=3 (the smallest safe threshold) reduces Straggler effects and preserves 3 active 5-CPU clients. This should stabilize round time and improve Val F1 by focusing training on higher-capacity devices;
+Activate the Client Selector to exclude the two low-CPU clients (CPU=3) by setting selection_value=3. This preserves three clients with CPU=5 while eliminating slowest participants. The total round time (48.12s) is dominated by straggler clients (e.g., max training time=31.38s and max communication time=33.47s). Excluding clients with CPU=3 aligns with the pattern's goal to mitigate the straggler effect. The threshold is safe: 3 clients have CPU >3, satisfying the 'at least two' constraint. Confidence is 0.8 as the CPU heterogeneity is clear, but model diversity loss is a potential risk.
 CS=ON; MC=OFF; HDH=OFF
 
 [Rationale MC] | role=MC
-Communication time (mean=15.95s, max=34.58s) shows increasing trend (slope +7.57s) while constituting ~32% of total round time (49.06s). Message compression could reduce large payloads (34.58s) without overburdening clients with max CPU=5 cores. Model size isn't specified but variable communication suggests potential benefits for large models.
-CS=OFF; MC=ON; HDH=OFF
+Communication Time has declining trend (-7.38 slope) but remains variable (min 1.85s to max 33.47s). For MLP models (small size), compression overhead would outweigh benefits as communication time dominates from delay clients (has_delay_clients=True) but current configuration doesn't show sustained communication bottleneck requiring compression (last 5 CommTime mean=15.56s). Previous AP had MC=OFF with stable metrics.
+CS=OFF; MC=OFF; HDH=OFF
 
 [Rationale HDH] | role=HDH
-3 non-IID clients are present (clients 1,2,4) with Val F1=0.3327, below typical baselines. HDH mitigates non-IID effects through class balancing/augmentation, improving convergence for heterogeneous data. Data_persistence includes 3 'New Data' clients with batched arrivals, requiring HDH to maintain performance consistency. Confidence=0.7 as F1 evidence suggests underperforming non-IID subset but lacks long-term trend validation.
+The system has 3 non-IID clients contributing to data heterogeneity (JSD=0.2920) and a low Val F1 of 0.3327. Enabling HDH is critical to mitigate non-IID effects via augmentation/distillation, as it directly addresses data imbalance and improves global model generalization. This aligns with the edge-case rationale for HDH in non-IID scenarios with low initial accuracy.
 CS=OFF; MC=OFF; HDH=ON
 

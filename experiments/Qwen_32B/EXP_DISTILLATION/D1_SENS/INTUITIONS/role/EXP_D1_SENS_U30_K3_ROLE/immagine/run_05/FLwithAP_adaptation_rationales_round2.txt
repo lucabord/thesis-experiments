@@ -1,11 +1,15 @@
 Round: 2
 Policy: distillation
 
+[Rationale CS] | role=CS
+Enable Client Selector with selection_value=3 to exclude the two clients with CPU=3 (lowest CPUs) while keeping the three clients with CPU=5 active. This reduces the Straggler effect, accelerates Training Time (last-round mean=8.547s, max=14.9s), and leverages underutilized high-spec clients. Safe threshold: at least two clients (3/5) remain active. Confidence is high due to significant previous Total Round Time reduction (-102.47s) and favorable CPU distribution.
+CS=ON; MC=OFF; HDH=OFF
+
 [Rationale MC] | role=MC
-The communication time trend shows an overall upward slope (0.845) despite recent improvement in the last round, indicating potential future bottlenecks. Enabling MC would reduce this risk while the model size (CNN 16k) is moderate enough to benefit from compression. Current communication time mean (26.077s) and its downward delta (-11.963s) suggest MC overhead may be offset by the communication savings, especially given the min-max range (4.44-54.14s) where some clients experience extreme delays.
-CS=OFF; MC=ON; HDH=OFF
+Communication time (mean=23.65s) has improved significantly from prior rounds (from 34.99s) but remains variable (min 4.81s, max 50.43s). For a small model (CNN 16k), compression overhead may outweigh benefits. Current metrics show declining communication time without MC, suggesting temporary benefit from native optimizations. Confidence is moderate due to persistent communication time variance, but prioritize avoiding unnecessary overhead. MC=OFF.
+CS=OFF; MC=OFF; HDH=OFF
 
 [Rationale HDH] | role=HDH
-System has 3 non-IID clients (IDs 1,2,4) with mixed 'New Data' and 'Same Data' persistence. JSD=0.1467 indicates moderate distributional divergence. HDH improves global model generalization on non-IID data by mitigating class imbalance via augmentation/reweighting. Val F1=0.4211 is suboptimal compared to baseline performance in IID runs, and F1 delta of +0.0895 shows room for improvement. The 'New Data' count=3 suggests ongoing batched arrivals requiring HDH adaptation. CS/MC remain at previous OFF settings per role focus.
+Activate HDH to mitigate non-IID data effects. System has 3/5 non-IID clients with Val F1=0.4180 (still low despite +0.0864 improvement from prior round). JSD=0.1467 indicates moderate data heterogeneity. Data persistence includes 3 'New Data' clients receiving fresh batches, suggesting ongoing non-IID challenges. Enabling HDH now tests its ability to improve convergence on heterogeneous data, even though it adds local computation overhead. The 0.6 confidence reflects moderate certainty that HDH benefits outweigh costs in this non-IID-heavy configuration.
 CS=OFF; MC=OFF; HDH=ON
 

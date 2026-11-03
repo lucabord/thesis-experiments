@@ -2,13 +2,14 @@ Round: 4
 Policy: distillation
 
 [Rationale CS] | role=CS
-Client Selector is kept ON with selection_value=3 to exclude clients with CPU=3 while retaining 3 clients with CPU=5. This maintains at least two active clients, reduces Straggler effect (has_delay_clients=True), and aligns with observed Training Time min-max range (24.420–37.480 s) where slower clients are likely the excluded low-CPU ones. CPU threshold 3 is valid as 3/5 clients have CPU > 3. Confidence is high due to prior success in reducing Total Round Time (-85.490 s delta). CS=ON; MC=OFF; HDH=ON.
+Activate client_selector with selection_value=3 to exclude the two low-CPU clients (3) while keeping three high-CPU clients (5) active. This maintains at least two active clients per guardrail and reduces straggler effects, likely improving training/round times as seen in prior rounds (e.g., +5.41s training time delta from last round suggests potential bottlenecks). Excluding clients with CPU=3 removes weaker performers without killing diversity. Confidence is moderate (0.7) since Val F1 is marginally declining (-0.0003 delta), but round time improvements suggest this remains a valid strategy.
+CS=ON; MC=OFF; HDH=ON
 
 [Rationale MC] | role=MC
-Communication time mean increased by 5.56s per round with tail showing 57.72s (peak). Last round's communication time (57.72s) constitutes 33.8% of total round time (170s). Message compression reduces payload size for large model updates, making this the optimal time to activate MC given communication proportion (14.6% last round) exceeds training time (28.9s). Confirmed by MC's documented benefit for moderate-to-large models under high JSD (0.21).
+The communication time in the last round spiked to 57.14s (maximum in observed history) with a positive trend slope (5.529s/round), indicating it's becoming a bottleneck despite the recent improvement (-5.81s mean delta). Since non-IID clients (3/5) require mitigation and the MLP model's communication volume likely scales with this trend, enabling the message compressor could reduce transmission overhead. The increased computation cost is acceptable given the 118.7s total round time reduction in the last round suggests parallelization opportunities. The previous 3 rounds showed inconsistent communication time (min 1.75s to max 57.14s) validating sporadic compression use.
 CS=ON; MC=ON; HDH=ON
 
 [Rationale HDH] | role=HDH
-Heterogeneous data handler must be active for the 3 non-IID clients in the system (IDs 1,2,4). Although Val F1 shows marginal decline (-0.0003) and JSD is 0.21 (indicating moderate distribution divergence), the presence of 60% non-IID clients (3/5) and 'New Data' for 3 clients suggests persistent data heterogeneity that HDH can mitigate through class reweighting/augmentation. HDH was previously active (last 2 rounds) and should be maintained given the non-IID conditions, despite only marginal (0.734) accuracy. Confidence reflects uncertainty about impact due to small F1 delta but necessity to address systemic non-IID characteristics. HDH=ON
+Activate HDH to address non-IID data (3 clients) and rising JSD (0.2100, +0.01 delta). Despite a minor Val F1 decline (-0.0003), the increased data heterogeneity and presence of batched 'New Data' (3 clients) suggest HDH's class balancing is necessary to stabilize F1 over time. Current Val F1 (0.734) remains in a viable range for retesting HDH's impact. HDH is kept active as non-IID conditions persist. CS=<ON>; MC=<OFF>; HDH=<ON>.
 CS=ON; MC=OFF; HDH=ON
 

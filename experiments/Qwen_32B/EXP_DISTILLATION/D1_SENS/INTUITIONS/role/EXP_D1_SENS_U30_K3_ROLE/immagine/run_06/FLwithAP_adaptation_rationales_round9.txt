@@ -1,0 +1,15 @@
+Round: 9
+Policy: distillation
+
+[Rationale CS] | role=CS
+The Client Selector is activated with selection_value=3 to exclude clients with CPU=3 (lowest capacity) while keeping three clients with CPU=5 active. This minimizes Total Round Time by reducing client count without excluding more than necessary. Last-round Training Time (54.987s) and Communication Time (40.89s) remain stable despite excluding two clients, indicating the remaining clients' CPU capacity offsets any reduction in parallelism. With 3 non-IID clients in the system (JSD=0.2933), HDH remains ON as in previous_ap to handle non-IID data. The Total Round Time decreased by 117.63s in the last round despite increased Training Time mean (+2.653s), confirming Client Selector's effectiveness in mitigating stragglers.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale MC] | role=MC
+Communication time (mean 40.89s, last 54.84s) remains elevated despite reduced round time (147.55s). For a CNN 16k model, compression overhead may still offset communication savings. However, with 33% of total round time (147.55s) attributed to communication and rising communication trend (+1.8312 slope), the potential gain justifies testing MC. Confidence is moderate due to model size trade-offs.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Activate Heterogeneous Data Handler (HDH) to address non-IID data distribution (3 non-IID clients with JSD=0.2933, +0.0033 delta). Current Val F1 (0.6652) lags behind baseline IID performance, and 3 clients have 'New Data' introducing fresh non-IID heterogeneity. HDH is critical here to balance class distributions through augmentation or reweighting, despite local computation overhead.
+CS=ON; MC=OFF; HDH=ON
+

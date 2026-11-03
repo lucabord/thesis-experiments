@@ -1,0 +1,15 @@
+Round: 8
+Policy: distillation
+
+[Rationale CS] | role=CS
+The system has three high-CPU clients (CPU=5) and two low-CPU (3). Setting CS=ON with selection_value=3 (smallest safe threshold) excludes the two low-CPU clients while retaining three active clients. This mitigates Straggler effects from slower devices, reduces Training Time (last round's mean rose +2.787s with low-CPU clients active), and preserves system safety (at least 3 active clients). Despite a recent F1 drop (-0.0310), the JSD (0.2900) and non-IID count (3/5) suggest diversity is already high, making moderate client selection acceptable.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale MC] | role=MC
+Enable Message Compressor (MC) to address rising communication time (last round: 73.23s, +29.3% from round 4) despite CNN 16k model size. Communication share increased from 0.128 (r4) to 0.293 (r7), indicating bottleneck. Compressing 16k parameters likely reduces overhead without extreme CPU cost. MC's 5-10% CPU overhead from literature is acceptable given 5-CPU clients. Confidence 0.7: evidence is moderate but trend supports MC activation to stabilize communication time.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Heterogeneous data is present in 3 non-IID clients (clients 1,2,4), and Val F1 has stagnated despite HDH being ON in previous rounds. With New Data clients (3/5 clients) introducing dynamic data distribution shifts, HDH reweighted data augmentation can help stabilize convergence. JSD of 0.2900 confirms moderate non-IID effects. Previous HDH activation (last 3 rounds) didn't fully resolve the 0.031 F1 drop in round 8, but given persistent non-IID data and New Data clients, another HDH activation is warranted to test its mitigating effect on class imbalance. Confidence is moderate (0.65) due to unclear efficacy from recent metrics but based on system's known non-IID data characteristics. CS=<ON>; MC=<OFF>; HDH=<ON>.
+CS=ON; MC=OFF; HDH=ON
+

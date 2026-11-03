@@ -2,14 +2,14 @@ Round: 1
 Policy: distillation
 
 [Rationale CS] | role=CS
-CPU-per-client values show three 5-CPU clients and two 3-CPU clients. Activating the Client Selector with selection_value=3 excludes the 3-CPU clients (slowest) while preserving three active clients (>=2 required). This mitigates the straggler effect by removing high-latency clients, targeting reductions in Training Time (mean=26.98s, max=60.06s) and Total Round Time (100.39s). The threshold is the smallest safe value (3 instead of 4) to ensure minimal client exclusion while achieving performance gains.
+High Training Time variance (6.86–52.02 s) and Total Round Time (98.41 s) suggest the Straggler effect from low-CPU clients (CPU=3). Activating Client Selector with selection_value=3 excludes the 3-CPU clients while maintaining three 5-CPU clients active. This reduces Training Time min–max spread and likely improves round-time stability. The decision is based on CPU distribution (3x5-CPU vs 2x3-CPU) and observed metrics, with moderate confidence due to limited data from the first round.
 CS=ON; MC=OFF; HDH=OFF
 
 [Rationale MC] | role=MC
-Communication Time (mean=33.5s, max=61.95s) is a significant bottleneck, particularly for clients with high variability (e.g., client 4/5 with 61.95s max). Message compression could reduce bandwidth usage and lower communication time without immediate evidence of small model overhead (CNN size unspecified). Activation may offset the 33.5s mean communication overhead observed in this round. Confidence is moderate due to first-time testing, but metrics suggest potential ROI. MC=ON.
-CS=OFF; MC=ON; HDH=OFF
+Message compressor is OFF because the current CNN model (16k) is small, and its overhead would outweigh benefits for modest communication times (mean=31.48s). The decreasing communication time trend (slope=-11.85) suggests compression is not yet needed. Prioritize low overhead for small models.
+CS=OFF; MC=OFF; HDH=OFF
 
 [Rationale HDH] | role=HDH
-The system has 3 non-IID clients with low Val F1 (0.3186), and JSD indicates data heterogeneity. HDH mitigates non-IID effects via reweighting/augmentation, which is critical early in training to improve global accuracy. Though HDH adds computation, the presence of 'New Data' in 3 clients suggests data heterogeneity will persist, requiring HDH to stabilize F1 growth. Previous patterns remain inactive since training/communication times are consistent (mean ± 25s), and CPU diversity doesn't justify immediate Client Selector activation. HDH=ON; confidence=0.7 based on non-IID client count and low baseline F1.
+The system has 3 non-IID clients with low initial Val F1 (0.3186) and JSD=0.3480, indicating data heterogeneity. Enabling HDH at this early round is critical to mitigate non-IID effects through class balancing techniques. The low confidence (0.8) reflects that while HDH is needed, its local computation overhead could impact training time, and F1 improvement is unproven at this stage.
 CS=OFF; MC=OFF; HDH=ON
 

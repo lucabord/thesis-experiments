@@ -2,14 +2,14 @@ Round: 1
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate Client Selector to exclude lower-CPU clients (CPU=3) and include the three 5-CPU clients (CPU>3). This reduces straggler effects from clients with max Training Time (35.88s) and Communication Time (46.65s), likely improving Total Round Time. Threshold t=3 is safe: 3 clients satisfy CPU>3 and 2 clients satisfy CPU<=3. Previous round metrics show high variability in training/communication times, suggesting slower clients hinder performance. The selection_value=3 is minimal yet excludes one group of clients without crashing the system (3 active clients >=2).
+Activate Client Selector to exclude clients with CPU=3 (slower) while keeping 3 clients (CPU=5). This mitigates straggler effect from lower-CPU clients (training time max=31.09s) and communication time max=45.94s. Threshold=3 is smallest safe value that maintains ≥2 clients (clients 0-2). Current round metrics show uneven client performance, and previous patterns were OFF, making CS a primary leverage point.
 CS=ON; MC=OFF; HDH=OFF
 
 [Rationale MC] | role=MC
-Communication Time in last round had extreme outlier (46.65s max) and 44.26s in last client. While MLP model size is unspecified, high communication time variance justifies enabling Message Compressor to test its mitigation potential. The overhead of compression is acceptable given 61.56s Total Round Time suggests room for improvement.
+Enable Message Compressor to reduce communication time, which has historically been high (mean=20.47s, max=45.94s). Recent rounds show reduced communication time (last=6.56s), but trend is volatile (slope=-9.345). MC could further mitigate potential communication bottlenecks despite MLP model size, given non-trivial communication costs in distributed setup.
 CS=OFF; MC=ON; HDH=OFF
 
 [Rationale HDH] | role=HDH
-The presence of 3 non-IID clients and a low Val F1 (0.3360) suggests data heterogeneity is hindering convergence. Activating HDH will apply class reweighting/augmentation to mitigate non-IID effects, improving model accuracy despite the computational overhead. The JSD (0.2920) confirms significant data distribution divergence requiring mitigation. Confidence is moderate due to early-stage metrics but high non-IID prevalence.
+Activate HDH to address non-IID data distribution (3 non-IID clients with New Data). Low Val F1 (0.336) and moderate JSD (0.292) indicate poor global convergence likely due to data heterogeneity. Enabling HDH is critical to reweight classes and mitigate non-IID effects, especially with New Data clients introducing batched non-IID updates. HDH was previously OFF for round 1; testing it now is necessary to evaluate its impact on F1 improvement.
 CS=OFF; MC=OFF; HDH=ON
 

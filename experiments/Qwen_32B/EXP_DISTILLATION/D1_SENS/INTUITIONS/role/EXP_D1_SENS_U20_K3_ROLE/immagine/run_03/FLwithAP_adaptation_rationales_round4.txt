@@ -2,9 +2,14 @@ Round: 4
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate client_selector with selection_value=3 to exclude the two low-CPU clients (CPU=3) while retaining three high-CPU clients (CPU=5). This mitigates the Straggler effect by focusing training on faster devices. The current Total Round Time decreased by 122.82s last round, and Val F1 improved by +0.0773, aligning with the benefits of client selection. The selection_value=3 is valid as it ensures at least two active clients (three 5-CPU clients) and avoids round failure. CS=ON; MC=OFF; HDH=ON.
+System has 3 clients with CPU=5 (high-spec) and 2 with CPU=3 (low-spec). Setting selection_value=3 ensures 3 high-spec clients remain active (CPU>3), avoiding the Straggler effect from low-spec clients. This preserves at least two active clients while leveraging faster devices to reduce Total Round Time and Training Time. Val F1 improved by 7.73% in the last round, suggesting performance gains from prior client selection. Confidence is high due to strong validation delta and low-spec client exclusion avoiding system collapse.
+CS=ON; MC=OFF; HDH=ON
 
 [Rationale MC] | role=MC
-Message compressor has been OFF in recent rounds, but communication time (mean 29.72s, min 8.97s, max 51.5s) remains uneven across clients. Communication time is not the primary bottleneck (round time decreased by -122.82s), and model size (CNN 16k) is moderate. Enabling compression might slightly reduce max communication times but would add decompression overhead without strong evidence of benefit. Current compression share (14.1% of total time) is declining, suggesting marginal returns. Confidence is low due to ambiguous trade-offs between potential communication gains and computational overhead.
+Current communication time (27.757s avg) shows a negative delta (-3.290s) in the last round and a positive trend (5.08s slope over 5 rounds) in the performance report, indicating potential long-term bottlenecks. However, the model size (CNN 16k) is small, where compression overhead likely outweighs benefits. The recent decrease in communication time suggests compression may not be urgent yet. Maintain MC=OFF to avoid unnecessary overhead. CS=ON (selection_value=3) and HDH=ON are retained from previous configuration as per guardrails.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with rising JSD (delta +0.01), indicating increased data heterogeneity. HDH mitigates non-IID effects via class reweighting/augmentation. Reactivate HDH to address worsening non-IIDness and improve Val F1, especially with 3 New Data clients receiving batched data. Confidence is moderate (0.65) because Val F1 improved (+0.0773) despite HDH being OFF in the last round; HDH's overhead is acceptable given the critical non-IID challenge.
 CS=ON; MC=OFF; HDH=ON
 

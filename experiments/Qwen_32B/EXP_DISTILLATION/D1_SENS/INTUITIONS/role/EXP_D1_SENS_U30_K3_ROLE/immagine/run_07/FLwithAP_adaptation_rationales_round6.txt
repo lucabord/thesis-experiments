@@ -2,13 +2,13 @@ Round: 6
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate client_selector=ON with selection_value=3 (smallest safe threshold) to exclude 2 clients with CPU=3 and retain 3 clients with CPU=5. This mitigates the Straggler effect: last-round Total Round Time improved (-158.800s), and Val F1 increased (+0.0143). Keeping 3 high-CPU clients balances throughput while maintaining model diversity. The threshold is valid (3 clients with CPU>3, 2 with CPU<=3).
-CS=ON; MC=OFF; HDH=ON
+The system has 3 clients with CPU=5 and 2 with CPU=3. Setting selection_value=3 ensures all 3 high-CPU clients participate, minimizing Training Time by excluding the slower 3-CPU clients while maintaining ≥2 active clients. This aligns with historical improvements in Total Round Time when using this threshold. CS=ON; MC=ON; HDH=ON.
 
 [Rationale MC] | role=MC
-Communication time shows an upward trend (slope +3.86 s/round) and constitutes 13.1% of total round time for CNN 16k; enabling MC addresses this bottleneck despite marginal model size. CS=<ON>; MC=<ON>; HDH=<ON>.
+The communication time mean (31.157s) remains elevated, and its trend slope (3.67) indicates increasing overhead. For a CNN 16k model, message compression can reduce communication time without overwhelming computational overhead. Keeping MC ON addresses this growing bottleneck. CS=ON (selection_value=3) and HDH=ON copied from previous configuration.
 CS=ON; MC=ON; HDH=ON
 
 [Rationale HDH] | role=HDH
-The system has 3 non-IID clients with New Data, and JSD increased to 0.2900 (delta +0.0133), indicating rising data heterogeneity. HDH mitigates non-IID effects through class balancing and augmentation, which is critical when New Data batches arrive. Val F1 (0.6167) lags behind comparable IID runs (2/5 clients are IID), and HDH was previously active. Reactivating HDH aligns with guardrails requiring its use for non-IID clients with New Data and weak F1. CS=ON (selection_value=3) ensures at least two clients (CPU>3) remain active, avoiding straggler effects. MC=OFF as communication time (mean 34.47s) is not a dominant bottleneck. HDH=ON; confidence=0.7 balances F1 improvement needs against JSD trends. CS=ON; MC=OFF; HDH=ON.
+Activate HDH to address non-IID data distribution (3 non-IID clients, JSD=0.2900) and improve Val F1. HDH was previously active but F1 remains suboptimal (0.6102), suggesting persistent non-IID effects. With 3/5 clients having New Data arrivals, HDH's data augmentation/class reweighting can help mitigate distribution shifts. The confidence is moderate (0.75) due to weak F1 trends but strong non-IID indicators.
+CS=ON; MC=ON; HDH=ON
 

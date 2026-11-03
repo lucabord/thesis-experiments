@@ -2,14 +2,14 @@ Round: 1
 Policy: distillation
 
 [Rationale CS] | role=CS
-The three low-spec clients (CPU=3) may exacerbate the Straggler effect, contributing to the high Training Time max (35.27 s) and inconsistent Communication Time (34.62 s). Activating the Client Selector with selection_value=3 excludes the two 3-CPU clients while retaining three 5-CPU clients. This aligns with the CPU distribution guardrails (at least two clients active) and prioritizes faster training devices to potentially reduce Total Round Time and improve Val F1 (current 0.3242). The smallest safe threshold is selected to maximize client participation while removing clear underperformers.
+The system has clients with CPUs [5,5,5,3,3]. Setting selection_value=3 excludes the two low-CPU clients (CPU=3) while keeping three high-CPU clients (CPU=5) active, ensuring at least two clients participate. This mitigates the Straggler effect by eliminating slower clients, potentially reducing Total Round Time (mean=47.21s, max Training Time=30.94s). The Val F1 (0.3242) is low, and excluding low-CPU clients may improve convergence by prioritizing clients with faster computation. The threshold is the smallest valid value (3) that ensures at least two clients remain active. Confidence is high due to clear CPU heterogeneity and measurable Straggler impact in the first round.
 CS=ON; MC=OFF; HDH=OFF
 
 [Rationale MC] | role=MC
-Enable Message Compressor to reduce communication time, which had a max of 34.62s in last round (49.64s total round time). For a moderate-sized MLP model, compression may offset computational overhead by reducing bandwidth usage, but confidence remains moderate due to trade-off risks.
+Enable message compressor to reduce communication time (mean=15.6s, max=34.11s) despite potential CPU overhead, as high variability in client communication times suggests network efficiency gains could outweigh compression costs. The MLP model size is unknown but AGNEWS is text-based (likely moderate size), making MC a reasonable test.
 CS=OFF; MC=ON; HDH=OFF
 
 [Rationale HDH] | role=HDH
-Current configuration has 3 non-IID clients, with Val F1 at 0.3242 (significantly below typical benchmarks). Given the presence of non-IID clients and 'New Data' persistence for 3 clients, HDH activation is required to test mitigation of data heterogeneity through class reweighting/augmentation. This introduces local computation overhead but addresses the root cause of poor generalization. Previous evaluation metrics show no prior HDH usage, making this a necessary exploratory step to validate improvement potential.
+Heterogeneous Data Handler is activated to address 3 non-IID clients in the system (val F1=0.3242, JSD=0.2920). The low F1 score combined with non-IID data distribution (3/5 clients) necessitates HDH to mitigate class imbalance effects through augmentation/rewighting. Three clients have 'New Data' persistence, suggesting evolving non-IID patterns require adaptive handling.
 CS=OFF; MC=OFF; HDH=ON
 

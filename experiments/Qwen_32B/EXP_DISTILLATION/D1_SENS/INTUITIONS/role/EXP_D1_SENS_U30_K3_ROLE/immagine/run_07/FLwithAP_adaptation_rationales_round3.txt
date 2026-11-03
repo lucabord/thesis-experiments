@@ -2,13 +2,13 @@ Round: 3
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate client_selector with selection_value=3 to exclude the two clients with CPU=3 while keeping three 5-CPU clients active. This reduces straggler effect and aligns with Total Round Time improvement from -157s and Val F1 growth of +8.95%. Simulating selection_value=3 leaves three active clients (CPU>3), satisfying the minimum two-eligibles requirement. Confidence is 0.8 due to strong validation F1 progress and reduced communication time. CS=ON; MC=ON; HDH=ON
+Activate Client Selector with selection_value=3 to exclude low-CPU clients (CPU=3) while retaining three high-CPU (5) clients. This maintains at least two active clients and reduces Total Round Time, as demonstrated by the 104s improvement in the last round despite increased Training Time (mean=26.76s vs prior 19.645s). The 0.0954 Val F1 delta supports continued exclusion of slow clients to mitigate the Straggler effect.
+CS=ON; MC=ON; HDH=ON
 
 [Rationale MC] | role=MC
-Communication Time trend is rising (+9.64s slope) despite recent reduction in last round. For medium-sized CNN models, compression overhead is outweighed by bandwidth gains. Keep MC ON to counteract long-term communication time increases.
-CS=ON; MC=ON; HDH=ON
+Communication Time mean (-3.960s delta last round) shows slight improvement, but trend slope (9.13s) indicates long-term increase. With model size (16k) moderate, compression overhead likely outweighs benefits. Temporarily disable MC to observe baseline performance and avoid sustained communication time growth; prioritizing potential round time gains from avoiding decompression costs.
+CS=ON; MC=OFF; HDH=ON
 
 [Rationale HDH] | role=HDH
-The system has 3 non-IID clients with a recent JSD increase of +0.1267, indicating growing data heterogeneity. HDH improves generalization in non-IID settings through class reweighting/augmentation. Keeping HDH ON maintains mitigation of non-IID effects despite computational overhead, especially since Val F1 (0.5196) is improving and 3 of 5 clients have non-IID data. HDH was previously active and round times remain acceptable (94.84s total). CS=ON with selection_value=3 ensures at least 3 clients (CPU>3) remain active, MC=ON maintains communication efficiency per prior configuration.
-CS=ON; MC=ON; HDH=ON
+The heterogeneous_data_handler (HDH) is kept ON to address the 3 non-IID clients in the system, particularly since Val F1 remains low (0.5229) and JSD is elevated (0.2733). The presence of 'New Data' in 3/5 clients increases data heterogeneity over time, necessitating HDH's class reweighting/augmentation to improve generalization. While Val F1 has improved by +0.0954 in the last round, the absolute value still lags behind typical performance on this dataset (e.g., F1=0.8+ on FashionMNIST with iid data). HDH should remain active for at least one more round to assess its compounding effects with New Data arrivals. The high JSD delta (+0.1267) further confirms persistent data heterogeneity. CS=ON; MC=ON; HDH=ON.
 

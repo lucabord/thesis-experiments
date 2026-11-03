@@ -2,14 +2,13 @@ Round: 2
 Policy: distillation
 
 [Rationale CS] | role=CS
-Client CPUs are [5,5,5,3,3]. A selection_value=3 ensures only 3-CPU clients are excluded, leaving 3 clients with CPU>3. This reduces straggler effect from low-CPU clients while keeping >2 active clients, improving Training/Total Round Time without crashing the system. Current Training Time shows 4.9× variation (2.02–15.49 s), confirming straggler risk. CS=ON with t=3 is the smallest valid threshold to exclude lower-CPU clients. CS=<ON>; MC=<OFF>; HDH=<OFF>.
-CS=ON; MC=OFF; HDH=OFF
+Activate Client Selector to exclude the two clients with the lowest CPU (3) and retain three 5-CPU clients. This mitigates the straggler effect by prioritizing higher-capacity devices, which can reduce Training Time and Total Round Time. The selection_value=3 is the smallest safe threshold that excludes the slowest clients while ensuring at least two active clients (three in this case). The previous round’s deltas (−14.43 s in training time and −108.49 s in total round time) suggest significant gains from excluding weaker clients. Confidence is high due to the clear performance improvement observed in prior rounds and the alignment with CPU distribution. CS=ON; MC=OFF; HDH=OFF.
 
 [Rationale MC] | role=MC
-The communication time mean in the last round was 23.773s, representing a 12.985s reduction from prior rounds but with a positive trend slope (0.66) indicating potential future increases. While the model size (CNN 16k) is relatively small, enabling MC could still reduce the remaining communication overhead without severe training penalties. The risk of marginal compression overhead is balanced by the need to further minimize communication time, which still accounts for ~23% of the total round time (86.610s). Testing MC now helps assess its viability without prior data.
-CS=OFF; MC=ON; HDH=OFF
+Current communication time mean is 10.33 s (last round), which is already low, suggesting minimal bottleneck from transmission. Message compression would introduce CPU overhead for negligible gains. Disabling MC avoids unnecessary computation while maintaining efficiency for the current CNN 16k model size. The recent downward trend in communication time further reduces urgency to activate compression. MC=OFF;
+CS=OFF; MC=OFF; HDH=OFF
 
 [Rationale HDH] | role=HDH
-Heterogeneous Data Handler should be activated due to the presence of 3 non-IID clients in the system (non_iid_clients=[1,2,4]). Current Val F1 (0.5146) is suboptimal for non-IID datasets, and HDH's class reweighting/augmentation could mitigate data heterogeneity. The system has sufficient computational resources (RAM=2GB per client) to handle HDH's overhead. JSD indicates moderate data heterogeneity (0.1467), supporting the need for HDH. Testing HDH now aligns with the guardrail to activate it early when non-IID clients are present. CS=<OFF>; MC=<OFF>; HDH=<ON>
+The system has 3 non-IID clients (clients 1, 2, 4) with Val F1=0.5141, indicating significant data heterogeneity. Activating HDH is necessary to mitigate non-IID effects via class reweighting/augmentation, which should improve convergence and global F1. HDH has been OFF in previous rounds despite non-IID presence, and Val F1 is lower than comparable IID runs. Confidence is high (0.8) due to clear evidence of non-IID clients and suboptimal F1.
 CS=OFF; MC=OFF; HDH=ON
 

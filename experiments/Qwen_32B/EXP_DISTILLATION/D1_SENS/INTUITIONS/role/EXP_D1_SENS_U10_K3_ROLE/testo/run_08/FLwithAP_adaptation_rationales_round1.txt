@@ -2,14 +2,14 @@ Round: 1
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate client_selector with selection_value=3 to exclude low-CPU clients (CPU=3) and retain three 5-CPU clients. This reduces straggler effect risks and could lower training/total round time given observed Training Time range (6.54–34.75s). At least two clients will remain active (3 clients have CPU=5 > 3).
+Activate client selector to exclude two 3-CPU clients (CPU <=3) and retain three 5-CPU clients. Training Time min–max shows 5.26–30.48s with 3-CPU clients slowing rounds. Excluding them should reduce Total Round Time by mitigating stragglers. CPUs [5,5,5,3,3] → selection_value=3 is smallest valid threshold that excludes 3-CPU clients while keeping 3 active 5-CPU clients (safe per guardrails). Current Val F1=0.3327 is low, but preliminary round 1 data shows asymmetric Training/Comm Times (max 30.48/33.59s) indicating heterogeneous client speed impact.
 CS=ON; MC=OFF; HDH=OFF
 
 [Rationale MC] | role=MC
-Communication time is increasing with a positive trend slope (7.98s) and last round's max communication time was 33.94s. Since model size (MLP) is unspecified but communication time is clearly a bottleneck, enabling Message Compressor will reduce the data exchange overhead. The overhead of compression is justified by the potential gains given the high communication time variability (min 2.02s vs max 33.94s) and available client CPU capacity (max 5).
-CS=OFF; MC=ON; HDH=OFF
+The message_compressor remains OFF due to insufficient evidence of communication time bottlenecks. Current communication time (mean: 15.368s) shows a steep decreasing trend (slope: -6.0875s) despite initial variability (min: 2.31s, max: 33.59s). The MLP model is likely small, making compression overhead unnecessary. Testing MC early is avoided without stronger communication time constraints. Confidence: 0.5 due to limited round history and improving communication trends.
+CS=OFF; MC=OFF; HDH=OFF
 
 [Rationale HDH] | role=HDH
-The system has 3 non-IID clients with data persistence of 'New Data', indicating batched non-IID data arrivals. Val F1 (0.3327) is critically low compared to typical benchmarks, and JSD (0.2920) confirms significant distributional heterogeneity. HDH should be activated to mitigate non-IID effects through augmentation/reweighting despite computational overhead, as the current F1 stagnation strongly implies data heterogeneity is the dominant bottleneck.
+Activate Heterogeneous Data Handler (HDH) to address non-IID data in 3 of 5 clients (IDs 1, 2, 4). The global Val F1 of 0.3327 is suboptimal for a mix of non-IID and IID clients, and HDH can mitigate distribution shifts via augmentation/reweighting. This is the first round, so early testing aligns with guardrails to probe HDH’s impact on convergence despite computational overhead. JSD of 0.2920 confirms non-negligible heterogeneity.
 CS=OFF; MC=OFF; HDH=ON
 

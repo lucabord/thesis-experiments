@@ -2,14 +2,13 @@ Round: 5
 Policy: distillation
 
 [Rationale CS] | role=CS
-System has 3 clients with CPU=5 and 2 with CPU=3. Setting client_selector=ON with selection_value=3 excludes the 3-CPU clients while keeping 3 high-CPU clients active. This reduces straggler impact and aligns with the observed +7.797s training time increase in the last round, suggesting lower-spec clients may be contributing to slowdowns. The threshold of 3 is the smallest safe value that maintains at least two active clients.
-CS=ON; MC=ON; HDH=ON
+System has 3 high-CPU clients (CPU=5) and 2 lower-CPU (CPU=3). Setting selection_value=3 ensures three 5-CPU clients remain active, excluding slower clients to reduce straggler effect. This aligns with the observed +30% reduction in Total Round Time (-147.54s) and improving Val F1 (+0.0303) in last round. Smallest safe threshold (3 vs 4) optimally balances client diversity and performance. CS=ON; MC=ON; HDH=ON
 
 [Rationale MC] | role=MC
-Communication Time mean (40.443s) increased by +3.697s since last round, and its trend slope is rising steeply (4.907s per round). This indicates persistent communication bottlenecks despite recent Total Round Time improvements (-72.840s). Enabling MC would mitigate this by reducing payload size, especially given the 3 clients with New Data that may require repeated transmissions. The CNN 16k model size is moderate, so compression overhead should not dominate computation.
-CS=ON; MC=ON; HDH=ON
+Communication time mean shows a marginal increase (0.937s) but remains a moderate proportion (12.8% of total round time). For a small model (CNN 16k), compression overhead likely outweighs benefits. Disable MC to avoid unnecessary computational costs while monitoring communication trends.
+CS=ON; MC=OFF; HDH=ON
 
 [Rationale HDH] | role=HDH
-Activate Heterogeneous Data Handler (HDH) to address 3 non-IID clients and improve global model generalization. Current Val F1 (0.6132) shows marginal improvement, but persistent data heterogeneity (JSD=0.2767) justifies HDH to reweight classes and mitigate non-IID effects. New Data arrivals for 3 clients further support HDH activation for dynamic data balancing.
+Activate HDH for 3 non-IID clients with JSD=0.2767; Val F1 improves at +0.0303 per round but remains below similar IID runs. HDH mitigates non-IID class imbalance while 3/5 clients use 'New Data' for batched arrivals. Confidence=0.75 balances Val F1 trend and persistent JSD over 0.25.
 CS=ON; MC=ON; HDH=ON
 

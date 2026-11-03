@@ -2,13 +2,13 @@ Round: 4
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate client_selector with selection_value=3 to retain the three 5-CPU clients while excluding the two 3-CPU clients. This mitigates the Straggler effect by prioritizing higher-CPU clients, aligning with the goal of reducing Training Time and Total Round Time. Despite the last-round Val F1 decline, the Training Time mean increased by +26.815 s, suggesting potential inefficiencies from included clients. Excluding lower-CPU clients ensures computational consistency, though the F1 drop indicates possible trade-offs in model diversity. The smallest safe threshold (3) balances client count (≥2) and CPU filtering. CS=ON; MC=ON; HDH=ON.
-
-[Rationale MC] | role=MC
-Communication Time mean (25.502s) shows an increasing trend (slope +2.946) despite ML model size (MLP). MC reduces communication overhead by compressing payloads; benefits outweigh computational costs given rising communication proportion (delta +11.612s) and potential large model size.
+Current CPU distribution includes three 5-CPU clients and two 3-CPU clients. Setting selection_value=3 ensures three active clients while excluding the two 3-CPU clients (slowest), addressing stragglers without crashing the system. Historical metrics show Total Round Time decreased by -206.560s after previous CS=ON, confirming exclusion of low-CPU clients benefits round efficiency despite higher Training Time mean delta (+6.59s). Confidence is high due to clear CPU heterogeneity and prior positive impact on Total Round Time.
 CS=ON; MC=ON; HDH=ON
 
+[Rationale MC] | role=MC
+Communication time has increased (+3.467s delta) with a steep trend slope of +2.979, but model size (MLP) is small where compression overhead outweighs benefits. MC was ON in previous rounds but communication time remains volatile (mean 17.393s, max 41.140s). For small models like MLP, the computational cost of compression/decompression is not justified by marginal communication savings, especially when training time is already increasing (+6.590s delta). Temporarily disabling MC to test if communication bottlenecks stabilize without overhead; this decision balances risk of increased communication time against small model inefficiencies. CS=ON; MC=OFF; HDH=ON.
+
 [Rationale HDH] | role=HDH
-Activate Heterogeneous Data Handler (HDH) to address non-IID clients (3/5 clients) and mitigate the 0.0241 Val F1 drop observed in the last round. JSD (0.2020) indicates moderate heterogeneity, and data_persistence=New Data for 3 clients suggests evolving non-IID data distributions. Enabling HDH improves generalization at the cost of local computation overhead, which is acceptable given the declining F1 trend and sufficient training time headroom (mean=48.968s, range=34.640-64.760s).
+System has 3 non-IID clients with New Data arriving in R3-4, which increases data heterogeneity. HDH is critical to address non-IIDness through reweighting/augmentation, even with increased local computation. JSD=0.2100 confirms persistent distributional differences. Previous HDH activation (ON) showed F1 improvement, but JSD increased by 0.0100 indicates ongoing need for mitigation. The 3 New Data clients suggest evolving non-IID patterns that require HDH's class balancing strategies to maintain convergence.
 CS=ON; MC=ON; HDH=ON
 

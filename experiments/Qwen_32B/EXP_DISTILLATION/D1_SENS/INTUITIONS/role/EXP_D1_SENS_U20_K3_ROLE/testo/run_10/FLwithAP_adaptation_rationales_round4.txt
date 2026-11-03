@@ -2,12 +2,14 @@ Round: 4
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate Client Selector with selection_value=3 to exclude 2 lower-CPU (3) clients while retaining 3 high-CPU (5) clients. This reduces straggler impact from slower clients, aligns with previous active patterns, and maintains system stability (at least 2 clients active). Total Round Time improved (-86.79s), but Training Time increased slightly, suggesting exclusion of slower clients may mitigate this further. CS=ON; MC=ON; HDH=ON
-
-[Rationale MC] | role=MC
-Communication Time mean (18.15s) has a minor upward trend (slope +3.8s/round) but remains low relative to Total Round Time (71.08s). Disabling MC avoids compression/decompression overhead for MLP models, which may offset benefits given current low communication proportion. Keeping CS=ON and HDH=ON as inherited from previous round (see guardrail).
+CPU-per-client distribution has three 5-CPU clients and two 3-CPU clients. Setting selection_value=3 excludes slower clients (CPU=3) while retaining three 5-CPU clients, aligning with Total Round Time improvement (-142.87s delta) and avoiding straggler effects. This threshold ensures at least two active clients (CPU>3) and adheres to guardrails. Confidence is high due to clear CPU hierarchy and prior CS effectiveness.
 CS=ON; MC=OFF; HDH=ON
 
+[Rationale MC] | role=MC
+Recent communication time (39.37s) shows increasing trend (slope=+3.77s/round), justifying MC activation despite MLP model size. Even moderate communication overhead can benefit from compression when round time improvements are possible. MC will introduce CPU overhead but prioritizes reducing communication bottleneck in this phase.
+CS=ON; MC=ON; HDH=ON
+
 [Rationale HDH] | role=HDH
-Heterogeneous Data Handler (HDH) is kept ON to address the 3 non-IID clients and rising JSD (0.2100, +0.0100 delta), which indicates increasing data heterogeneity. The presence of 3 New Data clients in data_persistence_per_client suggests dynamic non-IID data arrivals, where HDH's class reweighting and augmentation are most effective. While Val F1 improved by 0.0137, the JSD increase highlights ongoing non-IID challenges that HDH can mitigate without jeopardizing round time (training time mean +5.68s but remains within acceptable range). CS=ON; MC=ON; HDH=ON.
+Heterogeneous Data Handler remains ON to mitigate non-IID data effects across 3/5 clients with increasing JSD (0.21). Maintains accuracy stability despite new data arrivals (3 'New Data' clients) by balancing class distributions through augmentation or reweighting. Confident HDH is needed due to persistent non-IID clients, but cautious of computational overhead (confidence 0.7). HDH=ON
+CS=ON; MC=OFF; HDH=ON
 

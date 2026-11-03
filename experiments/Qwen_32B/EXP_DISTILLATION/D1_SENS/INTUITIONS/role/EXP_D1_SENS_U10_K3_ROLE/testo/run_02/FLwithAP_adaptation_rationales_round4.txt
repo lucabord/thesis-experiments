@@ -2,13 +2,13 @@ Round: 4
 Policy: distillation
 
 [Rationale CS] | role=CS
-CPU distribution includes 3 high-spec clients (CPU=5) and 2 low-spec (CPU=3). Setting client_selector=ON with selection_value=3 excludes the low-spec clients while preserving at least two active clients (exactly 3 remain). This mitigates the straggler effect, reducing Total Round Time by leveraging faster clients. Last-round metrics show a significant +58.59s reduction in Total Round Time and improved Val F1 despite increased Training Time mean (likely due to faster clients finishing earlier). The threshold is the smallest safe value that excludes low-CPU clients without violating the two-clients minimum. CS=ON; MC=OFF; HDH=ON.
+Activate Client Selector with selection_value=3 to exclude the 2 low-CPU clients (CPU=3) while retaining all 3 high-CPU (5) clients. This maintains the minimum 2 active clients while optimizing for faster training (mean Training Time decreased from 19.97s to 25.83s in last round with 3 active high-CPU clients). The threshold ensures safe exclusion of underpowered devices without crashing the round. CS=ON; MC=ON; HDH=ON.
 
 [Rationale MC] | role=MC
-Communication time trend is rising (+5.58 s/round) despite marginal recent reduction (-0.17s mean delta). With 3 clients showing max 57.89s communication time, enabling MC would test its impact on high outliers. Model size (MLP) is moderate; compression overhead may be justified by 57.89s max spikes. Prior rounds had MC=OFF for 4 rounds, so testing now aligns with guardrails.
+Communication Time mean is 21.75s with high variance (2.16-55.08s), and trend_slope is +5.524s/round, indicating worsening communication bottlenecks. Message compression would reduce transmission overhead for larger model parameters without excessive CPU strain on active clients (only 5-CPU devices participate via CS=ON). Despite slight improvement in mean communication time (-0.613s delta), increasing trend necessitates proactive mitigation. Confidence is moderate (0.7) because overhead of compression might slightly offset gains for small models like MLP.
 CS=ON; MC=ON; HDH=ON
 
 [Rationale HDH] | role=HDH
-Enable HDH to address non-IID clients (3 out of 5) and rising JSD (0.21). The 3 non-IID clients and 3 'New Data' clients suggest ongoing heterogeneity. HDH improves generalization despite local overhead, especially with new data batches. Val F1 is improving (+0.0145) despite JSD increase, indicating HDH may still be beneficial. Confidence is moderate (0.7) due to the JSD trend, but F1 gains justify retention. CS=<ON>; MC=<OFF>; HDH=<ON>.
-CS=ON; MC=OFF; HDH=ON
+Enable HDH to address non-IID data (3 clients) and rising JSD (0.2100) despite Val F1 improvement. New Data (3 clients) introduces ongoing heterogeneity requiring mitigation. HDH's local computation overhead is justified by potential F1 gains from better non-IID adaptation.
+CS=ON; MC=ON; HDH=ON
 

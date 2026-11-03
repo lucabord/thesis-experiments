@@ -2,12 +2,13 @@ Round: 1
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate Client Selector with selection_value=3 to exclude the two 3-CPU clients. This preserves three 5-CPU clients (minimum two required). The Training Time mean is 18.7s but max 35.3s (for lower-CPU clients), indicating Straggler effect. Excluding lower-CPU clients reduces training/round time overheads. Current Val F1=0.336 is suboptimal, but CS improves round efficiency first. CS=ON; MC=OFF; HDH=OFF.
+CPU distribution [5,5,5,3,3] shows three high-spec (5-CPU) and two low-spec (3-CPU) clients. Activating Client Selector with selection_value=3 excludes two 3-CPU clients while keeping three 5-CPU clients active (min of two required). This addresses straggler effects from 3-CPU clients, reducing Training Time (current mean 17.19s, max 32.62s) and mitigating communication bottlenecks (Communication Time mean 20.41s). At least two clients will remain active (3 with 5-CPU > 3), satisfying guardrails. Confidence is high (0.85) due to clear CPU differentiation and initial low Val F1 (0.336) suggesting room for optimization through client filtering. CS=ON; MC=OFF; HDH=OFF.
 
 [Rationale MC] | role=MC
-CS=OFF; MC=OFF; HDH=OFF
+Communication Time mean (20.41s) is similar to Training Time (17.19s), but the variance is extreme (min 2.25s vs. max 46.06s). Enabling MC could mitigate communication bottlenecks for clients with high CommTime. The MLP model size is unstated, but MC is justified for reducing large variance in communication time. Prior rounds had MC=OFF, so testing its effect is prudent despite potential overhead. Delta analysis shows no prior compression history to reference. CS/HDH decisions inherited from previous 'OFF' state per guardrails.
+CS=OFF; MC=ON; HDH=OFF
 
 [Rationale HDH] | role=HDH
-The system has 3 non-IID clients with data persistence of 'New Data' in 3/5 clients, contributing to poor Val F1 (0.3360) despite minimal training history (1st round). Activating HDH will address class distribution imbalances caused by non-IID data (clients 1,2,4) and improve generalization. The low confidence (0.7) reflects early-stage uncertainty but acknowledges HDH's necessity given non-IID dominance (3/5 clients).
+Activate heterogeneous_data_handler (HDH) to address non-IID data distribution (3/5 clients) and low Val F1 (0.336). The JSD (0.292) confirms significant data heterogeneity, which HDH can mitigate through class reweighting/augmentation. Enabling HDH early is critical for improving convergence on non-IID clients with New Data persistence, despite the computational overhead. The low Val F1 compared to typical performance on AGNEWS suggests non-IID effects dominate the current bottleneck.
 CS=OFF; MC=OFF; HDH=ON
 

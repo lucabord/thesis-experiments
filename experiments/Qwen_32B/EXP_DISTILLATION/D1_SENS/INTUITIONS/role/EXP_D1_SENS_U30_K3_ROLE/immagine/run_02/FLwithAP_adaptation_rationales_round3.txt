@@ -2,13 +2,12 @@ Round: 3
 Policy: distillation
 
 [Rationale CS] | role=CS
-Val F1 decreased by 0.0156, indicating that excluding 3-CPU clients (CPU=3) may not improve model accuracy despite reducing Training Time. With 3 non-IID clients and increased JSD (0.2733), re-including lower-CPU clients could enhance diversity and mitigate non-IID effects. The Training Time mean (27.8s) is still higher than previous rounds, but the risk of further Val F1 degradation outweighs the marginal round time gains. Conservative decision to turn OFF Client Selector to test inclusion of 3-CPU clients for potential accuracy recovery. CS=OFF; MC=ON; HDH=ON.
+The client_selector is kept active to mitigate stragglers. With CPUs [5,5,5,3,3], setting selection_value=3 excludes the two lowest-CPU clients (CPU=3) while retaining three 5-CPU clients, satisfying the two-client minimum and maximum CPU threshold (4 is also valid but 3 is minimal). Recent Total Round Time improved by 65.4s despite a Val F1 drop (-0.015), suggesting client selection benefits overall efficiency. Reconsidering lower-CPU inclusion requires further observation if F1 declines in future rounds. CS=ON; MC=ON; HDH=ON.
 
 [Rationale MC] | role=MC
-Message compression overhead likely outweighs benefits for small model (16k CNN). Communication time increased slightly (+3.427s) while training time rose significantly (+16.88s). With model size unlikely to justify compression benefits, deactivating MC reduces CPU overhead and preserves training speed. The model's parameter count doesn't reach thresholds where compression shows net gains (see example 3/4's large model context).
-CS=ON; MC=OFF; HDH=ON
+Communication Time mean has increased by +4.560s (trend slope +8.63s/round), indicating a growing bottleneck. Enabling Message Compressor (MC) directly addresses this by reducing message sizes, which is critical for large models (CNN 16k) and rising Communication Times (mean=34.613s). MC overhead is acceptable here since model size justifies compression benefits. Recent Communication Time share (0.172) and increasing trend strongly support MC=ON.
+CS=ON; MC=ON; HDH=ON
 
 [Rationale HDH] | role=HDH
-Activate HDH to address non-IID data (3 clients) and rising JSD (0.2733). The Val F1 decline (-0.0156) aligns with non-IID challenges, while 3/5 'New Data' clients suggest ongoing data heterogeneity. HDH mitigates class imbalances and improves convergence, though local computation overhead must be traded against F1 gains.
-CS=ON; MC=ON; HDH=ON
+The presence of 3 non-IID clients (clients 1, 2, 4) with high JSD (0.2733) indicates significant data heterogeneity. Enabling HDH will mitigate non-IID effects through class balancing and synthetic data generation, despite the computational overhead. This is critical as Val F1 (0.5151) remains below acceptable levels for non-IID scenarios, and New Data persistence suggests data dynamics require ongoing mitigation. Confidence is moderate due to recent F1 decline but high due to clear non-IID patterns. CS=ON; MC=ON; HDH=ON.
 

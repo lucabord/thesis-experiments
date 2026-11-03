@@ -2,14 +2,14 @@ Round: 1
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate the Client Selector with selection_value=3 to exclude the two low-CPU clients (CPU=3) while keeping three clients (CPU=5) active. This reduces Training Time variance (from 6.65–57.13s to 6.65–57.13s, but potential reduction in max outliers) and mitigates the Straggler effect. At least two clients remain active, satisfying the threshold guardrail. Excluding weaker clients may improve Total Round Time by avoiding slowest Training/Communication outliers (e.g., client with 82.7s Communication Time). Initial Val F1 is low (0.3038), but the first round’s metrics may not yet reflect convergence. CS is kept ON with 0.7 confidence to test performance impact.
+Activating Client Selector with selection_value=3 to exclude clients with CPU=3 (3 and 3) while retaining 3 clients with CPU=5. This addresses straggler effect evident in Training Time (min 5.77s vs max 54.81s) and Communication Time (min 9.18s vs max 78.11s), where low-CPU clients caused 8.6x/8.5x variance. Threshold=3 is minimal safe value ensuring 3 active clients, aligning with CPU distribution guardrails. High confidence due to clear performance disparities.
 CS=ON; MC=OFF; HDH=OFF
 
 [Rationale MC] | role=MC
-The communication time (mean=41.77s) dominates total round time (125.34s), and its trend slope is +9.24s per round, indicating growth. Enabling MC may reduce this bottleneck despite small model size (CNN 16k). Confidence is moderate (0.6) due to uncertain trade-off between compression gains and computational overhead.
+Communication time mean is 39.21 s (upward trend slope: +9.8975) and max 78.11 s, suggesting moderate to high communication overhead. Enable Message Compressor (MC) to reduce communication time despite small model size, as non-uniform client CPU resources (5 vs. 3) may benefit from reducing data size. MC's computational overhead is acceptable given client CPUs ≥3. Copy previous OFF states for Client Selector and HDH.
 CS=OFF; MC=ON; HDH=OFF
 
 [Rationale HDH] | role=HDH
-The system has 3 non-IID clients (1,2,4) with New Data arrivals, directly justifying HDH activation. Val F1=0.3038 is critically low for this early round; HDH's class reweighting/distillation can improve non-IID convergence. While local computation will increase, the 3 non-IID clients with New Data show active data evolution that HDH is specifically designed to address. Confidence=0.7 balances the need for data heterogeneity mitigation against the lack of prior HDH performance metrics.
+The system has 3 non-IID clients (60% of total) with Val F1=0.3038, which is significantly lower than typical baseline performance for FashionMNIST. Heterogeneous data distribution (JSD=0.3480) indicates non-IID effects are already impacting convergence. Activating HDH will apply data balancing techniques to mitigate class imbalance in non-IID clients [1,2,4] while managing the added local computation overhead. Data persistence shows 3/5 clients receive 'New Data' per round, so HDH's impact will compound over training as fresh heterogeneous data arrives. This decision balances the need to improve model generalization against the computational cost of data augmentation, with 65% confidence based on the moderate JSD and current low accuracy.
 CS=OFF; MC=OFF; HDH=ON
 

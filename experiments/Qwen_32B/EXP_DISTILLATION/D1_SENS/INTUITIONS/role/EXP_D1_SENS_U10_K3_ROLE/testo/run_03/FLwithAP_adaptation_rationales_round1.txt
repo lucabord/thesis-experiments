@@ -2,13 +2,13 @@ Round: 1
 Policy: distillation
 
 [Rationale CS] | role=CS
-The system has three high-CPU clients (CPU=5) and two low-CPU clients (CPU=3). Activating CS with selection_value=4 retains three 5-CPU clients, avoiding straggler effects from the 3-CPU clients. This balances round time reduction while maintaining sufficient client diversity, given current Val F1 (0.3314) indicates room for improvement. CS=ON; MC=OFF; HDH=OFF.
+Activate Client Selector to mitigate the Straggler effect caused by clients with CPU=3. Setting selection_value=3 excludes the two low-CPU clients (CPU=3) while retaining three high-CPU clients (CPU=5), ensuring at least two active clients per round. This reduces variability in Training Time (max=32.36s observed) and maintains diversity with non-IID clients (clients 1,2) still contributing. Low Val F1 (0.3314) suggests potential for improved convergence with higher-capacity devices. CS=ON; MC=OFF; HDH=OFF.
 
 [Rationale MC] | role=MC
-Communication time (mean 15.9s, max 34.3s) represents ~32% of total round time (48.87s). Enabling compression could mitigate communication overhead, especially for the 34.3s outlier. While MLP model size is unspecified, the non-IID distribution (3 clients) may increase update sizes. MC introduces minimal overhead if model is compact. Current communication metrics suggest moderate but consistent improvement potential, warranting cautious activation for testing.
-CS=OFF; MC=ON; HDH=OFF
+Communication Time in last round had mean=15.7s (min 2.1s, max 34.53s) and trend_slope=-8.11, showing improvement. Message compression is primarily beneficial when communication time dominates total round time, but current metrics show communication time is already decreasing and not the bottleneck (training time mean=17.6s). Model is MLP (small/medium size), where compression overhead may outweigh benefits. Keeping message_compressor OFF avoids unnecessary computational cost.
+CS=OFF; MC=OFF; HDH=OFF
 
 [Rationale HDH] | role=HDH
-System has 3 non-IID clients and Val F1=0.3314 (critically low for AGNEWS). HDH mitigates non-IID class imbalance via augmentation/reweighting, which is essential when JSD=0.2920 indicates significant data distribution shifts. 3/5 clients have 'New Data' arriving per round, creating dynamic non-IID patterns that require ongoing handling. Given the high proportion of non-IID clients and marginal JSD, HDH activation is necessary to improve global model generalization despite computational overhead.
+The current Val F1 (0.3314) is alarmingly low despite 3 non-IID clients in the system, which aligns with Example 5's edge-case rationale for HDH activation. The data_persistence_per_client shows 3 clients with 'New Data' arrivals, which matches the condition for testing HDH's impact on non-IID subsets. Enabling HDH will initiate data augmentation/distillation to mitigate non-IID class imbalance, even though it introduces local computation overhead. The low Val F1 indicates HDH is critically needed to improve generalization.
 CS=OFF; MC=OFF; HDH=ON
 

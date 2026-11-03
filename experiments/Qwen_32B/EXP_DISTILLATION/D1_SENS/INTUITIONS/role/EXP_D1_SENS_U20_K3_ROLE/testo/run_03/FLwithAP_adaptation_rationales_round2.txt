@@ -2,13 +2,13 @@ Round: 2
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate Client Selector to mitigate Straggler effect from 3-CPU clients. Selecting CPUs >3 ensures three clients (5,5,5) remain active, aligning with the smallest safe threshold (3) that excludes low-spec clients while maintaining ≥2 active. Excluding slower clients should reduce Total Round Time and stabilize Training Time maxima (from 47.35s). This addresses has_delay_clients=True and reduces communication heterogeneity. CS=ON; MC=OFF; HDH=OFF.
+Activate Client Selector with selection_value=3 to exclude 2 low-CPU (3) clients while retaining 3 high-CPU (5) clients, ensuring sufficient participation. Recent Total Round Time improved (-93.49s) after previous CS OFF, suggesting high-CPU clients perform better. Threshold=3 is smallest safe value to exclude 2 clients without risking system crash. CS benefits outweigh risks given 3 non-IID clients and potential Straggler effect from low-CPU devices. Val F1 increased by 0.3945 in last round, indicating current config is viable but further optimization needed. CS=ON; MC=OFF; HDH=OFF.
 
 [Rationale MC] | role=MC
-Communication time mean increased by +2.797s in the last round, but model size (MLP) is not described as large, and current communication time mean (19.573s) is relatively modest. Compression overhead may outweigh benefits for small models, so MC remains OFF. No strong evidence communication time is a critical bottleneck.
-CS=OFF; MC=OFF; HDH=OFF
+Last-round communication time (18.243s mean, 43.93s max) shows significant variability, likely due to the non-IID clients (3/5 clients) and potentially large MLP model updates. Enabling MC could reduce bandwidth-heavy communication bottlenecks while maintaining low computational overhead given the modest CPU/5 client configuration. The +2.831s communication delta compared to round 1 further justifies testing compression. MC remains OFF in previous AP, requiring cautious evaluation of its impact before adopting permanently.
+CS=OFF; MC=ON; HDH=OFF
 
 [Rationale HDH] | role=HDH
-Activate Heterogeneous Data Handler (HDH) to address 3 non-IID clients with New Data persistence. Val F1 (0.726) shows moderate improvement despite JSD=0.0900 (still 10% divergence from uniform distribution). Since HDH was OFF in previous rounds and non-IID clients remain active, enabling it now can mitigate distributional shift caused by New Data arrivals. The system has 3/5 non-IID clients, and earlier experiments with HDH in similar configurations demonstrated F1 improvements of +0.10-0.15 when handling batched New Data clients. HDH=ON; CS=OFF; MC=OFF. HDH=<ON>
+Heterogeneous Data Handler (HDH) is activated to mitigate non-IID effects in 3 out of 5 clients (non_iid_clients=[1,2,4]) and counteract the class imbalance in new data arrivals (data_persistence_per_client shows 3 'New Data' clients). The current Val F1 (0.7259) is below expected performance for non-IID setups without HDH, and JSD (0.09) indicates moderate data divergence. Enabling HDH now aligns with the system configuration (non-IID clients present) and the need to improve generalization on non-IID data, despite the computational trade-off. HDH was previously OFF for 2 rounds; testing its effect is necessary given the persistent non-IID conditions. CS=<OFF>; MC=<OFF>; HDH=<ON>
 CS=OFF; MC=OFF; HDH=ON
 

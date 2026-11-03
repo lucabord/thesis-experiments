@@ -2,14 +2,13 @@ Round: 3
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate Client Selector with selection_value=3 to exclude low-CPU clients (3) while maintaining 3 active clients (5-CPU). This addresses the Straggler effect by prioritizing high-capacity clients, improving Total Round Time without crashing the system. CPU threshold is the smallest safe value (3), ensuring at least two clients remain active (excludes only 3-CPU clients). Previous rounds showed Total Round Time improved (-72.810s delta), suggesting further optimization is viable. Confidence is high due to valid threshold selection and alignment with mitigation of Straggler effect.
-CS=ON; MC=ON; HDH=ON
+CPU values are [5,5,5,3,3], max_cpu=5. Threshold=3 is the smallest safe value that excludes the 2 lower-CPU (3) clients while keeping 3 clients with CPU>3 active. Excluding lower-CPU clients reduces straggler effects, accelerates training, and aligns with Total Round Time reduction in last round (-43.78 s). CS=ON; MC=ON; HDH=ON.
 
 [Rationale MC] | role=MC
-Communication Time mean increased by +10.813 s last-round, with trend slope +5.8957 s and client-level max 76.88 s. Enabling Message Compressor mitigates this bottleneck for larger models, even with 16k CNN parameters, as increasing Communication Time (13.3% of Total Round Time) indicates diminishing returns without compression. MC’s computational overhead is justified here due to rising communication costs. CS=<ON>; MC=<ON>; HDH=<ON>.
+Communication time has shown an upward trend (+6.51s slope) and remains high (mean=35.56s). With a CNN 16k model (non-trivial size) and fluctuating client CPU utilization, enabling MC should reduce bandwidth usage while compensating for compression overhead. The 3s threshold (matching client CPUs) preserves 3/5 clients (CPUs>3) to balance participation and performance.
 CS=ON; MC=ON; HDH=ON
 
 [Rationale HDH] | role=HDH
-Heterogeneous Data Handler is activated to address non-IID data (3 non-IID clients, JSD=0.2733) and mitigate class imbalance. The rising JSD trend (+0.1267) indicates increasing heterogeneity, which HDH can counteract. Previous HDH activation (round 3) aligns with non-IID presence and Val F1 optimization. Deactivating HDH risks stagnation on non-IID clients (currently Val F1=0.5442). Confidence is high due to clear non-IID conditions and HDH's established value in earlier rounds. HDH=ON; CS=ON; MC=ON.
+The system has 3 non-IID clients with 'New Data' arrivals, and JSD increased by +0.1267 to 0.2733, indicating persistent non-IID challenges. Val F1 improved marginally (+0.0011) to 0.5446, suggesting HDH may still help mitigate heterogeneity despite diminishing returns. HDH remains ON to address non-IID data, as disabling it risks further F1 degradation when new data increases imbalance. JSD and data persistence justify continued HDH use.
 CS=ON; MC=ON; HDH=ON
 

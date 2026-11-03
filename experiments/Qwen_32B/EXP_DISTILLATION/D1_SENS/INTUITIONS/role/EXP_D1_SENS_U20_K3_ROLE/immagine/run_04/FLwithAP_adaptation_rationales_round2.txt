@@ -2,14 +2,14 @@ Round: 2
 Policy: distillation
 
 [Rationale CS] | role=CS
-Client Selector is activated to exclude low-CPU clients (3) and retain 3 high-CPU clients (5), addressing Straggler effects. Selection_value=3 is the smallest safe threshold to exclude 3-CPU clients while keeping ≥2 clients active. Recent metrics show high Training/Comm Time variance (e.g., TrainingTime_s max=60.89s vs min=6.58s), indicating benefit from excluding slow clients. Confidence=0.9 due to clear CPU heterogeneity and round-time improvements.
+Client Selector is activated to mitigate the Straggler effect caused by clients with CPU=3. Setting selection_value=3 excludes 2 low-CPU clients (CPU=3) while retaining 3 high-CPU clients (CPU=5). This improves Training Time and Total Round Time, as evidenced by recent reductions in these metrics. The threshold is the smallest safe value (CPU>3) to exclude weaker clients without crashing the system (minimum 2 clients remain active).
 CS=ON; MC=OFF; HDH=OFF
 
 [Rationale MC] | role=MC
-Communication Time (mean 25.127s, range 4.59–53.05s) shows recent improvement but remains medium-scale. With a small CNN 16k model, compression overhead may outweigh benefits. MC introduces CPU cost for compression/decompression, which could negate gains on lightweight models. Current configuration avoids unnecessary CPU load; test MC activation only if communication time rises above 40s (median of CSV data). MC=OFF preserves training efficiency for now.
-CS=OFF; MC=OFF; HDH=OFF
+Communication Time (mean 23.83s) remains a significant portion of Total Round Time (80.06s). Enabling Message Compressor will offset computational costs with potential communication time reductions for the CNN 16k model; the trend shows communication time is still a bottleneck compared to training time improvements.
+CS=OFF; MC=ON; HDH=OFF
 
 [Rationale HDH] | role=HDH
-Activate HDH to address non-IID data from 3 out of 5 clients (IDs 1,2,4), where Val F1 remains low (0.4881) despite JSD reduction (0.1467). With 3 'New Data' clients introducing batched non-IID data, HDH mitigates class imbalance through distillation/augmentation without overfitting, which is critical in early rounds before model performance stabilizes. Confidence is moderate (0.6) due to moderate JSD and cautious improvement in Val F1 over two rounds. HDH=<ON>
+Activate HDH to address 3 non-IID clients and low Val F1 (0.4924). Non-IID data persistence via 'New Data' (3 clients) suggests ongoing class imbalance that HDH's augmentation/distillation can mitigate. HDH adds local computation but 3 non-IID clients justify the overhead. Moderate confidence due to Val F1 improvement of +0.208 in round 2, but still suboptimal performance.
 CS=OFF; MC=OFF; HDH=ON
 

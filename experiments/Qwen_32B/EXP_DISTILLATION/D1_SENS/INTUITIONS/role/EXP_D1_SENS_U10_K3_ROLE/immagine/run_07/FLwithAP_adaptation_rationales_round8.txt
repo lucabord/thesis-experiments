@@ -2,12 +2,12 @@ Round: 8
 Policy: distillation
 
 [Rationale CS] | role=CS
-Val F1 has slightly decreased (-0.0040) while client_selector=ON, suggesting that excluding lower-CPU clients (CPUs=3) might have reduced model diversity more than mitigated stragglers. JSD=0.29 (increasing) and 3/5 clients with non-IID data indicate data heterogeneity persists. Turning client_selector OFF will include all clients (CPU=5,5,5,3,3) to improve model generalization despite potential straggler effects, prioritizing Val F1 over Total Round Time. CS=OFF; MC=ON; HDH=ON.
+Set client_selector=ON with selection_value=3 to retain three 5-CPU clients while excluding the two 3-CPU clients, balancing model diversity and Straggler mitigation. Total Round Time improved (-81s), but Val F1 declined slightly (-0.0022). Re-including lower-CPU clients might risk round-time increases but could help Val F1. Preference for smallest safe threshold (3) to exclude only 3-CPU clients. CS=ON; MC=ON; HDH=ON.
 
 [Rationale MC] | role=MC
-Communication time mean increased by 10.687s and has shown a positive trend (2.14s/round), but model size (CNN 16k) may not justify compression overhead. Disable MC to avoid counterproductive compression on moderate-sized models where decompression costs might exceed communication savings, especially with CPU-heterogeneous clients. Recent compression benefits are ambiguous given the rising trend despite previous activation. CS=ON; MC=OFF; HDH=ON.
+Enable message_compressor to reduce rising communication time (mean=47.17s, +11.40s delta), which now comprises ~15% of total round time. Despite computational overhead, communication costs outweigh benefits for large CNN models in this CPU-constrained configuration. MC has historically improved communication time for large models (n×2) and current metrics justify proactive optimization. Confidence is 0.8 due to clear communication bottleneck but partial uncertainty in overhead trade-offs. CS=ON; MC=ON; HDH=ON.
 
 [Rationale HDH] | role=HDH
-Activate HDH to address non-IID clients (3 of 5) and improve Val F1, which declined (-0.0040) despite previous HDH use. Non-IID clients with 'New Data' suggest data shifts require mitigation. HDH's overhead is justified by poor convergence (JSD=0.29) and round 8 Val F1 (0.6047) lags behind earlier non-IID benchmarks (r6:0.627). Re-enable HDH to test reweighting/augmentation impact on generalization, even if training time may increase.
+Enable heterogeneous_data_handler to address non-IID clients (3 non-IID in 5 clients) and mitigate class imbalance. Val F1 stagnates at 0.6124 despite recent HDH use, but JSD=0.29 indicates persistent heterogeneity. Data_persistence_per_client=New Data on 3 clients implies dynamic non-IID data arrivals. HDH's local computation overhead is acceptable as Training Time increased by +5.5s (mean) which is offset by Total Round Time reduction (-81s). Activation is justified for global model convergence on heterogeneous data.
 CS=ON; MC=ON; HDH=ON
 

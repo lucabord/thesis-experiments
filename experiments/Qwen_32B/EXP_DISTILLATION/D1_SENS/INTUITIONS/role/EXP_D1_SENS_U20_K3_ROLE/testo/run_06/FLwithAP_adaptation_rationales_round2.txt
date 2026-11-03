@@ -2,13 +2,14 @@ Round: 2
 Policy: distillation
 
 [Rationale CS] | role=CS
-Clients with 3 CPUs are excluded by setting selection_value=3, ensuring at least two 5-CPU clients (3 total) remain active. This reduces Straggler effect risks from lower-CPU clients, aligning with increased Training Time mean (+7.495s) in the last round. The CPU distribution supports this threshold as three 5-CPU clients exceed the threshold while excluding two 3-CPU clients. CS=ON; MC=OFF; HDH=OFF.
+Activate client_selector to mitigate the Straggler effect by excluding 3-CPU clients (3,3) and retain 5-CPU clients (5,5,5). Training Time max is 35.79s (1.68x the mean), indicating significant straggling. Selection_value=3 ensures three active clients (min=2 required), optimizes Total Round Time reduction while preserving global model diversity. CPU threshold 3 is minimal-safe under guardrails (excludes 2 clients, preserves 3). High confidence due to clear straggler evidence and valid client count retention.
+CS=ON; MC=OFF; HDH=OFF
 
 [Rationale MC] | role=MC
-Message compressor overhead likely outweighs benefits for current communication time (4.38s mean, -4.44s delta) with AGNEWS/MLP setup. Avoid activation unless communication proportions rise above 25% of round time (currently 7.0% in last round). Confidence low due to marginal communication gains and model size limitations. MC=OFF
-CS=OFF; MC=OFF; HDH=OFF
+Enable MC to address communication time reduction. While communication time decreased by 4.421s last round, MLP model updates remain medium-sized (not trivial). With 3 non-IID clients and variable per-client CommTime (4.48-43.53s), compression could further normalize communication costs and reduce round time variance. Current 18.377s mean communication time remains a substantial proportion of total round time (58.58s).
+CS=OFF; MC=ON; HDH=OFF
 
 [Rationale HDH] | role=HDH
-Activate Heterogeneous Data Handler to address data heterogeneity from 3 non-IID clients (clients 1,2,4) and 3 clients receiving New Data. While Val F1 improved significantly in round 2 (+0.4016), the JSD (0.09) remains non-zero and New Data clients persist. HDH can mitigate non-IID effects through data augmentation or reweighting, especially with continuous data arrivals. This aligns with guardrail rules to test HDH early when non-IID clients are present.
+The current configuration has 3 non-IID clients with Val F1=0.7295 and JSD=0.0900. Despite a positive F1 delta (+0.4016), non-zero JSD and the presence of 3 non-IID clients indicate persistent data heterogeneity. HDH should be activated early to mitigate non-IID effects through data augmentation or reweighting, as specified in the field guide (activate HDH for non-IID clients). The decision is conditional on round 2 being early in training, with sufficient time to evaluate HDH's impact before later rounds. Confidence: 0.7 based on non-IID prevalence and F1 improvement potential.
 CS=OFF; MC=OFF; HDH=ON
 

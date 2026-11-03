@@ -2,14 +2,13 @@ Round: 1
 Policy: distillation
 
 [Rationale CS] | role=CS
-Current system has two low-CPU clients (3) contributing to high max Training Time (62.48s). Activating CS with selection_value=3 (safe: three 5-CPU clients remain) will exclude these stragglers, reducing Total Round Time by eliminating delays from slower clients. This aligns with observed trends in prior rounds where slow clients significantly increased round time. The decision leverages the smallest safe threshold to maximize eligible clients while mitigating stragglers. CS=<ON>; MC=<OFF>; HDH=<OFF>
-CS=ON; MC=OFF; HDH=OFF
+The system has 3 high-CPU clients (CPU=5) and 2 low-CPU clients (CPU=3). Activating Client Selector with selection_value=3 excludes the 2 low-CPU clients, ensuring 3 high-CPU clients remain active. This addresses the Straggler effect (training/communication time ranges are 5.44–50.71s and 9.81–56.96s), likely reducing Total Round Time. The Val F1 is low (0.2844), but excluding lower-CPU clients may improve training efficiency. Simulated CPU >3 leaves 3 clients (safe threshold). CS=ON; MC=OFF; HDH=OFF.
 
 [Rationale MC] | role=MC
-Communication time (mean=32.95s, max=60.67s) remains a significant portion of total round time (101.38s). Though the model (16k parameters) is relatively small, compression could still reduce communication overhead without overwhelming computational costs. The current downward trend in communication time (-2.92/slope) shows improvement but remains high enough to justify testing compression. Enabling MC introduces overhead but might yield proportional gains for this round.
+Communication Time mean is 30.3s with max 56.96s. Moderate communication overhead may benefit from compression (MC ON). Model size is small (CNN 16k), so MC overhead is acceptable. MC was OFF in prior rounds; testing its effect is justified despite weak evidence.
 CS=OFF; MC=ON; HDH=OFF
 
 [Rationale HDH] | role=HDH
-The system has 3 non-IID clients with Val F1=0.2844 (abnormally low for early rounds) and JSD=0.3480, indicating severe data heterogeneity. Heterogeneous Data Handler must be activated to address class imbalance via reweighting/augmentation. New Data persistence in 3/5 clients suggests non-IID conditions may worsen in later rounds. Enabling HDH will add local computation overhead but is necessary to mitigate performance degradation from non-IID data distribution.
+Enable HDH to mitigate non-IID data effects (3/5 clients are non-IID) and improve Val F1 (0.2844 is significantly below baseline for FashionMNIST). HDH's class reweighting and augmentation can address data heterogeneity. Confidence is 0.8 because non-IID presence is clear, but F1 improvement potential remains unverified.
 CS=OFF; MC=OFF; HDH=ON
 

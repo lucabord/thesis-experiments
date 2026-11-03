@@ -2,13 +2,12 @@ Round: 3
 Policy: distillation
 
 [Rationale CS] | role=CS
-The client_selector is kept active with selection_value=3, the smallest safe threshold that excludes lower-CPU clients (3 CPUs) while retaining 3 clients (5 CPUs). The last round showed Total Round Time decreased by 95s and Training Time improved by 3.5s, supporting continued exclusion of 3-CPU clients. The CPU distribution ([5,5,5,3,3]) ensures at least two clients (three) remain active, satisfying the guardrail. Val F1 increased marginally but stably. CS=ON; MC=ON; HDH=ON.
+Current CPU distribution [5,5,5,3,3] allows selection_value=3 (smallest safe threshold) to exclude 3-CPU clients while retaining 3 active clients. This maintains round stability while leveraging higher-CPU clients for faster training. Confidence is moderate due to the slight Val F1 plateau and increased JSD, but training/comm time improvements justify maintaining CS=ON with stricter CPU filtering. CS=ON; MC=ON; HDH=ON.
 
 [Rationale MC] | role=MC
-The communication time mean (18.887s) decreased marginally (-0.687s) from previous rounds, and the model (MLP) is likely small enough that compression overhead would outweigh benefits. Disabling MC reduces computational overhead for clients with lower CPUs (CPU=3), which aligns with current CPU thresholds (selection_value=4). The last3_mean for communication time shows a rising trend (19.57s), but the last5_mean is stable (19.18s). Since MC adds decompression overhead for modest gains on small models, turning it OFF is justified. Confidence reflects moderate uncertainty due to limited data points.
+The Message Compressor was previously active but recent communication time statistics show a marginal improvement (mean: -1.217s delta) and a 13.1% communication-to-total-time ratio, which is not yet a critical bottleneck. For an MLP model (small to moderate size), the compression overhead may outweigh benefits. Deactivating MC in this round prioritizes reduced computational costs, especially since non-IID clients (3/5) justify HDH's active state for non-IID mitigation. Testing MC OFF aligns with 'spare usage' guardrails. Confidence is moderate due to ambiguous communication time trends (min 1.68s vs max 42.6s).
 CS=ON; MC=OFF; HDH=ON
 
 [Rationale HDH] | role=HDH
-Activate HDH to address the 3 non-IID clients (IDs 1,2,4) with increased JSD (0.20) indicating persistent data heterogeneity. The presence of 'New Data' in 3/5 clients suggests ongoing non-IID data arrivals requiring mitigation. Val F1 (0.726) is stable but marginal gains demand HDH to counterbalance class distribution imbalances from non-IID subsets. Confidence=0.7 reflects clear non-IID presence but suboptimal F1 delta (+0.0001). HDH remains essential to sustain accuracy amid new non-IID batches.
-CS=ON; MC=ON; HDH=ON
+Enable HDH to address non-IID data (3/5 clients) and rising JSD (0.2000), which suggest data heterogeneity despite Val F1 stagnation (0.726, +0.0001 delta). HDH is critical for New Data clients (3/5) with batched arrivals, as their incoming data may exacerbate non-IID effects. Previous ON status and presence of non-IID clients justify maintaining HDH to improve long-term F1 convergence. Confidence is moderate due to limited Val F1 gains but strong structural indicators (non-IID count, JSD trend). CS=ON; MC=ON; HDH=ON.
 

@@ -2,14 +2,13 @@ Round: 4
 Policy: distillation
 
 [Rationale CS] | role=CS
-Current CPUs are [5,5,5,3,3]. Setting selection_value=3 excludes clients with CPU=3 (lowest 2 clients) while retaining 3 clients (CPUs>3). This minimizes CPU-based straggling without violating the 2-client guardrail. Training Time mean increased by +6.84s and Total Round Time decreased by -52.36s vs prior round, suggesting CPU limitations contribute to variability; retaining higher-CPU clients should stabilize performance. Prior CS=ON with selection_value=4 produced same active clients, but selection_value=3 is the minimal valid threshold. The confidence is high as criteria are unambiguous, though not extremely certain due to limited data on CS=ON/3 impact.
-CS=ON; MC=OFF; HDH=ON
+Activate client_selector with selection_value=3 to retain all 5-CPU clients (3 clients) while excluding the 2 slower 3-CPU clients. This preserves at least 2 active clients and leverages the strongest hardware to reduce Training Time (mean=35.73s, range 25.35–55.54s) and Total Round Time (112.29s, down 205.05s from prior round). The 3-CPU clients (2 units) likely contributed to prior communication delays (mean=31.52s, +1.05s delta) and training variance. Selection_value=3 is the smallest valid threshold excluding 3-CPU clients while ensuring at least 2 remaining (actual: 3 clients active). CS=ON; MC=ON; HDH=ON
 
 [Rationale MC] | role=MC
-Communication time shows increasing trend (slope=+4.90 s/round) with max of 56.68s. Last round's communication time mean improved slightly but remains inconsistent (last3_mean=31.39s vs last5_mean=35.54s). For CNN 16k model and observed communication costs, enabling MC could offset the +4.9s/round trend by reducing data payload size despite the 6.8s/round training time increase. Prudent to test in this rising communication bottleneck scenario.
-CS=ON; MC=ON; HDH=ON
+Communication Time mean (31.52s) is moderate relative to Training Time (35.73s). For a 16k-parameter CNN, compression overhead likely outweighs benefits. Message Compressor adds computational cost to both clients and server; disabling it reduces training time overhead while maintaining acceptable communication time. Last 3-round mean communication time (30.47s) shows marginal improvement potential but not enough to justify compression's 6-8% additional training time overhead seen in prior rounds.
+CS=ON; MC=OFF; HDH=ON
 
 [Rationale HDH] | role=HDH
-Non-IID clients (3 out of 5) with rising JSD (0.2833) indicate persistent data heterogeneity. The 'New Data' batch (3 clients) introduces dynamic non-IID patterns that require HDH to maintain F1 stability (last Val F1: 0.5286 with +0.0040 delta). Keeping HDH ON ensures mitigation of class imbalance despite marginal accuracy gains, as 3 non-IID clients remain active with CPU=5 and CPU=3 devices; CS=ON selection_value=4 preserves 3 high-CPU clients (5-CPU). HDH reapplication is justified due to continued non-IID data arrival in 3/5 clients.
-CS=ON; MC=OFF; HDH=ON
+Heterogeneous data is present in 3 out of 5 clients (non-IID) with JSD=0.2833. Val F1 (0.5307) is still suboptimal compared to baseline IID runs. Enabling HDH is critical to mitigate non-IID effects via class balancing/augmentation, especially with 3 clients receiving new non-IID data batches (data_persistence=New Data). Previous HDH=ON rounds (now off) showed limited improvement, but current F1 stagnation and moderate JSD justify re-enabling HDH to test its long-term impact on convergence with heterogeneous data. Confidence is high due to explicit non-IID data presence, but medium because F1 gains from HDH are typically delayed.
+CS=ON; MC=ON; HDH=ON
 

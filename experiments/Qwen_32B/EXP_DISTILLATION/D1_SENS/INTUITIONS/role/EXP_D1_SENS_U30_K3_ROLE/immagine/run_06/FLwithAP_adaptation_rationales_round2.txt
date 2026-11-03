@@ -2,14 +2,14 @@ Round: 2
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate client_selector with selection_value=3 to exclude 2 low-CPU (3) clients, leaving 3 high-CPU (5) clients. This reduces straggler effects, improving Total Round Time (current 102.99s) and Training Time (mean 10.66s) while Val F1 increased by +0.2353. Threshold 3 is the smallest valid value to maintain at least 2 active clients. Confidence: 0.75 balances F1 improvement against potential diversity tradeoffs.
+Activate client_selector with selection_value=3 to exclude 3-CPU clients (which have CPU<=3) while keeping 3 clients (CPU=5) active. This threshold ensures at least two clients remain (3 of 5 qualify) and reduces Straggler effect impact given observed high Training Time variability (5.31-52.77s). Confidence is moderate (0.75) as Val F1 improved significantly in last round (+0.2356) but further client exclusion risks reducing model diversity.
 CS=ON; MC=OFF; HDH=OFF
 
 [Rationale MC] | role=MC
-Communication time mean (29.5s) exceeds training time (10.66s), and max communication time reaches 63.36s. Despite a small model (16k CNN), the high communication time indicates a bottleneck. Enabling compression may offset overhead costs by reducing bandwidth use, especially with varying client communication times (4.82–63.36s). Trending communication times (last3_mean=52.48s → last=11.43s) suggest intermittent volatility, making MC a potential stabilizer. Confidence: 0.7 due to model size vs. communication overhead trade-offs.
-CS=OFF; MC=ON; HDH=OFF
+Current communication time mean (27.457 s) is moderate but not a clear bottleneck. Model size (CNN 16k) is small-to-moderate, and compression overhead could outweigh benefits. Recent delta in communication time (-9.663 s) suggests improvements without compression, so MC is kept OFF for now. Historical trend shows slight upward slope in communication time, but insufficient evidence to justify enabling MC given risk of additional CPU overhead.
+CS=OFF; MC=OFF; HDH=OFF
 
 [Rationale HDH] | role=HDH
-Enable Heterogeneous Data Handler (HDH) to address non-IID data from 3 clients (IDs 1,2,4). Current Val F1 (0.5366) is suboptimal for non-IID data, and 3 clients have 'New Data' requiring adaptive handling. HDH's overhead is acceptable given current Total Round Time (102.99s) and manageable Training Time (max 16.87s). Prioritize mitigating data heterogeneity in early rounds despite potential 10-15% local computation increase.
+The system has 3 non-IID clients with Val F1=0.5369 (low) and JSD=0.1467 (moderate). HDH is critical for mitigating non-IID effects and improving F1, despite its local computation overhead. Enabling HDH now aligns with the need to address data heterogeneity early, especially since 3/5 clients are non-IID and previous configurations (all OFF) have not yet resolved the F1 plateau.
 CS=OFF; MC=OFF; HDH=ON
 

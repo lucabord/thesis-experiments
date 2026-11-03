@@ -2,12 +2,12 @@ Round: 4
 Policy: distillation
 
 [Rationale CS] | role=CS
-Client Selector is kept ON with selection_value=3 to exclude two low-CPU clients (CPU=3), maintaining three high-CPU clients (CPU=5) while ensuring at least two active clients. The Total Round Time decreased by 86.66s in last round, indicating efficacy against Straggler effect. Val F1 improved +0.0074 despite JSD increase, suggesting current exclusion strategy preserves model quality. Small safe threshold (3) balances performance gains with client diversity; CS=ON; MC=OFF; HDH=ON.
+Three clients (CPU=5) and two clients (CPU=3) exist. Setting selection_value=3 excludes the two 3-CPU clients while keeping three 5-CPU clients active, satisfying the two-client minimum. This mitigates the straggler effect observed in communication/training time deltas (Training Time +7.27s, Communication Time +0.617s). Confidence is moderate as Val F1 shows minimal improvement (+0.0006) but Total Round Time decreased significantly (-75.640s).
+CS=ON; MC=OFF; HDH=ON
 
 [Rationale MC] | role=MC
-Communication time shows an upward trend (slope +4.54s/round) and now accounts for 29.8% of total round time. With increasing communication duration and a moderate CNN size (16k params), enabling MC should offset communication overhead despite potential compression costs, given the observed need for optimization. MC is turned ON.
 CS=ON; MC=ON; HDH=ON
 
 [Rationale HDH] | role=HDH
-Activate HDH to mitigate non-IID effects on 3 clients (clients 1, 2, 4). The increasing JSD (0.2833) and the presence of non-IID clients justify reweighting/augmentation. Recent F1 (0.5256) is suboptimal compared to IID baselines (r1:0.312→r4:0.5256), and HDH in prior rounds aligned with non-IID mitigation needs. Confidence is high due to 3 non-IID clients and rising JSD. CS=ON; MC=OFF; HDH=ON.
+The system has 3 non-IID clients (clients 1, 2, 4), and data persistence includes 'New Data' for 3 clients, increasing heterogeneity. The JSD (0.2833) has risen by 0.01, indicating worsening non-IID effects. Although Val F1 (0.5277) shows minimal improvement (Δ=+0.0006), the presence of non-IID clients and rising JSD justifies keeping HDH ON to mitigate data heterogeneity through class balancing or augmentation. New Data clients (3/5) imply ongoing data variability, where HDH can help maintain convergence. Turning HDH OFF risks further F1 stagnation given the persistent non-IID conditions. HDH=ON remains a strategic choice despite moderate confidence, as evidence weakly supports its necessity here. CS=ON; MC=OFF; HDH=ON.
 

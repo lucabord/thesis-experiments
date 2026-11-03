@@ -2,14 +2,13 @@ Round: 2
 Policy: distillation
 
 [Rationale CS] | role=CS
-The last round's Training Time increased by +6.108s (mean=24.77s) with two clients having 3 CPUs, suggesting the Straggler effect is impacting performance. Activating the Client Selector with selection_value=4 (threshold just below 5-CPU clients) ensures only the 3 high-CPU clients (5 CPUs) are included. This maintains at least two active clients while excluding the two 3-CPU clients likely contributing to increased Training Time. The Val F1 improved by +0.3853 despite the current Training Time increase, but excluding lower-CPU clients is projected to reduce Training Time variance and improve round efficiency. CS is kept ON with a high confidence due to clear CPU heterogeneity and measurable Straggler impact.
-CS=ON; MC=OFF; HDH=OFF
+CPU distribution {5,5,5,3,3} allows selection_value=4 to exclude two 3-CPU clients while keeping three 5-CPU clients active. Training Time mean increased by +7.7s and Total Round Time decreased by -72.4s in the last round, indicating the Straggler effect is mitigated by excluding lower-CPU clients. This decision preserves model diversity while optimizing performance; CS=ON; MC=OFF; HDH=OFF.
 
 [Rationale MC] | role=MC
-Communication Time mean (15.88s) remains low relative to Total Round Time (56.55s), suggesting no immediate bottleneck. The MLP model size is modest, and compression overhead could negate benefits. Current metrics show improved Val F1 (+0.385) and reduced Total Round Time (-62.4s) without MC. Keeping MC OFF preserves computational efficiency given the current favorable communication-to-training time ratio.
+Communication time remains low (mean=15.33s, min=4.81s) with a downward trend (delta=-5.14s), suggesting compression overhead would outweigh benefits. Model size (MLP) is moderate, and current communication time isn't a dominant bottleneck. Keeping MC OFF preserves computational resources for training time optimization where deltas are more positive.
 CS=OFF; MC=OFF; HDH=OFF
 
 [Rationale HDH] | role=HDH
-Activate HDH to address 3 non-IID clients in system configuration, which aligns with data_distribution_counts[NON-IID]=3. Val F1 (0.7213) remains below potential for non-IID data and JSD=0.09 indicates moderate heterogeneity. With 3 clients having 'New Data' persistence, HDH reweighting/augmentation could stabilize convergence for batched non-IID data arrivals.
+Enable Heterogeneous Data Handler (HDH) to address non-IID data from 3 clients (IDs 1,2,4). The current Val F1 (0.7213) is improving but remains below optimal for non-IID scenarios. HDH can reweight classes and balance distributions, improving convergence. With 3 non-IID clients and data_persistence='New Data' for 3 clients, applying HDH now is strategic to test its impact on the 0.72 F1 baseline. The JSD (0.09) still indicates non-negligible data divergence despite improvements. Confidence: 0.75 (moderate-high, given mixed evidence but persistent non-IID data).
 CS=OFF; MC=OFF; HDH=ON
 

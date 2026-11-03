@@ -2,13 +2,14 @@ Round: 2
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate Client Selector to exclude low-CPU clients (CPU=3) and retain 3 high-CPU clients (CPU=5). This aligns with mitigating the Straggler effect given CPU disparities and the observed Training Time increase (+6.135 s). The threshold t=3 ensures at least two clients (three) remain active. Current Val F1 is improving (+0.3956), and CPU distribution supports this choice. CS=ON; MC=OFF; HDH=OFF.
+Client Selector is ON with selection_value=3 to exclude 3-CPU clients (CPU=3) while retaining 3 clients with CPU=5. This mitigates the Straggler effect by prioritizing high-CPU clients, which should reduce Training Time and Communication Time (currently showing increases in deltas). The threshold is valid as 3 clients >3 and 2 clients ≤3, satisfying guardrails. Confidence=0.85 based on clear CPU differences and potential for reducing slowdowns.
+CS=ON; MC=OFF; HDH=OFF
 
 [Rationale MC] | role=MC
-Communication Time mean increased by +5.283s this round (22.357s) and shows an upward trend (slope +0.455). Enabling MC may counteract this growth by reducing payload sizes, even for MLP-based models on AGNEWS. The moderate confidence reflects the uncertain tradeoff between compression overhead and communication gains in this specific CPU/RAM configuration.
+Communication time mean is 22.847s with max 56.48s, suggesting a bottleneck. With MLP model (potentially large parameters) and JSD=0.09 indicating moderate heterogeneity, enabling MC could reduce communication overhead. Previous rounds show increasing communication time trend (slope +0.5), making compression beneficial despite small-to-medium model size. MC's trade-off between compression overhead and reduced communication time favors activation here. MC=ON; confidence=0.7.
 CS=OFF; MC=ON; HDH=OFF
 
 [Rationale HDH] | role=HDH
-System has 3 non-IID clients (60% of total) with New Data persistence, which may introduce emerging class imbalance. Enable HDH to preemptively mitigate data heterogeneity before Val F1 plateaus. Current Val F1 (0.734) shows room for improvement despite +0.3956 delta from prior round. JSD=0.09 remains higher than ideal for IID-like convergence, supporting HDH activation.
+The system has 3 non-IID clients with New Data arriving in rounds, which may exacerbate heterogeneity. HDH should be activated early to mitigate non-IID effects through augmentation or reweighting. Although Val F1 improved in the last round, the presence of non-IID data and the lack of HDH usage in prior rounds justify testing its impact despite moderate confidence. HDH=ON; CS=OFF; MC=OFF.
 CS=OFF; MC=OFF; HDH=ON
 

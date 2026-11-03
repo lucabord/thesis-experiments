@@ -2,14 +2,14 @@ Round: 2
 Policy: distillation
 
 [Rationale CS] | role=CS
-CPU distribution [5,5,5,3,3] shows clear client heterogeneity; activating Client Selector with threshold=3 excludes 2 low-CPU clients while keeping 3 high-CPU clients active. This optimizes round time by mitigating stragglers without risking system failure. Last-round metrics show round time improved (-114.75s) but has_delay_clients=True still suggests potential for further optimization. Confidence is high due to clear CPU differentiation and valid selection threshold. CS=<ON>; MC=<OFF>; HDH=<OFF>
+The system shows strong improvements in Val F1 (+20.62%) and reduced round times (-127s). Activating the Client Selector with selection_value=3 excludes two low-CPU clients (CPU=3) while retaining three high-CPU clients (CPU=5), preserving at least two active clients. This aligns with mitigating the Straggler effect and leveraging faster training times (trend slope -4.0125). The Val F1 trajectory supports excluding weaker clients for now. CS=<ON>; MC=<OFF>; HDH=<OFF>.
 CS=ON; MC=OFF; HDH=OFF
 
 [Rationale MC] | role=MC
-Current Communication Time mean (14.65 s) is low and decreasing (trend slope: -0.95), suggesting no urgent bottleneck. Enabling MC would add compression/decompression overhead to already optimizing metrics. Model size (CNN 16k) is small, making compression benefits unlikely to outweigh computational costs. Recent reductions in Communication Time (delta -16.043 s) further reduce MC necessity. Maintain MC=OFF to avoid counterproductive overhead.
+Communication Time mean (21.447s) decreased significantly from previous rounds, but trend slope (0.2225) shows slight upward drift. Given the model size (CNN 16k) is small-moderate and communication time is not a clear bottleneck (range min–max 4.05s–44.18s), enabling compression would add unnecessary computational overhead. Current evidence does not strongly justify turning ON message_compressor.
 CS=OFF; MC=OFF; HDH=OFF
 
 [Rationale HDH] | role=HDH
-3 of 5 clients are non-IID with New Data batches arriving persistently. HDH is necessary to mitigate non-IID effects through data augmentation and class reweighting, especially since Val F1 (0.5141) remains lower than typical iid performance and JSD (0.1467) indicates moderate heterogeneity. Recent New Data arrivals (3 clients) also justify re-activating HDH to adapt to evolving non-IID patterns.
+Activate Heterogeneous Data Handler to address 3 non-IID clients (IDs 1,2,4) with current JSD=0.1467 and Val F1=0.5141. System has New Data clients (3/5), and HDH is required to mitigate non-IID effects. Previous rounds without HDH show acceptable performance, but early HDH activation remains critical for non-IID mitigation. Confidence 0.85 due to 3 non-IID clients + New Data persistence.
 CS=OFF; MC=OFF; HDH=ON
 

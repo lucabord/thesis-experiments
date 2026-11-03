@@ -2,13 +2,14 @@ Round: 3
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate Client Selector with selection_value=3 to exclude clients with CPU=3 while retaining three 5-CPU clients, aligning with the smallest safe threshold. Last-round Total Round Time (-25.5s) and Val F1 (+0.145) improvements validate exclusion of lower-CPU clients. Training Time mean increased (+18.6s) but Total Round Time benefits dominate. CS=ON; MC=ON; HDH=ON.
+Activate client_selector with selection_value=3 to include three high-CPU clients (5,5,5) while excluding two low-CPU clients (3,3). This maintains at least two active clients, reduces Straggler effect risks, and leverages CPU heterogeneity to optimize Total Round Time (last-round delta -129.67s). The smallest safe threshold excludes only low-CPU clients while preserving training diversity. Confidence is high in selection_value=3 due to strict guardrail compliance and observed round-time improvements.
+CS=ON; MC=ON; HDH=ON
 
 [Rationale MC] | role=MC
-Communication time shows an increasing trend (slope +6.12) and mean/min/max of 34.703/9.17/69.340 s. For a 16k-parameter model, compression overhead may outweigh benefits unless communication time exceeds 40% of total round time. Disable Message Compressor to reduce computational overhead and stabilize training time, which increased by +18.600 s in the last round. This decision prioritizes mitigating local computational bottlenecks over communication savings for current model size.
-CS=ON; MC=OFF; HDH=ON
+Communication Time mean (32.487 s) shows a positive trend (slope +5.80 s) and recent spikes (last 50.76 s), indicating a growing bottleneck. Enabling Message Compressor (MC) reduces communication payload for this medium-sized CNN 16k model, where compression overhead is manageable relative to bandwidth gains. The communication time delta (+8.253 s) reinforces the need for MC in this round. Confidence is high (0.9) due to clear evidence of communication bottlenecks.
+CS=ON; MC=ON; HDH=ON
 
 [Rationale HDH] | role=HDH
-Heterogeneous Data Handler is activated to address 3 non-IID clients with increasing JSD (0.2733, +0.1267 delta). Non-IID clients require mitigation through class reweighting or augmentation to improve global model generalization. HDH overhead is acceptable since Training Time mean (28.320s) remains within tolerable limits for non-IID correction. Recent F1 improvements (+0.1454) suggest HDH maintains convergence despite data heterogeneity. HDH is prioritized now due to batched data persistence (3 'New Data' clients) introducing fresh heterogeneity.
+Non-IID clients (3 out of 5) with 'New Data' persistence introduce ongoing data heterogeneity (JSD=0.2733, +0.1267 delta). HDH mitigates non-IID effects through data augmentation and class reweighting. Despite the computational overhead, its activation is critical to improve Val F1 (current 0.5648) and address rising JSD in this configuration with 3 active non-IID clients.
 CS=ON; MC=ON; HDH=ON
 

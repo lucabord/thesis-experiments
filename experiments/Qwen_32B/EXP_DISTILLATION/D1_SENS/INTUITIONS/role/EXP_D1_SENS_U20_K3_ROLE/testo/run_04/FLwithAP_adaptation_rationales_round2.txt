@@ -2,14 +2,14 @@ Round: 2
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate client_selector with selection_value=3 to exclude clients with CPU=3 (slowest 2/5 clients) and reduce straggler effect. Last round shows max Training Time=43.97s from likely 3-CPU clients; excluding them could lower Total Round Time. Val F1 increased significantly, suggesting model diversity remains sufficient with 3 high-CPU clients active. Guardrails satisfied: at least two clients (3 with CPU=5) remain active, and one client (2 with CPU=3) is excluded.
+Activate client_selector with selection_value=3 to exclude low-CPU clients (3) and retain 3 clients (CPUs=5). This reduces straggler impact. The threshold 3 is the smallest safe value that excludes lower-CPU clients while keeping at least 2 clients active. Observed high CPU disparity (5 vs 3) justifies this action. Training Time mean increased slightly (+5.23s) in last round but Total Round Time improved (-97s), suggesting potential for further optimization. Confidence is moderate-high due to CPU disparity and past round time improvements.
 CS=ON; MC=OFF; HDH=OFF
 
 [Rationale MC] | role=MC
-The communication time mean (16.237s) with min 5.30s and max 35.59s is moderate, and the model (MLP) is small. Compression overhead may outweigh communication savings for such a compact model. Current communication time delta is slightly negative, suggesting existing efficiency. Risk of increased training time from compression offsets potential gains. Avoid activation unless communication time becomes a clear bottleneck.
-CS=OFF; MC=OFF; HDH=OFF
+Communication time has a positive trend slope (0.545s/round) despite recent -0.800s delta in last round. Enabling Message Compressor to test its impact on mitigating this upward trend in communication duration. Current mean communication time (14.97s) could benefit from compression if sustained over multiple rounds.
+CS=OFF; MC=ON; HDH=OFF
 
 [Rationale HDH] | role=HDH
-The system has 3 non-IID clients with 'New Data' persistence, indicating batched data arrivals that could exacerbate heterogeneity. Although Val F1 improved (+0.4036) and JSD decreased (-0.2020) last round, HDH has been OFF in all prior rounds. With non-IID clients active and Val F1 still lower than potential (0.7278), re-enabling HDH tests its impact on stabilizing performance and mitigating class imbalance from new data batches. The confidence is moderate due to ambiguous trend signals.
+The presence of 3 non-IID clients with varying data persistence ('New Data' in 3 clients) suggests significant data heterogeneity. Enabling HDH is critical early in training to mitigate non-IID effects through augmentation/distillation, even with a JSD decrease (now 0.09). Val F1 (0.7278) remains below potential for non-IID datasets like AGNEWS, and HDH is under-tested in previous rounds (currently OFF). Activate HDH to improve convergence stability on heterogeneous data despite local computation overhead. HDH=ON.
 CS=OFF; MC=OFF; HDH=ON
 

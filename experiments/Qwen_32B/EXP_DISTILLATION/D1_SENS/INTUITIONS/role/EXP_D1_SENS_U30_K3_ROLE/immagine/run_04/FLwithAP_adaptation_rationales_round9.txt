@@ -1,14 +1,11 @@
 Round: 9
 Policy: distillation
 
-[Rationale CS] | role=CS
-Activate Client Selector with selection_value=3 to exclude low-CPU (3) clients and retain 3 high-CPU (5) clients. This maintains at least two active clients while reducing straggler impact on Total Round Time (observed -136.68s delta) and mitigates training time variance (mean 77.8s, max 104.9s). Leverages CPU heterogeneity (max=5, second_highest=5) and excludes clients with CPU=3 (valid since at least two clients >3). Confidence: 0.75 accounts for Val F1 drop (-0.0379) but strong round time benefits. CS=ON; MC=ON; HDH=ON.
-
 [Rationale MC] | role=MC
-Enable Message Compressor (MC) to reduce communication time given its increasing trend (last3_mean=44.49 → last=59.42 s) and 13.5% share of Total Round Time. For a CNN 16k model, compression overhead is manageable and offsets potential communication bottlenecks. The spike in recent communication time justifies testing MC again despite model size, as non-IID clients (3/5) may amplify data exchange inefficiencies. MC=ON maintains last-round benefits while mitigating risks of growing communication overhead. CS=<ON>; MC=<ON>; HDH=<ON>
+Communication time remains elevated (mean=32.14s) with upward trend (slope=+1.74) despite previous compression. Re-enable MC to counteract growing communication costs, as 16k CNN model size suggests moderate compression benefits. Current round communication share (30.7%) justifies this test.
 CS=ON; MC=ON; HDH=ON
 
 [Rationale HDH] | role=HDH
-Non-IID data distribution persists (3 clients) with 3 clients having 'New Data' (potential for incoming non-IID data). HDH should be re-enabled to address data heterogeneity despite recent F1 dip, as 3/5 clients remain non-IID and data_persistence risks require active handling. New Data clients may benefit from class reweighting to stabilize training.
+The current system has 3 non-IID clients (clients 1,2,4) with JSD increasing to 0.2933 (delta +0.0033). Val F1 decreased from 0.603 (round 8) to 0.5995 (round 9). Enabling HDH addresses non-IID effects through class reweighting/augmentation, which is critical with 3/5 non-IID clients. HDH was previously active (per previous_ap), and Val F1 remains suboptimal relative to IID baselines. Reactivating HDH will mitigate data heterogeneity while recent communication time (30.7% of total) supports keeping MC ON. CS=ON with selection_value=3 excludes only 2 clients (CPU=3) while retaining 3 high-CPU clients (CPU=5). CS=ON keeps 3 active clients, meeting the guardrail requirement. HDH is kept active to combat persistent non-IID data in 3 clients. CS=<ON>; MC=<ON>; HDH=<ON>
 CS=ON; MC=ON; HDH=ON
 

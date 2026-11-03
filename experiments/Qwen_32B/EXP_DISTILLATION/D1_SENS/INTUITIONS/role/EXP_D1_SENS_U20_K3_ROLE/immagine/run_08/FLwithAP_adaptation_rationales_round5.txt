@@ -2,14 +2,13 @@ Round: 5
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate client_selector with selection_value=3 to exclude the two low-CPU (3) clients while keeping three 5-CPU clients active, mitigating the Straggler effect and reducing Total Round Time. The smallest safe threshold (3) ensures maximal client exclusion while maintaining at least two active clients. The last round showed a 206s reduction in Total Round Time with previous client_selector=ON, justifying its reactivation. Confident due to strong historical correlation between client_selector=ON and Total Round Time reduction, and validity of selection_value=3 in the observed CPU distribution.
-CS=ON; MC=ON; HDH=ON
+Activate Client Selector with selection_value=3 to exclude 3-CPU clients and retain three 5-CPU clients. This reduces Straggler effect risks while maintaining 3 active clients, addressing the +6.917s Training Time mean increase and ensuring faster training. Current Val F1 (0.6096) shows marginal improvement despite non-IID clients, supporting continued exclusion of lower-CPU devices. CS=ON; MC=ON; HDH=ON.
 
 [Rationale MC] | role=MC
-Communication time (35.44s mean) accounts for ~30% of total round time (116.44s). With model size CNN 16k (modest), compression overhead may outweigh benefits. Last 3 rounds show communication time mean stabilizing (33.50s) with last round at 35.44s. For small models, compression typically adds CPU cost without significant time savings. Disabling MC reduces client-side CPU load while maintaining recent communication time gains. Last 5 rounds show training time mean decreasing (-2.98s trend), making it less critical to prioritize communication reductions. MC has been ON for last 3 rounds without clear communication time improvements.
+Last-round Communication Time mean (33.283s) remains moderate, and the trend (slope +3.77s) suggests gradual growth. However, the model size (CNN 16k) is small, and prior MC use increased Training Time by +6.917s, implying compression overhead outweighs benefits. Disabling MC reduces computational overhead on clients, which may mitigate Training Time increases, especially with current CPU selection (3 clients active via CS=ON, selection_value=3). Current communication share (~19.9% of Total Round Time) does not strongly justify enabling MC. The decision favors stability over marginal communication gains.
 CS=ON; MC=OFF; HDH=ON
 
 [Rationale HDH] | role=HDH
-The presence of 3 non-IID clients and JSD=0.2767 indicates data heterogeneity requires mitigation. HDH addresses non-IID effects through class balancing/augmentation, which is critical given the current 3:2 non-IID-to-IID ratio. Val F1 improved marginally (+0.0252) in the last round, but remains below ideal levels for a mix of IIs/non-IID clients. Keeping HDH ON supports convergence despite computational overhead, especially with 3 'New Data' clients introducing ongoing data shifts. Further optimization may require HDH tuning.
+The presence of 3 non-IID clients justifies HDH activation to mitigate data heterogeneity effects. Val F1 remains below typical IID levels despite recent gains (0.6096 vs 0.545-0.583), and JSD (0.2767) indicates persistent distributional divergence. HDH's class reweighting/augmentation should improve non-IID client performance without excessive overhead given stable round times (Total Round Time = 116.82s). Previous HDH activation showed 0.0266 F1 gain last round, confirming its utility for this non-IID configuration.
 CS=ON; MC=ON; HDH=ON
 

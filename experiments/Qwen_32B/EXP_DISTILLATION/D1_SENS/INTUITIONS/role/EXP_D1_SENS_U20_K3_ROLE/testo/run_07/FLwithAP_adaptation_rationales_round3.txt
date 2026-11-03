@@ -2,14 +2,13 @@ Round: 3
 Policy: distillation
 
 [Rationale CS] | role=CS
-Client CPUs show a clear 5/3 split. With 'client_selector' ON and selection_value=4, we exclude the two 3-CPU clients (slower) while retaining all three 5-CPU clients (at least two active). This mitigates the Straggler effect, accelerates training/communication times (as seen in last-round delta improvements), and maintains model diversity without crashing the system due to insufficient clients.
-CS=ON; MC=ON; HDH=ON
+Client Selector is kept ON with selection_value=3 to exclude low-CPU clients (CPU=3) while retaining three high-CPU clients (CPU=5). This addresses the Straggler effect, reduces Total Round Time (delta -145.79s) and Training Time (delta -1.53s), but Val F1 slightly declines (-0.0067). The threshold is the smallest safe value to exclude slower clients, ensuring at least two active clients (CPU>3). JSD increased (+0.11) due to new data, but Heterogeneous Data Handler remains ON to mitigate non-IID effects. CS=ON; MC=OFF; HDH=ON.
 
 [Rationale MC] | role=MC
-Communication time mean improved to 13.987s (−9.693s delta), but CSV trend slope is +7.82s (upward drift). Model is MLP (not explicitly large), so compression overhead must be balanced. Keep MC=ON to sustain recent communication time gains while monitoring for diminishing returns.
+Communication time mean increased by +7.63s/round slope and recent max communication time reached 55.51s. With 3/5 clients having lower CPUs (3) and communication share rising from 0.083→0.110, enabling MC will compress larger gradients from MLP models during non-IID training (3 NON-IID clients present). The benefit of reduced communication bandwidth (currently 18.65s mean) outweighs compression/decompression costs given the increasing trend slope. CS=ON (3), HDH=ON retained from prior config.
 CS=ON; MC=ON; HDH=ON
 
 [Rationale HDH] | role=HDH
-Enable HDH to address increased data heterogeneity (JSD=0.2000, delta+0.11) and mitigate non-IID effects from 3 of 5 clients. With data_persistence_per_client=New Data on 3 clients (non-IID subset), re-activating HDH aligns with the need to counterbalance rising JSD despite a marginal Val F1 dip (delta=-0.0067) since non-IID optimization is critical; HDH was previously active and must be retried under deteriorating JSD conditions.
-CS=ON; MC=ON; HDH=ON
+HDH should remain ON to mitigate non-IID data effects (3/5 clients) despite Val F1 decline. The JSD increased by 0.11, suggesting growing heterogeneity. HDH improves generalization on non-IID data, though its computational overhead may contribute to F1 instability. Data persistence has 3/5 clients with 'New Data', warranting continued HDH use to address dynamic non-IID inputs. Confidence is moderate due to F1 dip, but system-level non-IID conditions necessitate HDH.
+CS=ON; MC=OFF; HDH=ON
 

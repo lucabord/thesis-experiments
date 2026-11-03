@@ -2,14 +2,14 @@ Round: 1
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activating Client Selector with selection_value=3 to exclude two 3-CPU clients (the slowest) while keeping three 5-CPU clients active. This addresses the Straggler effect observed in Training Time max=57.06s and Communication Time max=71.15s, reducing Total Round Time. The CPU distribution [5,5,5,3,3] ensures ≥2 clients remain active (3 clients with CPU>3) per guardrails. Confidence is moderate as Val F1=0.3079 is low, but client delays are confirmed (has_delay_clients=True). CS=<ON>; MC=<OFF>; HDH=<OFF>.
+Activating Client Selector with selection_value=3 to exclude two 3-CPU clients and retain three 5-CPU clients. Training Time max is 46.22s (5-CPU client), but excluding 3-CPU clients may reduce Total Round Time by mitigating the straggler effect. At least two clients (three 5-CPU) will remain active, satisfying guardrails. Confidence is 0.7 due to moderate evidence for CPU-based exclusion.
 CS=ON; MC=OFF; HDH=OFF
 
 [Rationale MC] | role=MC
-Activate Message Compressor to address variable Communication Time (mean 36.8s, max 71.15s) from the first round. While model size (CNN 16k) is modest, initial communication times suggest a bottleneck that compression could alleviate, especially for high-latency clients. However, computational overhead limits benefits for small models—confidence is moderate as trend shows communication time is decreasing (slope -15.3s), but MC could still provide incremental improvement. Rationale limited to MC per role focus.
+Communication Time mean=34.896s with max=66.000s indicates high communication overhead as a bottleneck. Model size (CNN 16k) is moderate, and enabling MC would reduce compressed data volume. Prior MC status was OFF in 1/1 previous rounds, so this is a first-time test. Communication Time trend slope=+8.4875s per round further justifies MC activation to stabilize increasing communication costs.
 CS=OFF; MC=ON; HDH=OFF
 
 [Rationale HDH] | role=HDH
-Activate HDH due to 3 NON-IID clients (IDs 1,2,4) with JSD=0.3480 and global Val F1=0.3079 indicating severe data heterogeneity. The 3/5 non-IID clients and 'New Data' batches for 3 clients create a strong case for addressing non-IID effects through class reweighting/augmentation, despite the computational overhead. This aligns with guardrails requiring HDH activation for non-IID scenarios.
+The system has 3 non-IID clients (clients 1, 2, 4), and the global Val F1 (0.3079) is significantly lower than typical performance for this dataset under non-IID conditions. Enabling HDH is critical to mitigate class imbalance effects and improve generalization, despite the local computation overhead. With 3 non-IID clients and 3 'New Data' clients, HDH will address evolving data heterogeneity. The current F1 (0.3079) is 34% lower than baseline performance for FashionMNIST-CNN, justifying the test. Confidence is moderate (0.7) due to unknown overhead tradeoffs in this specific configuration.
 CS=OFF; MC=OFF; HDH=ON
 

@@ -2,14 +2,13 @@ Round: 2
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate client_selector to exclude low-CPU clients (CPU=3) and focus training on high-CPU clients (CPU=5). This reduces Training Time (mean=9.15s) and Total Round Time (89.83s), leveraging the trend of decreasing Training Time (-18.25s delta). At least three clients remain active (CPU >3), satisfying the two-client minimum. Excluding lower-spec clients mitigates the Straggler effect while maintaining model diversity from remaining clients.
+Activate client_selector with selection_value=3 to exclude clients with CPU=3 (2 clients) and retain 3 clients with CPU=5. This addresses Straggler effect by reducing training/communication time variance. Training time trend shows -4.2125 slope (improving), and total round time improved by 74.54s in last round. At least two clients remain active (CPU=5>3). Confidence high due to strong metric evidence for speed gains.
 CS=ON; MC=OFF; HDH=OFF
 
 [Rationale MC] | role=MC
-Current communication time (mean=25.4s) remains high but has improved by -8.75s from prior rounds. However, the CNN 16k model is relatively small (non-IID count=3), where compression overhead could outweigh benefits. Since communication time improvements are already observed without MC and model size isn't sufficiently large to justify the added computational overhead, MC remains OFF. The delta analysis shows communication time is decreasing naturally, reducing urgency to activate compression.
+Message Compressor (MC) is kept OFF due to marginal communication time (mean 25.057 s, delta -4.763 s) and a small CNN 16k model, where compression overhead likely outweighs benefits. Trend slope for communication time (0.3925) suggests minimal improvement is already occurring. The low model size reduces MC's potential impact. Confidence: 0.3 (ambiguous benefit).
 CS=OFF; MC=OFF; HDH=OFF
 
 [Rationale HDH] | role=HDH
-Activate Heterogeneous Data Handler to address 3 non-IID clients (#1, #2, #4) with observed class imbalance (JSD=0.1467) despite recent improvements. HDH is critical early in training to reweight and balance non-IID distributions, especially with 'New Data' clients (3/5) introducing fresh batched data. Previous rounds showed marginal Val F1 gains (0.208 delta) but non-IID performance lags (0.4924 F1). HDH's computational overhead is justified here given round time reductions (-74.54s total time) and acceptable training time (-18.248s delta).
-CS=OFF; MC=OFF; HDH=ON
+Three clients (1, 2, 4) have non-IID data with Val F1=0.4859 (still low for non-IID workloads). The JSD=0.1467 (delta -0.2013) suggests some distributional improvement, but HDH remains underutilized. Since non-IID clients (60% of total) persist and 'New Data' clients (3/5) may introduce further heterogeneity, activating HDH will apply class reweighting/augmentation to stabilize convergence. Confidence=0.75 balances observed non-IID prevalence against Val F1 improvements. CS=OFF; MC=OFF; HDH=ON.
 

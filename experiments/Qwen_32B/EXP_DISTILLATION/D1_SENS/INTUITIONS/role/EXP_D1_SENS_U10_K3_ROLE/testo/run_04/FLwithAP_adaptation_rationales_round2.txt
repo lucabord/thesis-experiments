@@ -2,14 +2,13 @@ Round: 2
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate Client Selector with selection_value=3 to exclude clients with CPU=3 while retaining three high-CPU clients (CPU=5). Training Time mean rose by +6.461s in the last round, suggesting potential straggler effects from the lower-CPU clients. Excluding them could reduce Training Time max (41.800s) and improve Total Round Time (currently 55.500s), especially given the significant CPU disparity. This threshold meets the guardrail requirement of at least two active clients (three clients have CPU=5 > 3). CS=<ON>; MC=<OFF>; HDH=<OFF>
-CS=ON; MC=OFF; HDH=OFF
+Activate Client Selector (CS) with selection_value=3 to exclude low-CPU clients (CPU=3) and mitigate the Straggler effect. Three clients (CPUs=5) remain active, satisfying the minimum of two. This addresses Training Time (+6.8s mean delta) and Total Round Time (-64.87s delta) trends from the last round, where slower clients likely caused delays. The smallest safe threshold (3) optimally balances performance gain with minimal client exclusion. Val F1 improved significantly (+0.4036), suggesting current configuration is viable but further optimization is needed. CS=ON; MC=OFF; HDH=OFF.
 
 [Rationale MC] | role=MC
-Communication time (mean=16.04s) is not a dominant bottleneck relative to training time (mean=24.97s). Enabling MC would add CPU overhead for compression/decompression without clear gains. Communication time has decreased (-0.072s delta) and remains low compared to training time. Model (MLP) likely small, further reducing MC benefits. Weak evidence supports keeping MC OFF.
+Current communication time mean (15.2s) is moderate with a slight improvement (delta -0.389s). Enabling compression adds CPU overhead without clear need given non-extreme communication costs. Wait for clear communication bottlenecks before activating MC.
 CS=OFF; MC=OFF; HDH=OFF
 
 [Rationale HDH] | role=HDH
-Enable HDH to address 3 non-IID clients with New Data persistence, which may require mitigation of data heterogeneity. Despite decreasing JSD (from 0.29 to 0.09), Val F1 (0.7278) remains below baseline performance levels typical of IID data. HDH's class balancing capabilities could improve convergence on non-IID clients. Confidence: 0.7 as metrics suggest moderate potential for improvement without clear risks.
+The system has 3 non-IID clients and data persistence 'New Data' for 3 clients, indicating ongoing non-IID challenges. Activation of HDH is justified to mitigate class imbalance effects via data augmentation/reweighting, given Val F1 of 0.7278 still lags for non-IID systems. With round-2 JSD=0.0900 (vs. delta -0.2020) and 3 active non-IID clients, HDH will improve convergence on heterogeneous data despite local computation overhead. This is a critical early intervention as 3/5 clients have 'New Data' arriving per round.
 CS=OFF; MC=OFF; HDH=ON
 

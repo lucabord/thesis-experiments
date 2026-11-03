@@ -2,14 +2,14 @@ Round: 2
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate Client Selector to exclude 3-CPU clients (CPU=3) and retain 3 clients with CPU=5. This reduces training stragglers (evident from +6.07s Training Time mean delta when all clients were active). Training Time mean (23.97s) includes slower 3-CPU clients (min=11.44s vs max=40.33s), suggesting the Straggler effect impacts round efficiency. Selection_value=3 is the minimal safe threshold excluding all 3-CPU clients while keeping ≥2 clients (3 clients with CPU=5 remain). Confidence is 0.85 due to clear Training Time delta trends and high CPU heterogeneity.
+Activate the Client Selector to exclude clients with CPU=3 (low-spec) by setting selection_value=3. This removes the two slowest clients, mitigating the Straggler effect, and should reduce Training Time and Total Round Time without jeopardizing model diversity. The three 5-CPU clients (CPU > 3) remain active, satisfying the guardrail requirement of at least two clients. Recent Training Time mean increased by +6.38s, suggesting stragglers are impacting performance. Selection_value=3 is the smallest valid threshold to exclude low-CPU clients while preserving model contributions from 5-CPU clients. CS=<ON>; MC=<OFF>; HDH=<OFF>.
 CS=ON; MC=OFF; HDH=OFF
 
 [Rationale MC] | role=MC
-Current communication time (12.933s) is a moderate share of total round time (25%), and MC was previously inactive. Enabling MC could test if compression reduces communication further without harming training time, especially since model size (MLP) is unspecified but AGNews datasets can be large. Testing MC aligns with guardrail to avoid perpetual inactivity for critical patterns. MC=ON
-CS=OFF; MC=ON; HDH=OFF
+The last round's communication time mean (12.9 s) and delta (-6.679 s) suggest reduced communication overhead, making compression less critical. The MLP model size is moderate, and activating MC would introduce unnecessary computational overhead without clear benefits. Current communication metrics do not strongly justify enabling the Message Compressor.
+CS=OFF; MC=OFF; HDH=OFF
 
 [Rationale HDH] | role=HDH
-Enabling Heterogeneous Data Handler (HDH) to address 3 non-IID clients (IDs 1, 2, 4) in the system. The current Val F1 (0.7368) is improving but remains suboptimal compared to potential if non-IID effects are mitigated. HDH can improve generalization through augmentation/class reweighting. The JSD (0.09) suggests moderate heterogeneity remains. Activation is prudent given persistent non-IID clients and the need to test HDH impact despite recent F1 improvement. HDH=ON.
+The presence of 3 non-IID clients (IDs 1,2,4) and JSD=0.09 (reduced from 0.292 but still significant) suggests data heterogeneity is a critical factor. HDH should be activated to mitigate non-IID effects via augmentation/distillation, as this is the first round with non-IID clients active. Even with F1 improvement (+0.3970), continued HDH application may further stabilize convergence. Confidence is moderate-high (0.8) given non-IID majority (60%) but stable F1 trend (no degradation).
 CS=OFF; MC=OFF; HDH=ON
 

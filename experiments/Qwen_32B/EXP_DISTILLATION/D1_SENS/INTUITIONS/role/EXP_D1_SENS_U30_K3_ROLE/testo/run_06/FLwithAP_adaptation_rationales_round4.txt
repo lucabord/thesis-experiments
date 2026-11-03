@@ -2,14 +2,14 @@ Round: 4
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate client_selector with selection_value=3 to exclude 2 low-CPU clients (CPU=3) while keeping 3 high-CPU clients (CPU=5) active. This addresses straggler effects from slower clients (CPU=3) given their higher training time (mean/min/max: 28.023 / 23.900 / 36.050 s) and large CPU heterogeneity (3 vs 5). The threshold satisfies guardrails (≥2 clients remain active, at least one client excluded).
-CS=ON; MC=ON; HDH=ON
+Activate Client Selector with selection_value=3 to exclude lower-CPU clients (3), keeping 3 high-CPU clients (5) active. Last-round metrics show Total Round Time decreased by 177.25s (-377.4% delta), indicating significant straggler mitigation potential. Selection threshold of 3 is the smallest safe value to exclude 2/5 low-CPU clients while maintaining at least two (3) active clients. Val F1 dipped slightly (-0.63%) but round time benefits are strong enough to justify exclusion of 3-CPU clients. CPU_per_client [5,5,5,3,3] validates this choice as 3 clients (5CPU) exceed selection_value=3 while 2 clients (3CPU) meet the threshold constraint. Confidence is high due to clear round time improvements and valid CPU distribution compliance.
+CS=ON; MC=OFF; HDH=ON
 
 [Rationale MC] | role=MC
-Enable Message Compressor to address recent spikes in communication time (last round: 52.89s) and a positive trend slope (+5.093). Despite a short-term communication time reduction (-6.697s delta in this round), the upward trend and high outliers indicate compression is still beneficial. Compressing MLPerceptron model updates should mitigate the straggler effect during communication-heavy rounds. MC is kept active to test its mitigating effect on the observed communication variability. CS=<ON>; MC=<ON>; HDH=<ON>.
+Communication time mean (13.51s) and trend slope (+5.09) indicate increasing communication overhead. Message Compressor (MC) is activated to reduce communication time proportion (52.8s in last round). While MC adds compression overhead, current communication time is a bottleneck (comm time share 0.088). Confidence is moderate (0.75) due to trade-off between reducing comm time and added compression cost. MC is ON.
 CS=ON; MC=ON; HDH=ON
 
 [Rationale HDH] | role=HDH
-Enable HDH to address non-IID clients (3/5) and rising JSD (0.2100). Non-IID data requires mitigating class imbalances and distribution drift, especially with 3 clients on 'New Data' streams. Prior HDH=ON showed marginal F1 (0.7277) but F1 delta -0.0063 suggests slight degradation. Keep HDH active to test iterative impact on non-IID convergence, balancing higher JSD against F1 stability. Confidence=0.6 due to ambiguous F1 trends and need for controlled HDH reapplication with new data arrivals.
-CS=ON; MC=ON; HDH=ON
+Non-IID clients (3 out of 5) persist with 'New Data' in 3/5 clients, indicating evolving data heterogeneity. HDH was previously active but Val F1 declined slightly (-0.0063). However, data persistence rules suggest new non-IID data may still arrive in later rounds. Per guardrails, HDH must be tested early for non-IID scenarios. Given 3 non-IID clients and JSD increase (+0.01), retaining HDH preserves local augmentation to mitigate class imbalance despite marginal F1 dip. Confidence reflects the moderate evidence of non-IID impact vs. stable performance.
+CS=ON; MC=OFF; HDH=ON
 

@@ -2,14 +2,14 @@ Round: 2
 Policy: distillation
 
 [Rationale CS] | role=CS
-The two low-spec clients (CPU=3) are causing training time variability (max 41.05 s vs. mean 24.2 s) and contributing to the Straggler effect. Activating client_selector with selection_value=3 excludes these clients while keeping three high-CPU (5) clients active. This reduces training time heterogeneity and total round time by eliminating the slowest devices. The safe threshold balances performance gains with client diversity (3 clients remain), and Val F1 (0.7213) shows no stagnation yet. Confidence is moderate (0.85) due to potential risks of reduced model diversity, but metrics strongly favor the selection.
+Current client CPUs [5,5,5,3,3] allow a safe threshold of 3 (excludes 2 clients with CPU=3 while keeping 3 high-CPU clients active). Previous round showed Val F1 +0.3853 improvement with Total Round Time -83.3s despite Training Time +5.657s; activating Client Selector could further reduce straggler impact from low-CPU clients without killing the round. Selection_value=3 is minimal threshold to exclude weakest clients while preserving at least two active participants (3 clients > 3 CPUs remain).
 CS=ON; MC=OFF; HDH=OFF
 
 [Rationale MC] | role=MC
-Communication time (4.09s) remains low with MC=OFF, and model size (MLP) is small where compression benefits are minimal. Enabling MC would add unnecessary overhead for marginal gains. Last round's communication time improved without compression (-5.137s delta). No strong evidence to activate MC.
+Communication time in the last round was 4.06s (mean 14.82s), showing a significant reduction (-5.2s delta). While communication was previously a bottleneck (e.g., 45.34s in round 1), the recent trend shows a decreasing slope (-1.3875 for training time). The MLP model is relatively small, and enabling compression may introduce unnecessary computational overhead without substantial communication gains. A conservative OFF decision prioritizes maintaining the recent performance trend without risking additional overhead. Message Compressor is not activated in the next round.
 CS=OFF; MC=OFF; HDH=OFF
 
 [Rationale HDH] | role=HDH
-The system has 3 non-IID clients with 'New Data' persistence, indicating potential data heterogeneity. HDH is designed to mitigate non-IID effects through class reweighting/augmentation. Although the last round showed JSD=0.09 (reduced heterogeneity), activating HDH early aligns with the documented pattern to address non-IID data in training. The Val F1 (0.7213) remains below typical benchmarks for AGNEWS, suggesting further generalization improvements could benefit from HDH's mitigation strategies.
+Activate HDH to mitigate non-IID data effects (3 non-IID clients present). JSD=0.09 indicates moderate heterogeneity, and New Data is active for 3 clients (risking increasing non-IID patterns). Early activation of HDH during training rounds helps stabilize F1 scores (current Val F1=0.7213 shows room for improvement). HDH is kept OFF in previous rounds but should be tested now due to non-IID presence. HDH=<ON>
 CS=OFF; MC=OFF; HDH=ON
 

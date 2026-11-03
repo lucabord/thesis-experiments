@@ -2,14 +2,13 @@ Round: 2
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate the Client Selector with selection_value=3 to exclude low-CPU clients (CPU=3) and retain the three high-CPU (CPU=5) clients. This addresses the Straggler effect by leveraging stronger devices, which aligns with the observed reduction in Total Round Time (-111.69 s) and Training Time (-19.107 s) in the last round. The selection_value=3 is the minimal threshold to exclude the two weakest clients while ensuring at least two active clients, preserving diversity with 3/5 clients remaining. This decision is supported by the strong delta in metrics and the presence of 3 non-IID clients, but HDH/compilation are deferred per role focus.
-CS=ON; MC=OFF; HDH=OFF
+Client Selector should be activated to exclude the two lowest-CPU clients (3 CPUs) and retain three 5-CPU clients. This addresses the Straggler effect and improves Total Round Time/Training Time, as last-round metrics show a 68.9s round time reduction and 16.4s training time reduction. Simulating selection_value=3 leaves three active clients (CPU>3), satisfying the 'at least two' guardrail. The delta in Val F1 (+0.23) and JSD (-0.2013) suggests significant room for improvement by prioritizing high-capacity clients. CS=ON; MC=OFF; HDH=OFF.
 
 [Rationale MC] | role=MC
-Communication time mean (26.49s) remains significant despite improvement, with high variance (4.98–56.11s). Enabling MC could reduce communication overhead without introducing noticeable computational penalties for CNN 16k model, given recent Total Round Time reduction (−111.69s) shows system can tolerate optimizations. MC improves bandwidth utilization where communication time still dominates 28.7% of Total Round Time (26.49/92.11).
-CS=OFF; MC=ON; HDH=OFF
+Communication time (26.187s) shows decreasing trend (delta -6.553s) and model size (CNN 16k) is moderate. Compression overhead risks outweigh potential savings here. Maintain current setting.
+CS=OFF; MC=OFF; HDH=OFF
 
 [Rationale HDH] | role=HDH
-Enable HDH to address non-IID data from 3 out of 5 clients (clients 1,2,4). Val F1 (0.54) remains below typical baselines for IID runs, and JSD=0.1467 indicates significant data heterogeneity. HDH will help mitigate non-IID effects through class reweighting/augmentation, especially as 3/5 clients have non-IID data and 3/5 have New Data persisting into future rounds. This is the first round where HDH can be tested per guardrail guidance.
+The system has 3 non-IID clients (1, 2, 4) with persistent heterogeneity (JSD=0.1467). Heterogeneous Data Handler is recommended to mitigate non-IID effects through reweighting/augmentation. Val F1 (0.5435) remains suboptimal despite +0.2306 delta, suggesting ongoing benefits from addressing data imbalance. Data_persistence_per_client indicates 3/5 clients receive 'New Data' per round, requiring periodic HDH activation to handle incoming non-IID data batches. Previous HDH was OFF, but re-enabling now tests its impact on stabilization.
 CS=OFF; MC=OFF; HDH=ON
 

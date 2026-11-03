@@ -2,13 +2,14 @@ Round: 2
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate Client Selector (CS) with selection_value=3 to exclude low-CPU clients (CPU=3) while retaining 3 high-CPU (5) clients. Recent metrics show Val F1 improved by +0.2074, Total Round Time dropped by 108.68s, and Training Time decreased by 19.27s. Excluding the 2 CPU=3 clients reduces straggler impact without crashing the system (3 active clients remain). The improvement in Val F1 and efficiency justifies testing CS for further optimization. CS=ON; MC=OFF; HDH=OFF.
+Activate Client Selector with selection_value=3 to exclude two 3-CPU clients while keeping three 5-CPU clients active (minimizing straggler effect without crashing the round). Training Time reduced by 14.769s and Total Round Time dropped by 104.14s in the last round suggest potential for further time savings by eliminating slower clients. CPU threshold=3 is the smallest safe value to exclude lower-CPU clients while preserving ≥2 active clients.
+CS=ON; MC=OFF; HDH=OFF
 
 [Rationale MC] | role=MC
-Communication Time mean is moderate (30.003s) with min–max range 5.210–65.200s, but the model size (CNN 16k) is relatively small. Compression overhead would likely outweigh its benefits for modest communication gains here. Current metrics do not strongly justify activating MC at this stage. Confidence is low due to ambiguous communication-time bottleneck status for this model size.
-CS=OFF; MC=OFF; HDH=OFF
+The Message Compressor should be enabled to test its impact on communication time, as the model size (CNN 16k) is moderate and communication time remains a significant portion of the round (mean 28.73s). While the communication time decreased slightly in the last round, its trend slope is +0.53s/round, indicating gradual increases. Enabling MC could mitigate this upward trend without guaranteed bottlenecking from overhead. Since MC was OFF in previous rounds and the model size isn't small enough to negate benefits, this is a reasonable test with moderate confidence.
+CS=OFF; MC=ON; HDH=OFF
 
 [Rationale HDH] | role=HDH
-Activate HDH to mitigate non-IIDness in 3 of 5 clients (clients 1,2,4). With 30% of clients having 'New Data' (batched arrivals), HDH's class reweighting/augmentation could improve convergence on evolving non-IID data. Current Val F1=0.5275 lags behind typical iid benchmarks, and while JSD improved (-0.2013 delta), non-IID effects remain pronounced. Testing HDH is warranted despite local computation overhead since F1 is still suboptimal for non-IID configurations. HDH=<ON>
+Activate HDH to address 3 non-IID clients (clients 1,2,4) and mitigate their impact on Val F1. While Val F1 improved by +0.2069 in round 2, the current 0.5270 remains suboptimal for non-IID configurations. HDH's class reweighting/augmentation can accelerate convergence on non-IID data, especially with 3 New Data clients introducing fresh heterogeneity. The confidence is high (0.8) due to the presence of non-IID clients and the opportunity to test HDH's impact early, despite some JSD improvement (0.1467) indicating persistent heterogeneity. HDH=ON;
 CS=OFF; MC=OFF; HDH=ON
 

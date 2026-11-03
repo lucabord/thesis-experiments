@@ -1,0 +1,14 @@
+Round: 6
+Policy: distillation
+
+[Rationale CS] | role=CS
+Current CPU distribution [5,5,5,3,3] supports selection_value=3 (exclude 3-CPU clients). Last-round data shows Total Round Time improved significantly (-164.170s) while Val F1 increased (+0.0141), validating the benefit of reducing Straggler effect. Keeping three 5-CPU clients active ensures at least two active clients per guardrail. Selection_value=3 is the smallest safe threshold that excludes lower-capacity clients while maintaining sufficient client diversity for model training. Confidence is high due to positive validation metrics after recent application. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time has slightly increased in the last round (72.55s peak), but the model (CNN 16k) is relatively small. For medium-sized models, Message Compressor overhead (compression/decompression) may outweigh communication benefits. Temporarily disable MC to avoid unnecessary computational costs while monitoring communication trends. The decision is tentative as communication time improvements are not yet critical. Rely on client selector (safe threshold 4) and HDH to address non-IID data. MC may be re-enabled later if communication time becomes a clearer bottleneck.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+Heterogeneous Data Handler is kept ON to address persistent non-IID conditions (3/5 clients are non-IID with JSD=0.29). Rising JSD (+0.0133) and stagnant Val F1 (0.6305 vs target) indicate ongoing data heterogeneity requiring mitigation. HDH's overhead is justified by high client computational resources (CPUs ≥5 for 3 active clients after CS=ON, selection_value=4) and available training time slack (Training Time range 32.56–54.90s). Historical metrics show HDH was previously active, and current data persistence includes 3/5 clients with New Data arrivals, necessitating continued diversity handling.
+CS=ON; MC=ON; HDH=ON
+

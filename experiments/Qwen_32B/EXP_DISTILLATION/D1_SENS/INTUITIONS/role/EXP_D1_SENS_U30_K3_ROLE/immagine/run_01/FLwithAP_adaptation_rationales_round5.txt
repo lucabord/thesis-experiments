@@ -2,14 +2,14 @@ Round: 5
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate Client Selector with selection_value=3 to exclude clients with CPU=3 (slower devices) while retaining three clients with CPU=5. This mitigates the Straggler effect, as seen in the Total Round Time reduction (-144.300s) and Training Time mean improvement in prior rounds. At least two clients remain active (CPU=5 > 3), ensuring round stability. Confidence is high due to the strong historical correlation between client selector activation and reduced round times in mixed-CPU environments.
-CS=ON; MC=ON; HDH=ON
+CPU values [5,5,5,3,3] show 3-CPU clients as slower. Set client_selector=ON with selection_value=3 to exclude the two 3-CPU clients while retaining three 5-CPU clients (minimum two required). This preserves training efficiency gains and avoids straggler effects. The last-round delta (-172.580 s) suggests recent exclusion improved round time, and Val F1 remains on an upward trend (+0.0172).
+CS=ON; MC=OFF; HDH=ON
 
 [Rationale MC] | role=MC
-Communication time is increasing (trend slope +4.96s) and current mean communication time is 39.033s with max 75.840s. For a model of moderate size (CNN 16k), compression helps mitigate rising communication costs despite small overhead. Keeping MC ON maintains efficiency as communication remains a significant bottleneck.
-CS=OFF; MC=ON; HDH=OFF
+Message Compressor (MC) is kept OFF due to small model size ('CNN 16k') where compression overhead would likely outweigh communication savings. Communication Time mean (36.7s) is moderate, and trend slope (4.8s per round) is not extreme. For small models, MC's computational cost may degrade performance more than it benefits communication. Enabling MC here is only justified if communication time becomes a dominant bottleneck, which is not yet the case. Given the current metrics, maintaining MC=OFF avoids unnecessary overhead while preserving system efficiency.
+CS=ON; MC=OFF; HDH=ON
 
 [Rationale HDH] | role=HDH
-Heterogeneous Data Handler (HDH) is activated to address the 3 non-IID clients (IDs 1, 2, 4), which are likely contributing to suboptimal Val F1 (0.6137 vs. 0.87 in comparable IID runs). The presence of 3 'New Data' clients in data_persistence_per_client indicates ongoing batched data arrivals, which HDH was explicitly designed to handle via reweighting/augmentation. While Val F1 improved by +0.0238 since the last round, it remains significantly lower than in fully IID scenarios. The JSD of 0.2767 also suggests moderate heterogeneity persists. Given HDH's documented impact on accelerating convergence and improving accuracy in non-IID settings, and the presence of active non-IID clients with new data, its deactivation is not justified. HDH has been historically effective in this configuration and should remain ON to ensure continuous mitigation of non-IID effects as new data arrives in future rounds. CS=<ON>; MC=<ON>; HDH=<ON>.
-CS=ON; MC=ON; HDH=ON
+Enable HDH to address 3 non-IID clients and their potential class imbalance. The Val F1 (0.6136) remains below typical levels for non-IID FashionMNIST, and 3/5 clients have 'New Data' in data_persistence (batched arrivals), suggesting fresh non-IID data may be arriving in later rounds. HDH was previously active but the F1 gain (+0.0172) was modest; however, the presence of 3 non-IID clients with persistent data heterogeneity (JSD=0.2767) still justifies mitigation. Confidence is moderate (0.75) due to unclear direct impact correlation in historical metrics but strong alignment with non-IID context. CS=<ON>; MC=<OFF>; HDH=<ON>.
+CS=ON; MC=OFF; HDH=ON
 

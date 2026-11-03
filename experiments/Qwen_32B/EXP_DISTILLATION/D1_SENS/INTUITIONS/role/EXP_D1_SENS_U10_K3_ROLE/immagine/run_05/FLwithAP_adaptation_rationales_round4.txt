@@ -2,13 +2,13 @@ Round: 4
 Policy: distillation
 
 [Rationale CS] | role=CS
-The system has 3 clients with CPU=5 and 2 with CPU=3. Setting selection_value=3 excludes the 3-CPU clients while keeping 3 active clients (minimum 2 required). Recent metrics show Total Round Time decreased (-72.33s) and Val F1 improved (+1.15%), indicating the client_selector positively impacts performance. Training Time increased slightly (+5.11s), but overall round time benefits justify keeping the selector active. Simulation confirms 3 clients remain active (CPU>3). Confidence is moderate due to Training Time trade-off.
-CS=ON; MC=OFF; HDH=ON
+Keep client_selector ON with selection_value=3 to retain three 5-CPU clients (CPU=5>3) and exclude two 3-CPU clients, mitigating the Straggler effect. Last-round Training Time increased slightly but Total Round Time decreased by 133s, and Val F1 improved by +0.0147, indicating effective client selection. The threshold is valid as it leaves three clients active (CPU>3). CS=ON; MC=ON; HDH=ON
 
 [Rationale MC] | role=MC
-Enable Message Compressor to test its effect on communication time, which remains a notable proportion of total round time (28% in last round). While the communication time mean decreased by -2.970s from the previous round, its trend slope (+5.817) suggests gradual growth over rounds. For the moderate CNN 16k model, compression could reduce bandwidth usage without excessive overhead, especially as the previous round's communication time max (58.53s) indicates potential for optimization. Since MC was OFF in prior rounds but communication time is not yet negligible, a single trial activation balances testing and caution. CS/HDH remain unchanged per guardrail constraints. MC=ON; CS=OFF; HDH=OFF. CS=OFF; MC=ON; HDH=OFF.
+Communication time remains a significant bottleneck (mean=30.22s; 27.9% of total round time) with an upward trend (slope=+5.55). Enabling MC reduces communication overhead, which is critical for large models like CNN-16k. The last round's communication time improved by -2.27s with MC active, confirming its value despite marginal training time increases. MC is retained to sustain communication efficiency as data heterogeneity (JSD=0.2833) and non-IID clients persist. Keeping MC active offsets growing communication costs in bandwidth-constrained settings.
+CS=ON; MC=ON; HDH=ON
 
 [Rationale HDH] | role=HDH
-The system has 3 non-IID clients, and the JSD increased to 0.2833 in the last round, indicating higher data heterogeneity. While Val F1 improved slightly, persistent non-IIDness (3 clients) and the presence of 3 'New Data' clients (which may introduce additional heterogeneity) warrant keeping HDH active. HDH mitigates class imbalance in non-IID data, which is critical when JSD trends upward despite marginal F1 gains. Reassessing later is acceptable if F1 stagnates, but current metrics justify retaining HDH.
-CS=ON; MC=OFF; HDH=ON
+Activate Heterogeneous Data Handler (HDH) to mitigate non-IID data effects on 3 clients with JSD=0.2833. HDH is critical for balancing non-IID data distributions, especially with 3 non-IID clients and mixed 'New Data' persistence. Val F1 stagnation (0.5795) and rising JSD delta (0.0100) suggest HDH remains beneficial. Confidence is 0.7 due to ambiguous F1 trends but clear data heterogeneity signals. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
 

@@ -1,0 +1,15 @@
+Round: 6
+Policy: distillation
+
+[Rationale CS] | role=CS
+Clients with CPU=3 are causing higher training and communication times (last-round deltas: +2.35s Training Time, +4.447s Communication Time). Excluding them via client_selector=ON with selection_value=3 keeps 3 high-CPU clients (5,5,5), reducing straggler impact. This aligns with guardrails (minimum safe value, preserves at least two clients). Val F1 improvement (+0.0184) supports maintaining this strategy. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Current communication time mean (36.7s) shows marginal improvement over baseline but remains relatively low given the small model size (16k parameters). Compression overhead would outweigh benefits for this lightweight model; observed communication share (13.8%) is not sufficiently high to justify activation. Previous rounds with MC=ON showed inconsistent communication time reductions (+4.4s delta) which aligns with diminishing returns for small models. Maintaining MC=OFF preserves computational efficiency while communication burden remains manageable.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+Activate Heterogeneous Data Handler (HDH) to address 3 non-IID clients with JSD=0.2900, as HDH mitigates class imbalance and improves generalization on non-IID data. The recent Val F1 (+0.0184) and data_persistence=New Data for 3/5 clients (including non-IID) justify HDH reactivation to balance synthetic data. HDH was previously ON, aligning with the guardrail to test its impact when non-IID clients are active. High confidence (0.85) is based on non-IID prevalence (60%) and F1 remaining suboptimal (0.6095). CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+

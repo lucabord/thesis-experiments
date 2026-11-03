@@ -2,13 +2,13 @@ Round: 5
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate client_selector with selection_value=3 to exclude the 2 clients with CPU=3 while keeping 3 clients with CPU=5 active. This maintains the minimum 2 active clients while reducing straggler effect impact. The Val F1 has shown consistent improvement (delta +0.0248) and training time remains in positive trend despite last round's +4.740s anomaly. Excluding low-CPU clients aligns with mitigating straggler effects while preserving model diversity through majority high-CPU participation. CS=ON; MC=ON; HDH=ON
+Activate Client Selector (CS) with selection_value=3 to exclude 3-CPU clients while retaining all 5-CPU clients (3 clients active). This maintains reduced Straggler effect and preserves gains in Total Round Time (-93.85s delta) and Val F1 (+0.0218 delta) from prior rounds. The threshold 3 is minimal yet excludes lower-CPU clients without risking underpopulation (3 clients active). Confidence is high due to sustained metric improvements in the last 5 rounds. CS=ON; MC=OFF; HDH=ON.
 
 [Rationale MC] | role=MC
-Communication time has shown increasing trends (slope +3.8s/round) but remains moderate (mean 32.0s). With a small model (CNN 16k) and only slight communication overhead, the marginal gains from compression are unlikely to offset the additional computational cost. Disable MC to avoid compounding training time increases (last round +4.74s) while monitoring communication efficiency. The current configuration (client_selector ON, HDH ON) already addresses straggler and non-IID effects without MC overhead.
-CS=ON; MC=OFF; HDH=ON
+Communication time mean (28.650s) remains significant relative to training time (36.067s). Enable MC to reduce communication overhead while maintaining CPU-capable clients (selection_value=3 filters out slowest clients). Model size (16k) suggests moderate compression benefits without excessive computational cost.
+CS=ON; MC=ON; HDH=ON
 
 [Rationale HDH] | role=HDH
-The presence of 3 non-IID clients (clients 1, 2, 4) with 'New Data' persistence requires HDH to mitigate distribution shifts during batched data arrivals. While Val F1 improved slightly (+0.0248), JSD (0.2767) remains moderate, suggesting persistent non-IID effects. HDH's overhead may be justified here to maintain convergence stability on non-IID data with new data inputs.
-CS=ON; MC=ON; HDH=ON
+System has 3 non-IID clients with Val F1=0.6044 and JSD=0.2767. HDH was active in previous round (r4) with F1=0.583, and current F1 increased by +0.0218 in r5. Non-IID clients with New Data (clients 1,2,4) require HDH to address class imbalances while new data batches arrive. Keep HDH ON to stabilize convergence on non-IID data despite computational overhead. HDH is critical for non-IID data even if F1 improvements are moderate. CS=ON (selection_value=4) retains 3 clients (CPU>4) as per guardrail, MC=OFF as inherited from previous AP; CS=<ON>; MC=<OFF>; HDH=<ON>.
+CS=ON; MC=OFF; HDH=ON
 

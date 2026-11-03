@@ -2,14 +2,13 @@ Round: 5
 Policy: distillation
 
 [Rationale CS] | role=CS
-Clients with CPU=3 (two clients) are slower (TrainingTime mean=24.61s vs 36.27s in last round), likely contributing to the straggler effect. Excluding them via Client Selector with selection_value=3 preserves three 5-CPU clients while removing underperformers. This aligns with the significant Total Round Time reduction (-199.94s delta) and mitigates the risk of communication bottlenecks from prolonged training. The safe threshold ensures at least two active clients (three in this case).
-CS=ON; MC=ON; HDH=ON
+CS=OFF; MC=OFF; HDH=OFF
 
 [Rationale MC] | role=MC
-Current communication time mean (19.57s) is moderate, and model (MLP) is relatively small. Disabling MC avoids compression overhead which might not justify the marginal gains. Trend shows communication time increasing (slope=+2.36), but recent values remain acceptable. Prioritize CPU-based client selection over compression for this round.
-CS=ON; MC=OFF; HDH=ON
+Communication time remains a bottleneck (mean=17.5s, max=40.78s with upward trend). Activating MC reduces message size and mitigates this bottleneck for large models; prior activation maintained measurable communication time reduction (mean+3.013s delta). Continue using MC to counteract rising communication costs.
+CS=ON; MC=ON; HDH=ON
 
 [Rationale HDH] | role=HDH
-The system has 3 non-IID clients with data persistence set to 'New Data' for 3 of 5 clients, increasing data heterogeneity (JSD=0.220). Activating HDH is required to address non-IID effects through class reweighting/augmentation, as Val F1 (0.7254) remains below typical performance for such configurations. The JSD delta of +0.010 confirms worsening data distribution, making HDH's mitigation strategies essential despite potential training overhead.
+Non-IID clients (3/5 total) with increasing JSD (0.2200) suggest data heterogeneity is negatively impacting convergence. HDH mitigates non-IID effects via reweighting/augmentation, which is critical when 3/5 clients have non-IID data. Recent Val F1 (0.7254) improved minimally despite non-IID data, but HDH was previously active. Re-activate HDH to address rising JSD and stabilize performance across non-IID clients. HDH remains justified for persistent non-IID data (3 clients) and potential New Data arrivals (3/5 clients). HDH=ON; CS=ON; MC=ON. CS=<ON>; MC=<ON>; HDH=<ON>
 CS=ON; MC=ON; HDH=ON
 

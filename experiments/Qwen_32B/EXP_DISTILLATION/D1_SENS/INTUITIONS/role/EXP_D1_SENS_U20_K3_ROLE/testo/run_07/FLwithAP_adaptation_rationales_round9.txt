@@ -1,0 +1,15 @@
+Round: 9
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate client_selector=ON with selection_value=3 to retain three high-CPU (5) clients and exclude two low-CPU (3) clients. This reduces training and round time by mitigating stragglers, as evidenced by the 89.9s round-time improvement and acceptable 3.47s training-time increase. The threshold ensures at least two active clients (three in this case), avoiding system instability. Val F1 dip (-0.0018) is marginal, justifying continued exclusion.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Communication time mean (23.9s) shows marginal improvement (-0.47s delta) but retains increasing trend slope (2.22s/round). With 3 active clients (CPU=5) handling compression overhead better, disabling MC reduces computational tax without severe communication bottlenecks. Model size suggests compression benefits are limited for MLP architectures. Last-round communication time (57.54s max) is within acceptable range given total round time reduction (-89.93s). Decision balances compression overhead against current non-critical communication metrics.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+Enable HDH to address 3 non-IID clients with current Val F1=0.7543 (-0.0018 vs previous) and JSD=0.2100. Despite marginal F1 decline, 3/5 clients have non-IID data with 'New Data' arrivals (3 clients) increasing heterogeneity risks. HDH's class balancing mitigates non-IID effects while round times (TT -89.93s vs prior) remain efficient. Re-enabling HDH tests if additional data augmentation (needed for 3 non-IID clients) can reverse F1 stagnation in later rounds with minimal overhead.
+CS=ON; MC=ON; HDH=ON
+

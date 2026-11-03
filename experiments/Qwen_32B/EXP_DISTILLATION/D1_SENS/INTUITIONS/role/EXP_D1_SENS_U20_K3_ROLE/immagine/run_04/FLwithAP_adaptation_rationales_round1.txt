@@ -2,13 +2,13 @@ Round: 1
 Policy: distillation
 
 [Rationale CS] | role=CS
-The CPU distribution has 3 high-performance clients (5 CPUs) and 2 low-performance ones (3 CPUs). Selecting clients with CPU > 3 (the smallest safe threshold) retains the 3 fast clients while excluding the slower ones, addressing the Straggler effect. This should reduce Total Round Time and Training Time variability (e.g., eliminating the 6.58–60.89s range in training). The communication time remains unaffected by this decision. CS=ON; MC=OFF; HDH=OFF
+The Client Selector is activated with selection_value=3 to exclude the two clients with CPU=3 (lowest capacity), retaining three high-CPU (5) clients. This reduces Straggler effect risk, as the max Training/Communication Time (52.35s/55.35s) likely originated from low-CPU clients. At least two clients (three total) remain active, satisfying guardrails. Training and communication time reductions are prioritized to improve round efficiency for the first round. CS=<ON>; MC=<OFF>; HDH=<OFF>.
+CS=ON; MC=OFF; HDH=OFF
 
 [Rationale MC] | role=MC
-Last-round communication time max=60.98s (near-total round time) and increasing trend (+6.71s/round) suggest compression benefits outweigh overhead for CNN 16k model. Communication time is a clear bottleneck justifying MC activation.
-CS=OFF; MC=ON; HDH=OFF
+The observed communication time (mean=29.9s, max=55.35s) is high relative to training time (mean=23.0s). Enabling Message Compressor (MC) could reduce communication time, though overhead from compression may offset gains for small models. The model size is moderate (CNN 16k), and communication remains a bottleneck. MC should be tested in this regime to assess trade-offs between communication savings and computational cost. CS=OFF; MC=ON; HDH=OFF.
 
 [Rationale HDH] | role=HDH
-Activate heterogeneous_data_handler (HDH) to address 3 non-IID clients and low Val F1 (0.2844). The presence of non-IID data and New Data batch arrivals in 3/5 clients creates class imbalance that HDH can mitigate through data augmentation/reweighting. Although HDH adds training overhead, the current Val F1 is significantly below typical baseline levels for FashionMNIST with comparable non-IID settings, warranting the test. JSD of 0.3480 confirms substantial data heterogeneity. HDH=ON will help stabilize convergence despite computational trade-offs.
+Enable HDH to address non-IID data (3 of 5 clients are non-IID with JSD=0.348). Low initial Val F1 (0.2844) suggests poor global model generalization. HDH mitigates class imbalance via augmentation/reweighting. Data_persistence includes 3 'New Data' clients (could benefit from HDH during batched arrivals). High JSD (0.348) confirms significant non-IIDness; early HDH activation aligns with recommendations for non-IID scenarios.
 CS=OFF; MC=OFF; HDH=ON
 

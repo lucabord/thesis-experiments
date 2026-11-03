@@ -2,13 +2,29 @@ Round: 1
 Policy: distillation
 
 [Debate][Turn 1] Rationale A1 | turn=1 | agent=1
-The current Val F1 (0.3174) is low, indicating poor convergence likely due to non-IID data (3 non-IID clients, JSD=0.348). Activating Heterogeneous Data Handler (HDH) is critical to address non-IIDness. Client Selector (CS) is activated with selection_value=3 to exclude 2 low-CPU (3) clients, reducing straggler effects (Training Time min=6.03s, max=52.07s). Message Compressor (MC) is kept OFF as communication time (mean 30.03s) is moderate for a CNN 16k model, and compression overhead may not justify benefits. HDH is enabled despite increased computation to prioritize accuracy over minor time gains. CS=ON; MC=OFF; HDH=ON.
+The low Val F1 (0.3174) and high JSD (0.3480) indicate severe non-IID effects and poor model generalization. Activate HDH to mitigate non-IID data via augmentation/reweighting. Communication Time (mean=31.99s, max=59.49s) is a bottleneck: enable MC to reduce data transfer overhead. Training Time is highly variable (min=6.21s, max=57.94s) due to CPU heterogeneity: activate CS with selection_value=4 to exclude 3-CPU clients (leaving 3×5-CPU clients) and reduce Straggler effect. CS=ON; MC=ON; HDH=ON.
 
 [Debate][Turn 1] Rationale A2 | turn=1 | agent=2
-Val F1 (0.3174) is low due to 3 non-IID clients (JSD=0.3480). Activate HDH to mitigate non-IIDness. Client Selector ON with selection_value=3 excludes 2 low-CPU (3) clients, reducing straggler effect (Training Time max=52.07s). Training Time range (6.03–52.07s) and Total Round Time (93.04s) suggest high variability from stragglers. MC remains OFF as communication time (mean=30.03s) is moderate for CNN 16k. CS=ON, MC=OFF, HDH=ON
-CS=ON; MC=OFF; HDH=ON
+Low Val F1 (0.3174) and high JSD (0.3480) indicate severe non-IID effects. Enable HDH to mitigate data heterogeneity via class balancing/augmentation. Communication Time (mean=31.99s, max=59.49s) is a bottleneck: activate MC to reduce data transfer overhead. Training Time is highly variable (min=6.21s, max=57.94s) due to CPU heterogeneity (3-CPU clients). Activate CS with selection_value=3 to exclude 3-CPU clients (leaving 3×5-CPU clients) and reduce Straggler effect. CS=ON; MC=ON; HDH=ON.
 
 [Debate][Turn 1] Rationale A3 | turn=1 | agent=3
-Activate Client Selector with selection_value=4 to exclude 2 low-CPU clients (3 CPUs), reducing straggler effect (Training Time max=52.07s) and Total Round Time (93.04s). Enable Heterogeneous Data Handler (HDH) to address 3 non-IID clients (JSD=0.348) and improve Val F1 (0.3174). Message Compressor remains OFF since communication time (mean=30.03s) is moderate for CNN 16k. CS=ON, MC=OFF, HDH=ON
-CS=ON; MC=OFF; HDH=ON
+Low Val F1 (0.3174) and high JSD (0.3480) indicate severe non-IID effects. Enable HDH to address class imbalances via reweighting/augmentation. Training Time (min 6.21s vs max 57.94s) shows CPU heterogeneity; activate Client Selector with selection_value=3 to exclude 3-CPU clients, ensuring 3×5-CPU clients remain (≥2 clients required). Communication Time (mean 31.99s) is a bottleneck, but CNN 16k model is small—compression overhead may outweigh benefits, so keep MC OFF. CS=ON; MC=OFF; HDH=ON.
+
+[Debate][Turn 2] Rationale A1 | turn=2 | agent=1
+Activate Client Selector (selection_value=4) to exclude 3-CPU clients (straggler mitigation), reducing Total Round Time (mean Training Time=26.2s vs max=57.94s). Enable Heterogeneous Data Handler (3 non-IID clients, JSD=0.3480) to address data heterogeneity. Avoid Message Compressor for CNN 16k (small model; compression overhead likely outweighs benefits). Last-round Val F1=0.3174 is critically low for non-IID setup. CS=ON; MC=OFF; HDH=ON.
+
+[Debate][Turn 2] Rationale A2 | turn=2 | agent=2
+CPU heterogeneity (3×5-CPU, 2×3-CPU) creates stragglers (Training Time min–max 6.21–57.94 s). Activate Client Selector with selection_value=4 to retain 3×5-CPU clients, reducing Training Time variance and Total Round Time. Communication Time remains high (mean=31.99 s) but CNN 16k is small—compression overhead would outweigh benefits, so keep MC OFF. 3 non-IID clients (JSD=0.3480) and low Val F1 (0.3174) justify enabling HDH to address class imbalance via augmentation/reweighting. CS=ON; MC=OFF; HDH=ON.
+
+[Debate][Turn 2] Rationale A3 | turn=2 | agent=3
+High Training Time variance (min 6.21s vs max 57.94s) and high Communication Time (mean 31.99s) indicate CPU heterogeneity (3-CPU clients) and communication bottleneck. Activate Client Selector (selection_value=4) to exclude 3-CPU clients, reducing Straggler effect and improving Total Round Time. Enable Message Compressor for 16k CNN model to test mitigation of communication bottleneck (Communication Time max=59.49s). Activate Heterogeneous Data Handler for 3 non-IID clients (JSD=0.3480) to address data heterogeneity and improve Val F1 (0.3174). CS=ON; MC=ON; HDH=ON.
+
+[Debate][Turn 3] Rationale A1 | turn=3 | agent=1
+Activate Client Selector (selection_value=4) to exclude 3-CPU clients (straggler mitigation), reducing Training Time variance (min=6.21s vs max=57.94s) and Total Round Time. Enable Heterogeneous Data Handler for 3 non-IID clients (JSD=0.3480) to address data heterogeneity and improve Val F1 (0.3174). Avoid Message Compressor for CNN 16k model (small size; compression overhead would likely outweigh benefits). CS=ON; MC=OFF; HDH=ON.
+
+[Debate][Turn 3] Rationale A2 | turn=3 | agent=2
+CPU heterogeneity (3×5-CPU, 2×3-CPU) causes stragglers (Training Time min=6.21s vs max=57.94s). Activate Client Selector (selection_value=4) to exclude 3-CPU clients, reducing Training Time variance and Total Round Time. Enable Heterogeneous Data Handler for 3 non-IID clients (JSD=0.3480) and low Val F1 (0.3174) to mitigate data heterogeneity. Avoid Message Compressor for CNN 16k model (small size; compression overhead likely outweighs benefits). CS=ON; MC=OFF; HDH=ON.
+
+[Debate][Turn 3] Rationale A3 | turn=3 | agent=3
+CPU heterogeneity (3×5-CPU vs 2×3-CPU) causes stragglers (Training Time min=6.21s vs max=57.94s). Activate Client Selector (selection_value=4) to exclude 3-CPU clients, reducing Training Time variance and Total Round Time. Keep Message Compressor OFF for CNN 16k model (small size; compression overhead outweighs benefits). Enable Heterogeneous Data Handler for 3 non-IID clients (JSD=0.3480) and low Val F1 (0.3174) to mitigate data heterogeneity via class reweighting/augmentation. CS=ON; MC=OFF; HDH=ON.
 

@@ -2,14 +2,14 @@ Round: 5
 Policy: distillation
 
 [Rationale CS] | role=CS
-CPU distribution shows 3 clients with 5 CPUs and 2 with 3 CPUs. Threshold=3 is the smallest safe value that excludes low-CPU clients (3) while keeping 3 high-CPU clients active. This maintains Straggler mitigation without over-exclusion, aligning with the recent +99s Total Round Time reduction and +0.0770 Val F1 improvement. The threshold ensures at least two active clients (3 active) and preserves model diversity from non-IID clients (3 of 5).
-CS=ON; MC=OFF; HDH=ON
+Activate Client Selector with selection_value=3 to exclude 2 low-CPU clients (CPU=3), keeping 3 high-CPU clients (CPU=5). This reduces Straggler effect by eliminating slowest clients while preserving at least 2 active clients (threshold is valid per guardrails: 3 clients >3, 2 clients <=3). Training time mean increased in last round but Total Round Time dropped by 107s, suggesting potential further reduction with CS. Val F1 improved by +0.07 despite HDH overhead, supporting continued exclusion of 3-CPU clients for performance gains.
+CS=ON; MC=ON; HDH=ON
 
 [Rationale MC] | role=MC
-Communication time is increasing (+3.45 s/round) with a high max (65.37s) despite client selection. Message compressor could mitigate this bottleneck, especially for clients with New Data arriving in batches. While small model overhead concerns exist, recent communication time growth justifies testing compression benefits. Selection_value=3 preserves 3/5 (CPU>3) while excluding 2/5 (CPU=3) clients as per CPU distribution [5,5,5,3,3].
+Communication time mean increased by +2.220s and has a strong upward trend slope (3.2s/round), indicating a growing bottleneck. Enabling Message Compressor to reduce communication overhead despite potential computational cost, as communication time already consumes ~13% of total round time. Client selector and HDH retained from previous configuration.
 CS=ON; MC=ON; HDH=ON
 
 [Rationale HDH] | role=HDH
-Activate HDH due to 3 non-IID clients and 3/5 clients receiving New Data, which requires mitigation for class imbalance. Recent Val F1 (0.6026) remains below comparable IID benchmarks (historical delta +0.077), indicating persistent non-IID challenges. Despite training time decreasing (-2.64s slope) and comm time increasing slightly (+3.45s slope), HDH's local computation overhead is justified by new data arrivals and non-IID ratios. Last round’s JSD (0.2767) and non-IID client activity (clients 1,2,4) reinforce relevance. CS=ON (from previous); MC=OFF (from previous). CS=<ON>; MC=<OFF>; HDH=<ON>
-CS=ON; MC=OFF; HDH=ON
+The system has 3 non-IID clients with New Data arriving in multiple clients (3/5), which increases data heterogeneity. Despite recent Val F1 improvement (+0.0705), the global F1 (0.5982) remains suboptimal given the non-IID distribution. Enabling HDH is justified to mitigate class imbalance through augmentation/distillation, as the training time increase (mean +8.25s) is manageable (max 57.73s). JSD is still moderate (0.2767), suggesting HDH could further reduce distribution divergence. Confidence is medium-high as non-IID conditions persist but F1 is improving. HDH=ON
+CS=ON; MC=ON; HDH=ON
 

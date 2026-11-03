@@ -2,14 +2,13 @@ Round: 5
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate Client Selector to mitigate straggler effect by excluding low-CPU (3) clients. Current configuration shows three 5-CPU clients and two 3-CPU clients. Selection_value=3 ensures only 3-CPU clients are excluded while keeping three active. Training/communication time improvements in last round (-12.7s/-3.5s) suggest faster clients could reduce round time further without compromising model diversity. Confidence high due to clear CPU threshold compliance.
+Current CPU values [5,5,5,3,3] allow selection_value=3 (smallest safe threshold) to exclude 3-CPU clients while keeping 3 active 5-CPU clients. This adheres to guardrails requiring minimal thresholds and ≥2 eligible clients. Previous selection_value=4 was valid but not minimal. CPU configuration supports this decision with clear separation between high-spec (5) and low-spec (3) clients. CS=ON reduces straggler effects and improves round efficiency per observed communication time deltas.
 CS=ON; MC=ON; HDH=ON
 
 [Rationale MC] | role=MC
-The MLP model is relatively small, where Message Compressor overhead may outweigh benefits. Recent communication time (4.43s) is unusually low, and trend_slope (0.137) suggests marginal increases over time. Turning off MC avoids unnecessary CPU overhead for small models while maintaining low communication time in the last round. Confidence is moderate due to mixed evidence: recent communication efficiency vs model size tradeoffs.
-CS=OFF; MC=OFF; HDH=ON
+Communication time shows an upward trend (slope +3.898) with high variability (max 53.52s) in the last round. Enabling MC addresses communication bottleneck risks, as higher model parameters in MLP configurations benefit from compression despite decompression overhead. The 1.09% communication share (r4) remains significant, and MC historically reduces this metric in larger models. Decide cautiously due to small mean increase (+0.66s), but the rising slope and high outliers justify activation. MC=ON
+CS=ON; MC=ON; HDH=ON
 
 [Rationale HDH] | role=HDH
-Activate HDH to mitigate non-IID effects. With 3 non-IID clients (JSD=0.2200) and rising JSD (+0.0180), HDH's class reweighting/augmentation can improve convergence. Val F1 is suboptimal for non-IID clients (0.7272 vs potential), and 3/5 clients have batched New Data, making HDH timing relevant. Confidence high due to clear non-IID presence and JSD trend. HDH=<ON>. CS=<OFF>; MC=<ON>; HDH=<ON>.
-CS=OFF; MC=ON; HDH=ON
+Activate HDH to address non-IID data distribution (3 clients with non-IID) and rising JSD (0.22), which may harm convergence. Although Val F1 improved slightly, HDH has been OFF recently and new data arrivals (3/5 clients) suggest persistent non-IID risks. Test reactivation to balance local diversity vs. global performance; confidence based on presence of non-IID clients and marginal F1 gains over last 4 rounds. CS=ON; MC=ON; HDH=ON
 

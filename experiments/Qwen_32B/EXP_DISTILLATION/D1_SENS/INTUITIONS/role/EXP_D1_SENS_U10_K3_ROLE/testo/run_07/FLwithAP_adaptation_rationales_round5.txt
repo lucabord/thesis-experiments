@@ -2,14 +2,13 @@ Round: 5
 Policy: distillation
 
 [Rationale CS] | role=CS
-The three low-CPU clients (CPU=3) likely contribute to the Straggler effect, increasing Training Time (mean +5.59s). Setting selection_value=3 excludes these two clients (CPU=3) while retaining the three high-CPU clients (CPU=5), ensuring at least two active clients. This should reduce total round time and stabilize training duration, as observed in Example 2. The decision is supported by the significant Total Round Time reduction (-74.53s) in the last round despite increased Training Time, suggesting client exclusion is beneficial here. Confidence is high due to clear performance trade-offs and alignment with historical examples.
-CS=ON; MC=ON; HDH=ON
+Val F1 is decreasing (-0.0211) despite Total Round Time improvements (-93.010 s), indicating that excluding low-CPU clients (3-CPU) via Client Selector is reducing model diversity. Val F1 is the primary optimization target; the drop suggests the trade-off between round time and accuracy is no longer beneficial. Deactivating CS will include all clients to preserve diversity and potentially stabilize Val F1. CS=OFF; MC=OFF; HDH=ON
 
 [Rationale MC] | role=MC
-Communication Time has a steep upward trend (slope +2.95) with last-round mean of 40.57s. For large models like AGNEWS-MLP, compression overhead is justified by communication gains. MC was ON previously with improving results (r1 comm 0.161→r4 0.110 share despite 40.57s max), so re-enabling to maintain communication efficiency. MC=ON; confidence=0.85.
+Current communication time (20.6s mean, 49.7s max) shows high variance and positive trend (slope +2.94) despite client_selector=ON (selection_value=4) in previous round. Enabling MC could reduce bottleneck risks for high-traffic clients (ID 1,2,4) with 49.7s peak communication time, though compression overhead may marginally increase training time for 3-CPU clients.
 CS=ON; MC=ON; HDH=ON
 
 [Rationale HDH] | role=HDH
-Non-IID clients (3/5) and rising JSD (0.22) indicate persistent data heterogeneity requiring HDH mitigation. Though Val F1 decreased (-0.0211) in last round, the 3 New Data clients with batched arrivals likely introduced more non-IIDness, necessitating HDH to rebalance class distributions. HDH remains critical for long-term stability even if short-term metrics dip; keep activated to address ongoing non-IID effects.
-CS=OFF; MC=OFF; HDH=ON
+Activate HDH to address non-IID clients and increased JSD (0.22). Despite Val F1 decreasing slightly, higher JSD suggests mitigating data heterogeneity is critical. HDH was previously ON but Val F1 dropped; reactivating it now (with 3 non-IID clients) may improve generalization as new data arrives for 3 clients. Confidence: 0.7 due to mixed Val F1/JSD signals.
+CS=ON; MC=OFF; HDH=ON
 

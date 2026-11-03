@@ -1,0 +1,14 @@
+Round: 8
+Policy: distillation
+
+[Rationale CS] | role=CS
+Keep Client Selector ON with selection_value=3 to retain three high-CPU clients (CPU=5) and exclude two low-CPU clients (CPU=3). This maintains sufficient client diversity while mitigating the Straggler effect, which contributed to improved Total Round Time (-71.07s delta) despite increased Training Time (+3.68s mean). The selection_value=3 is the minimal safe threshold (per CPU distribution [5,5,5,3,3]) to keep ≥2 clients active (three in this case). Val F1's marginal decline (-0.47%) suggests potential overfitting or reduced data diversity, but the gains in round efficiency outweigh this risk for now. CS=ON; MC=OFF; HDH=ON
+
+[Rationale MC] | role=MC
+Communication time share increased to 14.6% of total round time despite a -5.59s delta, indicating relative importance. With 3 non-IID clients and persistent communication overhead (mean 16.06s, max 32.24s), enabling MC would reduce bandwidth demands. While compression adds computational overhead, current round time (77.53s) has sufficient margin to absorb this. Recent 5-round communication trend slope shows rising proportion, justifying proactive activation to test its benefit/overhead trade-off. MC was OFF in previous rounds despite non-IID clients and growing communication share, warranting experimental activation.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Non-IID clients (3) remain active with New Data arrivals in 3/5 clients. HDH was previously ON (round 7) with minor F1 degradation (-0.0047) and JSD reduction (-0.01). Since non-IID clients persist and data_persistence_per_client shows New Data, HDH is retained to mitigate potential distribution shifts. JSD improvement suggests partial effectiveness despite F1 stagnation; higher confidence avoided due to ambiguous F1 trend.
+CS=ON; MC=OFF; HDH=ON
+

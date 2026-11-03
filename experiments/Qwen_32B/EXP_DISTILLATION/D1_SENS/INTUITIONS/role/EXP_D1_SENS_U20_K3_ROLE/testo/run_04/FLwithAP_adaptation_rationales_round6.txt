@@ -2,13 +2,12 @@ Round: 6
 Policy: distillation
 
 [Rationale CS] | role=CS
-Client CPUs are [5,5,5,3,3]; threshold=4 ensures 3 clients (CPUs>4) remain active (CPU=5), while excluding 2 low-CPU clients. This mitigates Straggler effect as Training Time min–max (35.22–48.36s) shows variability. Recent Total Round Time improved by -109.35s, indicating prior CPU-based exclusion helped. Must maintain at least 2 active clients (3 clients ≥5 satisfy this). Confidence: 0.82 due to clear CPU disparity and prior round improvements. CS=ON; MC=ON; HDH=ON
+Client Selector remains ON with selection_value=3 to exclude CPU=3 clients (lowest-tier) while retaining three high-CPU clients. This maintains a strong training cohort (3 clients) and leverages the +0.0163 Val F1 improvement in last round. Total Round Time dropped by 110.19s despite training time mean rising, indicating Straggler effect mitigation. Smallest safe threshold (3) balances client diversity and performance.
+CS=ON; MC=ON; HDH=ON
 
 [Rationale MC] | role=MC
-The message compressor is deactivated to reduce training time overhead. Despite a slight communication time increase, the trend slope shows rising communication duration (2.46s/round), which might not justify the compression cost for this MLP model. Disabling MC could mitigate its added computational burden (training time increased by +6.007s in last round). Current communication time (19.98s) is moderate, and the Total Round Time has already improved significantly (-109.35s delta), reducing the need for aggressive compression.
-CS=ON; MC=OFF; HDH=ON
+Communication time is trending upward (slope +2.12) with high variability (1.62–53.25s) across clients. Enabling MC reduces communication overhead, which is critical for mitigating the 18.63s mean communication time. Historical communication share (0.09–0.12) justifies compression despite computational cost, especially since training time (34.37s mean) remains stable. MC was previously active and should remain ON to address rising communication bottlenecks. CS=ON; MC=ON; HDH=ON.
 
 [Rationale HDH] | role=HDH
-System has 3 non-IID clients (1,2,4) with JSD=0.2200. HDH must be enabled to address non-IID data distribution and improve convergence stability. The 3 non-IID clients show suboptimal F1 (0.7421 vs potentially higher with HDH). New Data clients (3/5) suggest ongoing data evolution requiring HDH for adaptive mitigation. F1 has only marginally improved by 0.0144 despite non-IID conditions. HDH remains critical for balancing class distributions in heterogeneous data environments.
-CS=ON; MC=ON; HDH=ON
+The Heterogeneous Data Handler (HDH) is kept active because 3 of 5 clients are non-IID (data_distribution_counts: {'NON-IID': 3}), and 3 clients have 'New Data' (batched arrivals). Non-IID data persistence and incoming new data necessitate HDH to address class imbalance and improve convergence. While Val F1 improved slightly (+0.0163), the JSD (0.2200) indicates moderate heterogeneity, justifying continued use of HDH. Training time increased by +3.890 s, but HDH’s overhead is acceptable given the presence of new non-IID data. HDH was previously ON, and its removal would likely degrade performance in later rounds. Confidence: 0.75 due to moderate F1 gains and ongoing non-IID data persistence. CS=ON; MC=ON; HDH=ON.
 

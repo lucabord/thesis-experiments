@@ -2,14 +2,13 @@ Round: 1
 Policy: distillation
 
 [Rationale CS] | role=CS
-CPU-per-client distribution [5,5,5,3,3] shows clear CPU heterogeneity. Excluding 2 low-CPU clients (CPU=3) via selection_value=3 keeps 3 high-CPU clients (CPU=5) active, reducing straggler effect. Training/Communication Time metrics show large variability (max 59.36s / 67.54s), suggesting slower clients may be skewing round performance. Selection_value=3 is minimal to exclude slowest clients while maintaining sufficient diversity (3 active clients)
-CS=ON; MC=OFF; HDH=OFF
+CPU distribution shows 3 clients with 5 CPUs and 2 with 3 CPUs. Enabling Client Selector with selection_value=3 excludes the 3-CPU clients, addressing the Straggler effect. This could reduce Total Round Time (mean Training Time=26.06s, max=58.61s) by eliminating slower clients. At least three clients (5-CPU) will remain active, satisfying the guardrail of two clients. The confidence is moderate (0.75) due to limited round history but strong alignment with CPU-based optimization criteria. CS=ON; MC=OFF; HDH=OFF.
 
 [Rationale MC] | role=MC
-Message Compressor (MC) is kept OFF for the first round. The current model size (16k CNN) is relatively small, so communication time overheard (35.38s mean, 9.34-67.54s range) is manageable without compression. Enabling MC introduces CPU-intensive compression/decompression overhead, which risks slowing low-CPU clients (3x CPUs present) more than it would reduce communication time. The communication time slope (-11.42) shows recent improvement, making early MC activation unnecessary for this round.
-CS=OFF; MC=OFF; HDH=OFF
+Communication time (mean=35.402s) is a substantial portion of the Total Round Time (112.5s) and shows high variability (10.49–65.56s). Enabling Message Compressor may reduce communication overhead for the CNN 16k model, particularly for clients with max 65.56s communication time, despite potential compression overhead. The moderate confidence reflects uncertainty about net gains for this model size, but the high communication variance justifies testing.
+CS=OFF; MC=ON; HDH=OFF
 
 [Rationale HDH] | role=HDH
-Activate Heterogeneous Data Handler (HDH=ON) to address non-IID clients (3 of 5 clients), which is driving low Val F1 (0.312). HDH mitigates class imbalance through augmentation/distillation, improving model generalization on heterogeneous data. The risk of computational overhead is acceptable here, as Val F1 stagnation (0.312 in Round 1 with all patterns OFF) suggests data heterogeneity is the dominant bottleneck.
+The system has 3 non-IID clients (60%) with Val F1=0.3120, significantly below typical performance for FashionMNIST. Enabling HDH addresses non-IID data imbalance and improves global model generalization. JSD=0.3480 confirms substantial heterogeneity requiring mitigation. Prior rounds (all with HDH=OFF) show suboptimal convergence despite 3 non-IID clients having 'New Data' (batched updates), making HDH necessary to handle dynamic data shifts.
 CS=OFF; MC=OFF; HDH=ON
 

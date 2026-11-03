@@ -1,0 +1,15 @@
+Round: 8
+Policy: distillation
+
+[Rationale CS] | role=CS
+The current CPU distribution has three clients with 5 CPUs and two with 3 CPUs. Selecting clients with CPU > 4 excludes the 3-CPU clients, retaining three high-CPU clients (≥5) while maintaining at least two active clients. This threshold (4) minimizes computational slack without risking round failure. The Total Round Time has already improved significantly (from 236s to 92.7s), and training time remains stable. Continued exclusion of low-CPU clients aligns with the goal of reducing Straggler effects.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Disable Message Compressor despite small communication time deltas. Current communication time (mean=20.71s, range=3.03-47.02s) is moderate and not a major bottleneck compared to training time (mean=46.4s). For MLP models, compression overhead likely exceeds benefits. Letting MC OFF avoids wasting computational resources on small gains; recent communication time share (8.9%) is low enough to not justify the tradeoff.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+Heterogeneous data persists across 3 non-IID clients (IDs 1,2,4). Although Val F1 improved marginally (0.7472, +0.0026) and JSD decreased (0.21, -0.01), 3 non-IID clients with 'New Data' introduce ongoing heterogeneity risks. Keeping HDH active sustains class reweighting/augmentation benefits for non-IID clients despite modest gains, as model accuracy remains suboptimal (max 0.7472) and data distribution diverges from IID (3 non-IID clients).
+CS=ON; MC=ON; HDH=ON
+

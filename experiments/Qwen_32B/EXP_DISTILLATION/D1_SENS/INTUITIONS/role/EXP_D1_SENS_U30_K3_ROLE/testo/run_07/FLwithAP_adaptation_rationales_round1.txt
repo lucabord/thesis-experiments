@@ -2,14 +2,14 @@ Round: 1
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate client_selector (CS=ON) with selection_value=3 to exclude 2 low-CPU clients (CPU=3) and retain 3 high-CPU clients (CPU=5). Training time min-max in last round (7.22–36.5s) indicates severe straggler effect from low-CPU clients. Keeping only 5-CPU clients reduces max training time from 36.5s (last round) to at most 12.04s (observed max for 5-CPU clients in the TrainingTime_s tail), improving round time predictability. At least two 5-CPU clients (IDs 0,1,2) exceed selection_value=3, satisfying guardrails. Client diversity remains sufficient (3 active clients) while mitigating straggler-induced latency.
+Current Val F1 (0.3384) is low with high Training/Communication Time variance (5.89-32.82s, 1.93-37.03s). CPU=3 clients (2 instances) likely cause straggler effects. Activate client_selector with selection_value=3 to retain 3 clients (CPU>3) and eliminate 2 slower clients. This reduces round time variability while preserving at least 2 active clients. Confidence is moderate (0.7) due to insufficient prior metrics for comparison.
 CS=ON; MC=OFF; HDH=OFF
 
 [Rationale MC] | role=MC
-High communication time variance (min 2.23s to max 37.91s) suggests compression could reduce outliers. AGNEWS-MLP model size is ambiguous, but enabling MC might alleviate communication bottlenecks without excessively increasing training overhead. Confidence weighted toward ON due to significant communication time skew.
+The current communication time (mean 16.94s, max 37.03s) suggests that message compression could reduce latency, especially given the 3 non-IID clients with New Data that might send larger updates. The MLP model on AGNEWS is likely medium-sized, making compression beneficial. However, the overhead from compression/decompression is offset by the high communication skew observed in the round. Enabling Message Compressor addresses this bottleneck while maintaining system stability.
 CS=OFF; MC=ON; HDH=OFF
 
 [Rationale HDH] | role=HDH
-Non-IID clients (3/5 clients) are present with Val F1 at 0.3384 (well below typical baseline for AGNEWS). HDH must be activated to mitigate non-IID data effects through class reweighting/augmentation. Data_persistence shows 3 'New Data' clients which may introduce ongoing heterogeneity. HDH activation is critical for convergence improvement despite computational overhead. Confidence is high but not perfect due to limited round history. HDH is kept OFF in previous_ap but must be tested now per guardrails.
+Activate HDH to address 3 non-IID clients (IDs 1,2,4) with Val F1=0.3384, which is significantly lower than typical performance for AGNEWS with 5 clients. Non-IID data distribution (3/5 clients) combined with data_persistence=New Data for 3 clients indicates dynamic data heterogeneity requiring active mitigation. HDH's augmentation/reweighting will improve model generalization on class-imbalanced data.
 CS=OFF; MC=OFF; HDH=ON
 

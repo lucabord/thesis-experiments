@@ -1,0 +1,14 @@
+Round: 6
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate client_selector with selection_value=3 to exclude low-CPU clients (CPU=3) while retaining three clients (CPU=5). This reduces straggler effects, as evidenced by significant Total Round Time reduction (-110.710 s) and communication time improvement in previous rounds. The threshold ensures at least two clients remain active (3 clients with CPU=5), aligning with guardrails. CS=<ON>; MC=<ON>; HDH=<ON>.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Recent communication time (mean 13.94s) remains relatively high for an MLP model. Message compression can help reduce transmission overhead without overloading clients, as CPU resources are sufficient (>=4 CPUs active). Turn MC ON to sustain the recent -4.92s reduction in communication time while mitigating potential regression in larger rounds. Avoid consecutive rounds of MC usage but keep it ON this round to maintain progress. Communication proportion (10.8% of total round time) supports this decision.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+The current configuration has 3 non-IID clients with Val F1 at 0.7314 (delta +0.0069). HDH has been active in prior rounds but was deactivated in the last reported snapshot. Given the presence of non-IID clients and the marginal F1 gain despite improved Total Round Time (-110.710s), reactivating HDH mitigates class imbalance in non-IID subsets (3 clients) without overloading the system (mean Training Time 34.410s). The JSD remains stable at 0.2200, suggesting HDH can stabilize convergence. Confidence is moderate due to modest F1 deltas but high due to non-IID prevalence. HDH=<ON>. CS=OFF; MC=OFF; HDH=ON.
+

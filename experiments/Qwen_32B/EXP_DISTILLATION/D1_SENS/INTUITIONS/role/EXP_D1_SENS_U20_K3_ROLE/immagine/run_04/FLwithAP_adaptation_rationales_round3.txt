@@ -1,14 +1,11 @@
 Round: 3
 Policy: distillation
 
-[Rationale CS] | role=CS
-Activate Client Selector with selection_value=3 to exclude 3-CPU clients (slowest group), reducing training and total round time via straggler mitigation. Current CPU distribution ([5,5,5,3,3]) guarantees at least three active clients (5-CPU) for safety. This improves parallelization efficiency while preserving model diversity from three clients. CS=ON; MC=ON; HDH=ON.
-
 [Rationale MC] | role=MC
-Enable Message Compressor to counteract rising communication time (mean 27.223s, +2.097s delta) despite computational overhead. Model size (CNN 16k) balances compression benefits; previous rounds showed communication time increasing more sharply (trend slope +6.29). The trade-off is justified here to stabilize communication bottlenecks. Confidence is moderate due to variable training time overhead from compression.
-CS=ON; MC=ON; HDH=ON
+Communication time trend is rising (+5.904/slope) despite compression being active, suggesting diminishing returns for the 16k CNN model. For small models, compression overhead likely outweighs benefits; disable to reduce client-side computation. Training time increased (+17.967s) while total round time improved, indicating compression-related overhead may now be counterproductive.
+CS=ON; MC=OFF; HDH=ON
 
 [Rationale HDH] | role=HDH
-Heterogeneous Data Handler remains active to address 3 non-IID clients with data persistence set to 'New Data' for 3 clients, indicating ongoing data heterogeneity. The rising JSD (0.2733) and modest F1 (0.4914) reinforce the need for HDH to mitigate non-IID effects and improve generalization despite its computational cost. Current configuration already includes HDH from previous AP, and its continued activation aligns with the guardrail to test its impact even with weak evidence given the presence of non-IID clients. HDH=ON; CS=ON; MC=ON.
+Activate HDH to address non-IID clients (3 out of 5) and New Data (3 clients) in the system. Despite limited Val F1 improvement (+0.0006), the JSD increased by 0.1267, indicating persistent data heterogeneity requiring mitigation. HDH remains necessary to handle non-IID class imbalance and potential new data shifts. However, weak evidence in metrics (flat F1, only marginal 0.4930 score) supports only moderate confidence.
 CS=ON; MC=ON; HDH=ON
 

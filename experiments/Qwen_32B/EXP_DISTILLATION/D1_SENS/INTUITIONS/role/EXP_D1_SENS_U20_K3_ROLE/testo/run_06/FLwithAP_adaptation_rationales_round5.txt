@@ -2,13 +2,14 @@ Round: 5
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate Client Selector with selection_value=3 to exclude clients with CPU=3 (weaker devices) while keeping three 5-CPU clients active. This maintains at least two clients and addresses the Straggler effect observed in training time increases (+26.141s) despite reduced Total Round Time (-81.73s). The Val F1 drop (-0.0244) suggests potential trade-offs, but CPU heterogeneity (5/3 split) justifies ongoing selection to minimize tail latencies. CS=<ON>; MC=<OFF>; HDH=<ON>.
-CS=ON; MC=OFF; HDH=ON
+Current CPU distribution [5,5,5,3,3] supports client_selector=ON with selection_value=3. This excludes 2 low-CPU clients (CPU=3) while keeping 3 high-CPU clients (CPU=5). Last-round metrics show Val F1 improved (+1.36%) and Total Round Time dropped by 102.52s, despite Training Time increasing by 5.04s. Excluding lower-CPU clients reduces straggler effect without sacrificing model diversity. Confidence remains high due to sustained performance gains.
+CS=ON; MC=ON; HDH=ON
 
 [Rationale MC] | role=MC
-Communication Time mean increased by +10.392 s and trend_slope=+2.316, indicating rising bottleneck. Enable Message Compressor (MC) to reduce communication overhead, as its computational cost may be acceptable given the increasing communication time. MC is likely to offset the trend with compression gains, especially for client-level variance (min=2.15s, max=50.20s).
+Communication Time mean (17.907s) increased by 5.037s over last round, with trend_slope=+2.11s/round. This suggests communication is becoming a bottleneck as per-client Comm Time ranges from 1.75–43.44s. Enabling Message Compressor (MC) is strongly indicated to reduce payload size, especially for clients with extreme 43s spikes. Last3 Mean shows inconsistent but upward-trending communication, and model size (MLP on AGNEWS) is likely compressible. MC remains active to counteract this growing bottleneck.
 CS=ON; MC=ON; HDH=ON
 
 [Rationale HDH] | role=HDH
-Recent non-IID data persistence (3 New Data clients) and Val F1 decline (-0.0244) suggest non-IID effects persist despite prior HDH use. HDH improves non-IID generalization (observed in prior rounds) and is needed to address current F1 stagnation and new data arrivals. Activate HDH to counter non-IID class imbalance in clients 1,2,4 with fresh data batches. CS=ON; MC=OFF; HDH=ON
+The system has 3 non-IID clients with New Data persistence, and JSD (0.22) indicates significant data heterogeneity. HDH mitigates non-IID effects through augmentation/reweighting. Val F1 (0.7413) has improved slightly (+0.0136) since last round but remains below peak values. Enabling HDH addresses data distribution gaps, especially as New Data clients may introduce new heterogeneity. HDH was previously active but deactivating it risks stagnation on non-IID clients given the current JSD trend. Recent Val F1 improvements align with HDH’s intended impact on non-IID mitigation. CS=<ON>; MC=<ON>; HDH=<ON>
+CS=ON; MC=ON; HDH=ON
 

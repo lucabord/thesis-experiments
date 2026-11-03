@@ -2,12 +2,13 @@ Round: 4
 Policy: distillation
 
 [Rationale CS] | role=CS
-The current CPU distribution shows three clients with 5 CPUs and two with 3 CPUs. Setting client_selector=ON with selection_value=3 excludes the two 3-CPU clients while retaining three 5-CPU clients (satisfying the two-client minimum). This aligns with the observed improvement in Total Round Time (-53.57s) and Val F1 (+0.0296) from the last round, suggesting that excluding low-capacity clients mitigates the Straggler effect. The Training Time mean increased slightly (+6.01s) but remains within acceptable bounds given the overall performance gains. Selecting the smallest safe threshold (3 vs. 4) ensures minimal disruption while targeting the slowest clients. CS=ON; MC=OFF; HDH=ON.
+Client Selector should remain ON to exclude low-CPU clients (CPU=3) and mitigate the Straggler effect. Selection_value=3 is the smallest safe threshold that retains 3 active clients (CPUs=5) while excluding 2 lower-CPU clients. Current Val F1 shows marginal improvement (+0.0390) and Total Round Time decreased significantly (-105s), indicating that retaining higher-CPU clients supports performance. The threshold is validated against observed CPUs: at least two clients (5,5,5) will exceed selection_value=3, ensuring system stability. CS=ON; MC=ON; HDH=ON.
 
 [Rationale MC] | role=MC
-Current communication time (31.987s mean) shows marginal reduction from previous round, but trend_slope indicates increasing communication time over multiple rounds. With a small model (CNN 16k), compression overhead might outweigh benefits. Decision to keep MC OFF preserves computational resources while maintaining recent communication time improvements. Confidence is moderate due to uncertainty in long-term communication time trends.
-CS=ON; MC=OFF; HDH=ON
+Communication time remains elevated with a mean of 29.913s and max 56.680s per client, while the model size is moderate (16k parameters). Enabling Message Compressor reduces communication volume, which is beneficial for mixed New/Same Data clients facing potentially increasing data traffic. Recent compression time trends are stable, and the overhead from compression/decompression for a mid-sized model is manageable. Confidence is moderate as smaller models risk marginal gains from compression, but the observed decrease in communication time (-5.58s delta) justifies maintaining it for now.
+CS=ON; MC=ON; HDH=ON
 
 [Rationale HDH] | role=HDH
-Non-IID clients (3/5) and rising JSD (0.2833) indicate persistent data heterogeneity. HDH is already active from previous rounds and Val F1 (0.5767) improved despite heterogeneity. With 3 non-IID clients receiving New Data (batched updates), HDH remains essential to address evolving class imbalances and maintain convergence stability; CS=ON; MC=OFF; HDH=ON
+Enable Heterogeneous Data Handler (HDH) to mitigate non-IID effects from 3 out of 5 clients. Val F1 (0.5826) remains lower than typical for IID datasets despite recent +0.0390 improvement, and JSD (0.2833) indicates significant data heterogeneity. Three clients have 'New Data' arrivals, which may increase non-IID challenges in future rounds. HDH has been previously active and should remain ON to address class imbalances despite local computation overhead, as communication time reductions (now 29.913s mean) suggest Message Compressor is helping offset costs. CS is ON with selection_value=4 to retain at least 2 clients with 5-CPU while excluding 3-CPU clients.
+CS=ON; MC=ON; HDH=ON
 

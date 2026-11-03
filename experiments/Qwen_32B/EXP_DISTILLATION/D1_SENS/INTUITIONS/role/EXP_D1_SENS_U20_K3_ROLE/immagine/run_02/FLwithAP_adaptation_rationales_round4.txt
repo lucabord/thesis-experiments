@@ -2,14 +2,14 @@ Round: 4
 Policy: distillation
 
 [Rationale CS] | role=CS
-Current CPU distribution [5,5,5,3,3] supports client_selector=ON with selection_value=3 to exclude two 3-CPU clients, maintaining three active clients. This reduces Straggler effect impact as shown by recent -131.64s Total Round Time delta. The Training Time mean increase (+5.437s) is offset by stable Val F1 growth (+9.88% absolute) and larger communication time stability (+0.42s). Requires maintaining at least two active clients which 3-CPU threshold achieves. CS=ON aligns with 3 non-IID clients needing rapid aggregation.
+Client Selector is kept active to mitigate the Straggler effect caused by low-CPU clients (CPU=3). Selection_value=4 ensures only 3-CPU clients are excluded (3 clients remain active), leveraging CPU=5 clients to maintain Total Round Time gains (Δ-113s) and continued Val F1 improvement (+0.1245 delta). The threshold strictly follows guardrails (≥2 clients above 4).
 CS=ON; MC=OFF; HDH=ON
 
 [Rationale MC] | role=MC
-Communication Time mean (38.527s) remains high (29% of Total Round Time) despite recent decreases, and the trend slope (6.751s/r) indicates rising communication overhead. Enabling MC may offset this by reducing transmission size, even with small model (16k CNN), as clients have sufficient CPU (5×3 clients) to handle compression overhead. Confidence is moderate due to trade-off between communication gains and compression computational cost.
-CS=ON; MC=ON; HDH=ON
+The model is small (CNN 16k), where compression overhead likely outweighs communication benefits. Communication time is increasing slightly (+0.157 s), but not significantly compared to training time gains (-113 s total round time delta). Prioritize minimal CPU overhead for small models; keep MC OFF until communication becomes a clear bottleneck for this model size.
+CS=ON; MC=OFF; HDH=ON
 
 [Rationale HDH] | role=HDH
-The system has 3 non-IID clients (IDs 1,2,4) with 'New Data' persistence. HDH mitigates non-IID effects through data augmentation and class reweighting, which is critical as Val F1 remains suboptimal (0.6132) and JSD is rising (0.2833). Enabling HDH aligns with the system's persistent non-IID characteristics and the need to stabilize global model performance. The previous 3-rounds HDH usage suggests potential residual benefits from data rebalancing.
-CS=ON; MC=OFF; HDH=ON
+Non-IID clients (3/5) with increasing JSD (0.2833, +0.0100 delta) and batched new data arrivals (3 New Data clients) suggest data heterogeneity remains a challenge. HDH mitigates non-IID effects through reweighting/augmentation, improving global F1 (previously +0.1245 delta) while handling evolving New Data client dynamics. With 3 non-IID clients active and rising JSD, maintaining HDH is justified despite local computation overhead.
+CS=OFF; MC=OFF; HDH=ON
 

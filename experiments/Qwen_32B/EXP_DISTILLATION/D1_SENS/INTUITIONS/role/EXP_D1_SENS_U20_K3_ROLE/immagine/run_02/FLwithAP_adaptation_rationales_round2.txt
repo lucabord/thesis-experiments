@@ -2,12 +2,13 @@ Round: 2
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate Client Selector to exclude low-CPU clients (CPU=3) and improve Training/Communication Time by leveraging 3 high-CPU (CPU=5) clients. Last-round metrics (Val F1 +0.2262, Training Time -18.040 s, Communication Time -10.164 s) show recent acceleration suggests excluding lower-capacity clients could sustain this trend while meeting the guardrail of keeping ≥2 active clients. Simulation confirms selection_value=3 retains 3 clients (CPU=5) and excludes 2 clients (CPU=3), satisfying both performance and safety constraints. CS=ON; MC=OFF; HDH=OFF.
+Activate Client Selector with selection_value=3 to exclude 3-CPU clients (the slowest) while retaining 3 clients with 5-CPU. This reduces straggler impact and maintains system stability (at least two clients remain active). Recent Total Round Time decreased by 75.780s, and Training Time mean rose by 1.550s; excluding lower-CPU clients could further improve Total Round Time without compromising Val F1 (which increased by +0.1242). The threshold t=3 is the smallest safe value that excludes 3-CPU clients and keeps 3 active clients (CPUs>3).
+CS=ON; MC=OFF; HDH=OFF
 
 [Rationale MC] | role=MC
-Communication time remains a bottleneck (mean 32.36s), but the CNN 16k model is small. No strong evidence supports MC benefit; enabling MC could add overhead. Keep message_compressor OFF. CS=OFF; MC=OFF; HDH=OFF.
+Current communication times (mean 40.66s, max 83.03s) show moderate variance but are not extreme. Model size (CNN 16k) suggests light compression benefits, and overhead may outweigh gains. Communication time delta (+1.04s) is small, so no urgent need for MC. Confidence reflects ambiguous utility for small models with current metrics.
+CS=OFF; MC=OFF; HDH=OFF
 
 [Rationale HDH] | role=HDH
-Activate Heterogeneous Data Handler (HDH) to address 3 non-IID clients. While Val F1 improved significantly (+0.2262) and JSD decreased (-0.2013), the presence of non-IID data and New Data clients suggests persistent heterogeneity. HDH's data balancing techniques may further improve convergence stability and F1 score, especially with 3 non-IID clients and mixed data persistence (3 New Data). Previous AP had all patterns off, so this is a necessary baseline test for HDH's impact on non-IID mitigation. HDH=ON; confidence=0.7 (moderate evidence of non-IID impact, but some JSD reduction already observed).
-CS=OFF; MC=OFF; HDH=ON
+The presence of 3 non-IID clients with 'New Data' persistence creates evolving heterogeneity challenges. HDH is necessary to mitigate data imbalance effects, especially since Val F1 (0.4280) remains suboptimal despite a recent +0.1242 delta. The JSD (-0.1860 delta) suggests improving data distribution alignment, but HDH can further stabilize convergence. The overhead trade-off is acceptable given the current round time (127.290s) and the need to address non-IID-specific performance bottlenecks. CS=OFF; MC=OFF; HDH=ON.
 

@@ -2,12 +2,13 @@ Round: 8
 Policy: distillation
 
 [Rationale CS] | role=CS
-The Client Selector is kept ON to exclude lower-CPU clients (3) and improve Total Round Time. selection_value=3 ensures three clients (5 CPUs) remain active. The Val F1 decreased slightly, but the Total Round Time improved significantly. Confidence is high due to the clear impact on round time metrics. CS=ON; MC=OFF; HDH=ON.
-
-[Rationale MC] | role=MC
-Communication Time mean increased by 3.867s in the last round, and max communication time is 47.630s. Enabling Message Compressor could reduce bandwidth usage for large model updates (MLP on AGNEWS), though there is overhead. With 3 high-CPU clients (5 CPUs) selected by CS, they are likely capable of handling compression overhead without significantly worsening training time. The 0.7 confidence reflects this trade-off between communication benefits and computational costs.
+Activate the Client Selector with selection_value=3 (the smallest safe threshold) to exclude low-CPU (3) clients and retain three high-CPU (5) clients. This mitigates the Straggler effect, reduces total round time (which improved by -174.78s in the last round), and maintains model diversity while avoiding overfitting to lower-capacity devices. The Val F1 is slightly increasing, suggesting this strategy supports convergence despite minor training time increases. Confidence is 0.75 due to the marginal improvement in F1 and strong Total Round Time reduction.
 CS=ON; MC=ON; HDH=ON
 
+[Rationale MC] | role=MC
+Message Compressor is turned OFF due to weak evidence of communication time bottleneck (mean 21.513s, slope +1.61 but round7 communication share 6.4%) and potential overhead risk for small MLP model. Recent MC=ON showed marginal 4.123s communication time increase but no clear mitigation trend in large models. Testing OFF to assess impact on total round time (last round 96.35s with -174.78s delta from prior). CS=ON; MC=OFF; HDH=ON
+
 [Rationale HDH] | role=HDH
-Heterogeneous Data Handler is kept ON to address 3 non-IID clients with New Data arrivals. While Val F1 stagnated (0.735 vs 0.736), JSD decreased (-0.01) and HDH remains critical for mitigating class imbalances in non-IID clients. Repeating HDH is justified due to ongoing presence of non-IID data and New Data clients in 3/5 clients. CS=ON; MC=OFF; HDH=ON.
+Non-IID clients (n=3) require HDH to mitigate data heterogeneity and improve generalization. Despite minimal recent F1 improvement (+0.0006), new data arrivals in 3/5 clients (New Data) suggest HDH remains necessary to handle emerging non-IID patterns. Current Val F1 (0.7371) lags behind potential for this dataset, justifying HDH retention to address underlying class imbalances in non-IID subsets. Recent JSD reduction (0.21) indicates some progress but insufficient for full convergence.
+CS=ON; MC=ON; HDH=ON
 

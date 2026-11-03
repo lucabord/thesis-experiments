@@ -1,0 +1,15 @@
+Round: 7
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=3 to exclude 2 low-CPU clients (CPU=3), preserving 3 high-CPU clients (CPU=5). This reduces straggler impact while maintaining model diversity (3 active clients). Training Time increased slightly in the last round (delta +5.24s), suggesting lower-CPU clients contribute to training slowdowns. The threshold is minimal (3) yet safe (3+ clients active), balancing performance gains against diversity losses.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale MC] | role=MC
+Message Compressor was previously ON but communication time mean (15.97s) is already declining with recent rounds (trend slope -2.657s), suggesting marginal additional benefit from MC. Disabling MC reduces compression/decompression overhead without significant communication time loss, as current communication time is modest (mean 15.97s, min 2.08s). MC should be retested in later rounds if communication time increases or stabilizes. Confidence: 0.6 based on current communication time trends.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+The system has 3 non-IID clients with 'New Data' introducing batched heterogeneity, and JSD=0.22 confirms data diversity. HDH was previously ON during this improvement phase (Val F1 rising from 0.739→0.753), so maintaining it preserves the ongoing accuracy gains against non-IID drift. HDH's local computation overhead is justified here since 3/5 clients are non-IID and Val F1 remains 17% below typical IID baselines.
+CS=ON; MC=ON; HDH=ON
+

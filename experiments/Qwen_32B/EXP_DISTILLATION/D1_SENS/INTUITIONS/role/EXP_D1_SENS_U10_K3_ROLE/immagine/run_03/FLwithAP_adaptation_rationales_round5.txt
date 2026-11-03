@@ -2,13 +2,13 @@ Round: 5
 Policy: distillation
 
 [Rationale CS] | role=CS
-Clients with CPU=3 (2 clients) likely contribute to straggler effect. Activate Client Selector with selection_value=3 to exclude them (CPU > 3 = 3 clients), balancing Total Round Time reduction while preserving at least two active clients. Last-round metrics show Val F1 improved by +0.0272 and Total Round Time decreased by -34.270s despite increased Training Time (mean +5.183s) and Communication Time (mean +4.563s). The threshold t=3 is the smallest safe value that excludes all 3-CPU clients and keeps 3 high-CPU clients active, optimizing for non-IID (3/5 clients) and data persistence (3 New Data) constraints. CS=ON; MC=ON; HDH=ON.
+The three 5-CPU clients (clients 1-3) can be retained by setting selection_value=3 (smallest safe threshold), while excluding the two 3-CPU clients. This preserves three active clients (>=2 minimum), mitigates the straggler effect from lower-CPU devices, and aligns with the +58.65s Total Round Time reduction in the last round. Training Time variance remains high (min=1.75s to max=51.18s) due to excluded clients, but mean Training Time improved despite compression overhead. Confidence 0.85 balances training time gains and communication costs. CS=ON; MC=ON; HDH=ON.
 
 [Rationale MC] | role=MC
-The message_compressor is turned OFF to address rising communication time (current mean 34.073s, +4.563s delta) and positive trend slope (3.14). For a 16k CNN, compression overhead likely outweighs benefits, especially as communication time trends upward. Disabling MC removes computational overhead while prioritizing stabilizing communication time.
+Communication time mean increased by +6.673s in the last round despite Message Compressor being ON in prior rounds. With model size CNN 16k (small/medium), compression overhead likely outweighs benefits. Disabling MC will remove compression/decompression costs while communication time trends upward. Training with non-IID data (3 of 5 clients) necessitates retaining HDH for accuracy. Selecting CPU>3 (3 clients) balances performance gains from stronger hardware without sacrificing client diversity. Confidence 0.7 because evidence moderately supports disabling MC but retains previous configuration for HDH where needed.
 CS=ON; MC=OFF; HDH=ON
 
 [Rationale HDH] | role=HDH
-Keep HDH=ON to address 3 non-IID clients and 3 New Data clients. Val F1 improvement (0.6254, +0.0272) suggests HDH's non-IID mitigation remains effective. Although training time increased (+5.183s), the current mean (40.393s) remains manageable. With 3/5 clients having evolving data distributions, HDH's class reweighting/augmentation is critical for maintaining accuracy gains.
+Heterogeneous data is present in 3/5 clients (NON-IID), and the current Val F1 (0.6245) lags behind comparable IID runs. Heterogeneous Data Handler was previously active but may need re-enabling to address persistent non-IIDness indicated by JSD=0.2767 and 3 'New Data' clients introducing emerging heterogeneity. Reactivating HDH will apply augmentation/distillation to mitigate class imbalance, despite the computational cost, as non-IID clients outnumber IID (3:2) and Val F1 remains suboptimal. Last-round performance (delta +0.0315) suggests further gains are possible with targeted handling of heterogeneity.
 CS=ON; MC=ON; HDH=ON
 

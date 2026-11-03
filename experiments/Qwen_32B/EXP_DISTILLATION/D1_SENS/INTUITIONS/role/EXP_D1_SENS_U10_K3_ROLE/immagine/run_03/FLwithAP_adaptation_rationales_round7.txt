@@ -1,0 +1,15 @@
+Round: 7
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=3 to exclude two 3-CPU clients, keeping three 5-CPU clients active. This preserves minimum 2 clients while eliminating potential stragglers, which should reduce Total Round Time and Training Time. Last-round metrics show Val F1 improving (+5.05%) with reduced Total Round Time (-1.71s), suggesting current selection strategy is effective. The smallest safe threshold (3 vs. 4) minimizes client exclusion while maintaining computational efficiency.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale MC] | role=MC
+Communication time remains high (mean 40.27s, max 70.26s) despite recent -1.38s delta. With 3 non-IID clients and rising communication trends (+3.59s slope), enabling MC could reduce data transfer overhead. The CNN 16k model size suggests compression benefits outweigh CPU costs. Clients with CPU=5 (three instances) can handle compression overhead. MC was OFF previously but should be tested now given communication dominance in total round time (40% of 137s).
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Non-IID clients (3/5) with high JSD (0.2867) and New Data persistence warrant HDH to mitigate data heterogeneity. Recent Val F1 (0.6555) shows improvement but remains lower than ideal for non-IID scenarios. HDH was previously active and its deactivation could risk performance degradation given ongoing data challenges. Confidence 0.75 reflects moderate evidence for maintaining HDH while avoiding excessive computation overhead.
+CS=ON; MC=OFF; HDH=ON
+

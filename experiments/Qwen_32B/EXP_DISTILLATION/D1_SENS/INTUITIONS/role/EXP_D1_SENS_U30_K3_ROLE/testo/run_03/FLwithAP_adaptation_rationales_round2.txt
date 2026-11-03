@@ -2,13 +2,13 @@ Round: 2
 Policy: distillation
 
 [Rationale CS] | role=CS
-Client Selector is turned ON to exclude clients with CPU=3 (low-spec) and retain 3 clients with CPU=5. This addresses the Straggler effect by prioritizing high-CPU clients, which should reduce Training Time (current max 47.11s from likely low-CPU clients) and improve Total Round Time (−63.38s delta observed). Selection_value=4 is valid (3 clients >4, 2 clients ≤4), satisfying guardrails. Val F1 improved +0.3945 in the last round, indicating capacity for further optimization. The risk of reduced model diversity is mitigated by retaining 3 high-CPU clients, and performance gains justify the selection. CS=ON; MC=OFF; HDH=OFF.
+The system has 3 high-CPU clients (5) and 2 low-CPU clients (3). By setting selection_value=3, only the 3 high-CPU clients are included, reducing training and communication time volatility caused by slower clients. This mitigates the Straggler effect, which aligns with the recent +7.953s Training Time mean delta and high max Training Time (41.71s) in the last round. The threshold ensures at least two active clients while excluding lower-capacity ones. CS=ON; MC=OFF; HDH=OFF.
 
 [Rationale MC] | role=MC
-Enable message_compressor to reduce communication time (mean 19.517s, max 45.01s) which is rising despite reduced total round time (62.700s). Communication time share is 31.1% of total round time (19.517/62.7), suggesting it merits attention. The MLP model is not explicitly very small; compression overhead is acceptable if communication benefits outweigh it. The 2.767s communication time increase since last round implies potential benefit from MC.
+Communication Time mean increased (+3.077s) with high client-level variability (5.20–44.43 s). The Message Compressor should be activated to reduce communication overhead, especially with 3 non-IID clients and 'New Data' persistence (3/5 clients) which might increase model update sizes. The MLP model isn't exceptionally large, but current communication time (18.8s mean) justifies testing compression. CS=OFF, HDH=OFF retained from prior config.
 CS=OFF; MC=ON; HDH=OFF
 
 [Rationale HDH] | role=HDH
-Activate heterogeneous_data_handler to address 3 non-IID clients (IDs 1,2,4) and mitigate class imbalance. Data persistence includes 'New Data' for 3 clients, increasing heterogeneity over rounds. Val F1 (0.7259) shows moderate improvement but remains below potential for non-IID settings; HDH can improve generalization despite increased local computation overhead.
+System has 3 non-IID clients with 'New Data' persistence, requiring mitigation of non-IID effects. Last-round Val F1 (0.7259) shows moderate improvement but remains below ideal levels for non-IID configurations. Data heterogeneity (JSD=0.09) persists despite slight improvement from previous round. HDH is required to counterbalance non-IID data dynamics and improve generalization; activation will test its effectiveness in current scenario with mixed data persistence.
 CS=OFF; MC=OFF; HDH=ON
 

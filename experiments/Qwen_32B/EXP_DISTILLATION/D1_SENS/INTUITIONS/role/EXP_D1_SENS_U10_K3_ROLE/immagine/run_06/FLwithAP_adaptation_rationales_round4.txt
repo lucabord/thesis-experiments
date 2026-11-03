@@ -2,14 +2,14 @@ Round: 4
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate client_selector to exclude 2 low-CPU clients (CPU=3), preserving 3 clients with CPU=5. This mitigates straggler effect given increased training time (mean +8.803s) and 3 non-IID clients with new data (JSD 0.2833). Selection_value=3 is the smallest safe threshold that maintains ≥2 active clients while reducing training time variability (last round had max 54.790s vs min 24.400s).
-CS=ON; MC=ON; HDH=ON
+Activate Client Selector to exclude low-CPU (3) clients and retain three 5-CPU clients. This reduces straggler effects, aligning with increased Training Time (+7.957s) and reduces Total Round Time (-108.32s). Threshold 3 is the smallest safe value ensuring ≥2 clients (3 clients remain).
+CS=ON; MC=OFF; HDH=ON
 
 [Rationale MC] | role=MC
-The model (CNN 16k) is small to moderate in size, where Message Compressor overhead may outweigh benefits. Last round's communication time (71.96s) was high, but trend slope (6.32s increase) suggests compression alone cannot solve this. Disabling MC reduces computational overhead for small models, even if communication time remains a partial bottleneck. Confidence is moderate (0.6) due to ambiguous tradeoff between overhead and potential gains for non-IID data.
+Message compressor remains OFF as communication time decreased in the last round (-6.743s) and trend slope shows marginal improvement. Enabling MC would add compression overhead for a CNN 16k model, which is medium-sized. Current communication metrics (mean 26.773s, min–max 9.6–47.17s) suggest it is not yet a critical bottleneck. System benefits more from training time stability than compression gains at this stage. MC=OFF
 CS=ON; MC=OFF; HDH=ON
 
 [Rationale HDH] | role=HDH
-Activate Heterogeneous Data Handler to address non-IID data (3/5 clients) and high JSD (0.2833). The Val F1 degradation (-0.0348) and increasing JSD suggest persistent data heterogeneity. HDH remains critical to mitigate class imbalance in non-IID clients with New Data persistence. Despite computational overhead, the need for model generalization outweighs costs given 3/5 non-IID clients. Confidence is 0.8 based on JSD trend and non-IID prevalence.
-CS=ON; MC=ON; HDH=ON
+Enable HDH to address increasing JSD (now 0.2833, +0.01 delta) and 3 non-IID clients. Val F1 is declining (-0.0318 delta) despite prior HDH usage, but higher JSD suggests worsening non-IID effects requiring mitigation. HDH is specifically designed for non-IID data (3/5 clients) and should be tested despite mixed prior results, as data persistence (3 New Data clients) introduces evolving heterogeneity. Confidence is moderate due to Val F1 decline, but non-IID remediation justifies retention. HDH=ON
+CS=ON; MC=OFF; HDH=ON
 

@@ -2,13 +2,13 @@ Round: 1
 Policy: distillation
 
 [Rationale CS] | role=CS
-CPU distribution [5,5,5,3,3] shows 3 clients with high CPU (5) and 2 with lower (3). Activation of Client Selector with selection_value=3 excludes the 2 low-CPU clients while maintaining 3 active clients, reducing Training Time and Total Round Time by mitigating the Straggler effect. Current Training Time mean=26.35s (range 6-58.8s) shows significant client variability, making exclusion of 3-CPU clients beneficial. This decision prioritizes time optimization over model diversity preservation, as Val F1 (0.3079) is low but Client Selector's primary impact is on computational efficiency metrics. CS=ON; MC=OFF; HDH=OFF.
+Activate client_selector with selection_value=3 to exclude two low-CPU clients (CPU=3) while retaining three high-CPU clients (CPU=5). This mitigates the Straggler effect observed in the high Training/Communication Time variability (max 55.82s/69.45s) and aligns with the guardrail requirement to keep at least two active clients. The Val F1 (0.3079) is poor for the first round, but optimizing hardware heterogeneity first may stabilize training time and communication bottlenecks. Confidence is high due to clear CPU thresholds and risk of client delays. CS=ON; MC=OFF; HDH=OFF.
 
 [Rationale MC] | role=MC
-Communication time (mean 36.47s, max 70.31s) is high and trending upward (slope +9.44s/round), indicating a bottleneck. Message compression could reduce data volume, improving round time despite small model size (CNN 16k), as communication overhead dominates. High confidence in MC activation due to current communication metrics.
+Communication Time shows an increasing trend (slope +5.14 s/round) with a high maximum of 69.45s. Activating Message Compressor would reduce communication overhead despite small model size (CNN 16k), as current communication time is a visible bottleneck. Compression is not kept permanently OFF despite limited metrics evidence due to potential ROI in latency reduction.
 CS=OFF; MC=ON; HDH=OFF
 
 [Rationale HDH] | role=HDH
-Enable HDH to mitigate non-IID data effects. 3 non-IID clients are present, and Val F1 (0.3079) is well below typical performance for this dataset. HDH improves convergence on non-IID data despite increased computation, and its impact is critical here to address class imbalance. Confidence is moderate (0.65) as this is the first round, but non-IID data persistence (3 New Data clients) creates strong need to activate mitigation early. HDH=<ON>
+Activate heterogeneous_data_handler (HDH) to mitigate non-IID data impacts. The system has 3 non-IID clients (clients 1, 2, 4) with low initial Val F1 (0.3079) and high Jensen-Shannon Divergence (JSD=0.3480), indicating severe data heterogeneity. HDH's class reweighting/augmentation will improve generalization. While HDH adds local computation overhead, the system has heterogeneous data persistence (2 'Same Data', 3 'New Data'), suggesting new non-IID data will continue arriving, making early HDH activation critical to test mitigation effectiveness on this non-IID majority setup. Confidence is moderate due to first-round decision and unknown HDH impact on these specific data distributions.
 CS=OFF; MC=OFF; HDH=ON
 

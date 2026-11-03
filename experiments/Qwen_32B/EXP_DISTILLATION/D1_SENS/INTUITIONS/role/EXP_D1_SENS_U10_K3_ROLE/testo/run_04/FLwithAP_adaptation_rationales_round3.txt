@@ -2,14 +2,13 @@ Round: 3
 Policy: distillation
 
 [Rationale CS] | role=CS
-Current CPU distribution includes three 5-CPU clients and two 3-CPU clients. Setting selection_value=3 (minimum safe threshold) excludes the two 3-CPU clients while retaining three 5-CPU clients, addressing the Straggler effect. This aligns with the observed -61.940s delta in Total Round Time and -3.253s in Training Time mean. The slight Val F1 drop (-0.0091) is offset by time improvements, and JSD increase (+0.1100) suggests data heterogeneity remains managed by active HDH.
-CS=ON; MC=ON; HDH=ON
+Current CPU distribution includes three high-CPU (5) and two low-CPU (3) clients. Setting selection_value=3 ensures only the three 5-CPU clients participate, preserving minimum required active clients (≥2). This maintains exclusion of slower devices to sustain reduced Total Round Time (-92s delta) and Training Time (-3.21s mean) gains from the last round, despite a minor Val F1 dip (-0.0091). The smallest safe threshold (3) avoids over-exclusion while addressing the Straggler effect. CS=ON; MC=ON; HDH=ON.
 
 [Rationale MC] | role=MC
-Message compressor reduces communication time by 2.600s in last round while maintaining training efficiency. With three clients using 5-CPU resources (after CS threshold=4), computational overhead from compression is manageable. Recent communication time trend (slope +4.74) indicates potential for further improvement if sustained. However, minimal benefit in last round (delta -2.6s) justifies moderate confidence.
-CS=ON; MC=ON; HDH=ON
+Message Compressor is turned OFF because current communication time (12.963s mean) is not a dominant bottleneck compared to training time (20.193s mean). However, the Communication Time trend slope is rising (+4.65s/round) and could become a bottleneck later. Testing OFF allows observing if this trend stabilizes without additional overhead. Next round adjustments can be made if communication time rises further. MC was previously ON but with mixed recent benefits (mean communication time decreased by 2.24s but trend remains upward). Disabling MC now avoids unnecessary compression overhead for moderate model sizes. MC should be re-evaluated if communication time exceeds 15s/round.
+CS=ON; MC=OFF; HDH=ON
 
 [Rationale HDH] | role=HDH
-Enable HDH to mitigate non-IID data effects (3 clients have non-IID data) and address increased JSD (0.2000) from last round. While Val F1 slightly decreased (-0.0091), HDH remains critical for handling non-IID data persistence and new data arrivals. Confidence is moderate due to uncertain effectiveness on new data batches.
+Activate Heterogeneous Data Handler (HDH) to address increasing JSD (delta +0.1000) and non-IID data heterogeneity (3 non-IID clients). The rising JSD indicates worsening data imbalance, while Val F1 shows marginal decline. HDH's class reweighting and augmentation are necessary to stabilize model performance under batched New Data (3/5 clients) and non-IID conditions. Despite computational overhead, the potential F1 improvement outweighs training cost penalties. HDH=ON; confidence=0.75. HDH=<ON>
 CS=ON; MC=ON; HDH=ON
 

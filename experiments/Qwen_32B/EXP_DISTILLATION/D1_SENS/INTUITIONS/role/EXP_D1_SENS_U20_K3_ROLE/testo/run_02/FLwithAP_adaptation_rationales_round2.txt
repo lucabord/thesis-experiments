@@ -2,14 +2,13 @@ Round: 2
 Policy: distillation
 
 [Rationale CS] | role=CS
-The client_selector is activated with selection_value=3 to exclude the two slowest clients (CPU=3) while retaining three high-spec clients (CPU=5). This mitigates the straggler effect by reducing training time variability (last round’s min=12.82s vs max=47.66s) and improves Total Round Time. Threshold=3 is safe as 3 clients (CPU>3) remain active and 2 clients (CPU=3) are excluded. High confidence (0.9) due to clear CPU distribution and alignment with guardrails.
-CS=ON; MC=OFF; HDH=OFF
+Activate Client Selector with selection_value=3 to exclude low-CPU clients (CPU=3) and focus on three 5-CPU clients. This reduces Training Time by mitigating the Straggler effect while preserving at least two active clients (three 5-CPU clients). Observed last-round Training Time mean=22.383s (delta +6.709s), indicating potential improvement by removing low-CPU clients. CS=ON; MC=OFF; HDH=OFF.
 
 [Rationale MC] | role=MC
-Current communication time mean (5.31s) and trend (delta -3.071s) show minimal overhead, suggesting no immediate need for compression. Enabling MC would add computational overhead without clear evidence of benefit given the MLP model size and current communication efficiency. Recent JSD reduction (-0.2020) and Val F1 improvement (+0.3955) further reduce urgency for additional patterns.
+Recent communication time metrics show a mean of 21.353s (last round) with a 3.145s reduction from previous, but inconsistent trend (last3_mean=37.987s). Without clear communication bottleneck evidence or large model size confirmation, keeping MC OFF avoids unnecessary overhead. Last-round communication time improvements suggest no urgent need for compression; wait for stronger metrics divergence.
 CS=OFF; MC=OFF; HDH=OFF
 
 [Rationale HDH] | role=HDH
-Activate HDH to address non-IID data in 3 clients and New Data in 3 clients. With Val F1=0.7351 (Δ+0.3955) and JSD=0.09 (Δ-0.202), HDH's class reweighting/augmentation could further improve non-IID performance. Previous rounds had no mitigation for non-IIDness, which justifies testing HDH now despite its computational overhead. HDH remains OFF in prior rounds, so testing is necessary to determine its impact on F1.
+Activate HDH to address 3 non-IID clients (IDs 1,2,4) with current Val F1=0.7351. Non-IID clients had Val F1 delta +0.3955 while JSD=0.09 shows moderate heterogeneity. HDH was OFF in previous rounds despite persistent non-IID data (3/5 clients), creating clear opportunity to improve class balancing through augmentation. Confidence is high (0.95) due to consistent non-IID presence and weak previous validation performance relative to 2/5 IID clients. HDH=ON;
 CS=OFF; MC=OFF; HDH=ON
 

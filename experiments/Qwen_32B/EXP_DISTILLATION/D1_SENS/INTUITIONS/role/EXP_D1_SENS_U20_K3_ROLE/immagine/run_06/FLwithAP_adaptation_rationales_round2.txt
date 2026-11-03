@@ -2,13 +2,13 @@ Round: 2
 Policy: distillation
 
 [Rationale CS] | role=CS
-Client Selector is activated with selection_value=3 (derived from observed CPU values) to exclude the two 3-CPU clients, reducing Straggler effect risks. This action preserves three 5-CPU clients (min 2 required), leveraging their higher computational capacity to lower Training Time (mean 10.173 vs. previous round's 26.942) and Total Round Time (102.13s vs. 183.59s in prior rounds). The Val F1 (0.5366) improved significantly over the last two rounds, but excluding slower clients may further accelerate convergence without sacrificing model diversity given only 3 non-IID clients exist. CS=ON; MC=OFF; HDH=OFF.
+Activate Client Selector to exclude 3-CPU clients (CPU=3) and retain the 3 high-CPU (5) clients, reducing straggler effects. The last round showed improved Val F1 (+0.2353) and reduced Total Round Time (-92.330s), suggesting exclusion of slower clients could further optimize performance. Selection_value=3 is the smallest safe threshold (ensures at least two clients active and one excluded) aligned with observed CPU values. CS=ON; MC=OFF; HDH=OFF.
 
 [Rationale MC] | role=MC
-Current communication time mean (29.42s) shows moderate improvement (-9.962s delta), but model size (CNN 16k) is small/medium. Compression overhead might outweigh benefits for non-large models. Maintaining MC=OFF avoids unnecessary computational costs while communication time remains manageable. However, ambiguous evidence prevents high confidence in this decision. MC=<OFF>
+Communication time (mean 26.81s) is moderate, and model size (CNN 16k) is small. Compression overhead for small models may outweigh benefits, especially when communication time isn’t extreme. No strong evidence to justify enabling MC.
 CS=OFF; MC=OFF; HDH=OFF
 
 [Rationale HDH] | role=HDH
-Activate HDH to address the 3 non-IID clients and their new data batches, which likely exacerbate heterogeneity. The Val F1 (0.5366) remains below baseline targets, and the JSD (0.1467) indicates notable data distribution gaps. While HDH adds local computation overhead, the presence of 3 non-IID clients with New Data (3/5) suggests mitigating non-IID effects could improve global model accuracy. Prioritizing HDH early aligns with system guidance to test its impact on non-IID performance despite limited round history.
+System has 3 non-IID clients with New Data persistence (batched arrivals). Enabling HDH can mitigate non-IID effects through class balancing and distillation, improving global model generalization. Recent Val F1 (0.5366) lags behind typical performance for this dataset; JSD of 0.1467 indicates persistent distributional heterogeneity. HDH is particularly valuable with New Data clients as they continuously introduce non-IID batches.
 CS=OFF; MC=OFF; HDH=ON
 

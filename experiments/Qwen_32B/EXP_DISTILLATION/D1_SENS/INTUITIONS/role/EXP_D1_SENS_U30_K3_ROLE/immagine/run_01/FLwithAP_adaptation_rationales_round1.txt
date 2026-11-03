@@ -2,14 +2,14 @@ Round: 1
 Policy: distillation
 
 [Rationale CS] | role=CS
-Low-spec clients (CPU=3) likely contribute to the Straggler effect, as evidenced by high Training Time variance (min 6.61s vs. max 60.94s). Activating Client Selector with selection_value=3 excludes the two 3-CPU clients while retaining three 5-CPU clients, balancing throughput and diversity. This reduces potential Straggler impact without crashing the system (three clients remain active). Confidence is moderate due to insufficient historical data to quantify the pattern's efficacy in this configuration.
+Activate Client Selector with selection_value=3 to exclude slow 3-CPU clients. Training Time max (57.26s) and Total Round Time (98.7s) suggest Straggler effect impacts performance. At least three 5-CPU clients remain active, meeting the guardrail for minimal client count. This addresses observed training time variability without risking round failure.
 CS=ON; MC=OFF; HDH=OFF
 
 [Rationale MC] | role=MC
-Current communication times (mean 31.69s, range 9.4-58.42s) show a negative trend (-11.78s slope) without needing compression. For a 'CNN 16k' model of moderate size, the computational overhead of compression outweighs potential gains in this round; keeping MC OFF preserves resources while communication efficiency improves organically.
-CS=OFF; MC=OFF; HDH=OFF
+Communication Time (mean=31.42 s) is a significant bottleneck, with max=56.24 s and an upward trend (slope +3.08 s/round). Enabling Message Compressor can reduce communication overhead for the CNN 16k model, which is moderately sized. The benefit from reduced communication time likely outweighs the marginal computational overhead of compression/decompression. Confidence is moderate (0.7) due to uncertainty about exact trade-offs but strong evidence of communication inefficiency.
+CS=OFF; MC=ON; HDH=OFF
 
 [Rationale HDH] | role=HDH
-The system has 3 non-IID clients (clients 1,2,4) with Val F1=0.3201, which is significantly lower than typical FL baselines for FashionMNIST. HDH should be activated early to mitigate non-IID effects through class balancing/augmentation. This is the first round, so testing HDH is low-risk despite unknown overhead impact. The low F1 score suggests non-IID data is already harming convergence, making HDH necessary.
+The presence of 3 non-IID clients and a low Val F1 (0.3201) indicates significant data heterogeneity that requires mitigation. Enabling HDH is critical to address non-IID effects through class reweighting/augmentation. The JSD of 0.3480 and 3 'New Data' clients further justify proactive handling of data heterogeneity. Current low accuracy (0.32) strongly suggests that ignoring HDH would delay convergence on non-IID data.
 CS=OFF; MC=OFF; HDH=ON
 

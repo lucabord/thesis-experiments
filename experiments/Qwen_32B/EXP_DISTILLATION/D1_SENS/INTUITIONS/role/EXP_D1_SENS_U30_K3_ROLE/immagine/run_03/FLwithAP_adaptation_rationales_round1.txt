@@ -2,14 +2,13 @@ Round: 1
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate client_selector with selection_value=3 to exclude the two 3-CPU clients (slower hardware) while retaining three 5-CPU clients. The last-round training time ranged 6.09–59.92s (high variability), indicating straggler effects from slower clients. Excluding 3-CPU clients preserves 5-CPU clients' efficiency and avoids round-killing by ensuring ≥2 active clients (3 remaining).
-CS=ON; MC=OFF; HDH=OFF
+Activate Client Selector to mitigate the Straggler effect caused by 3-CPU clients, which have max Training Time of 53.36s (5x slower than fastest 6.03s). With CPUs {5,5,5,3,3}, selection_value=3 excludes 3-CPU clients while keeping 3 clients (5-CPU) active, ensuring at least two clients remain and reducing round time. This addresses high Total Round Time (98.01s) and uneven client performance. CS=ON; MC=OFF; HDH=OFF.
 
 [Rationale MC] | role=MC
-The model size (CNN 16k) is small, where compression overhead may outweigh benefits. Communication times (mean 32.29s) are not strongly elevated, and min/max (8.1–60.32s) suggest heterogeneity but not a clear bottleneck. For small models, compression is less likely to improve communication efficiency. Keeping MC OFF avoids introducing decompression overhead.
-CS=OFF; MC=OFF; HDH=OFF
+Current communication time remains a bottleneck with mean 30.23s (range 10.18–55.68s) despite decreasing trends. Enable Message Compressor to reduce large parameter transfer overhead for CNN 16k models, as communication cost is likely non-trivial given the wide client min-max gap. While small models benefit less from compression, the 55.68s max communication time justifies the overhead. Confidence is moderate (0.65) due to trade-off between compression overhead and communication gains.
+CS=OFF; MC=ON; HDH=OFF
 
 [Rationale HDH] | role=HDH
-Activate HDH to address non-IID clients (3 of 5) and 'New Data' (3 clients). The low Val F1 (0.3174) suggests non-IID data is severely impacting convergence. HDH's class reweighting/augmentation can mitigate data heterogeneity, especially with 3 clients having non-IID data and 3 with dynamic 'New Data' inputs. Activation is needed early to test its impact on F1. Confidence is moderate (0.7) due to lack of prior HDH metrics but strong presence of non-IID triggers. CS/MC kept as previous (OFF) for baseline comparison. CS=<OFF>; MC=<OFF>; HDH=<ON>.
+Activate HDH to address non-IID data (3 clients) and low Val F1 (0.3174). The current JSD (0.3480) and presence of non-IID clients (IDs 1, 2, 4) indicate data heterogeneity is a critical bottleneck. While HDH increases local computation, the extremely low Val F1 suggests non-IID effects are severely degrading convergence. This is the first round; testing HDH now aligns with guardrails requiring early mitigation of non-IIDness. Confidence reflects moderate evidence from 3/5 non-IID clients and a low F1 baseline.
 CS=OFF; MC=OFF; HDH=ON
 

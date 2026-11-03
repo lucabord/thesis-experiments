@@ -1,0 +1,14 @@
+Round: 8
+Policy: distillation
+
+[Rationale CS] | role=CS
+Val F1 has decreased (-0.0171) in the last round despite reduced Total Round Time (-38.590 s), suggesting the Client Selector's current configuration (excluding lower-CPU clients) may have compromised model diversity. Disabling it re-includes the 3-CPU clients to stabilize Val F1, which is critical as non-IID clients (3 of 5) require diverse contributions. Previous evidence of F1 stagnation/decline triggers the guardrail to re-include excluded clients. CS=OFF; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Communication time mean increased by 4.887s last round despite MC being ON, suggesting compression overhead now outweighs benefits. For CNN 16k model, communication time savings from compression are likely marginal but compression/decompression adds computational overhead. The trend slope for communication time is +1.97/s, indicating worsening bottleneck. Turning MC OFF will eliminate this overhead while maintaining training/round time gains from client selector and HDH. Disabling MC aligns with pattern guidance to avoid it when communication time savings are ambiguous and model size is moderate.
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+Heterogeneous Data Handler remains active to address 3 non-IID clients and rising JSD (0.2900) which correlates with Val F1 degradation (-0.0171). Non-IID subset dominates (60% clients) and recent New Data arrivals (3/5 clients) likely amplify heterogeneity. Must maintain HDH to reweight/augment local data for better convergence.
+CS=ON; MC=ON; HDH=ON
+

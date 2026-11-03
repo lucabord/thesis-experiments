@@ -2,13 +2,14 @@ Round: 2
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate client_selector to exclude lower-CPU clients (CPU=3) and retain three 5-CPU clients, which should reduce Total Round Time by mitigating the straggler effect. The last-round metrics show a 118.27s decrease in Total Round Time and a 0.3853 increase in Val F1, suggesting client heterogeneity is a bottleneck. Selection_value=3 is the smallest safe threshold to exclude two 3-CPU clients while keeping ≥2 clients active. Confidence is high due to strong round-time improvements and presence of 3 non-IID clients with New Data, but client_selector focus alone justifies exclusion here. CS=ON; MC=OFF; HDH=OFF.
+Activate Client Selector to exclude 3-CPU clients (weakest performers) and improve Total Round Time. Training Time mean increased +7.878 s (high inter-client variation), while total round time dropped -99.26 s, suggesting straggler elimination will compound time savings. Selection_value=4 keeps 3 clients (CPU=5) active, fulfilling the 'at least 2' guardrail. Confidence: 0.9 due to strong time reduction via straggler mitigation and CPU heterogeneity in client specs.
+CS=ON; MC=OFF; HDH=OFF
 
 [Rationale MC] | role=MC
-The communication time trend shows an upward slope (0.57s/round), indicating growing importance of compression. Although last-round communication time was low (4.29s), the 3-day mean (15.56s) and historical max (46.4s) suggest enabling MC to mitigate potential bottlenecks. The MLP model size is moderate, balancing compression benefits against overhead. Confidence: 0.65 (moderate)
-CS=OFF; MC=ON; HDH=OFF
+Communication Time mean (3.55 s) is low and improved significantly from previous rounds (from 20.412 s to 3.55 s in last round). With MLP model size unlikely to benefit much from compression, overhead risks outweigh gains. Current communication efficiency appears sufficient without activation.
+CS=OFF; MC=OFF; HDH=OFF
 
 [Rationale HDH] | role=HDH
-Enable HDH to address the 3 non-IID clients in the system. Despite JSD decreasing to 0.09 (last round), non-IID data remains present, and HDH was inactive in previous rounds. This pattern is essential for mitigating class imbalance in non-IID scenarios and improving global F1 convergence. The current Val F1 (0.7213) is +0.3853 higher than previous rounds, but further gains may require HDH to stabilize performance on non-IID data. Confidence is moderate (0.75) due to improving F1 but untested HDH impact. HDH=ON; CS=OFF; MC=OFF.
+The system has 3 non-IID clients (clients 1,2,4) with dynamic 'New Data' in 3 clients. While JSD=0.09 indicates reduced data divergence compared to prior (delta -0.2020), the persistent non-IID subset and incoming batched data suggest HDH is still valuable to handle class imbalance and stabilize convergence for non-IID clients receiving evolving data distributions. Confidence is moderate (0.7) due to declining JSD, but HDH remains justified for 3 non-IID clients with new data additions.
 CS=OFF; MC=OFF; HDH=ON
 

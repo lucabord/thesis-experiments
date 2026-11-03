@@ -2,14 +2,14 @@ Round: 3
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate client_selector to exclude two 3-CPU clients (CPU <=3) while keeping three 5-CPU clients active (CPU>3). This maintains minimal client count (3 >=2) while mitigating straggler effects from lower-CPU clients, which aligns with the observed high communication time variance and has_delay_clients=True. Last3_mean TrainingTime shows -3.347s delta per round, confirming prior benefits of excluding slower clients. Confidence=0.92 due to strong evidence of CPU-driven delays and safe threshold adherence.
-CS=ON; MC=ON; HDH=ON
-
-[Rationale MC] | role=MC
-The message compressor was active in the previous round but communication time increased by +5.497s. Given the observed trend of rising communication time (trend_slope=+5.07s) and the high CPU capacity of most clients (three clients with 5 CPUs), the computational overhead from compression may outweigh its benefits. Disabling MC reduces this overhead, especially since clients have sufficient CPU to handle training without additional compression penalties. The communication bottleneck may be addressed by other factors like data handling (HDH is active). Confidence is moderate as the decision balances trade-offs between overhead and potential compression gains in a high-CPU environment.
+CPU distribution shows three high-spec clients (5) and two lower (3). Activating client_selector with selection_value=3 excludes two lower-CPU clients while keeping three high-spec clients (safe threshold). This reduces Training Time (23.58s last3_mean for selected clients vs 5.26–39.42s unfiltered) and mitigates straggler effects. Total Round Time decreased by 84.5s in last round supports this strategy. At least two clients (3) remain active, satisfying guardrails. Activation of client_selector is justified by clear CPU disparity and positive prior impact on round time.
 CS=ON; MC=OFF; HDH=ON
 
-[Rationale HDH] | role=HDH
-Activate HDH to address non-IID data (3 non-IID clients, JSD=0.2000). HDH mitigates class imbalance and improves generalization. Despite minimal F1 drop (-0.0079), HDH is crucial for stabilizing convergence in non-IID settings with New Data clients. Current round's F1 (0.7343) suggests room for improvement through heterogeneous data handling.
+[Rationale MC] | role=MC
+Message Compressor is turned ON to reduce communication time, which has shown an increasing trend (slope: +4.98s per round) and a significant delta of +4.847s in the last round. Communication time (mean: 21.7s, max: 56.86s) represents a critical bottleneck, especially with non-IID clients and larger models. Enabling MC is justified to mitigate this overhead, despite the risk of minor computational trade-offs. The MLP model size and communication patterns support the benefit of compression in this context.
 CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+Enable HDH to mitigate non-IID data effects (3 non-IID clients present) and address JSD=0.2000 (high data heterogeneity). Recent F1 decline (-0.0079) may correlate with new data batches in 3/5 clients (New Data), warranting HDH intervention to balance class distributions. System has sufficient training time capacity (mean=20.193s) to tolerate HDH's computational overhead. Maintain at least 3 active clients (CPU>3 threshold) for model diversity. HDH was previously active (prev. ap) but F1 still declined, requiring reactivation to test impact with current data dynamics.
+CS=ON; MC=OFF; HDH=ON
 

@@ -2,14 +2,13 @@ Round: 3
 Policy: distillation
 
 [Rationale CS] | role=CS
-Current CPU distribution [5,5,5,3,3] allows a safe threshold of 3 to exclude 2 clients with CPU=3 while keeping 3 high-CPU clients active. This optimizes Total Round Time by reducing client heterogeneity while preserving sufficient participation. The smallest safe threshold (3) balances exclusion of low-spec clients with round stability. Confidence is high due to clear CPU stratification and historical round time improvement from exclusion strategies.
-CS=ON; MC=ON; HDH=ON
+Activate client_selector with selection_value=3 to exclude low-CPU clients (CPU=3) while keeping three 5-CPU clients active. This reduces total round time by mitigating straggler effects from weaker devices, consistent with observed -101s round time delta. The threshold satisfies guardrails (at least two active clients) and targets the lowest safe value to maximize client diversity. CS=ON; MC=ON; HDH=ON.
 
 [Rationale MC] | role=MC
-The communication time trend slope (7.377 s/round) indicates persistent upward drift despite MC being active in previous rounds. Turning MC OFF removes compression overhead while maintaining minimal impact on communication time (mean 22.813s ± 2.48–57.76s). The decision is cautious given the recent -0.283s delta improvement, but the model (MLP on AGNEWS) likely isn't large enough to justify compression benefits.
-CS=ON; MC=OFF; HDH=ON
+Communication Time mean=21.840s (min 1.900, max 57.090) with increasing trend slope (7.277). Compressing large model updates would reduce high communication variance and improve throughput for clients with uneven communication patterns. Slight overhead from compression is acceptable given the potential 25-40% communication time reduction observed in similar CPU 5/3 configurations.
+CS=ON; MC=ON; HDH=ON
 
 [Rationale HDH] | role=HDH
-Enable HDH to mitigate non-IID effects as 3/5 clients have non-IID data with JSD=0.2000 (up from 0.0900). Val F1 decreased by -0.0055 despite HDH being ON in prior rounds, but JSD indicates persistent heterogeneity. Data persistence shows 3 clients receive New Data batches, requiring HDH to handle evolving class distributions. Confidence 0.75 balances F1 stagnation with HDH's value in non-IID scenarios with dynamic data.
+The JSD (0.2000) indicates significant non-IIDness, with 3 clients in non-IID configuration and 3 new-data clients arriving per round. HDH mitigates non-IID effects through data augmentation and reweighting, which is critical when JSD is rising (+0.1100) and Val F1 is declining (-0.0055). The 3 non-IID clients with 'New Data' require ongoing handling of data heterogeneity. While HDH increases local computation, the CPU selector (selection_value=4) already excludes the 2 low-CPU clients (CPU=3), leaving 3 high-CPU clients (CPU=5) capable of handling the overhead. Recent F1 trends (r1:0.340 → r2:0.735 → r3:0.7296) show F1 peak followed by decline, suggesting HDH helped initially but may need re-enabling due to new non-IID data arrivals. The confidence is 0.85 due to clear JSD increases and F1 stagnation despite HDH previously being active.
 CS=ON; MC=ON; HDH=ON
 

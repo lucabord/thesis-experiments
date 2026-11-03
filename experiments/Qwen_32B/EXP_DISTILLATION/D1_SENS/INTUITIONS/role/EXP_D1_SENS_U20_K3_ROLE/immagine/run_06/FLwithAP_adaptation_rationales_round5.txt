@@ -2,14 +2,14 @@ Round: 5
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate Client Selector with selection_value=4 to exclude clients with CPU<=4 (the three 5-CPU clients remain active). This mitigates the Straggler effect by removing lower-capacity clients (CPU=3), which may explain the recent +7.44s increase in Training Time mean. The threshold of 4 ensures at least three active clients (CPU=5) while excluding the two 3-CPU clients. Confidence is moderate (0.8) as Val F1 improved slightly but Training Time increased, suggesting client heterogeneity may still impact performance.
+Activate client_selector with selection_value=3 to exclude 2 slower clients (CPU=3) while retaining 3 clients with CPU=5. This reduces straggler impact on round time; CPU>3 threshold excludes 2 clients (safe minimum of 3 active). Training/communication time trends indicate lower-CPU clients have consistently higher delays (tail stats show 54.040s max training time for excluded group), so their exclusion should improve convergence without sacrificing diversity. Confidence high due to clear performance divergence in CPU tiers.
 CS=ON; MC=ON; HDH=ON
 
 [Rationale MC] | role=MC
-Communication time (mean 35.97s, +7.163s delta) is increasing and constitutes ~28% of Total Round Time (126.88s). With model size 'CNN 16k' and rising communication time trend slope (3.195), enabling MC could reduce data exchange overhead. Despite potential CPU overhead, current client CPUs (5,5,5,3,3) can handle compression. Last 3 rounds showed communication time proportion of 0.166, indicating steady bottleneck. MC was previously ON (prior ap) and may help counteract rising communication costs.
-CS=ON; MC=ON; HDH=ON
+Disable Message Compressor (MC) due to marginal communication time benefits observed in the last 3 rounds. Communication time mean increased to 33.05s (delta +6.09s) despite MC being active, suggesting compression overhead may outweigh benefits for the current CNN 16k model. The upward trend in communication time (slope +2.86s) further supports reducing computational overhead. Keeping MC OFF avoids additional training time costs while maintaining sufficient round time improvements via the active Client Selector (selection_value=4).
+CS=ON; MC=OFF; HDH=ON
 
 [Rationale HDH] | role=HDH
-The system has 3 non-IID clients with data persistence='New Data' and Val F1=0.6090 (modest but stable improvement from 0.301 in r1). While JSD=0.2767 shows reduced heterogeneity compared to prior rounds (delta -0.0067), non-IID clients remain active. HDH was previously ON, and with new data arriving in 3/5 clients, enabling HDH again is justified to reassess its impact on stabilizing F1 and addressing remaining non-IIDness.
+The presence of 3 non-IID clients (IDs 1, 2, 4) and the observed JSD of 0.2767 (-0.0067 delta) indicate persistent data heterogeneity. Despite moderate Val F1 (0.6058) and acceptable round times, HDH remains beneficial for mitigating non-IID effects, particularly with batched 'New Data' in 3/5 clients. Previous activation (round 3-5) coincided with F1 improvements (0.301→0.6058) and JSD reduction, justifying continued use. Confidence is 0.7 due to moderate F1 gains but notable heterogeneity mitigation.
 CS=ON; MC=ON; HDH=ON
 

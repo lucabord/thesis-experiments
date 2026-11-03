@@ -1,0 +1,14 @@
+Round: 9
+Policy: distillation
+
+[Rationale CS] | role=CS
+Activate Client Selector with selection_value=3 to exclude 3-CPU clients (which are 2 of 5) while keeping 3 clients with 5 CPUs active. This reduces training time and mitigates stragglers while maintaining sufficient client diversity. The CPU threshold is the minimal safe value that achieves this, and the system has three 5-CPU clients to ensure redundancy. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+Message Compressor was ON in previous rounds but communication time increased (-4.39s) despite being a small model (16k parameters). For small models, compression overhead typically negates benefits. Turning it OFF reduces computational overhead while maintaining acceptable communication time proportions (28.8% of total round time).
+CS=ON; MC=OFF; HDH=ON
+
+[Rationale HDH] | role=HDH
+Enable HDH to address non-IID data (3 clients) and rising JSD (0.2933, +0.0033 delta). Although Val F1 stagnated (-0.0007) and previous HDH-on rounds showed marginal gains, the presence of non-IID clients and batched New Data (3 clients) warrants proactive mitigation. HDH overhead is acceptable as Training Time (56.593s mean) remains manageable despite slower clients.
+CS=ON; MC=ON; HDH=ON
+

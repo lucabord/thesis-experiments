@@ -1,15 +1,11 @@
 Round: 3
 Policy: distillation
 
-[Rationale CS] | role=CS
-The 3 CPU clients (2 instances) may contribute to straggler effects given the +16.847s Training Time delta and +0.1267 JSD increase. Activating client_selector with threshold=3 preserves 3 high-CPU clients (5 CPUs) while excluding lower-spec nodes. The selection_value=3 is the smallest safe threshold that meets the two-eligible-client guardrail and matches the observed CPU distribution [5,5,5,3,3]. This should reduce Training Time outliers while maintaining sufficient client diversity for F1 stabilization.
-CS=ON; MC=ON; HDH=ON
-
 [Rationale MC] | role=MC
-Communication time increased by +6.627s in the last round and shows a steep positive trend (slope +7.5457s/round), with max communication time reaching 72.850s. Enabling the Message Compressor will mitigate this bottleneck for the CNN 16k model, which has moderate but non-trivial parameter size. Previous activation of MC in prior rounds aligns with current conditions, and the tradeoff between compression overhead and communication gains favors enabling it now to reduce round time impact.
-CS=OFF; MC=ON; HDH=OFF
+Communication time is increasing (slope +7.18 s/round) despite MC being active in prior rounds. For model size CNN 16k (moderate), compression overhead likely outweighs benefits when communication time trends upward. Disabling MC reduces computational overhead while communication time remains manageable (mean 33.610s, max 68.260s). Confidence 0.7: trend evidence is strong but not definitive.
+CS=ON; MC=OFF; HDH=ON
 
 [Rationale HDH] | role=HDH
-The system has 3 non-IID clients (IDs 1,2,4) with increasing data heterogeneity (JSD=0.2733, +0.1267 delta) and 3 clients with 'New Data' in batched arrivals. HDH mitigates non-IID effects through data augmentation/reweighting, which is critical here. Val F1 (0.5405) remains suboptimal despite training time improvements. Activating HDH addresses the root cause of poor convergence in non-IID settings. Confidence is medium (0.7) due to limited recent HDH usage data and marginal F1 gains.
+The system configuration includes 3 non-IID clients (clients 1,2,4) with data persistence indicating 'New Data' for 3/5 clients. The rising JSD (0.2733, Δ+0.1267) indicates increasing data heterogeneity. HDH was previously active but Val F1 (0.5405) remains suboptimal compared to stable IID clients. With non-IID clients persistently present and 'New Data' introducing potential new heterogeneity in future rounds, HDH remains necessary to address class imbalance through augmentation or reweighting. HDH improves generalization for non-IID clients (3/5 total) despite local computation overhead, as required by guardrails. Confidence is moderate (0.75) due to marginal Val F1 improvement despite HDH's prior activation, suggesting potential need for tuning its implementation.
 CS=ON; MC=ON; HDH=ON
 

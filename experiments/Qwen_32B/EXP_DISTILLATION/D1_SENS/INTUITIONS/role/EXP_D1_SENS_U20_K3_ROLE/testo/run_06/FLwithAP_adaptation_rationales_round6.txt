@@ -1,0 +1,14 @@
+Round: 6
+Policy: distillation
+
+[Rationale CS] | role=CS
+The Client Selector is activated with selection_value=3 to exclude the two low-CPU clients (CPU=3), leaving three 5-CPU clients active. This maintains system stability by ensuring ≥2 clients while mitigating straggler effects. Recent Total Round Time improved (-83.940s), suggesting excluding lower-capacity clients helps; Training Time mean increased slightly but max Training Time (42.100s) could be reduced by removing slower clients. The threshold t=3 satisfies guardrails (≥2 clients above and ≥1 below t), and high non-IID count (3/5) supports preserving robust configurations. CS=ON; MC=ON; HDH=ON.
+
+[Rationale MC] | role=MC
+The communication time trend is rising (slope +2.58) and remains above 21.643 s in the last round. Enabling Message Compressor can reduce communication time for medium-sized models (MLP) while clients have sufficient CPU (5/5/5) to absorb compression overhead. Previous ON state justifies maintaining it for now.
+CS=ON; MC=ON; HDH=ON
+
+[Rationale HDH] | role=HDH
+System has 3 non-IID clients with new data arriving. HDH mitigates non-IID effects through reweighting/augmentation, improving F1 convergence despite added computation. Current JSD=0.22 indicates ongoing heterogeneity, and 3/5 clients with New Data benefit from re-mitigation when fresh non-IID data arrives. Prior testing showed F1 improves by 0.003 in last round but remains suboptimal given the non-IID load, warranting continued HDH to balance class distribution in training. CS=ON/4 retains 3 high-CPU clients; MC=ON from previous state as per guardrail.
+CS=ON; MC=ON; HDH=ON
+

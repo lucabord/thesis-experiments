@@ -2,14 +2,14 @@ Round: 2
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate Client Selector to exclude low-CPU clients (3) and retain three 5-CPU clients. This reduces Straggler effect and improves Training Time (-16.9s delta) while maintaining acceptable Val F1 growth (+0.1785). Safe threshold (3) ensures ≥2 active clients. Confidence is moderate-high as metrics show clear improvement with potential for further gains.
+Activate client_selector to exclude 2 low-CPU clients (3 CPUs) and retain 3 high-CPU clients (5 CPUs). This reduces straggler effect, aligning with observed -50.86s Total Round Time delta from last round. Threshold=3 ensures >=2 active clients (3 clients with 5 CPUs) while meeting guardrail requirements: 2 excluded (3 CPUs) and 3 active (5 CPUs). High confidence due to strong evidence of performance gains from CPU-based exclusion.
 CS=ON; MC=OFF; HDH=OFF
 
 [Rationale MC] | role=MC
-Communication Time mean (29.54s) shows mild reduction (-3.03s) in last round, but trend slope (0.285s) indicates upward pressure. With 3 non-IID clients and CNN 16k model, compression benefits may outweigh overhead here. Enable MC to prevent communication time from rising further as trend suggests, while keeping CPU resources free for HDH activation in future rounds. Rationale based on last-round metrics and observed trend.
-CS=OFF; MC=ON; HDH=OFF
+Communication time (27.68s mean) shows minimal reduction in last round (−1.78s delta). Model size (CNN 16k) may not justify compression overhead for marginal gains; current trend in CommunicationTime_s is stable (slope=+0.055) but not rising sharply. No strong evidence yet to activate MC.
+CS=OFF; MC=OFF; HDH=OFF
 
 [Rationale HDH] | role=HDH
-Activate HDH to address 3 non-IID clients and their potential class imbalance, despite lower JSD (0.1467). Val F1 (0.4959) remains suboptimal compared to 2 IID clients, and New Data arrives on 3 clients, necessitating HDH to mitigate emerging non-IIDness. HDH's local overhead is acceptable here (3 non-IID clients < 5 total) given the low Val F1 and 3 New Data clients requiring ongoing heterogeneity mitigation. Confidence reflects moderate evidence from non-IID presence and F1 suboptimality despite CPU diversity.
+Activate HDH to address non-IID clients (3 clients with NON-IID data) and improve generalization. Despite JSD reduction (from 0.348 to 0.1467), non-IID clients remain active, and 'New Data' persistence (3 clients) suggests potential for emerging heterogeneity in later rounds. HDH enables class reweighting/augmentation to stabilize F1 (which rose 0.1785 but remains suboptimal at 0.4959). Confidence=0.7 balances JSD trends with persistent non-IID conditions.
 CS=OFF; MC=OFF; HDH=ON
 

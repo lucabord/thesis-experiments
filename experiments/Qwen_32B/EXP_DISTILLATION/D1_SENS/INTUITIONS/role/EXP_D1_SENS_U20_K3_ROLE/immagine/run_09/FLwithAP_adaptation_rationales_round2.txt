@@ -2,14 +2,14 @@ Round: 2
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate Client Selector with selection_value=3 to exclude two low-CPU clients (CPU=3) and retain three high-CPU clients (CPU=5). This reduces Straggler effect impact, aligns with 10.027s mean training time (vs 26.59s historically), and leverages recent 72.74s total round time reduction. CPU=3 threshold excludes 40% of clients but preserves 60% (3/5) to maintain diversity. Val F1 improved +0.19 despite non-IID data (3/5 clients) - maintaining this strategy is justified.
+Activate Client Selector (CS=ON) with selection_value=3 to exclude low-CPU clients (CPU=3), retaining three 5-CPU clients and improving Total Round Time/Training Time by mitigating the Straggler effect. The threshold is valid as three clients (CPU=5) > 3, satisfying the 'at least two clients' guardrail. Current system has non-IID clients but lacks evidence to justify HDH yet; keeping it OFF follows the 'copy previous' rule. CS=ON, MC=OFF, HDH=OFF.
 CS=ON; MC=OFF; HDH=OFF
 
 [Rationale MC] | role=MC
-Communication time (29.553s mean) remains a moderate bottleneck, but with a -5.825s delta in round 2. The CNN model (16k parameters) is relatively small, where compression overhead (CPU time for encoding/decoding) may outweigh savings in communication. While communication time reduction is valuable (27% of Total Round Time), current metrics suggest marginal gains from enabling MC here. The model size threshold for MC benefit is unclear, but historical patterns suggest caution for models under ~50k parameters. Confidence is moderate because MC could still reduce communication time further if network bandwidth becomes a limiting factor later.
-CS=OFF; MC=OFF; HDH=OFF
+Enable Message Compressor to reduce communication time, which remains 29.3s (29.5% of 99.5s total round time). For a CNN 16k model, compression overhead is manageable while potential communication gains justify testing MC; the last round’s communication time (mean 29.3s) still outweighs training time (10.3s), making this a net positive if compression efficiency holds. MC=ON;
+CS=OFF; MC=ON; HDH=OFF
 
 [Rationale HDH] | role=HDH
-Heterogeneous Data Handler (HDH) is activated to address non-IID data in 3 of 5 clients (clients 1, 2, 4), which creates imbalances in model updates. With data_persistence_per_client including 3 'New Data' clients (dynamic data arrivals), HDH's class reweighting and augmentation can help align heterogeneous distributions during local training. The Val F1 (0.5034) is still improving (+0.1914 delta from R1) but lags behind the theoretical maximum for this dataset; HDH may further accelerate convergence despite increased local computation overhead. JSD remains at 0.1467, suggesting residual heterogeneity despite recent reductions.
+The system has 3 non-IID clients (clients 1, 2, 4) and 3 clients with batched New Data arrivals, which inherently increases non-IID effects over time. The current Val F1 (0.5034) is lower than typical baseline performance for FashionMNIST federated learning. Activating HDH is necessary to mitigate non-IID effects through class reweighting/augmentation. The HDH overhead (30-50% local training time increase) is justified here since the Training Time mean (10.293s) still has significant headroom before hitting client CPU limits (clients have 3-5 CPUs). The recent +0.1914 Val F1 delta shows progress, but the presence of New Data clients means non-IID conditions will likely persist requiring HDH intervention. JSD (0.1467) indicates moderate data heterogeneity remains to be addressed. This decision balances the need for non-IID mitigation against current system capacity.
 CS=OFF; MC=OFF; HDH=ON
 

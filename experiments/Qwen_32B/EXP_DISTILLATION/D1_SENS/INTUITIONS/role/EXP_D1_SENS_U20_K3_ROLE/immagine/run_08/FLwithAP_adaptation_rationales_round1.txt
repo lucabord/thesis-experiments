@@ -2,14 +2,12 @@ Round: 1
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate client_selector with selection_value=3 to exclude low-CPU clients (3) and prioritize high-CPU clients (5,5,5). This mitigates the Straggler effect by removing clients with the highest Training Time (max 64.08s) and improves Total Round Time. At least three clients (CPUs >3) remain active, satisfying the minimum two-client requirement. Early-round Val F1 (0.31) suggests potential benefits from faster convergence with fewer clients.
-CS=ON; MC=OFF; HDH=OFF
+The CPU distribution [5,5,5,3,3] allows a safe selection_value=3 to exclude the two 3-CPU clients while keeping three 5-CPU clients active (≥2 clients requirement). This mitigates the straggler effect, as the last round’s Training Time (max=52.62s) and Communication Time (max=60.7s) show significant client-level variance. Excluding lower-CPU clients should reduce Total Round Time by removing slower contributors. Confidence=0.75: Evidence strongly supports CS activation for time optimization, though F1 impact is uncertain. CS=ON; MC=OFF; HDH=OFF.
 
 [Rationale MC] | role=MC
-Communication time mean is 35.11s (max 62.37s) for the CNN 16k model. While model size isn't extremely large, the high communication time variance justifies testing compression. The risk of increased training overhead (with current training mean 28.73s) is acceptable given the potential to reduce communication bottlenecks. MC should improve round efficiency despite potential minor training time tradeoff.
+Communication Time mean=32.74s with max=60.7s suggests communication is a bottleneck. Enabling Message Compressor could reduce Communication Time despite small model size (16k parameters), as current communication overhead justifies compression benefits. Clients have sufficient CPU (mostly 5) to handle compression overhead. Confidence is 0.7 due to uncertainty about compression efficiency for this model size.
 CS=OFF; MC=ON; HDH=OFF
 
 [Rationale HDH] | role=HDH
-Enable HDH to address 3 non-IID clients with Val F1=0.3129 (significantly below typical performance). Data heterogeneity (JSD=0.348) and New Data batches in 3 clients justify HDH activation to improve class distribution balance and global convergence. HDH was previously OFF despite non-IID presence; its early activation is critical for this non-IID majority setup.
-CS=OFF; MC=OFF; HDH=ON
+Activate Heterogeneous Data Handler to address the 3 non-IID clients (IDs 1,2,4) contributing to class imbalance. The current Val F1 of 0.3129 suggests poor global generalization, and HDH's data augmentation/reweighting can improve model convergence on non-IID data. The 3 New Data clients indicate evolving data distributions, making HDH's intervention even more relevant. Though HDH increases local computation time, the system's high communication time (mean 32.74s) suggests compute resources are available for this overhead. This is the first round with non-IID clients active and low F1, making early HDH activation critical to re-balance learning dynamics. CS=OFF; MC=OFF; HDH=ON
 

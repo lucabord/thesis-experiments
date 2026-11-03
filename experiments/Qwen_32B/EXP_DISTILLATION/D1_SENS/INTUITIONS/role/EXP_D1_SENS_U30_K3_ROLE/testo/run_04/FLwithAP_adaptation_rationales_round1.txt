@@ -2,14 +2,13 @@ Round: 1
 Policy: distillation
 
 [Rationale CS] | role=CS
-Activate client_selector with selection_value=3 to exclude clients with CPU=3 and retain three 5-CPU clients. This mitigates the straggler effect by removing lower-spec clients contributing to high Training Time (36.66s) and Total Round Time (49.99s). Simulation confirms 3-CPU threshold leaves 3 active clients (CPU>3), satisfying the 'at least two' guardrail. Current Val F1 (0.3242) is low, but excluding slower clients may improve performance by reducing runtime bottlenecks.
-CS=ON; MC=OFF; HDH=OFF
+Activate Client Selector with selection_value=3 to exclude two low-CPU clients (CPU=3) and retain three high-CPU clients (CPU=5). This addresses the Straggler effect by reducing Training Time variance (last round max=33.35s vs mean=17.51s) and mitigates extreme Communication Time outliers (34.59s). While Val F1 (0.3242) remains low, prioritizing round-time optimization is critical for convergence stability in early rounds. CS=ON; MC=OFF; HDH=OFF.
 
 [Rationale MC] | role=MC
-Enable Message Compressor to reduce communication time (max=34.93s in last round) despite potential computational overhead. Communication time accounts for ~70% of Total Round Time (49.99s), and compression can significantly cut bandwidth usage. Current model (MLP) is medium-sized, so benefits of reduced communication likely outweigh compression overhead. MC is OFF in previous_ap but recent metrics indicate it should be tested.
+Enable Message Compressor to mitigate variable communication times (max 34.59s observed in last round). While MLP is not the largest model, the increasing communication time trend (slope 6.8/s) suggests potential for reduction. Compression overhead is acceptable given the 15.97s mean communication time currently. Decision is tentative with moderate confidence due to first-round uncertainty.
 CS=OFF; MC=ON; HDH=OFF
 
 [Rationale HDH] | role=HDH
-The system has 3 non-IID clients, and Val F1 (0.3242) is significantly lower than typical baseline levels. The presence of 'New Data' in 3 clients indicates evolving data heterogeneity that HDH can address through augmentation/reweighting. While training time would increase, the low initial accuracy strongly suggests that mitigating non-IID effects is critical for improving convergence. The confidence level reflects the uncertainty in the immediate impact but prioritizes addressing structural data heterogeneity.
+Activate HDH due to 3 non-IID clients (clients 1,2,4) and 3/5 clients with 'New Data' persistence, which justifies mitigation of data heterogeneity. Val F1 (0.3242) is well below baseline norms for this dataset, indicating urgent need for non-IID handling. HDH's local data augmentation/distillation benefits align with the current system's non-IID profile and will improve convergence despite increased local computation costs. CS=<OFF>; MC=<OFF>; HDH=<ON>
 CS=OFF; MC=OFF; HDH=ON
 

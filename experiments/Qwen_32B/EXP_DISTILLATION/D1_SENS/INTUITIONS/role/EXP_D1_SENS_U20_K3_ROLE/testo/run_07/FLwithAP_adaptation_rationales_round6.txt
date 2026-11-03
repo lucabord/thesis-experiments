@@ -1,15 +1,11 @@
 Round: 6
 Policy: distillation
 
-[Rationale CS] | role=CS
-Set client_selector=ON with selection_value=3 to exclude the two 3-CPU clients while retaining three 5-CPU clients. This aligns with the observed -139.910s Total Round Time delta, suggesting prior exclusion of lower-CPU clients improved efficiency. At least two clients (three in this case) meet CPU>3, satisfying the guardrail requirement. The threshold is the smallest valid value (3<4) to maximize client diversity. Recent Training Time mean increased slightly, but this could reflect stable performance of remaining high-CPU clients without straggler overhead. This decision is highly confident as it leverages clear performance improvements and valid CPU constraints.
-CS=ON; MC=ON; HDH=ON
-
 [Rationale MC] | role=MC
-Communication time remains a moderate bottleneck with mean=15.107s (min 2.040s, max 32.330s) despite recent reductions. Enabling MC continues to mitigate potential communication bottlenecks as model weights grow. System has sufficient CPU capacity (5-CPU clients dominate) to handle compression overhead without harming training time, which is acceptable at +4.997s delta. The upward communication time trend slope (+3.026) justifies proactive retention of MC to counteract long-term communication cost increases. MC is kept active based on previous round's configuration and current mixed evidence.
+Current communication time mean is 13.93s, which appears manageable, but the trend slope is +2.93s/round, indicating increasing overhead. Enabling MC mitigates future communication bottlenecks while maintaining compression benefits for larger model updates (if applicable). Previous MC usage aligned with this strategy.
 CS=ON; MC=ON; HDH=ON
 
 [Rationale HDH] | role=HDH
-The system has 3 non-IID clients, and HDH was active in the previous round. The Val F1 improved slightly (+0.0115) despite persistent JSD (0.22). For non-IID scenarios, HDH is critical for class imbalance mitigation and should remain ON unless F1 stagnates. Recent F1 trends (r4: 0.746 → r5: 0.725 → r6: 0.7363) suggest marginal improvement, warranting continued HDH activation with moderate confidence to stabilize performance.
+Heterogeneous Data Handler (HDH) remains ON due to 3/5 non-IID clients (clients 1,2,4) and 'New Data' persistence for 3 clients, which risks reintroducing non-IID imbalances. Keeping HDH active maintains mitigation of class imbalance and data heterogeneity despite local computation overhead. Current Val F1 (0.7363) is suboptimal relative to 3 non-IID clients but shows marginal improvement (+0.0115 delta) - this aligns with HDH's expected behavior of stabilizing convergence on non-IID data. HDH activation is justified by ongoing non-IID presence and 'New Data' dynamic (3 clients), even with marginal gains.
 CS=ON; MC=ON; HDH=ON
 

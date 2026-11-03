@@ -2,13 +2,12 @@ Round: 2
 Policy: distillation
 
 [Rationale CS] | role=CS
-Clients with CPU=3 may be causing training slowdowns (Training Time mean increased by +6.64s in last round). Activating Client Selector with selection_value=3 excludes these 2 low-CPU clients while keeping 3 clients with CPU=5 (≥2 clients active as required). This should reduce Training Time and Total Round Time by eliminating stragglers without sacrificing model diversity given recent Val F1 improvement (+0.4085). Val F1 remains well above baseline despite non-IID data (3/5 clients), suggesting exclusion won't harm convergence. CPU threshold of 3 is minimal-safe and aligns with second_highest_cpu=5.
-CS=ON; MC=OFF; HDH=OFF
+Enable Client Selector to exclude 3-CPU clients (CPU=3) while retaining 3 clients with CPU=5. This reduces straggler effects from lower-spec clients, aligning with the +6.2s increase in training time mean for those clients in the last round. The selection_value=3 is valid as 3 clients (5-CPU) remain active. Confidence is high due to clear client CPU heterogeneity (3x5-CPU vs 2x3-CPU) and observed training time discrepancies. CS=ON; MC=OFF; HDH=OFF.
 
 [Rationale MC] | role=MC
-Current communication time mean is 18.57 s/round with a +3.668 s delta from previous round. For MLP-based models (relatively compact size), compression overhead may outweigh benefits. MC is kept OFF to avoid unnecessary computational costs while communication time remains manageable.
-CS=OFF; MC=OFF; HDH=OFF
+Message Compressor (MC) is turned ON to test its effect on reducing communication time, which showed a mean of 18.33 s and max of 44.30 s in the last round. While the model is small (MLP), the communication time remains a potential bottleneck, and the delta from previous rounds (up +4.219 s) suggests worsening trends. Enabling MC introduces overhead but may offset the communication time increases. Confidence is moderate (0.6) due to uncertainty about the model size’s interaction with compression overhead.
+CS=OFF; MC=ON; HDH=OFF
 
 [Rationale HDH] | role=HDH
-The presence of 3 non-IID clients and 3 'New Data' clients (data_persistence_per_client) suggests increasing heterogeneity over time. HDH mitigates non-IID effects through data augmentation and reweighting, which is critical for maintaining Val F1 (0.7282) as new data arrives. While Val F1 has improved significantly from 0.320 to 0.7282, the system has never used HDH, and retraining non-IID clients with class-aware adjustments could stabilize gains. The 0.09 JSD (reduced from prior rounds) shows some mitigation, but HDH’s local computation overhead is justified here since training times (mean 24.8s) are acceptable. Enabling HDH now tests its long-term impact on non-IID clients with 'New Data'. CS=OFF; MC=OFF; HDH=ON.
+The system has 3 non-IID clients (1, 2, 4) with 'New Data' persistence, which introduces evolving heterogeneity. Enabling HDH can mitigate non-IIDness via augmentation or reweighting, improving model convergence. While Val F1 improved by +0.4085 in the last round, it remains lower than comparable IID runs (only 2 non-IID vs. 2 IID clients). Given the mix of 'New Data' and non-IID clients, HDH is a high-priority candidate to test. The confidence is moderate (0.7) due to limited evidence from a small number of rounds, but the risk of ignoring non-IIDness outweighs the computational overhead. CS=OFF; MC=OFF; HDH=ON.
 
